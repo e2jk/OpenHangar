@@ -9,3 +9,4 @@
 - Public passport pages query arrivals for the edition’s airfields and dates.
 - Map image generation cleans up expired tiles and limits the on-disk cache.
 - Fleet pages preload components and snags and batch component-hour totals.
+- Utilisation reports calculate period totals in the database.

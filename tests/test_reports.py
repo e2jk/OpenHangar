@@ -148,9 +148,8 @@ class TestFuelAdded:
             app,
             ac_id,
             fuel_added_before_qty=10.0,
-            fuel_added_before_unit="L",
             fuel_added_after_qty=15.0,
-            fuel_added_after_unit="L",
+            fuel_added_after_unit="",
         )
         _add_refuel(app, ac_id, quantity=5.0, unit="L")
         with app.app_context():
@@ -198,6 +197,8 @@ class TestComputeUtilizationReport:
             flight_time=2.0,
             engine_time=2.2,
             landing_count=3,
+            oil_added_before_l=0.25,
+            oil_added_after_l=0.4,
         )
         with app.app_context():
             today = date.today()
@@ -209,6 +210,7 @@ class TestComputeUtilizationReport:
             assert c["flight_hours"] == 2.0
             assert c["engine_hours"] == 2.2
             assert c["landings"] == 3
+            assert c["oil_added_l"] == 0.65
 
     def test_previous_period_is_same_length_immediately_before(self, app):
         _, tenant_id = _create_user_and_tenant(app)
