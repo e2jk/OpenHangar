@@ -9,6 +9,7 @@
   surrounding context. Web playback pauses before drawing each track so
   visible map tiles have time to load. Off-white routes with a dark outline
   stand out against a subdued OpenAIP layer.
+- The pilot GPS ZIP button appears when tracks are available.
 
 ## Maintenance
 

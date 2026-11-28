@@ -13,9 +13,11 @@
       </h1>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      {% if track_rows %}
       <a href="{{ url_for('pilots.download_gps_logs') }}" class="btn btn-ac-secondary" hx-boost="false">
         <i class="bi bi-file-zip me-1"></i>{{ _('Download all original GPS files (zip)') }}
       </a>
+      {% endif %}
       <a href="{{ logbook_list_url() }}" class="btn btn-ac-ghost">
         <i class="bi bi-arrow-left me-1"></i>{{ _('Logbook') }}
       </a>
