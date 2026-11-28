@@ -3,6 +3,7 @@ passports, airfields deduplicated with their reasons, the old passport URL
 redirecting to it."""
 
 from datetime import UTC, date, datetime
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -19,6 +20,7 @@ from models import (
     db,
 )
 from passports.catalogue import create_custom
+from passports.eligibility import _flights
 from passports.management import create_personal, metadata_values
 
 from tests.test_passport_builder import signin
@@ -214,7 +216,9 @@ def test_one_row_per_airfield_with_every_passport_as_a_reason(
 ) -> None:
     ids = _setup(app, owner)
     signin(client, owner["user"])
-    page = _search(client, owner).get_data(as_text=True)
+    with patch("passports.eligibility._flights", wraps=_flights) as load_flights:
+        page = _search(client, owner).get_data(as_text=True)
+    load_flights.assert_called_once_with(owner["user"])
     assert 'value="time" selected' in page
     assert (
         'id="discovery-speed" step="0.01" min="0.01" max="9999.99" value="100"' in page

@@ -32,7 +32,7 @@ from models import Passport, PassportAirfieldIdentity, PilotProfile, PlaceCollec
 from passports import builder, discovery, waypoints
 from passports.access import accessible_passports, require_passport
 from passports.catalogue_access import visible_identity_ids
-from passports.eligibility import participant_for, passport_progress
+from passports.eligibility import participant_for, progress_many
 from passports.management import BuilderError
 from places.access import PlaceError, collections_for_user
 from places.airfields import linked_airfields
@@ -96,8 +96,9 @@ def _passport_reasons(
     still to stamp; and every such target (for the waypoint count)."""
     merged: dict[int, dict[str, Any]] = {}
     pending: list[dict[str, Any]] = []
+    progress = progress_many(passports, user_id)
     for passport in passports:
-        for row in passport_progress(passport, user_id)["rows"]:
+        for row in progress[passport.id]["rows"]:
             if row["visited"] or row.get("is_closed"):
                 continue
             pending.append(row)
