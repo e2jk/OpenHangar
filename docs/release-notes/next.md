@@ -1,4 +1,4 @@
-# Improve demo passports and hangar performance
+# Improve GPS track playback and hangar performance
 
 - Passport edition labels link to the full series. The demo features a
   curated Belgian passport and shared progress in the Lande-Gutscheinheft.
