@@ -1155,7 +1155,6 @@ tracks, deferred track images, the download-all ZIP spooled to disk, and
 - **E-mail fan-out** opens one SMTP connection per recipient inside the
   request, and the **manual EASA sync** sleeps 2 s per node in the request:
   move both to the background.
-- **Caches without bounds**: the map tile cache is never purged.
 - **Front end**: about 40 page scripts and Leaflet load on every page, and
   Leaflet and htmx block parsing in `<head>`: defer them, load page scripts
   only where used.

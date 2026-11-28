@@ -7,8 +7,10 @@ import logging
 import math
 import os
 import threading
+import time
 from collections import defaultdict
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import UTC, datetime
 from typing import Any
 
@@ -224,6 +226,9 @@ _TILE_UA = "OpenHangar flight track images (https://github.com/e2jk/OpenHangar)"
 # more often.
 _TILE_MAX_AGE_S = {"osm": 30 * 86400, "opi": 7 * 86400}
 _TILE_FETCH_WORKERS = 4
+_TILE_CACHE_MAX_BYTES = 128 * 1024 * 1024
+_TILE_CACHE_MAX_FILES = 4096
+_TILE_CACHE_SWEEP_S = 3600
 
 
 def _tile_cache_dir() -> str | None:
@@ -241,12 +246,50 @@ def _tile_cache_dir() -> str | None:
     )
 
 
+@functools.lru_cache(maxsize=16)
+def _prune_tile_cache(cache_dir: str, _sweep_bucket: int) -> None:
+    """Expire downloaded tiles and keep the newest files within the disk budget."""
+    now = time.time()
+    fresh: list[tuple[float, str, int]] = []
+    directories: list[str] = []
+    for source, max_age in _TILE_MAX_AGE_S.items():
+        source_dir = os.path.join(cache_dir, source)
+        if os.path.islink(source_dir):
+            continue
+        for directory, _, names in os.walk(source_dir):
+            directories.append(directory)
+            for name in names:
+                if not name.endswith((".png", ".part")):
+                    continue
+                path = os.path.join(directory, name)
+                if os.path.islink(path):
+                    continue
+                with suppress(OSError):
+                    entry = os.stat(path)
+                    if name.endswith(".part"):
+                        if now - entry.st_mtime >= _TILE_CACHE_SWEEP_S:
+                            os.unlink(path)
+                    elif now - entry.st_mtime >= max_age:
+                        os.unlink(path)
+                    else:
+                        fresh.append((entry.st_mtime, path, entry.st_size))
+    remaining = _TILE_CACHE_MAX_BYTES
+    for index, (_, path, size) in enumerate(sorted(fresh, reverse=True)):
+        if index >= _TILE_CACHE_MAX_FILES or size > remaining:
+            with suppress(OSError):
+                os.unlink(path)
+        else:
+            remaining -= size
+    for directory in reversed(directories):
+        with suppress(OSError):
+            os.rmdir(directory)
+
+
 def _fetch_tile_bytes(
     source: str, z: int, x: int, y: int, url: str, cache_dir: str | None
 ) -> bytes:
     """One tile's PNG: from the on-disk cache when fresh enough, else
     downloaded (and kept there)."""
-    import time
     import urllib.request
 
     path = (
@@ -254,13 +297,15 @@ def _fetch_tile_bytes(
         if cache_dir
         else None
     )
-    if (
-        path
-        and os.path.isfile(path)
-        and time.time() - os.path.getmtime(path) < _TILE_MAX_AGE_S[source]
-    ):
-        with open(path, "rb") as fh:
-            return fh.read()
+    if path:
+        # Another process may prune or replace the file during this lookup.
+        with suppress(OSError):
+            if (
+                os.path.isfile(path)
+                and time.time() - os.path.getmtime(path) < _TILE_MAX_AGE_S[source]
+            ):
+                with open(path, "rb") as fh:
+                    return fh.read()
     req = urllib.request.Request(url, headers={"User-Agent": _TILE_UA})
     with urllib.request.urlopen(req, timeout=5) as resp:  # nosec B310  # url has a hardcoded https:// prefix
         raw: bytes = resp.read()
@@ -328,6 +373,8 @@ def _ensure_tiles(
         for (x, y), img in pool.map(fetch, todo):
             if img is not None:
                 cache[("img", z, x, y)] = img
+    if cache_dir:
+        _prune_tile_cache(cache_dir, int(time.monotonic() // _TILE_CACHE_SWEEP_S))
 
 
 def _make_tile_background(
