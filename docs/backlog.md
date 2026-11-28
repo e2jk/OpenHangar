@@ -1133,10 +1133,6 @@ Done already: foreign-key indexes, preloaded maintenance records and GPS
 tracks, deferred track images, the download-all ZIP spooled to disk, and
 "Show all" capped at 2,000 rows. Left, each needing some design work:
 
-- **Public passport page** recomputes every participant's progress from
-  their whole logbook on every anonymous view: use the batched progress
-  (`progress_many`) or a query limited to the passport's airfields and dates,
-  cache the result a few minutes, lower the public rate limit.
 - **Data checks "Run"** loads every GPS track of the hangar in one request:
   run it as a background job (the scheduler threads and advisory locks
   exist), read only the columns it needs, and compute counter gaps and

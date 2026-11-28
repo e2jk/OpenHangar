@@ -208,7 +208,7 @@ def public_settings(passport_id: int) -> ResponseReturnValue:
 @passports_bp.route("/public/<token>/print")
 @passports_bp.route("/public/<token>/data.json")
 @passports_bp.route("/public/<token>")
-@limiter.limit("120 per minute", exempt_when=_rate_limiting_disabled)
+@limiter.limit("60 per minute", exempt_when=_rate_limiting_disabled)
 def public_view(token: str) -> ResponseReturnValue:
     context = public_access.resolve(token)
     if context is None:

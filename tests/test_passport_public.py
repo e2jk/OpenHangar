@@ -9,6 +9,7 @@ from passports import public_access
 
 from tests.auth_helpers import set_membership_flags
 from tests.test_passport_builder import signin
+from tests.test_passport_eligibility import flight
 from tests.test_passport_groups import group
 from tests.test_passport_management import owner
 
@@ -34,6 +35,12 @@ def test_public_allowlist_and_immediate_withdrawal(
     token = enable(app, client, owner)
     base = f"/passports/public/{token}"
     with app.app_context():
+        passport = db.session.get(Passport, owner["passport"])
+        passport.start_date, passport.end_date = date(2024, 1, 1), date(2024, 12, 31)
+        flight(owner["user"], date=date(2024, 7, 7), arrival_icao=" \ttest\u00a0")
+        flight(owner["user"], date=date(2024, 2, 2), arrival_icao="OTHR")
+        flight(owner["user"], date=date(2023, 2, 2))
+        flight(owner["user"], date=date(2025, 2, 2))
         participant = PassportParticipant.query.filter_by(
             passport_id=owner["passport"]
         ).one()
@@ -79,7 +86,7 @@ def test_public_allowlist_and_immediate_withdrawal(
         ).status_code
         == 302
     )
-    assert client.get(base + "/data.json").json["targets"][0]["frequency"] == 1
+    assert client.get(base + "/data.json").json["targets"][0]["frequency"] == 2
     assert client.post(settings(owner), data={"action": "withdraw"}).status_code == 302
     assert not client.get(base + "/data.json").json["targets"][0]["visited"]
     assert client.post(settings(owner), data={"action": "rotate"}).status_code == 302
