@@ -6,6 +6,7 @@
                             date (str), dep (str), arr (str),
                             time_str (str, may be ''), view_url (str),
                             geojson (dict | None)
+    _track_owner       -- owner of the derived camera cache (aircraft or pilot)
     _tracks_empty_msg  -- string shown when _track_rows is empty
     _tracks_empty_link -- dict {url, label} for the empty-state button, or none
     _gif_url           -- (optional) base URL for GIF export (orientation/quality
@@ -156,5 +157,6 @@
 </div>
 {% endif %}
 
-<div id="tracks-data" hidden>{{ {'tracks': _track_rows, 'opiKey': openaip_key} | tojson }}</div>
+{% set playback = camera_playback(_track_rows, _track_owner) %}
+<div id="tracks-data" hidden>{{ {'tracks': _track_rows, 'opiKey': openaip_key, 'camera': playback.views, 'cameraPauses': playback.pauses} | tojson }}</div>
 {% endif %}

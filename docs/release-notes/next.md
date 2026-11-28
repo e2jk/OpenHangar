@@ -2,6 +2,13 @@
 
 - Passport edition labels link to the full series. The demo features a
   curated Belgian passport and shared progress in the Lande-Gutscheinheft.
+- Aircraft and pilot track animations and GIFs follow the current flight
+  at a regional zoom, pause before switching regions, and finish with a view
+  of the full flight history. The camera keeps its centre when nearby flights
+  fit with a modest zoom adjustment and gives short local flights more
+  surrounding context. Web playback pauses before drawing each track so
+  visible map tiles have time to load. Off-white routes with a dark outline
+  stand out against a subdued OpenAIP layer.
 
 ## Maintenance
 

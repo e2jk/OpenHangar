@@ -19,6 +19,8 @@
 
     var data   = JSON.parse(tracksEl.textContent);
     var tracks = data.tracks;
+    var camera = data.camera || [];
+    var cameraPauses = data.cameraPauses || {};
     var opiKey = data.opiKey || null;
 
     var mapEl    = document.getElementById('tracks-map');
@@ -39,30 +41,40 @@
     // element per track — much lighter with a hundred or more of them.
     var map = L.map(mapEl, { preferCanvas: true });
 
-    window.ohAddBaseLayers(map, opiKey);
+    var basemap = window.ohAddBaseLayers(map, opiKey, 0.2);
+    var TRACK_COLOUR = '#fffdf4', HISTORY_COLOUR = '#aebbcb', TRACK_OUTLINE = '#24272d';
 
     function trackOpacity(idx, total) {
-      return Math.max(0.3, 0.8 - (total - 1 - idx) * 0.05);
+      return Math.max(0.55, 0.8 - (total - 1 - idx) * 0.05);
     }
 
     function makeLayer(t, opacity) {
-      var lyr = L.geoJSON(t.geojson, { style: { color: '#d526e0', weight: 4, opacity: opacity } });
-      lyr.finalOpacity = opacity;
+      var outline = L.geoJSON(t.geojson, {
+        interactive: false, style: { color: TRACK_OUTLINE, weight: 6 }
+      });
+      var line = L.geoJSON(t.geojson, { style: { weight: 4 } });
+      var lyr = L.featureGroup([outline, line]);
+      lyr.setTrackOpacity = function (value) {
+        lyr.finalOpacity = value;
+        line.setStyle({ color: value >= 0.8 ? TRACK_COLOUR : HISTORY_COLOUR, opacity: value });
+        outline.setStyle({ opacity: value * 0.8 });
+      };
+      lyr.setTrackOpacity(opacity);
       // As text: Leaflet renders a string tooltip as HTML, and the places
       // are typed by pilots.
       var label = document.createElement('span');
       label.textContent = t.date + ' ' + t.dep + '→' + t.arr;
-      lyr.bindTooltip(label);
-      lyr.on('mouseover', function () { lyr.setStyle({ color: '#3068fa', weight: 4, opacity: 1 }); });
-      lyr.on('mouseout', function () { lyr.setStyle({ color: '#d526e0', weight: 4, opacity: lyr.finalOpacity }); });
-      lyr.on('click', function () { window.location.href = t.view_url; });
+      line.bindTooltip(label);
+      line.on('mouseover', function () { line.setStyle({ color: '#3068fa', opacity: 1 }); });
+      line.on('mouseout', function () { lyr.setTrackOpacity(lyr.finalOpacity); });
+      line.on('click', function () { window.location.href = t.view_url; });
       return lyr;
     }
 
     function fitAll(bounds) {
       if (!bounds.length) { map.setView([0, 0], 2); return; }
-      var combined = bounds[0];
-      for (var i = 1; i < bounds.length; i++) { combined.extend(bounds[i]); }
+      var combined = L.latLngBounds([]);
+      bounds.forEach(function (box) { combined.extend(box); });
       map.fitBounds(combined, { padding: [20, 20] });
     }
 
@@ -78,11 +90,13 @@
     layerObjs.forEach(function (l) { l.addTo(map); });
 
     var animTimer = null, animRaf = null, animDrawLayer = null;
-    var animIdx = 0, animBounds = [], animLayers = [];
+    var tileReady = null;
+    var animIdx = 0, animLayers = [], cameraKey = null;
     // About half a minute in all, however many tracks: 600 ms per track for
     // a few dozen, down to 150 ms each from 200 tracks on.
     var STEP_MS = Math.max(150, Math.min(600, Math.round(30000 / Math.max(tracks.length, 1))));
     var DRAW_MS = Math.round(STEP_MS / 2), PAUSE_MS = STEP_MS - DRAW_MS;
+    var MIN_PRE_DRAW_MS = 250, MAX_TILE_WAIT_MS = 900;
 
     function extractLatLngs(geojson) {
       var pts = [];
@@ -107,12 +121,45 @@
       return t._pts;
     }
 
+    function fitCamera(view) {
+      var key = view.join(',');
+      if (key === cameraKey) return;
+      cameraKey = key;
+      // Geographic jumps are cuts, so the next track is visible from its first point.
+      map.fitBounds([[view[1], view[0]], [view[3], view[2]]], {
+        padding: [20, 20], animate: false
+      });
+    }
+
+    function cancelTileWait() {
+      if (tileReady) {
+        basemap.off('load', tileReady);
+        tileReady = null;
+      }
+    }
+
+    function drawWhenTilesReady(draw) {
+      var started = performance.now();
+      function scheduleDraw() {
+        clearTimeout(animTimer);
+        cancelTileWait();
+        animTimer = setTimeout(function () {
+          if (tracksEl.isConnected) draw();
+        }, Math.max(0, MIN_PRE_DRAW_MS - (performance.now() - started)));
+      }
+      if (!basemap || !basemap.isLoading()) { scheduleDraw(); return; }
+      tileReady = scheduleDraw;
+      basemap.once('load', tileReady);
+      animTimer = setTimeout(tileReady, MAX_TILE_WAIT_MS);
+    }
+
     function animClear() {
       clearTimeout(animTimer);
+      cancelTileWait();
       if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
       if (animDrawLayer) { animDrawLayer.remove(); animDrawLayer = null; }
       animLayers.forEach(function (l) { l.remove(); });
-      animLayers = []; animBounds = []; animIdx = 0;
+      animLayers = []; animIdx = 0; cameraKey = null;
       if (pbar) pbar.style.width = '0%';
     }
 
@@ -123,12 +170,14 @@
       var n = animLayers.length;
       for (var i = Math.max(0, n - FADING); i < n; i++) {
         var l = animLayers[i], op = trackOpacity(i, n);
-        if (l.finalOpacity !== op) { l.finalOpacity = op; l.setStyle({ opacity: op }); }
+        if (l.finalOpacity !== op) l.setTrackOpacity(op);
       }
     }
 
     function animStep() {
+      if (!tracksEl.isConnected) return;
       if (animIdx >= tracks.length) {
+        fitAll(allBounds);
         iconText(playBtn, 'i', 'bi bi-arrow-counterclockwise me-1', LABEL_REPLAY);
         playBtn.classList.remove('d-none');
         stopBtn.classList.add('d-none');
@@ -136,6 +185,8 @@
         return;
       }
       var t = tracks[animIdx];
+      var view = camera[animIdx];
+      var regionalPause = cameraPauses[animIdx] || 0;
       animIdx++;
       if (progress) progress.textContent = animIdx + ' / ' + tracks.length;
       if (pbar) pbar.style.width = (animIdx / tracks.length * 100) + '%';
@@ -143,8 +194,8 @@
       if (!t.geojson) { animTimer = setTimeout(animStep, STEP_MS); return; }
 
       var pts = pointsOf(t);
-      var trackBounds = pts.length >= 2 ? L.latLngBounds(pts) : null;
-      if (trackBounds && trackBounds.isValid()) { animBounds.push(trackBounds); fitAll(animBounds); }
+      if (view) fitCamera(view);
+      else if (pts.length >= 2) fitAll([L.latLngBounds(pts)]);
 
       if (pts.length < 2) {
         var lyrD = makeLayer(t, 1.0);
@@ -152,13 +203,19 @@
         animTimer = setTimeout(animStep, STEP_MS); return;
       }
 
-      animDrawLayer = L.polyline([pts[0]], { color: '#d526e0', weight: 4, opacity: 1.0 }).addTo(map);
+      var outline = L.polyline([pts[0]], {
+        interactive: false, color: TRACK_OUTLINE, weight: 6, opacity: 0.8
+      });
+      var line = L.polyline([pts[0]], { color: TRACK_COLOUR, weight: 4, opacity: 1 });
+      animDrawLayer = L.layerGroup([outline, line]).addTo(map);
       var drawStart = null;
 
       function drawFrame(ts) {
         if (drawStart === null) drawStart = ts;
         var frac = Math.min((ts - drawStart) / DRAW_MS, 1.0);
-        animDrawLayer.setLatLngs(pts.slice(0, Math.max(2, Math.round(frac * pts.length))));
+        var drawn = pts.slice(0, Math.max(2, Math.round(frac * pts.length)));
+        outline.setLatLngs(drawn);
+        line.setLatLngs(drawn);
         if (frac < 1.0) {
           animRaf = requestAnimationFrame(drawFrame);
         } else {
@@ -167,10 +224,10 @@
           lyr.addTo(map);
           animDrawLayer.remove(); animDrawLayer = null;
           animLayers.push(lyr); applyAnimOpacities();
-          animTimer = setTimeout(animStep, PAUSE_MS);
+          animTimer = setTimeout(animStep, PAUSE_MS + regionalPause);
         }
       }
-      animRaf = requestAnimationFrame(drawFrame);
+      drawWhenTilesReady(function () { animRaf = requestAnimationFrame(drawFrame); });
     }
 
     function animStart() {
@@ -187,23 +244,15 @@
       if (dashWrap) dashWrap.classList.add('dash-map-animating');
       map.invalidateSize();
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      var prezoomed = false;
-      for (var i = 0; i < tracks.length; i++) {
-        if (tracks[i].geojson) {
-          var p0 = pointsOf(tracks[i]);
-          if (p0.length >= 2) {
-            var b0 = L.latLngBounds(p0);
-            if (b0.isValid()) { map.fitBounds(b0, { padding: [20, 20] }); prezoomed = true; }
-          }
-          break;
-        }
-      }
-      if (!prezoomed) map.setView([0, 0], 2);
+      var firstView = camera.find(function (view) { return view; });
+      if (firstView) fitCamera(firstView);
+      else fitAll(allBounds);
       animTimer = setTimeout(animStep, 700);
     }
 
     function animStop() {
       clearTimeout(animTimer);
+      cancelTileWait();
       if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
       if (animDrawLayer) { animDrawLayer.remove(); animDrawLayer = null; }
       animLayers.forEach(function (l) { l.remove(); });
