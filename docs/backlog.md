@@ -304,13 +304,17 @@ new flight only adds a frame at the end, so the kept GIF could be extended
 — but a few things tie every frame to the whole set today, to change first:
 - the "k / N" counter on each frame (N changes with every new flight);
 - frames ordered by date: a backfilled older flight goes in the middle,
-  and its frames' views (the zoom-out) shift for everything after it;
+  so the saved regional camera plan is recomputed from that point onward;
 - the final "All N tracks" frame, and the one palette taken from it
   (`quantize` on the last frame) shared by all frames.
 With those changed (no total on frames, per-frame palettes, the final
 frame kept apart), append frames for flights newer than the last one, and
 draw it all again only when a track is removed, changed or inserted
 earlier.
+
+The saved regional camera plan already extends for chronological additions.
+Adding `refresh=1` to an authorized GIF download URL explicitly rebuilds its
+camera plan and GIF.
 
 ---
 

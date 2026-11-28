@@ -728,6 +728,7 @@
         </div>
         <div class="p-3 dash-tracks-map-wrap">
           {% set _track_rows = dash_track_rows %}
+          {% set _track_owner = 'pilot-' ~ session.get('user_id') %}
           {% set _tracks_empty_msg = '' %}
           {% set _tracks_empty_link = none %}
           {% set _compact_mode = true %}

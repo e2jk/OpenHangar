@@ -5,8 +5,8 @@
  * The server-side track images use the same tiles and toning
  * (utils._tone_down). */
 (function () {
-  window.ohAddBaseLayers = function (map, opiKey) {
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  window.ohAddBaseLayers = function (map, opiKey, openAipOpacity) {
+    var basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       className: 'oh-basemap',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -14,8 +14,10 @@
     if (opiKey) {
       L.tileLayer('https://api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey=' + opiKey, {
         maxZoom: 14,
+        opacity: openAipOpacity === undefined ? 1 : openAipOpacity,
         attribution: '&copy; <a href="https://www.openaip.net">OpenAIP</a>'
       }).addTo(map);
     }
+    return basemap;
   };
 })();

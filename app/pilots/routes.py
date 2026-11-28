@@ -876,6 +876,7 @@ def pilot_tracks() -> ResponseReturnValue:
 @require_pilot_access
 def pilot_tracks_gif() -> ResponseReturnValue:
     from flask import Response  # pyright: ignore[reportMissingImports]
+    from services.track_camera import camera_for_rows
     from services.tracks_gif_cache import (  # pyright: ignore[reportMissingImports]
         cached_gif,
     )
@@ -908,17 +909,21 @@ def pilot_tracks_gif() -> ResponseReturnValue:
     mul = 2 if hires else 1
     canvas_w, canvas_h = base_w * mul, base_h * mul
     openaip_key = _openaip_key()
+    owner = f"pilot-{uid}"
+    refresh = request.args.get("refresh") == "1"
     gif_bytes = cached_gif(
         current_app.config.get("UPLOAD_FOLDER", "/data/uploads"),
-        f"pilot-{uid}",
+        owner,
         f"{'portrait' if portrait else 'landscape'}-{'hires' if hires else 'std'}",
         {"tracks": track_rows, "openaip_key": openaip_key},
+        refresh=refresh,
         render=lambda: generate_tracks_gif(
             track_rows,
             _openaip_key=openaip_key,
             canvas_w=canvas_w,
             canvas_h=canvas_h,
             high_res=hires,
+            camera=camera_for_rows(track_rows, owner, refresh=refresh),
         ),
     )
     orient_sfx = "-portrait" if portrait else ""

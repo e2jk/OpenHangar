@@ -1066,6 +1066,7 @@
   </div>
   <div class="aircraft-tracks-map-wrap">
     {% set _track_rows = track_rows %}
+    {% set _track_owner = 'aircraft-' ~ aircraft.id %}
     {% set _tracks_empty_msg = '' %}
     {% set _tracks_empty_link = none %}
     {% set _compact_mode = true %}

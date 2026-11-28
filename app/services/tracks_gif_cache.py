@@ -32,7 +32,7 @@ from services.upload_layout import (  # pyright: ignore[reportMissingImports]
 log = logging.getLogger(__name__)
 
 # Bump when generate_tracks_gif draws differently, so kept GIFs are redrawn.
-RENDER_VERSION = 1
+RENDER_VERSION = 8
 MAX_AGE_DAYS = 30
 
 
@@ -48,13 +48,14 @@ def cached_gif(
     inputs: Any,
     *,
     render: Callable[[], bytes],
+    refresh: bool = False,
 ) -> bytes:
     """The GIF drawn from *inputs* for *owner*'s *variant*: the kept one
     when it is there and recent, else ``render()``'s, kept for next time."""
     folder = os.path.join(upload_folder, TRACKS_GIF_CACHE_DIRNAME, owner)
     path = os.path.join(folder, f"{variant}-{_fingerprint(inputs)}.gif")
     try:
-        if time.time() - os.path.getmtime(path) < MAX_AGE_DAYS * 86400:
+        if not refresh and time.time() - os.path.getmtime(path) < MAX_AGE_DAYS * 86400:
             with open(path, "rb") as fh:
                 return fh.read()
     except OSError:

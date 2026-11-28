@@ -21,6 +21,13 @@ from flask import (  # pyright: ignore[reportMissingImports]
     session,
     url_for,
 )
+from services.track_camera import (
+    CameraFrame,
+    camera_plan,
+    kept_frames,
+    regional_pauses,
+    track_bounds,
+)
 from werkzeug.routing import (  # pyright: ignore[reportMissingImports]
     BaseConverter,
     IntegerConverter,
@@ -125,7 +132,11 @@ _HISTORY_COLOUR = (
     130,
     20,
     150,
-)  # previously drawn tracks: slightly darker purple (GIF uses flat colour; web uses opacity fade)
+)  # earlier portions of a single-track GIF
+_OVERVIEW_TRACK_COLOUR = (255, 253, 244)
+_OVERVIEW_HISTORY_COLOUR = (174, 187, 203)
+_OVERVIEW_TRACK_OUTLINE = (36, 39, 45)
+_OVERVIEW_OPENAIP_OPACITY = 0.2
 _BG_COLOUR = (248, 248, 252)  # near-white background
 
 
@@ -326,6 +337,8 @@ def _ensure_tiles(
     tiles: list[tuple[int, int]],
     openaip_key: str | None,
     cache: dict[Any, Any],
+    *,
+    openaip_opacity: float = 1.0,
 ) -> None:
     """Put each of *tiles* (x, y at zoom *z*) in *cache* ready to paste, as
     ("img", z, x, y): the OpenStreetMap tile toned down (_tone_down), with
@@ -363,7 +376,10 @@ def _ensure_tiles(
                     cache_dir,
                 )
                 overlay = _Img.open(io.BytesIO(opi)).convert("RGBA")
-                img.paste(overlay.convert("RGB"), (0, 0), overlay)
+                alpha = overlay.getchannel("A")
+                if openaip_opacity != 1.0:
+                    alpha = alpha.point(lambda value: round(value * openaip_opacity))
+                img.paste(overlay.convert("RGB"), (0, 0), alpha)
             return xy, img
         except Exception as exc:  # noqa: BLE001 -- one bad tile must not fail the whole image
             _log.debug("Map tile %s/%s/%s unavailable: %s", z, x, y, exc)
@@ -388,6 +404,8 @@ def _make_tile_background(
     openaip_key: str | None = None,
     tile_cache: dict[Any, Any] | None = None,
     max_tiles: int = 36,
+    *,
+    openaip_opacity: float = 1.0,
 ) -> Any:
     """Fetch OSM raster tiles and composite them into a background PIL Image.
 
@@ -450,6 +468,7 @@ def _make_tile_background(
         ],
         openaip_key,
         cache,
+        openaip_opacity=openaip_opacity,
     )
 
     for tx in range(tx_min, tx_max + 1):
@@ -549,6 +568,7 @@ def _canvas_tile_background(
     tile_cache: dict[Any, Any],
     max_tiles_canvas: int,
     max_tiles: int,
+    openaip_opacity: float = 1.0,
 ) -> Any:
     """The map background for a whole canvas showing the track bbox
     (*min_lon*…*max_lat*): tiles over the full canvas — not only the track's
@@ -570,6 +590,7 @@ def _canvas_tile_background(
         openaip_key=openaip_key,
         tile_cache=tile_cache,
         max_tiles=max_tiles_canvas,
+        openaip_opacity=openaip_opacity,
     )
     if bg is None:
         bg = _make_tile_background(
@@ -583,6 +604,7 @@ def _canvas_tile_background(
             openaip_key=openaip_key,
             tile_cache=tile_cache,
             max_tiles=max_tiles,
+            openaip_opacity=openaip_opacity,
         )
     return bg
 
@@ -607,6 +629,8 @@ def generate_tracks_gif(
     canvas_w: int = _GIF_W,
     canvas_h: int = _GIF_H,
     high_res: bool = False,
+    *,
+    camera: list[CameraFrame] | None = None,
 ) -> bytes:
     """Render an animated GIF of the flight tracks, oldest-first (see
     _render_tracks_gif). One render runs at a time in this worker: the
@@ -619,6 +643,7 @@ def generate_tracks_gif(
             canvas_w=canvas_w,
             canvas_h=canvas_h,
             high_res=high_res,
+            camera=camera,
         )
 
 
@@ -629,24 +654,23 @@ def _render_tracks_gif(
     canvas_w: int = _GIF_W,
     canvas_h: int = _GIF_H,
     high_res: bool = False,
+    *,
+    camera: list[CameraFrame] | None = None,
 ) -> bytes:
     """Render an animated GIF of the flight tracks, oldest-first.
 
     track_rows must already be sorted oldest-first; use sort_tracks_oldest_first().
-    Each frame adds one more track (cumulative) and re-fits the map to the
-    bounding box of tracks seen so far, creating a progressive zoom-out effect
-    that mirrors the web animation.  Previous tracks are drawn in a lighter
-    colour; the newest one in vivid purple.  Returns raw GIF bytes ready to
-    stream to the browser.
+    Each frame follows the current flight in its regional view, as in the web
+    animation. Earlier tracks within the view remain visible. The final frame
+    fits every track. Returns raw GIF bytes ready to stream to the browser.
 
     high_res=True doubles line widths, font sizes and padding, uses a 256-colour
     palette, and raises the tile-fetch cap to 64 — producing a sharper map with
     readable labels at the cost of a larger file.
 
     Memory stays bounded however long the history: at most _GIF_MAX_FRAMES
-    animated frames are kept (with more tracks, every n-th one — the map of
-    earlier tracks still holds them all), and each frame is reduced to the
-    shared palette as soon as it is drawn.
+    animated frames are kept, prioritizing geographic jumps in longer
+    histories. Each frame is reduced to the shared palette as it is drawn.
     """
     from PIL import Image, ImageDraw, ImageFont  # pyright: ignore[reportMissingImports]
 
@@ -667,6 +691,8 @@ def _render_tracks_gif(
     # Pre-compute per-track coordinates (avoids re-parsing GeoJSON in the inner loop)
     per_track_coords = [_coords_from_geojson(r.get("geojson")) for r in track_rows]
     all_coords: list[tuple[float, float]] = [c for tc in per_track_coords for c in tc]
+    if camera is None:
+        camera = camera_plan([track_bounds(coords) for coords in per_track_coords])
 
     if len(all_coords) < 2:
         # Fallback: single blank frame
@@ -698,6 +724,7 @@ def _render_tracks_gif(
     ) -> None:
         pts = [project_fn(lon, lat) for lon, lat in coords]
         if len(pts) >= 2:
+            draw.line(pts, fill=_OVERVIEW_TRACK_OUTLINE, width=width + 2 * _q_scale)
             draw.line(pts, fill=colour, width=width)
             r = width + 2 * _q_scale
             sx, sy = pts[0]
@@ -728,6 +755,7 @@ def _render_tracks_gif(
             tile_cache=tile_cache,
             max_tiles_canvas=_max_tiles_canvas,
             max_tiles=_max_tiles,
+            openaip_opacity=_OVERVIEW_OPENAIP_OPACITY,
         )
         return (
             bg.copy()
@@ -748,69 +776,87 @@ def _render_tracks_gif(
     final_img = _frame_bg(project_final, f_min_lon, f_max_lon, f_min_lat, f_max_lat)
     final_draw = ImageDraw.Draw(final_img)
     for tc in per_track_coords:
-        draw_track(final_draw, tc, _TRACK_COLOUR, _line_hist, project_final)
+        draw_track(final_draw, tc, _OVERVIEW_TRACK_COLOUR, _line_hist, project_final)
     draw_shadow_text(final_draw, f"All {len(track_rows)} tracks", font)
-    palette_src = final_img.quantize(colors=_q_colors, dither=Image.Dither.NONE)
-
-    # With more tracks than frames, keep every `stride`-th frame (and the last).
-    stride = max(1, math.ceil(len(track_rows) / _GIF_MAX_FRAMES))
-    last_idx = len(track_rows) - 1
+    route_colours = (
+        _OVERVIEW_TRACK_COLOUR,
+        _OVERVIEW_HISTORY_COLOUR,
+        _OVERVIEW_TRACK_OUTLINE,
+    )
+    # Reserve the route colours. Otherwise the adaptive palette can merge a
+    # thin off-white line with pale map tiles and omit the earlier-track tint.
+    background_colours = _q_colors - len(route_colours)
+    palette_src = final_img.quantize(
+        colors=background_colours, dither=Image.Dither.NONE
+    )
+    palette = (palette_src.getpalette() or [])[: background_colours * 3]
+    palette.extend(channel for colour in route_colours for channel in colour)
+    palette_src.putpalette(palette)
 
     quantized: list[Any] = []
     durations: list[int] = []
-    accumulated_coords: list[tuple[float, float]] = []
 
     # The map with every earlier track drawn, for the view it was drawn in:
     # a frame whose view didn't change (the new track lies within the area
     # already shown — most frames once the first few flights are in) starts
     # from it instead of fetching the map and redrawing all earlier tracks.
     history_img: Any = None
-    history_view: tuple[float, float, float, float] | None = None
+    history_view = None
+    next_history_track = 0
 
-    for frame_idx in range(len(track_rows)):
-        accumulated_coords.extend(per_track_coords[frame_idx])
+    frame_indices = kept_frames(camera, _GIF_MAX_FRAMES)
+    pauses = regional_pauses(camera, frame_indices)
+    for frame_idx in frame_indices:
+        view = camera[frame_idx].view
+        assert view is not None  # kept_frames only returns indices with a view
         proj_result = _build_gif_projection(
-            accumulated_coords, canvas_w=canvas_w, canvas_h=canvas_h, pad=_pad
+            [(view[0], view[1]), (view[2], view[3])],
+            canvas_w=canvas_w,
+            canvas_h=canvas_h,
+            pad=_pad,
         )
-        if proj_result is None:
-            continue  # not enough coords yet (e.g. leading rows with no geojson)
-
-        project_fn, view = proj_result
-        f_min_lon, f_min_lat, f_max_lon, f_max_lat = view
+        assert proj_result is not None  # a view supplies both corners
+        project_fn, (min_lon, min_lat, max_lon, max_lat) = proj_result
         if view != history_view:
-            history_img = _frame_bg(
-                project_fn, f_min_lon, f_max_lon, f_min_lat, f_max_lat
-            )
-            history_draw = ImageDraw.Draw(history_img)
-            for i in range(frame_idx):
+            history_img = _frame_bg(project_fn, min_lon, max_lon, min_lat, max_lat)
+            history_view = view
+            next_history_track = 0
+        west, south, east, north = _canvas_geo_bounds(
+            project_fn, canvas_w, canvas_h, min_lon, max_lon, min_lat, max_lat
+        )
+        history_draw = ImageDraw.Draw(history_img)
+        for i in range(next_history_track, frame_idx):
+            bounds = camera[i].track
+            if bounds and (
+                bounds[0] <= east
+                and bounds[2] >= west
+                and bounds[1] <= north
+                and bounds[3] >= south
+            ):
                 draw_track(
                     history_draw,
                     per_track_coords[i],
-                    _HISTORY_COLOUR,
+                    _OVERVIEW_HISTORY_COLOUR,
                     _line_hist,
                     project_fn,
                 )
-            history_view = view
-        keep = (frame_idx + 1) % stride == 0 or frame_idx == last_idx
-        if keep:
-            img = history_img.copy()
-            draw = ImageDraw.Draw(img)
-            draw_track(
-                draw,
-                per_track_coords[frame_idx],
-                _TRACK_COLOUR,
-                _line_curr,
-                project_fn,
-            )
+        img = history_img.copy()
+        draw = ImageDraw.Draw(img)
         draw_track(
-            ImageDraw.Draw(history_img),
+            draw,
             per_track_coords[frame_idx],
-            _HISTORY_COLOUR,
+            _OVERVIEW_TRACK_COLOUR,
+            _line_curr,
+            project_fn,
+        )
+        draw_track(
+            history_draw,
+            per_track_coords[frame_idx],
+            _OVERVIEW_HISTORY_COLOUR,
             _line_hist,
             project_fn,
         )
-        if not keep:
-            continue
+        next_history_track = frame_idx + 1
 
         row = track_rows[frame_idx]
         label = f"{row.get('date', '')}  {row.get('dep', '')} → {row.get('arr', '')}"
@@ -823,7 +869,7 @@ def _render_tracks_gif(
         )
 
         quantized.append(img.quantize(palette=palette_src, dither=Image.Dither.NONE))
-        durations.append(_GIF_STEP_MS)
+        durations.append(_GIF_STEP_MS + pauses.get(frame_idx, 0))
 
     # The final frame, held longer.
     quantized.append(final_img.quantize(palette=palette_src, dither=Image.Dither.NONE))

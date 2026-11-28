@@ -730,11 +730,13 @@ def create_app() -> Flask:
         return response
 
     from flask_babel import format_date, format_datetime, format_decimal
+    from services.track_camera import camera_playback
 
     app.jinja_env.globals.update(
         format_date=format_date,
         format_datetime=format_datetime,
         format_decimal=format_decimal,
+        camera_playback=camera_playback,
     )
 
     if app.config.get("TESTING") or os.environ.get("OPENHANGAR_ENV") == "development":

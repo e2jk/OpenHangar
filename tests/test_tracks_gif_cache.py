@@ -8,7 +8,9 @@
 - both download routes go through it; the folder is never backed up.
 """
 
+import json
 import os
+import re
 import time
 from datetime import date
 
@@ -172,7 +174,17 @@ def test_a_second_download_is_not_drawn_again(client, app, monkeypatch, pilot) -
     second = client.get(url)
     assert first.data[:3] == b"GIF" and second.data == first.data
     assert len(calls) == 1
+    page = client.get(url.removesuffix("/animation.gif"))
+    payload = re.search(r'<div id="tracks-data" hidden>(.*?)</div>', page.text)
+    assert page.status_code == 200 and payload is not None
+    assert json.loads(payload[1])["camera"] == [
+        list(frame.view) for frame in calls[0]["camera"]
+    ]
     client.get(url + "?orientation=portrait")
     assert len(calls) == 2
+    assert client.get(url + "?refresh=1").data[:3] == b"GIF"
+    assert len(calls) == 3
     owner = f"pilot-{uid}" if pilot else f"aircraft-{ac_id}"
-    assert len(_kept(app.config["UPLOAD_FOLDER"], owner)) == 2
+    kept = _kept(app.config["UPLOAD_FOLDER"], owner)
+    assert sum(path.endswith(".gif") for path in kept) == 2
+    assert sum(path.startswith("camera-") for path in kept) == 1

@@ -1641,8 +1641,8 @@ class TestGenerateTracksGif:
         assert result[:3] == b"GIF"
 
     def test_a_long_history_keeps_a_bounded_number_of_frames(self, app, monkeypatch):
-        """More tracks than _GIF_MAX_FRAMES: every n-th frame is kept, the
-        last track's frame always, then the final "all tracks" frame."""
+        """With a small frame budget, playback keeps the first and last
+        tracks plus the final "all tracks" frame."""
         import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
@@ -1668,7 +1668,6 @@ class TestGenerateTracksGif:
         with app.app_context():
             result = generate_tracks_gif(rows)
         frames = _Img.open(_io.BytesIO(result)).n_frames
-        # stride ceil(5 / 2) = 3: frames of tracks 3 and 5, then the final one
         assert frames == 3
 
     def test_openaip_overlay_attempted_when_key_provided(self, app):
@@ -1853,8 +1852,7 @@ class TestGenerateTracksGif:
         assert img.size == (1600, 960)
 
     def test_per_frame_projection_called_for_each_track(self, app):
-        """_build_gif_projection is called once per accumulated frame plus the
-        final frame — confirming the zoom-out uses per-frame projections."""
+        """Each flight uses its own camera view, plus the final overview."""
         from utils import (  # pyright: ignore[reportMissingImports]
             _build_gif_projection,
             generate_tracks_gif,
@@ -1873,8 +1871,7 @@ class TestGenerateTracksGif:
         assert mock_proj.call_count == 3
 
     def test_leading_no_geojson_row_skipped_frame_still_produces_gif(self, app):
-        """A row with no geojson that precedes rows with coords is skipped
-        (proj_result is None for that iteration) but the GIF still succeeds."""
+        """A row with no geojson has no camera frame and is skipped."""
         from utils import generate_tracks_gif  # pyright: ignore[reportMissingImports]
 
         rows = [
@@ -1951,6 +1948,7 @@ class TestGenerateTracksGif:
         ]
         with (
             patch("urllib.request.urlopen", side_effect=_counting_urlopen),
+            patch("utils._tile_cache_dir", return_value=None),
             app.app_context(),
         ):
             result = generate_tracks_gif(rows)
@@ -2005,6 +2003,7 @@ class TestGenerateTracksGif:
 
         with (
             patch("urllib.request.urlopen", side_effect=_fake_urlopen) as mock_fetch,
+            patch("utils._tile_cache_dir", return_value=None),
             app.app_context(),
         ):
             # First call: fetches tiles and populates the cache
