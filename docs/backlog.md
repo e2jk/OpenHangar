@@ -1146,9 +1146,8 @@ tracks, deferred track images, the download-all ZIP spooled to disk, and
 - **Every page** runs about 15–20 queries in the context processor
   (`init.py`): count them per page type, cache what is per-user and rarely
   changes (flags, counts) for the request or a short time.
-- **Reports and utilisation** load the same flights four or five times per
-  period and sum in Python; **pilot stats** aggregate the whole logbook in
-  Python.
+- **Other reports**, including **pilot stats**, still load and aggregate
+  logbook rows in Python.
 - **E-mail fan-out** opens one SMTP connection per recipient inside the
   request, and the **manual EASA sync** sleeps 2 s per node in the request:
   move both to the background.
