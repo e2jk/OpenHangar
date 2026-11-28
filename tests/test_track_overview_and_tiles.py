@@ -132,6 +132,43 @@ class TestTileCache:
                 == b"tile-4"
             )
 
+    def test_cache_sweeps_expired_and_over_budget_tiles(self, tmp_path, monkeypatch):
+        import os
+        import time
+
+        import utils
+
+        now = time.time()
+
+        def file(relative, age, size=1):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"x" * size)
+            os.utime(path, (now - age, now - age))
+            return path
+
+        current = file("osm/3/1/1.png", 1, 3)
+        too_large = file("osm/3/1/2.png", 2, 4)
+        beyond_count = file("osm/3/1/3.png", 3)
+        expired = file("opi/3/1/1.png", 8 * 86400)
+        stale_write = file("osm/3/1/4.png.123.part", 7200)
+        active_write = file("osm/3/1/5.png.123.part", 5)
+        other = file("osm/readme.txt", 86400)
+        link = tmp_path / "osm" / "linked.png"
+        link.symlink_to(other)
+        monkeypatch.setattr(utils, "_TILE_CACHE_MAX_FILES", 2)
+        monkeypatch.setattr(utils, "_TILE_CACHE_MAX_BYTES", 5)
+
+        utils._prune_tile_cache(str(tmp_path), 0)
+        assert all(path.exists() for path in (current, active_write, other, link))
+        assert not any(
+            path.exists() for path in (too_large, beyond_count, expired, stale_write)
+        )
+        assert not (tmp_path / "opi").exists()
+        (tmp_path / "opi").symlink_to(tmp_path / "osm", target_is_directory=True)
+        utils._prune_tile_cache(str(tmp_path), 1)
+        assert current.exists()
+
     def test_cache_dir_only_inside_the_app(self, app):
         from concurrent.futures import ThreadPoolExecutor
 

@@ -7,3 +7,4 @@
 
 - Where next? loads the selected passports' visit evidence together.
 - Public passport pages query arrivals for the edition’s airfields and dates.
+- Map image generation cleans up expired tiles and limits the on-disk cache.
