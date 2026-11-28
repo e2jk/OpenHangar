@@ -1155,7 +1155,7 @@ tracks, deferred track images, the download-all ZIP spooled to disk, and
   preload them or aggregate in SQL.
 - **Reports and utilisation** load the same flights four or five times per
   period and sum in Python; **pilot stats** aggregate the whole logbook in
-  Python; **Where next?** evaluates each passport's progress separately.
+  Python.
 - **E-mail fan-out** opens one SMTP connection per recipient inside the
   request, and the **manual EASA sync** sleeps 2 s per node in the request:
   move both to the background.
