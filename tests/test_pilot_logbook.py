@@ -253,6 +253,7 @@ class TestLogbookRoutes:
         _login(app, client)
         resp = client.get("/pilot/tracks")
         assert resp.status_code == 200
+        assert b"Download all original GPS files (zip)" not in resp.data
 
     def test_pilot_tracks_with_gps_entry(self, app, client):
         from models import GpsTrack  # pyright: ignore[reportMissingImports]
@@ -280,6 +281,7 @@ class TestLogbookRoutes:
         assert b"EBNM" in resp.data
         assert b"gif-modal-export-all-btn" in resp.data
         assert b"Download all formats" in resp.data
+        assert b"Download all original GPS files (zip)" in resp.data
 
     def test_pilot_tracks_gif_endpoint(self, app, client):
         from models import GpsTrack  # pyright: ignore[reportMissingImports]
