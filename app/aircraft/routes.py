@@ -220,7 +220,9 @@ def list_aircraft() -> ResponseReturnValue:
                 )
 
     show_archived = request.args.get("archived") == "1"
-    all_accessible = accessible_aircraft(_tenant_id(), include_archived=True).all()
+    all_accessible = accessible_aircraft(
+        _tenant_id(), include_archived=True, preload_status=True
+    ).all()
     archived_count = sum(1 for ac in all_accessible if ac.is_archived)
     aircraft = (
         all_accessible

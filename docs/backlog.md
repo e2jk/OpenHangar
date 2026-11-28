@@ -1146,9 +1146,6 @@ tracks, deferred track images, the download-all ZIP spooled to disk, and
 - **Every page** runs about 15–20 queries in the context processor
   (`init.py`): count them per page type, cache what is per-user and rarely
   changes (flags, counts) for the request or a short time.
-- **Fleet status** (dashboard, aircraft list, maintenance overview) still
-  lazy-loads components, snags and per-component hour sums per aircraft:
-  preload them or aggregate in SQL.
 - **Reports and utilisation** load the same flights four or five times per
   period and sum in Python; **pilot stats** aggregate the whole logbook in
   Python.

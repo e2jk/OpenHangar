@@ -1836,7 +1836,9 @@ def user_can_access_aircraft(aircraft_id: int) -> bool:
     )
 
 
-def accessible_aircraft(tenant_id: int, include_archived: bool = False) -> Any:
+def accessible_aircraft(
+    tenant_id: int, include_archived: bool = False, *, preload_status: bool = False
+) -> Any:
     """Return a query of Aircraft the current user is allowed to see.
 
     ADMIN and OWNER see every aircraft in the tenant.  A user with a
@@ -1849,6 +1851,13 @@ def accessible_aircraft(tenant_id: int, include_archived: bool = False) -> Any:
     from models import Aircraft, Role, UserAircraftAccess, UserAllAircraftAccess
 
     base = Aircraft.query.filter_by(tenant_id=tenant_id).order_by(Aircraft.registration)
+    if preload_status:
+        from sqlalchemy.orm import selectinload
+
+        base = base.options(
+            selectinload(Aircraft.components),  # type: ignore[arg-type]
+            selectinload(Aircraft.snags),  # type: ignore[arg-type]
+        )
     membership = current_membership()
     if (
         membership is None
@@ -1887,6 +1896,8 @@ def compute_aircraft_statuses(
     hobbs_by_id: Any,
     landings_by_id: Any = None,
     flight_hours_by_id: Any = None,
+    *,
+    component_infos: dict[int, list[dict[str, Any]]] | None = None,
 ) -> dict[int, str]:
     """Return {aircraft_id: 'grounded'|'overdue'|'due_soon'|'ok'} for every aircraft.
 
@@ -1909,7 +1920,7 @@ def compute_aircraft_statuses(
     by_aircraft = defaultdict(list)
     for t in triggers:
         by_aircraft[t.aircraft_id].append(t)
-    limit_status_by_ac = fleet_limit_statuses(aircraft_list)
+    limit_status_by_ac = fleet_limit_statuses(aircraft_list, infos=component_infos)
 
     result = {}
     for ac in aircraft_list:

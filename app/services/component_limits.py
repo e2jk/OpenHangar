@@ -22,6 +22,16 @@ CALENDAR_WARN_DAYS = 90
 HOURS_WARN_FRACTION = 0.1
 
 
+def _logged_engine_hours() -> Any:
+    from models import Flight, db
+
+    return db.func.coalesce(
+        Flight.engine_time,
+        Flight.engine_time_counter_end - Flight.engine_time_counter_start,
+        0,
+    )
+
+
 def component_hours(comp: Any) -> float:
     """Total hours on the component: time at install + engine-hours deltas
     since.
@@ -34,20 +44,8 @@ def component_hours(comp: Any) -> float:
     otherwise silently not count towards the component's hours at all.
     """
     from models import Flight, db  # pyright: ignore[reportMissingImports]
-    from sqlalchemy import case  # pyright: ignore[reportMissingImports]
 
-    hours = case(
-        (Flight.engine_time.isnot(None), Flight.engine_time),
-        (
-            db.and_(
-                Flight.engine_time_counter_end.isnot(None),
-                Flight.engine_time_counter_start.isnot(None),
-            ),
-            Flight.engine_time_counter_end - Flight.engine_time_counter_start,
-        ),
-        else_=0,
-    )
-    query = db.session.query(db.func.sum(hours)).filter(
+    query = db.session.query(db.func.sum(_logged_engine_hours())).filter(
         Flight.aircraft_id == comp.aircraft_id,
     )
     if comp.installed_at:
@@ -59,7 +57,7 @@ def component_hours(comp: Any) -> float:
 
 
 def component_limit_info(
-    comp: Any, today: "_date | None" = None
+    comp: Any, today: "_date | None" = None, *, total_hours: float | None = None
 ) -> "dict[str, Any] | None":
     """Limit status for one component, or None when it has no limits set.
 
@@ -74,7 +72,8 @@ def component_limit_info(
         today = _date.today()
 
     statuses = []
-    total_hours = component_hours(comp)
+    if total_hours is None:
+        total_hours = component_hours(comp)
     since_overhaul = round(total_hours - float(comp.overhauled_at_hours or 0), 1)
     tbo_remaining = None
     if tbo is not None:
@@ -120,17 +119,62 @@ def aircraft_limit_infos(
     return infos
 
 
+def fleet_limit_infos(
+    aircraft_list: Any, today: _date | None = None
+) -> dict[int, list[dict[str, Any]]]:
+    """Load the engine hours for all installed limited components in one query."""
+    from models import Component, Flight, db
+
+    infos: dict[int, list[dict[str, Any]]] = {ac.id: [] for ac in aircraft_list}
+    components = [
+        comp
+        for ac in aircraft_list
+        for comp in ac.components
+        if comp.removed_at is None
+        and (comp.tbo_hours is not None or comp.life_limit_date is not None)
+    ]
+    if not components:
+        return infos
+    hours = dict(
+        db.session.execute(
+            db.select(Component.id, db.func.sum(_logged_engine_hours()))
+            .join(Flight, Flight.aircraft_id == Component.aircraft_id)
+            .where(
+                Component.id.in_([comp.id for comp in components]),
+                db.or_(
+                    Component.installed_at.is_(None),
+                    Flight.date >= Component.installed_at,
+                ),
+            )
+            .group_by(Component.id)
+        ).all()
+    )
+    for comp in components:
+        total = round(
+            float(comp.time_at_install or 0) + float(hours.get(comp.id, 0)), 1
+        )
+        info = component_limit_info(comp, today, total_hours=total)
+        if info is not None:
+            infos[comp.aircraft_id].append(info)
+    return infos
+
+
 def fleet_limit_statuses(
-    aircraft_list: Any, today: "_date | None" = None
+    aircraft_list: Any,
+    today: _date | None = None,
+    *,
+    infos: dict[int, list[dict[str, Any]]] | None = None,
 ) -> "dict[int, str]":
     """Worst component-limit status per aircraft ('overdue'|'due_soon'|'ok')."""
     result: dict[int, str] = {}
-    for ac in aircraft_list:
-        statuses = [info["status"] for info in aircraft_limit_infos(ac, today)]
+    if infos is None:
+        infos = fleet_limit_infos(aircraft_list, today)
+    for aircraft_id, limits in infos.items():
+        statuses = [info["status"] for info in limits]
         if "overdue" in statuses:
-            result[ac.id] = "overdue"
+            result[aircraft_id] = "overdue"
         elif "due_soon" in statuses:
-            result[ac.id] = "due_soon"
+            result[aircraft_id] = "due_soon"
         else:
-            result[ac.id] = "ok"
+            result[aircraft_id] = "ok"
     return result
