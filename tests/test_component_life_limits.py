@@ -25,6 +25,7 @@ from services.component_limits import (  # pyright: ignore[reportMissingImports]
     aircraft_limit_infos,
     component_hours,
     component_limit_info,
+    fleet_limit_infos,
     fleet_limit_statuses,
 )
 from utils import compute_aircraft_statuses  # pyright: ignore[reportMissingImports]
@@ -139,6 +140,27 @@ class TestComponentHours:
         _add_flight(app, acid, date(2026, 7, 1), 107.0, 110.0)  # after removal
         with app.app_context():
             assert component_hours(db.session.get(Component, cid)) == 2.0
+
+    def test_fleet_totals_respect_each_components_installation_window(self, app):
+        _uid, tid = _create_user_and_tenant(app)
+        first = _add_aircraft(app, tid)
+        second = _add_aircraft(app, tid, registration="OO-SECOND")
+        _add_engine(
+            app, first, installed_at=date(2026, 6, 1), time_at_install=5, tbo_hours=10
+        )
+        _add_engine(app, first, time_at_install=10, tbo_hours=100)
+        _add_engine(app, second, time_at_install=14, tbo_hours=15)
+        _add_flight(app, first, date(2026, 5, 31), 100, 106)
+        _add_flight(app, first, date(2026, 6, 1), 106, 110)
+        with app.app_context():
+            aircraft = [db.session.get(Aircraft, acid) for acid in (first, second)]
+            infos = fleet_limit_infos(aircraft)
+            assert sorted(info["total_hours"] for info in infos[first]) == [9, 20]
+            assert infos[second][0]["total_hours"] == 14
+            assert fleet_limit_statuses(aircraft, infos=infos) == {
+                first: "due_soon",
+                second: "due_soon",
+            }
 
 
 class TestLimitStatus:

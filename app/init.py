@@ -1399,7 +1399,11 @@ def create_app() -> Flask:
             )
 
             tu = current_membership()
-            aircraft = accessible_aircraft(tu.tenant_id).all() if tu else []
+            aircraft = (
+                accessible_aircraft(tu.tenant_id, preload_status=True).all()
+                if tu
+                else []
+            )
             aircraft_ids = [ac.id for ac in aircraft]
             hobbs_by_aircraft = Aircraft.engine_hours_by_id(aircraft_ids)
             landings_by_aircraft = Aircraft.landings_by_id(aircraft_ids)

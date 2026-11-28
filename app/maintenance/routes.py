@@ -129,7 +129,9 @@ def _refuse_fetch(url: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
 @login_required
 @require_maint_access
 def fleet_overview() -> ResponseReturnValue:
-    aircraft = accessible_aircraft(_tenant_id()).all()
+    from services.component_limits import fleet_limit_infos
+
+    aircraft = accessible_aircraft(_tenant_id(), preload_status=True).all()
     aircraft_ids = [ac.id for ac in aircraft]
     ac_by_id = {ac.id: ac for ac in aircraft}
     hobbs_by_id = Aircraft.engine_hours_by_id(aircraft_ids)
@@ -235,8 +237,14 @@ def fleet_overview() -> ResponseReturnValue:
     )
     open_snag_rows = [(s, ac_by_id[s.aircraft_id]) for s in open_snags]
 
+    component_infos = fleet_limit_infos(aircraft)
     aircraft_status = compute_aircraft_statuses(
-        aircraft, triggers, hobbs_by_id, landings_by_id, flight_hours_by_id
+        aircraft,
+        triggers,
+        hobbs_by_id,
+        landings_by_id,
+        flight_hours_by_id,
+        component_infos=component_infos,
     )
 
     # Chronological view: single list sorted by due/reported date asc.
@@ -275,13 +283,9 @@ def fleet_overview() -> ResponseReturnValue:
     view = request.args.get("view", "by-type")
 
     # Component TBO / calendar life limits that need attention
-    from services.component_limits import (
-        aircraft_limit_infos,  # pyright: ignore[reportMissingImports]
-    )
-
     component_limit_rows = []
     for ac in aircraft:
-        for info in aircraft_limit_infos(ac):
+        for info in component_infos[ac.id]:
             if info["status"] in ("overdue", "due_soon"):
                 component_limit_rows.append((info, ac))
     component_limit_rows.sort(key=lambda row: 0 if row[0]["status"] == "overdue" else 1)
