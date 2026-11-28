@@ -6,3 +6,4 @@
 ## Maintenance
 
 - Where next? loads the selected passports' visit evidence together.
+- Public passport pages query arrivals for the edition’s airfields and dates.

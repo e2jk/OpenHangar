@@ -6,7 +6,7 @@ from flask import url_for
 from models import Passport, PassportStampPhoto
 
 from passports import public_access
-from passports.eligibility import passport_progress, target_fields
+from passports.eligibility import evaluate, target_fields
 from passports.evidence import photo_path
 
 
@@ -33,7 +33,16 @@ def project(passport: Passport, token: str) -> dict[str, Any]:
         frequency = public_access.current_consent(
             participant.public_frequency_at, participant
         )
-        for row in passport_progress(passport, participant.user_id)["rows"]:
+        progress = evaluate(
+            passport.tenant_id,
+            participant.user_id,
+            fields,
+            passport.start_date,
+            passport.end_date,
+            participant,
+            target_arrivals_only=True,
+        )
+        for row in progress["rows"]:
             target = targets[row["target_id"]]
             if row["visited"]:
                 target["visited"] = True

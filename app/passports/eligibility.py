@@ -116,18 +116,32 @@ def _aliases(tenant_id: int) -> list[PassportAirfieldAlias]:
     )
 
 
-def _flights(user_id: int) -> list[Flight]:
-    flights: list[Flight] = (
-        Flight.query.options(selectinload(Flight.aircraft))  # type: ignore[arg-type]
-        .filter(
-            db.or_(
-                Flight.pic_user_id == user_id, Flight.second_crew_user_id == user_id
-            ),
-            Flight.date <= date.today(),
-        )
-        .all()
+def _flights(
+    user_id: int,
+    *,
+    start: date | None = None,
+    end: date | None = None,
+    arrival_codes: set[str] | None = None,
+) -> list[Flight]:
+    today = date.today()
+    query = Flight.query.options(selectinload(Flight.aircraft)).filter(  # type: ignore[arg-type]
+        db.or_(Flight.pic_user_id == user_id, Flight.second_crew_user_id == user_id),
+        Flight.date <= (min(end, today) if end is not None else today),
     )
-
+    if start is not None:
+        query = query.filter(Flight.date >= start)
+    if arrival_codes is not None:
+        # Match the Python resolver's stripping, including legacy padded codes.
+        spaces = (
+            " \t\n\r\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+            "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+            "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+        )
+        arrival = db.func.upper(
+            db.func.ltrim(db.func.rtrim(Flight.arrival_icao, spaces), spaces)
+        )
+        query = query.filter(arrival.in_(arrival_codes))
+    flights: list[Flight] = query.all()
     return flights
 
 
@@ -222,6 +236,7 @@ def evaluate(
     *,
     preview: bool = False,
     snapshot: EvidenceSnapshot | None = None,
+    target_arrivals_only: bool = False,
 ) -> dict[str, Any]:
     """A fixed query count regardless of targets/flights; only the viewer's evidence.
 
@@ -286,7 +301,21 @@ def evaluate(
         )
     flights: list[Flight] = []
     if participant is not None or preview:
-        flights = snapshot.flights if snapshot is not None else _flights(user_id)
+        if snapshot is not None:
+            flights = snapshot.flights
+        elif target_arrivals_only:
+            flights = _flights(
+                user_id,
+                start=start,
+                end=end,
+                arrival_codes={
+                    code
+                    for code, aliases_for_code in codes.items()
+                    if any(key in evidence for key, _, _ in aliases_for_code)
+                },
+            )
+        else:
+            flights = _flights(user_id)
         for flight in flights:
             if not eligible_flight(flight) or not _in_range(flight.date, start, end):
                 continue
