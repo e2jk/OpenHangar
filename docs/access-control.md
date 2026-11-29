@@ -167,7 +167,7 @@ permission:
   part of the Flying School phase (see the
   [implementation plan](implementation_plan.md)).
 - The pilot logbook remains **private to the holder** in all cases; opt-in
-  sharing with instructors/admins is tracked in [`backlog.md`](backlog.md).
+  sharing with instructors/admins is tracked in [issue #642](https://github.com/e2jk/OpenHangar/issues/642).
 
 ## Authentication challenge lifetime
 

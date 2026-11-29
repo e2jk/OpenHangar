@@ -379,7 +379,7 @@ Documented in [`docs/logbook_pilot.md`](logbook_pilot.md).
 **Pilot logbook view:**
 - [x] Chronological list of all `PilotLogbookEntry` records for the logged-in pilot
 - [x] Running totals row (dynamically computed): Night, Instruments, Day landings, Night landings, S/E, M/E, Multi-pilot, Total flight time, PIC, Co-pilot, Dual, Instructor
-- [x] Logbook is private to the holder — no other user (including admins) can view it; opt-in sharing is tracked in [`docs/backlog.md`](backlog.md)
+- [x] Logbook is private to the holder — no other user (including admins) can view it; opt-in sharing is tracked in [issue #642](https://github.com/e2jk/OpenHangar/issues/642)
 
 **Dev seed:**
 - [x] Pilot profiles for seed users
@@ -2245,7 +2245,7 @@ working with the strict CSP and HTMX script stripping.
 - [x] Intermediate stops on an A → B → C → A flight can be added manually with
   the flight as supporting evidence.
 - *Moved to the backlog (2026-11-21, not part of Phase 41):* GPS stop candidates — see
-  "Airfield passports: deferred from Phase 41" in `docs/backlog.md`.
+  [issue #635](https://github.com/e2jk/OpenHangar/issues/635).
 
 **Delivered personal-passport core:** shared live eligibility/counting service for
 builder previews, lists, map and evidence pages; manual visits with optional owned
@@ -2278,7 +2278,7 @@ GPS candidate detection remains the explicitly later enhancement above.
   (return mode budgets both legs). Missing/invalid inputs mean range unknown,
   never zero or unlimited. This is destination discovery, not fuel dispatch advice.
 - *Moved to the backlog (2026-11-21, not part of Phase 41):* runway suitability comparison — see
-  "Airfield passports: deferred from Phase 41" in `docs/backlog.md`.
+  [issue #636](https://github.com/e2jk/OpenHangar/issues/636).
 
 **Delivered discovery core:** explicit home-airfield references on aircraft and pilot
 profiles, optional aircraft cruise speed, and a private “Where next?” view. Aircraft
@@ -2873,7 +2873,7 @@ vanish. Keep this future direction here; it is not part of Phase 41 delivery.
 *Moved to the backlog (2026-11-21, not part of Phase 41):* a publisher-operated,
 passport-only instance with its own onboarding, operator-managed catalogue and
 customer community. It needs an agreed operating-model decision first; see
-"Airfield passports: deferred from Phase 41" in `docs/backlog.md`.
+[issue #637](https://github.com/e2jk/OpenHangar/issues/637).
 
 ---
 
@@ -3266,7 +3266,7 @@ don't need to type it in after every flight.
 **EXIF timestamp extraction:**
 - [x] On counter photo upload, extract EXIF `DateTimeOriginal` tag → suggest as arrival time (converted to UTC, floored to nearest 0.1 h); user can accept or override
 - [x] If EXIF tags are absent, attempt to parse a timestamp from the original filename (common patterns: `IMG_YYYYMMDD_HHmmss`, `YYYY-MM-DD HH.mm.ss`, etc.) as a fallback
-- [x] No OCR of counter values yet (tracked in [`docs/backlog.md`](backlog.md))
+- [x] No OCR of counter values yet (tracked in [issue #641](https://github.com/e2jk/OpenHangar/issues/641))
 
 **Tests:**
 - [x] Known-good JPEG with EXIF `DateTimeOriginal` → correct UTC arrival suggestion, floored to 0.1 h

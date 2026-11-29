@@ -218,4 +218,4 @@ API usage is tiny (one request per language), but GitHub-hosted runners
 share a rotating pool of egress IPs across unrelated CI jobs worldwide, and
 Weblate's 100-requests/day anonymous quota is keyed by IP — so it can
 already be spent by someone else's workflow before this one runs. See
-`docs/backlog.md` for that setup step.
+[issue #659](https://github.com/e2jk/OpenHangar/issues/659) for that setup step.
