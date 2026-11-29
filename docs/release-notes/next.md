@@ -14,5 +14,7 @@
 
 ## Maintenance and testing
 
+- Update pyotp to 2.11.2. Its tighter type information needed small import
+  changes in the two-factor sign-in code.
 - Browser tests wait for the flight page to load before checking logbook return navigation.
 - Pilot statistics group flights in the database before calculating distances.

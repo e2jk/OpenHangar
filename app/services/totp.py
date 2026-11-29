@@ -14,8 +14,8 @@ import time
 from datetime import UTC, datetime
 from typing import Any, cast
 
-import pyotp
 from models import User, db
+from pyotp.totp import TOTP
 from sqlalchemy import CursorResult, or_, update
 
 # Accept the previous and next step too, for clock drift (as before).
@@ -28,7 +28,7 @@ def _now() -> float:
 
 def matching_step(secret: str, code: str, now: float | None = None) -> int | None:
     """The time step `code` belongs to, if it is valid for `secret` now."""
-    totp = pyotp.TOTP(secret)
+    totp = TOTP(secret)
     if not (code.isdigit() and len(code) == totp.digits):
         return None
     current = totp.timecode(datetime.fromtimestamp(_now() if now is None else now, UTC))
