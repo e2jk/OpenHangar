@@ -951,8 +951,7 @@ def pilot_stats() -> ResponseReturnValue:
     )
 
     uid = _current_user_id()
-    entries = _my_entries_query(uid).all()
-    stats = compute_flight_stats(entries)
+    stats = compute_flight_stats(_my_entries_query(uid))
     return render_template("pilots/stats.html", stats=stats)
 
 

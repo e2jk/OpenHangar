@@ -1,7 +1,6 @@
 """Backlog: aggregate flight-statistics view.
 
-Pure calculation functions, kept independent of Flask routing (mirrors the
-style of reports/utilization.py) so they can be unit-tested deterministically.
+The database groups flights by date and route before calculating geography.
 Distance/geography figures are computed from app/data/airports.csv (OurAirports)
 coordinates — a leg between two ICAO codes not in that dataset (or missing)
 simply doesn't contribute distance/geo figures, but is still counted towards
@@ -10,29 +9,19 @@ flight_count and total_hours.
 
 from collections import defaultdict
 from datetime import date as _date
+from functools import cache
 from typing import Any
 
-from models import Flight  # pyright: ignore[reportMissingImports]
+from flask_sqlalchemy.query import Query
+from models import Flight, db  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     _load_airport_geo,
     haversine_nm,
 )
 
+from reports.utilization import hours_total  # pyright: ignore[reportMissingImports]
+
 __all__ = ["compute_flight_stats"]
-
-
-def _flight_hours(f: Flight) -> float:
-    """Prefer the directly-logged flight_time over the counter delta —
-    mirrors reports/utilization.py's _period_stats() and the flight list
-    template's duration display."""
-    if f.flight_time is not None:
-        return float(f.flight_time)
-    if (
-        f.flight_time_counter_end is not None
-        and f.flight_time_counter_start is not None
-    ):
-        return float(f.flight_time_counter_end) - float(f.flight_time_counter_start)
-    return 0.0
 
 
 def _airport_info(icao: str, geo: dict[str, Any]) -> dict[str, Any]:
@@ -45,23 +34,58 @@ def _airport_info(icao: str, geo: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def compute_flight_stats(flights: list[Flight]) -> dict[str, Any]:
+def compute_flight_stats(flights: Query) -> dict[str, Any]:
+    grouped = (
+        flights.with_entities(
+            Flight.date,
+            Flight.departure_icao,
+            Flight.arrival_icao,
+            db.func.count(Flight.id).label("flight_count"),
+            hours_total(
+                Flight.flight_time,
+                Flight.flight_time_counter_start,
+                Flight.flight_time_counter_end,
+            ).label("flight_hours"),
+            db.func.min(Flight.id).label("flight_id"),
+        )
+        .order_by(None)
+        .group_by(Flight.date, Flight.departure_icao, Flight.arrival_icao)
+        .subquery()
+    )
+    legs = (
+        db.session.query(grouped, Flight.aircraft_id)
+        .join(Flight, Flight.id == grouped.c.flight_id)
+        .order_by(grouped.c.flight_id)
+        .yield_per(500)
+    )
     geo = _load_airport_geo()
 
+    @cache
+    def leg_distance(departure: str, arrival: str) -> float:
+        return haversine_nm(
+            geo[departure]["lat"],
+            geo[departure]["lon"],
+            geo[arrival]["lat"],
+            geo[arrival]["lon"],
+        )
+
+    flight_count = 0
     total_hours = 0.0
     total_distance_nm = 0.0
     visited_icaos: set[str] = set()
     regions_visited: set[str] = set()
     countries_visited: set[str] = set()
     longest_leg: dict[str, Any] | None = None
+    longest_distance = -1.0
     day_distance: dict[_date, float] = defaultdict(float)
     day_flight_count: dict[_date, int] = defaultdict(int)
 
-    for f in flights:
-        total_hours += _flight_hours(f)
-        day_flight_count[f.date] += 1
+    for day, dep, arr, count, hours, flight_id, aircraft_id in legs:
+        flight_count += count
+        total_hours += float(hours or 0)
+        day_flight_count[day] += count
 
-        for icao in (f.departure_icao, f.arrival_icao):
+        for icao in (dep, arr):
             if icao and icao in geo:
                 visited_icaos.add(icao)
                 if geo[icao]["region"]:
@@ -69,18 +93,16 @@ def compute_flight_stats(flights: list[Flight]) -> dict[str, Any]:
                 if geo[icao]["country"]:
                     countries_visited.add(geo[icao]["country"])
 
-        dep, arr = f.departure_icao, f.arrival_icao
         if dep and arr and dep in geo and arr in geo:
-            distance = haversine_nm(
-                geo[dep]["lat"], geo[dep]["lon"], geo[arr]["lat"], geo[arr]["lon"]
-            )
-            total_distance_nm += distance
-            day_distance[f.date] += distance
-            if longest_leg is None or distance > longest_leg["distance_nm"]:
+            distance = leg_distance(dep, arr)
+            total_distance_nm += distance * count
+            day_distance[day] += distance * count
+            if distance > longest_distance:
+                longest_distance = distance
                 longest_leg = {
-                    "flight_id": f.id,
-                    "aircraft_id": f.aircraft_id,
-                    "date": f.date,
+                    "flight_id": flight_id,
+                    "aircraft_id": aircraft_id,
+                    "date": day,
                     "dep": dep,
                     "arr": arr,
                     "distance_nm": round(distance, 1),
@@ -117,7 +139,7 @@ def compute_flight_stats(flights: list[Flight]) -> dict[str, Any]:
         }
 
     return {
-        "flight_count": len(flights),
+        "flight_count": flight_count,
         "total_hours": round(total_hours, 1),
         "total_distance_nm": round(total_distance_nm, 1),
         "airports_visited": sorted(airport_rows, key=lambda r: r["icao"]),
