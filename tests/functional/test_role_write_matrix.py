@@ -256,6 +256,7 @@ ENDPOINT_TABLE: dict[str, set[str]] = {
     "reservations.rental_charge": _OWNER_ROLES,
     # share_bp
     "share.create_token": _OWNER_ROLES,
+    "share.token_qr": _OWNER_ROLES,
     "share.revoke_token": _OWNER_ROLES,
     # users_bp
     "users.invite": _OWNER_ROLES,

@@ -2860,7 +2860,10 @@ class ShareToken(db.Model):
     aircraft_id = db.Column(
         db.Integer, db.ForeignKey("aircraft.id", ondelete="CASCADE"), nullable=False
     )
-    token = db.Column(db.String(16), unique=True, nullable=False, index=True)
+    token_digest = db.Column(
+        "token", db.String(64), unique=True, nullable=False, index=True
+    )
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
     access_level = db.Column(
         db.String(16), nullable=False, default="summary"
     )  # summary / full
@@ -2873,9 +2876,25 @@ class ShareToken(db.Model):
 
     aircraft = db.relationship("Aircraft", back_populates="share_tokens")
 
+    def __init__(self, *, token: str, **kwargs: Any) -> None:
+        super().__init__(token_digest=self.digest(token), **kwargs)
+
+    @staticmethod
+    def digest(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()
+
     @property
     def is_active(self) -> bool:
-        return self.revoked_at is None
+        expires_at = self.expires_at
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=UTC)
+        return self.revoked_at is None and (
+            expires_at is None or expires_at > datetime.now(UTC)
+        )
+
+    @property
+    def inactive_at(self) -> datetime | None:
+        return self.revoked_at or self.expires_at
 
     @property
     def opens_publicly(self) -> bool:

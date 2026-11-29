@@ -6567,10 +6567,6 @@ msgstr "Deellinks"
 msgid "New link"
 msgstr "Nieuwe link"
 
-#: app/templates/aircraft/detail.html:1184
-msgid "Token"
-msgstr "Token"
-
 #: app/templates/aircraft/detail.html:1185
 msgid "Access"
 msgstr "Toegang"
@@ -6614,13 +6610,6 @@ msgstr "Intrekken"
 #: app/templates/aircraft/detail.html:1232
 msgid "No active share links."
 msgstr "Geen actieve deellinks."
-
-#: app/templates/aircraft/detail.html:1238
-#, python-format
-msgid "one revoked link"
-msgid_plural "%(n)s revoked links"
-msgstr[0] "één ingetrokken link"
-msgstr[1] "%(n)s ingetrokken links"
 
 #: app/templates/aircraft/detail.html:1339
 msgid "New share link"
@@ -16931,3 +16920,31 @@ msgstr "Machtigingen bijgewerkt."
 #: app/templates/expenses/list.html:38
 msgid "Total cost"
 msgstr "Totale kosten"
+
+#: app/share/routes.py:127
+msgid "Choose today or a future expiry date."
+msgstr "Kies vandaag of een toekomstige vervaldatum."
+
+#: app/templates/aircraft/detail.html:1228
+msgid "Expired or revoked links"
+msgstr "Verlopen of ingetrokken links"
+
+#: app/templates/aircraft/detail.html:1357
+msgid "Expiry date (optional)"
+msgstr "Vervaldatum (optioneel)"
+
+#: app/templates/aircraft/detail.html:1359
+msgid "Access lasts through the selected date in UTC."
+msgstr "De toegang blijft geldig tot het einde van de gekozen dag in UTC."
+
+#: app/templates/share/created.html:4 app/templates/share/created.html:8
+msgid "Share link created"
+msgstr "Deellink aangemaakt"
+
+#: app/templates/share/created.html:10
+msgid "Share link"
+msgstr "Deellink"
+
+#: app/templates/share/created.html:12
+msgid "Save this link now. It is shown only once."
+msgstr "Bewaar deze link nu. De link wordt maar één keer getoond."

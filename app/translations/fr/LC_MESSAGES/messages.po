@@ -6567,10 +6567,6 @@ msgstr "Liens de partage"
 msgid "New link"
 msgstr "Nouveau lien"
 
-#: app/templates/aircraft/detail.html:1184
-msgid "Token"
-msgstr "Jeton"
-
 #: app/templates/aircraft/detail.html:1185
 msgid "Access"
 msgstr "Accès"
@@ -6614,13 +6610,6 @@ msgstr "Révoquer"
 #: app/templates/aircraft/detail.html:1232
 msgid "No active share links."
 msgstr "Aucun lien de partage actif."
-
-#: app/templates/aircraft/detail.html:1238
-#, python-format
-msgid "one revoked link"
-msgid_plural "%(n)s revoked links"
-msgstr[0] "un lien révoqué"
-msgstr[1] "%(n)s liens révoqués"
 
 #: app/templates/aircraft/detail.html:1339
 msgid "New share link"
@@ -16931,3 +16920,31 @@ msgstr "Permissions mises à jour."
 #: app/templates/expenses/list.html:38
 msgid "Total cost"
 msgstr "Coût total"
+
+#: app/share/routes.py:127
+msgid "Choose today or a future expiry date."
+msgstr "Choisissez la date d’aujourd’hui ou une date ultérieure."
+
+#: app/templates/aircraft/detail.html:1228
+msgid "Expired or revoked links"
+msgstr "Liens expirés ou révoqués"
+
+#: app/templates/aircraft/detail.html:1357
+msgid "Expiry date (optional)"
+msgstr "Date d’expiration (facultative)"
+
+#: app/templates/aircraft/detail.html:1359
+msgid "Access lasts through the selected date in UTC."
+msgstr "L’accès est valable jusqu’à la fin du jour sélectionné en UTC."
+
+#: app/templates/share/created.html:4 app/templates/share/created.html:8
+msgid "Share link created"
+msgstr "Lien de partage créé"
+
+#: app/templates/share/created.html:10
+msgid "Share link"
+msgstr "Lien de partage"
+
+#: app/templates/share/created.html:12
+msgid "Save this link now. It is shown only once."
+msgstr "Enregistrez ce lien maintenant. Il ne s’affiche qu’une fois."

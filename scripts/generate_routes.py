@@ -34,6 +34,7 @@ from urllib.parse import urlsplit, urlunsplit
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # The seeded reset link (app/dev_seed.py); stored as a digest in the database.
 _E2E_RESET_TOKEN = "e2e-crawl-reset-token"
+_E2E_SHARE_TOKEN = "e2e-crawl-share-token"
 sys.path.insert(0, str(PROJECT_ROOT / "app"))
 
 # ── Known public endpoints (no login required) ───────────────────────────────
@@ -199,7 +200,11 @@ def _query_samples(app) -> dict:
         )
         res = Reservation.query.filter_by(aircraft_id=ac_id).first() if ac_id else None
         share_token = (
-            ShareToken.query.filter_by(aircraft_id=ac_id).first() if ac_id else None
+            ShareToken.query.filter_by(
+                aircraft_id=ac_id, token_digest=ShareToken.digest(_E2E_SHARE_TOKEN)
+            ).first()
+            if ac_id
+            else None
         )
         gps_batch = AircraftGpsImportBatch.query.first()
         logbook_batch = LogbookImportBatch.query.first()
@@ -339,7 +344,7 @@ def _query_samples(app) -> dict:
             invite_token=e2e_invite.token if e2e_invite else None,
             reset_token=_E2E_RESET_TOKEN if e2e_reset else None,
             share_token=(
-                share_token.token if share_token and e2e_invite and e2e_reset else None
+                _E2E_SHARE_TOKEN if share_token and e2e_invite and e2e_reset else None
             ),
         )
         return samples

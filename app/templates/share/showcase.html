@@ -25,7 +25,7 @@
     <div class="carousel-inner">
       {% for photo in aircraft.photos %}
       <div class="carousel-item {% if loop.first %}active{% endif %}">
-        <img src="{{ url_for('share.showcase_photo', token=token.token, photo_id=photo.id) }}"
+        <img src="{{ url_for('share.showcase_photo', token=raw_token, photo_id=photo.id) }}"
              class="d-block w-100 oh-showcase-photo" alt="{{ aircraft.registration }}">
       </div>
       {% endfor %}

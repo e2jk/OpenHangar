@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+
+{% block title %}{{ _('Share link created') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="page-title mb-4">{{ _('Share link created') }}</h1>
+  <div class="ac-form-card p-4">
+    <label for="new-share-url" class="form-label">{{ _('Share link') }}</label>
+    <input id="new-share-url" class="form-control" type="url" value="{{ share_url }}" readonly>
+    <p class="form-text">{{ _('Save this link now. It is shown only once.') }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <form method="post" hx-boost="false" action="{{ url_for('share.token_qr', aircraft_id=aircraft.id, token_id=token_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="key" value="{{ raw_token }}">
+        <button type="submit" class="btn btn-ac-secondary">{{ _('Download QR code') }}</button>
+      </form>
+      <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id, _anchor='share-links-section') }}"
+         class="btn btn-ac-ghost">{{ aircraft.registration }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

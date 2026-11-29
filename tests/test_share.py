@@ -2,7 +2,8 @@
 Tests for Phase 11: Read-only Share Links.
 """
 
-from datetime import UTC, datetime
+import re
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
@@ -117,7 +118,7 @@ class TestShareTokenModel:
             db.session.add(st)
             db.session.commit()
             fetched = db.session.get(ShareToken, st.id)
-            assert fetched.token == "pers1234"
+            assert fetched.token_digest == ShareToken.digest("pers1234")
             assert fetched.access_level == "full"
             assert fetched.revoked_at is None
             assert fetched.created_at is not None
@@ -129,7 +130,12 @@ class TestShareTokenModel:
             ac = db.session.get(Aircraft, acid)
             db.session.delete(ac)
             db.session.commit()
-            assert ShareToken.query.filter_by(token="del12345").first() is None
+            assert (
+                ShareToken.query.filter_by(
+                    token_digest=ShareToken.digest("del12345")
+                ).first()
+                is None
+            )
 
 
 # ── _generate_token ───────────────────────────────────────────────────────────
@@ -173,12 +179,53 @@ class TestCreateToken:
         resp = client.post(
             f"/aircraft/{acid}/share/create", data={"access_level": "summary"}
         )
-        assert resp.status_code == 302
+        assert resp.status_code == 200
+        assert resp.headers["Cache-Control"] == "no-store, private"
+        raw = re.search(r'/share/OO-TST/([\w-]{16})"', resp.text)[1]
         with app.app_context():
-            st = ShareToken.query.filter_by(aircraft_id=acid).first()
-            assert st is not None
+            st = ShareToken.query.filter_by(aircraft_id=acid).one()
             assert st.access_level == "summary"
-            assert len(st.token) == 16
+            assert st.token_digest == ShareToken.digest(raw)
+        assert client.get(f"/share/{raw}").status_code == 200
+        assert raw not in client.get(f"/aircraft/{acid}").text
+
+    def test_expiry_is_optional_and_excludes_expired_links(self, app, client):
+        uid, _tid, acid = _setup(app)
+        _login(app, client, uid)
+        today = datetime.now(UTC).date()
+        invalid = client.post(
+            f"/aircraft/{acid}/share/create", data={"expires_on": "bad"}
+        )
+        past = client.post(
+            f"/aircraft/{acid}/share/create",
+            data={"expires_on": (today - timedelta(days=1)).isoformat()},
+        )
+        assert invalid.status_code == past.status_code == 302
+        with app.app_context():
+            assert ShareToken.query.count() == 0
+
+        response = client.post(
+            f"/aircraft/{acid}/share/create",
+            data={"expires_on": today.isoformat(), "access_level": "full"},
+        )
+        raw = re.search(r'/share/OO-TST/([\w-]{16})"', response.text)[1]
+        with app.app_context():
+            share = ShareToken.query.one()
+            assert share.expires_at.date() == today
+            assert share.is_active
+            token_id = share.id
+            share.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+            assert not share.is_active
+            db.session.commit()
+        assert client.get(f"/share/{raw}").status_code == 404
+        assert client.get(f"/share/{raw}/documents/1").status_code == 404
+        assert (
+            client.post(
+                f"/aircraft/{acid}/share/{token_id}/qr", data={"key": raw}
+            ).status_code
+            == 404
+        )
+        assert "Expired or revoked links" in client.get(f"/aircraft/{acid}").text
 
     def test_creates_full_token(self, app, client):
         uid, _tid, acid = _setup(app)
@@ -506,7 +553,9 @@ class TestTokenQr:
     def test_redirect_if_not_logged_in(self, app, client):
         _uid, _tid, acid = _setup(app)
         token_id = _add_token(app, acid, "qrn12345")
-        resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+        resp = client.post(
+            f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrn12345"}
+        )
         assert resp.status_code == 302
         assert "/login" in resp.headers["Location"]
 
@@ -514,10 +563,20 @@ class TestTokenQr:
         uid, _tid, acid = _setup(app)
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrp12345")
-        resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+        resp = client.post(
+            f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrp12345"}
+        )
         assert resp.status_code == 200
         assert resp.content_type == "image/png"
         assert resp.data[:8] == b"\x89PNG\r\n\x1a\n"  # PNG magic bytes
+
+    def test_qr_requires_the_original_link(self, app, client):
+        uid, _tid, acid = _setup(app)
+        _login(app, client, uid)
+        token_id = _add_token(app, acid)
+        url = f"/aircraft/{acid}/share/{token_id}/qr"
+        assert client.post(url).status_code == 404
+        assert client.post(url, data={"key": "wrong"}).status_code == 404
 
     def test_embeds_url_with_registration_prefix(self, app, client):
         """The QR code's payload URL includes the aircraft registration, so
@@ -529,7 +588,9 @@ class TestTokenQr:
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrreg1234")
         with patch("qrcode.QRCode.add_data") as mock_add_data:
-            resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+            resp = client.post(
+                f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrreg1234"}
+            )
         assert resp.status_code == 200
         embedded_url = mock_add_data.call_args[0][0]
         assert "/share/OO-TST/qrreg1234" in embedded_url
@@ -547,7 +608,9 @@ class TestTokenQr:
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrslash12")
         with patch("qrcode.QRCode.add_data") as mock_add_data:
-            resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+            resp = client.post(
+                f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrslash12"}
+            )
         assert resp.status_code == 200
         embedded_url = mock_add_data.call_args[0][0]
         assert "/share/OO-GRN/qrslash12" in embedded_url
@@ -556,7 +619,9 @@ class TestTokenQr:
         uid, _tid, acid = _setup(app)
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrr12345", revoked=True)
-        resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+        resp = client.post(
+            f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrr12345"}
+        )
         assert resp.status_code == 404
 
     def test_404_for_wrong_aircraft(self, app, client):
@@ -570,14 +635,18 @@ class TestTokenQr:
             db.session.commit()
             other_acid = other_ac.id
         token_id = _add_token(app, other_acid, "qrw12345")
-        resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+        resp = client.post(
+            f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrw12345"}
+        )
         assert resp.status_code == 404
 
     def test_content_disposition_filename(self, app, client):
         uid, _tid, acid = _setup(app)
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrfn1234")
-        resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+        resp = client.post(
+            f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrfn1234"}
+        )
         assert b"qrfn1234" in resp.headers["Content-Disposition"].encode()
 
     def test_embeds_showcase_url_for_showcase_token(self, app, client):
@@ -587,7 +656,9 @@ class TestTokenQr:
         _login(app, client, uid)
         token_id = _add_token(app, acid, "qrshow123", access_level="showcase")
         with patch("qrcode.QRCode.add_data") as mock_add_data:
-            resp = client.get(f"/aircraft/{acid}/share/{token_id}/qr")
+            resp = client.post(
+                f"/aircraft/{acid}/share/{token_id}/qr", data={"key": "qrshow123"}
+            )
         assert resp.status_code == 200
         embedded_url = mock_add_data.call_args[0][0]
         assert "/showcase/OO-TST/qrshow123" in embedded_url
