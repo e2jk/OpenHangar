@@ -16981,3 +16981,11 @@ msgstr "Aucun problème à traiter dans la catégorie « %(category)s »."
 #: app/templates/config/data_checks.html:54
 msgid "Show all issues"
 msgstr "Afficher tous les problèmes"
+
+#: app/config/routes.py:1849
+msgid "Possible local times"
+msgstr "Horaires peut-être saisis en heure locale"
+
+#: app/templates/config/data_checks.html:128
+msgid "Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them."
+msgstr "Les deux heures du carnet sont en avance d’environ la même durée sur celles du GPS. Ouvrez le vol et vérifiez si les heures d’origine ont été notées en heure locale avant de les corriger."

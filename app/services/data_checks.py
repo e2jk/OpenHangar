@@ -47,6 +47,7 @@ DEPARTURE = "departure"
 ARRIVAL = "arrival"
 DATE = "date"
 OUTSIDE_TIMES = "outside_times"
+POSSIBLE_LOCAL_TIMES = "possible_local_times"
 FLIGHT_COUNTER = "flight_counter"
 ENGINE_COUNTER = "engine_counter"
 OVERLAP = "overlap"
@@ -58,6 +59,7 @@ _SAME_FIELD_KM = 5.0
 # logbook records to 0.1 h and the recording usually runs from avionics
 # power-on to shutdown, so only a clear gap counts.
 _OUTSIDE_TIMES_MARGIN = timedelta(minutes=30)
+_CLOCK_OFFSET_TOLERANCE = timedelta(minutes=10)
 _UNKNOWN_ICAO = ("", "????")
 # A counter start this far from the previous flight's end is a gap (the
 # airframe import's own continuity warning uses the same tolerance).
@@ -136,6 +138,20 @@ def _logged_window(flight: Any) -> tuple[datetime, datetime] | None:
     return start, end
 
 
+def _possible_local_times(
+    window: tuple[datetime, datetime], off: datetime, on: datetime
+) -> bool:
+    """Both endpoints must support the same likely UTC offset."""
+    if window[0] >= window[1] or off >= on:
+        return False
+    start_offset, end_offset = window[0] - off, window[1] - on
+    return any(
+        abs(start_offset - offset) <= _CLOCK_OFFSET_TOLERANCE
+        and abs(end_offset - offset) <= _CLOCK_OFFSET_TOLERANCE
+        for offset in (timedelta(hours=1), timedelta(hours=2))
+    )
+
+
 def check_flight(
     flight: Any, track: Any, airports: dict[str, tuple[float, float]]
 ) -> list[Finding]:
@@ -186,35 +202,47 @@ def check_flight(
             )
 
     if track.block_off_utc is not None and flight.date is not None:
-        gps_day = _utc(track.block_off_utc).date()
-        if gps_day != flight.date:
+        off = _utc(track.block_off_utc)
+        window = _logged_window(flight)
+        on = _utc(track.block_on_utc) if track.block_on_utc is not None else None
+        if (
+            window is not None
+            and on is not None
+            and _possible_local_times(window, off, on)
+        ):
+            found.append(
+                finding(
+                    POSSIBLE_LOCAL_TIMES,
+                    f"{window[0]:%Y-%m-%d %H:%M}–{window[1]:%H:%M}",
+                    f"{off:%Y-%m-%d %H:%M}–{on:%H:%M}",
+                    "",
+                )
+            )
+        elif off.date() != flight.date:
             found.append(
                 finding(
                     DATE,
                     flight.date.isoformat(),
-                    gps_day.isoformat(),
-                    gps_day.isoformat(),
+                    off.date().isoformat(),
+                    off.date().isoformat(),
                 )
             )
-        window = _logged_window(flight)
-        if (
+        elif (
             window is not None
-            and track.block_on_utc is not None
-            and gps_day == flight.date
-        ):
-            off, on = _utc(track.block_off_utc), _utc(track.block_on_utc)
-            if (
+            and on is not None
+            and (
                 off < window[0] - _OUTSIDE_TIMES_MARGIN
                 or on > window[1] + _OUTSIDE_TIMES_MARGIN
-            ):
-                found.append(
-                    finding(
-                        OUTSIDE_TIMES,
-                        f"{window[0]:%H:%M}–{window[1]:%H:%M}",
-                        f"{off:%H:%M}–{on:%H:%M}",
-                        "",
-                    )
+            )
+        ):
+            found.append(
+                finding(
+                    OUTSIDE_TIMES,
+                    f"{window[0]:%H:%M}–{window[1]:%H:%M}",
+                    f"{off:%H:%M}–{on:%H:%M}",
+                    "",
                 )
+            )
     return found
 
 
@@ -365,8 +393,8 @@ def _fingerprint(aircraft_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    # Version 4 adds the other flight ID to cached overlap findings.
-    return f"4|{count}|{stamp}|{newest_track or ''}"
+    # Version 5 adds the possible local-time finding.
+    return f"5|{count}|{stamp}|{newest_track or ''}"
 
 
 def _check_aircraft(aircraft_id: int) -> list[Finding]:

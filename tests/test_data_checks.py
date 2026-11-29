@@ -102,6 +102,29 @@ class TestCheckFlight:
         (f,) = dc.check_flight(_flight(arrival_icao="EDRK"), far, _AIRPORTS)
         assert (f.gps, f.suggestion) == ("", "")
 
+    def test_possible_local_time_requires_matching_endpoint_offsets(self):
+        flight = _flight(arrival_icao="EDRK")
+        (finding,) = dc.check_flight(flight, _track(off=_t(8), on=_t(10)), _AIRPORTS)
+        assert finding.kind == dc.POSSIBLE_LOCAL_TIMES
+        assert (finding.logged, finding.gps, finding.suggestion) == (
+            "2025-03-18 09:00–11:00",
+            "2025-03-18 08:00–10:00",
+            "",
+        )
+        # Reversed GPS timestamps cannot establish a consistent offset.
+        reversed_track = _track(off=_t(9, 5), on=_t(9))
+        assert dc.check_flight(flight, reversed_track, _AIRPORTS) == []
+
+    def test_possible_local_time_across_midnight_supersedes_date_only_suggestion(self):
+        flight = _flight(
+            arrival_icao="EDRK", departure_time=time(0, 30), arrival_time=time(1, 30)
+        )
+        track = _track(off=_t(22, 30, day=17), on=_t(23, 30, day=17))
+        (finding,) = dc.check_flight(flight, track, _AIRPORTS)
+        assert finding.kind == dc.POSSIBLE_LOCAL_TIMES
+        assert finding.gps == "2025-03-17 22:30–23:30"
+        assert not finding.suggestion
+
     def test_date_and_times(self):
         # GPS one day later than logged.
         late = _track(off=_t(9, 5, day=19), on=_t(10, 50, day=19))
@@ -112,13 +135,13 @@ class TestCheckFlight:
             "2025-03-19",
             "2025-03-19",
         )
-        # An hour before the logged times (local time logged as UTC?).
-        early = _track(off=_t(8, 0), on=_t(9, 50))
+        # The departure and arrival differ by unequal amounts.
+        early = _track(off=_t(8, 0), on=_t(9, 45))
         (f,) = dc.check_flight(_flight(arrival_icao="EDRK"), early, _AIRPORTS)
         assert (f.kind, f.logged, f.gps, f.suggestion) == (
             "outside_times",
             "09:00–11:00",
-            "08:00–09:50",
+            "08:00–09:45",
             "",
         )
         # Within the 30 min margin, or past midnight: fine.
@@ -345,6 +368,22 @@ class TestDataChecksPage:
                 assert flight.gps_track_id is not None
         response = client.post(url, follow_redirects=True)
         assert "There are no open differences to dismiss." in response.text
+
+    def test_possible_local_times_is_a_filterable_review_only_finding(
+        self, app, client
+    ):
+        uid, _, ac_id = _make_user_and_aircraft(app)
+        flight_id = _tracked_flight(app, ac_id, arr="EDRK")
+        with app.app_context():
+            flight = db.session.get(Flight, flight_id)
+            flight.departure_time = time(10, 5)
+            flight.arrival_time = time(11, 50)
+            db.session.commit()
+        _login(client, uid)
+        page = client.get("/config/data-checks?kind=possible_local_times").text
+        assert "Possible local times (1)" in page
+        assert "Both logged times are ahead of the GPS times" in page
+        assert "Use the GPS value" not in page
 
     def test_filters_hide_empty_types_and_scope_bulk_dismissal(self, client, app):
         uid, tid, aircraft_id = _make_user_and_aircraft(app)

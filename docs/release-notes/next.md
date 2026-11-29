@@ -12,6 +12,8 @@
 - People joining through a link-only invitation verify their email before
   OpenHangar creates the account.
 - Filter Data Checks by issue type and dismiss only the selected type in bulk.
+- Data Checks flags flights that may have been logged in local time. Review the
+  flight before changing its date or times.
 
 ## Maintenance and testing
 

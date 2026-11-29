@@ -237,6 +237,7 @@
           {% if hint.kind == 'departure' %}{{ _('Departure airfield') }}
           {% elif hint.kind == 'arrival' %}{{ _('Arrival airfield') }}
           {% elif hint.kind == 'date' %}{{ _('Date') }}
+          {% elif hint.kind == 'possible_local_times' %}{{ _('Possible local times') }}
           {% else %}{{ _('GPS track outside the logged times') }}{% endif %}
           — {{ _('Logbook: %(logged)s · GPS: %(gps)s', logged=hint.logged or '—', gps=hint.gps or '—') }}
           {% if hint.suggestion %}
