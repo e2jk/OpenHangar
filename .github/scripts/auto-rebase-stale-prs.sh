@@ -205,6 +205,16 @@ echo "$prs_json" | jq -c '.[]' | shuf | while read -r pr; do
 
   if is_renovate "$login"; then
     kind="renovate"
+    # Someone pushed a fix onto Renovate's branch (e.g. code changes a
+    # dependency update needs): Renovate's `rebase` label would recreate
+    # the branch from scratch and drop those commits (PR #700, 2026-11-30).
+    # Rebase it like any branch of this repo instead, which keeps them.
+    others=$(gh pr view "$number" --json commits \
+      --jq '[.commits[].authors[].login] | map(select(. != "renovate[bot]" and . != "app/renovate" and . != "renovate")) | length')
+    if [ "${others:-0}" -gt 0 ]; then
+      echo "PR #$number: Renovate branch carries $others commit(s) by others — rebasing it as a branch, keeping them."
+      kind="branch"
+    fi
   elif [ "$cross_repo" = "true" ]; then
     echo "PR #$number: from a fork (author '$login') — skipping: a rebase would undo the owner's approval check (auto-pr-merge.yml)."
     continue
