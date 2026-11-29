@@ -35,5 +35,7 @@
   the cause of most intermittent browser-test failures.
 - Pull requests from this repository that fall behind main are now rebased
   automatically, not only dependency updates.
+- A dependency update that someone added a fix to is rebased without losing
+  that fix.
 - Pull requests shipped to be released later no longer have "[later]" in
   their title, so it no longer shows in the release notes.
