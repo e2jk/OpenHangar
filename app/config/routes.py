@@ -1846,6 +1846,7 @@ def _data_check_categories() -> dict[str, str]:
         checks.ARRIVAL: _("Arrival airfield"),
         checks.DATE: _("Date"),
         checks.OUTSIDE_TIMES: _("GPS track outside the logged times"),
+        checks.POSSIBLE_LOCAL_TIMES: _("Possible local times"),
         checks.FLIGHT_COUNTER: _("Flight counter start"),
         checks.ENGINE_COUNTER: _("Engine counter start"),
         checks.OVERLAP: _("Overlapping flight"),

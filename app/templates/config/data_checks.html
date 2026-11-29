@@ -124,6 +124,8 @@
           {% elif f.kind == 'overlap' %}
           {% set other_flight_link %}<a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.other_flight_id) }}">{{ _('the other flight') }}</a>{% endset %}
           {{ _('Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct.', other_flight=other_flight_link) }}
+          {% elif f.kind == 'possible_local_times' %}
+          {{ _('Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them.') }}
           {% elif f.kind in ('flight_counter', 'engine_counter') %}
           {{ _('Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced.') }}
           {% else %}
