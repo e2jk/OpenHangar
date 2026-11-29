@@ -96,7 +96,7 @@ def test_passport_builder_map_survives_htmx_navigation(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
     header = page.locator(".page-header")
@@ -232,7 +232,7 @@ def test_passport_visits_frequency_and_htmx_map(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     expect(page.locator("#passport-progress-map .leaflet-map-pane")).to_have_count(1)
@@ -308,7 +308,7 @@ def test_passport_destination_discovery(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     page.get_by_role("link", name="Where next?", exact=True).click()
@@ -487,7 +487,7 @@ def test_passport_source_import_review_and_no_javascript(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     expect(
@@ -535,7 +535,7 @@ def test_linked_editions_copy_combined_map_and_no_js(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     source_url = page.url
     click_and_settle(page, page.locator("table tbody a").first)
@@ -558,7 +558,7 @@ def test_linked_editions_copy_combined_map_and_no_js(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     new_url = page.url
     page.get_by_role("link", name="Linked editions", exact=True).click()
@@ -629,7 +629,7 @@ def test_individual_vouchers_stay_separate_from_stamps_and_work_without_js(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     page.get_by_role("link", name="Vouchers", exact=True).click()
@@ -724,7 +724,7 @@ def test_group_consent_series_map_mobile_and_without_js(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     click_and_settle(page, page.locator("table tbody a").first)
@@ -845,7 +845,7 @@ def test_invitation_mobile_login_join_and_no_js(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     page.get_by_role("link", name="Group visit sharing", exact=True).click()
@@ -1025,7 +1025,7 @@ def test_invited_friend_registration_without_javascript(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     page.get_by_role("link", name="Group visit sharing", exact=True).click()
@@ -1178,7 +1178,7 @@ def test_private_passport_print_with_selected_photo_htmx_and_no_javascript(
     click_and_settle(
         page, page.get_by_role("button", name="Review passport", exact=True)
     )
-    page.get_by_role("button", name="Save passport", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Save passport", exact=True))
     page.wait_for_url(re.compile(r"/passports/\d+/$"))
     passport_url = page.url
     page.locator("#passport-targets tbody a").first.click()
