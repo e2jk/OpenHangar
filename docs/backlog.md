@@ -1189,12 +1189,6 @@ Items from the audit that need a feature of their own rather than a fix.
   invitations. Send a code to the address before the account is created
   (the passport registration flow already does this) or before
   address-matched invitations show up for it.
-- **Aircraft share links: optional expiry, and store only a digest.** Links
-  now close when the aircraft is archived or the hangar deactivated, but
-  they never expire, and the token is stored as is (the owner's share page
-  shows existing links again from it). Add an expiry date to choose when
-  creating a link, and store a digest as passport shares (`PublicShare`) do,
-  showing a link only once when it is created.
 - **Hangar time zone.** "Today" (expiry and overdue boundaries, currency) is
   the server's date, UTC in Docker: an item that expired yesterday evening,
   local time, shows as valid until 01:00 or 02:00. Booking times typed in a

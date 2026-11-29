@@ -6,6 +6,8 @@
 - Overlap warnings in Data Checks link to both flights.
 - Flight expenses stay out of the aircraft’s wet rate after deleting the flight.
 - Expense totals and the aircraft cost dashboard report each currency separately.
+- Aircraft share links can expire on a chosen date. Save new links when you
+  create them. Links already shared keep working.
 
 ## Maintenance and testing
 

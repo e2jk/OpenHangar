@@ -47,7 +47,7 @@ def test_share_link_scope_and_revocation(owner_env, app, client_factory):
     token_match = re.search(
         rb'/share/[A-Za-z0-9_-]+/([A-Za-z0-9_-]+)"', create_resp.data
     )
-    assert token_match, "share token not found in aircraft detail page"
+    assert token_match, "share token not found on the creation page"
     token = token_match.group(1).decode()
 
     anon = client_factory()
@@ -74,7 +74,9 @@ def test_share_link_scope_and_revocation(owner_env, app, client_factory):
     with app.app_context():
         from models import ShareToken  # pyright: ignore[reportMissingImports]
 
-        token_id = ShareToken.query.filter_by(token=token).first().id
+        token_id = (
+            ShareToken.query.filter_by(token_digest=ShareToken.digest(token)).one().id
+        )
     submit(owner, f"/aircraft/{aircraft_id}/share/{token_id}/revoke", {})
 
     revoked_resp = anon.get(f"/share/{token}")

@@ -367,7 +367,13 @@ class TestKnownBehaviors:
 
     def test_token_qr_returns_png(self, logged_in_page, live_server_url, seed):
         url = f"/aircraft/{seed['ac_flt']}/share/{seed['token_id']}/qr"
-        resp = logged_in_page.request.get(live_server_url + url)
+        csrf_token = logged_in_page.locator('meta[name="csrf-token"]').get_attribute(
+            "content"
+        )
+        resp = logged_in_page.request.post(
+            live_server_url + url,
+            form={"key": seed["share_token"], "csrf_token": csrf_token},
+        )
         assert resp.status == 200
         assert resp.headers.get("content-type") == "image/png"
 

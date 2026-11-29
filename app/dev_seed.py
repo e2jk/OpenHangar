@@ -280,6 +280,7 @@ def _seed_e2e_extras() -> None:
         Flight,
         LogbookEntryType,
         PasswordResetToken,
+        ShareToken,
         UserInvitation,
     )
 
@@ -330,6 +331,11 @@ def _seed_e2e_extras() -> None:
                 email="crawl-invite@example.com",
                 role=Role.PILOT,
                 expires_at=far_future,
+            ),
+            ShareToken(
+                aircraft_id=c172.id,
+                token="e2e-crawl-share-token",
+                access_level="summary",
             ),
             PasswordResetToken(
                 token="e2e-crawl-reset-token",

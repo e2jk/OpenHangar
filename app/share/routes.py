@@ -4,13 +4,14 @@ Share blueprint — public read-only aircraft status pages via token.
 
 import io
 import secrets
-from datetime import UTC
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 from flask import (
     Blueprint,
     Response,
     abort,
+    flash,
     make_response,
     redirect,
     render_template,
@@ -18,6 +19,7 @@ from flask import (
     url_for,
 )  # pyright: ignore[reportMissingImports]
 from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
+from flask_babel import gettext as _
 from models import (
     Aircraft,
     AircraftPhoto,
@@ -30,6 +32,8 @@ from models import (
     db,
 )  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
+    absolute_url,
+    attachment_disposition,
     current_membership,  # pyright: ignore[reportMissingImports]
     login_required,
     require_role,
@@ -64,7 +68,9 @@ def shared_document(token: str, doc_id: int) -> ResponseReturnValue:
     """A document listed on a "full" link, opened through that link: the
     list used to point to the signed-in upload route, so every public viewer
     landed on the login page."""
-    st = ShareToken.query.filter_by(token=token, access_level="full").first()
+    st = ShareToken.query.filter_by(
+        token_digest=ShareToken.digest(token), access_level="full"
+    ).first()
     if not st or not st.opens_publicly:
         abort(404)
     doc = _shared_documents(st.aircraft).filter(Document.id == doc_id).first()
@@ -81,7 +87,9 @@ def _generate_token() -> str:
     """Return a unique 16-character URL-safe token (96 bits of entropy)."""
     while True:
         candidate = secrets.token_urlsafe(12)  # 12 bytes: 16 characters
-        if not ShareToken.query.filter_by(token=candidate).first():
+        if not ShareToken.query.filter_by(
+            token_digest=ShareToken.digest(candidate)
+        ).first():
             return candidate
 
 
@@ -110,12 +118,46 @@ def create_token(aircraft_id: int) -> ResponseReturnValue:
     access_level = request.form.get("access_level", "summary")
     if access_level not in ("summary", "full", "showcase"):
         access_level = "summary"
+    raw_expiry = request.form.get("expires_on", "")
+    try:
+        expires_on = date.fromisoformat(raw_expiry) if raw_expiry else None
+        if expires_on is not None and expires_on < datetime.now(UTC).date():
+            raise ValueError
+    except ValueError:
+        flash(_("Choose today or a future expiry date."), "danger")
+        return redirect(
+            url_for("aircraft.detail", aircraft_id=ac.id, _anchor="share-links-section")
+        )
+
     token = _generate_token()
-    db.session.add(
-        ShareToken(aircraft_id=ac.id, token=token, access_level=access_level)
+    share = ShareToken(
+        aircraft_id=ac.id,
+        token=token,
+        access_level=access_level,
+        expires_at=datetime.combine(expires_on, time.max, UTC) if expires_on else None,
     )
+    db.session.add(share)
     db.session.commit()
-    return redirect(url_for("aircraft.detail", aircraft_id=aircraft_id))
+    return render_template(
+        "share/created.html",
+        aircraft=ac,
+        share_url=_share_url(ac, share, token),
+        token_id=share.id,
+        raw_token=token,
+    )
+
+
+def _share_url(aircraft: Aircraft, share: ShareToken, token: str) -> str:
+    endpoint = (
+        "share.showcase_view"
+        if share.access_level == "showcase"
+        else "share.public_view"
+    )
+    return absolute_url(
+        endpoint,
+        token=token,
+        registration=aircraft.registration.replace("/", "-").replace(" ", "-"),
+    )
 
 
 @share_bp.route(
@@ -125,8 +167,6 @@ def create_token(aircraft_id: int) -> ResponseReturnValue:
 @require_role(*_OWNER_ROLES)
 def revoke_token(aircraft_id: int, token_id: int) -> ResponseReturnValue:
     ac = _get_aircraft_or_403(aircraft_id)
-    from datetime import datetime
-
     st = db.session.get(ShareToken, token_id)
     if not st or st.aircraft_id != ac.id:
         abort(404)
@@ -135,24 +175,26 @@ def revoke_token(aircraft_id: int, token_id: int) -> ResponseReturnValue:
     return redirect(url_for("aircraft.detail", aircraft_id=aircraft_id))
 
 
-@share_bp.route("/aircraft/<aircraft_ref:aircraft_id>/share/<int:token_id>/qr")
+@share_bp.route(
+    "/aircraft/<aircraft_ref:aircraft_id>/share/<int:token_id>/qr", methods=["POST"]
+)
 @login_required
 @require_role(*_OWNER_ROLES)
 def token_qr(aircraft_id: int, token_id: int) -> ResponseReturnValue:
     ac = _get_aircraft_or_403(aircraft_id)
     st = db.session.get(ShareToken, token_id)
-    if not st or st.aircraft_id != ac.id or not st.is_active:
+    token = request.form.get("key", "")
+    if (
+        not st
+        or st.aircraft_id != ac.id
+        or not st.opens_publicly
+        or st.token_digest != ShareToken.digest(token)
+    ):
         abort(404)
 
     import qrcode  # pyright: ignore[reportMissingImports]
 
-    safe_reg = ac.registration.replace("/", "-").replace(" ", "-")
-    endpoint = (
-        "share.showcase_view" if st.access_level == "showcase" else "share.public_view"
-    )
-    share_url = request.host_url.rstrip("/") + url_for(
-        endpoint, token=st.token, registration=safe_reg
-    )
+    share_url = _share_url(ac, st, token)
     qr = qrcode.QRCode(
         error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=4
     )
@@ -166,7 +208,7 @@ def token_qr(aircraft_id: int, token_id: int) -> ResponseReturnValue:
 
     resp = make_response(buf.read())
     resp.headers["Content-Type"] = "image/png"
-    resp.headers["Content-Disposition"] = f'attachment; filename="share_{st.token}.png"'
+    resp.headers["Content-Disposition"] = attachment_disposition(f"share_{token}.png")
     return resp
 
 
@@ -181,7 +223,7 @@ def public_view(token: str, registration: str | None = None) -> ResponseReturnVa
     # lookup/authorization key, so a stale or mismatched registration in
     # the URL (e.g. after a re-registration) is simply ignored rather than
     # validated.
-    st = ShareToken.query.filter_by(token=token).first()
+    st = ShareToken.query.filter_by(token_digest=ShareToken.digest(token)).first()
     if not st or not st.opens_publicly or st.access_level == "showcase":
         abort(404)
 
@@ -223,6 +265,7 @@ def public_view(token: str, registration: str | None = None) -> ResponseReturnVa
             "share/public.html",
             aircraft=ac,
             token=st,
+            raw_token=token,
             hobbs=hobbs,
             flight_hours=flight_hours,
             maintenance_summary=maintenance_summary,
@@ -251,12 +294,14 @@ def public_view(token: str, registration: str | None = None) -> ResponseReturnVa
 @share_bp.route("/showcase/<token>")
 @share_bp.route("/showcase/<registration>/<token>")
 def showcase_view(token: str, registration: str | None = None) -> ResponseReturnValue:
-    st = ShareToken.query.filter_by(token=token, access_level="showcase").first()
+    st = ShareToken.query.filter_by(
+        token_digest=ShareToken.digest(token), access_level="showcase"
+    ).first()
     if not st or not st.opens_publicly:
         abort(404)
 
     resp = make_response(
-        render_template("share/showcase.html", aircraft=st.aircraft, token=st)
+        render_template("share/showcase.html", aircraft=st.aircraft, raw_token=token)
     )
     resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     return resp
@@ -268,7 +313,9 @@ def showcase_photo(token: str, photo_id: int) -> ResponseReturnValue:
     from flask import current_app  # pyright: ignore[reportMissingImports]
     from services.safe_paths import send_inside
 
-    st = ShareToken.query.filter_by(token=token, access_level="showcase").first()
+    st = ShareToken.query.filter_by(
+        token_digest=ShareToken.digest(token), access_level="showcase"
+    ).first()
     if not st or not st.opens_publicly:
         abort(404)
     photo = db.session.get(AircraftPhoto, photo_id)
