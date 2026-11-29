@@ -14,9 +14,9 @@
       <a href="{{ url_for('expenses.fee_review') }}" class="btn btn-ac-ghost btn-sm">{{ _('Likely missing airfield fees') }}</a>
       {% endif %}
       {% if groups %}
-      <form method="post" action="{{ url_for('config.data_checks_dismiss_all') }}"
-            data-confirm="{{ _('Dismiss every open difference in this hangar? The logbook entries stay as recorded.') }}">
-        <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Dismiss all') }}</button>
+      <form method="post" action="{{ url_for('config.data_checks_dismiss_all', kind=kind) }}"
+            data-confirm="{{ _('Dismiss every open issue in the “%(category)s” category? The logbook entries stay as recorded.', category=categories[kind]) if kind else _('Dismiss every open difference in this hangar? The logbook entries stay as recorded.') }}">
+        <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Dismiss all in “%(category)s”', category=categories[kind]) if kind else _('Dismiss all') }}</button>
       </form>
       {% endif %}
       <a href="{{ url_for('config.index') }}" class="btn btn-ac-ghost btn-sm">
@@ -24,6 +24,21 @@
       </a>
     </div>
   </div>
+
+  {% if open_total or kind %}
+  <div class="d-flex gap-2 flex-wrap mb-3" role="group" aria-label="{{ _('Issue type') }}">
+    <a href="{{ url_for('config.data_checks') }}"
+       class="btn btn-sm {{ 'btn-ac-primary' if kind is none else 'btn-ac-ghost' }}"
+       {% if kind is none %}aria-current="page"{% endif %}>{{ _('All') }} ({{ open_total }})</a>
+    {% for category, label in categories.items() %}
+      {% if counts[category] %}
+      <a href="{{ url_for('config.data_checks', kind=category) }}"
+         class="btn btn-sm {{ 'btn-ac-primary' if kind == category else 'btn-ac-ghost' }}"
+         {% if kind == category %}aria-current="page"{% endif %}>{{ label }} ({{ counts[category] }})</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
 
   <p class="text-muted oh-fs-09">
     {{ _('The logbook is never changed on its own: each difference below is only corrected when you choose to use the GPS value. That changes only the one field named on its line — the departure airfield, the arrival airfield or the date; times, counters and everything else stay as logged — and adds a note to the flight with what the paper logbook says, so the paper logbook can stay as written. Dismiss the ones that are right as logged — they are not listed again unless the GPS track changes. Checked daily, and whenever this page is opened.') }}
@@ -33,7 +48,13 @@
 
   {% if not groups %}
   <div class="alert alert-success">
-    <i class="bi bi-check-circle me-1"></i>{{ _('No differences found between the flights and their GPS tracks, no gaps in the counters, and no overlapping flights.') }}
+    <i class="bi bi-check-circle me-1"></i>
+    {% if kind %}
+    {{ _('No open issues in the “%(category)s” category.', category=categories[kind]) }}
+    <a class="alert-link" href="{{ url_for('config.data_checks') }}">{{ _('Show all issues') }}</a>
+    {% else %}
+    {{ _('No differences found between the flights and their GPS tracks, no gaps in the counters, and no overlapping flights.') }}
+    {% endif %}
   </div>
   {% endif %}
 
@@ -56,13 +77,7 @@
         <a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.flight_id) }}">{{ f.flight_date }}</a>
       </div>
       <div role="cell" class="col-6 col-md-2 pe-2 text-break">
-        {% if f.kind == 'departure' %}{{ _('Departure airfield') }}
-        {% elif f.kind == 'arrival' %}{{ _('Arrival airfield') }}
-        {% elif f.kind == 'date' %}{{ _('Date') }}
-        {% elif f.kind == 'flight_counter' %}{{ _('Flight counter start') }}
-        {% elif f.kind == 'engine_counter' %}{{ _('Engine counter start') }}
-        {% elif f.kind == 'overlap' %}{{ _('Overlapping flight') }}
-        {% else %}{{ _('GPS track outside the logged times') }}{% endif %}
+        {{ categories[f.kind] }}
       </div>
       <div role="cell" class="col-6 col-md-2 pe-2 text-break">
         <span class="d-block d-md-none small text-body-secondary">{{ _('Logbook') }}</span>
@@ -92,13 +107,13 @@
           {% set _change = _('Change only the date from %(old)s to %(new)s? The times, airfields and everything else stay as logged; a note with the paper logbook value is added to the flight.', old=f.logged or '—', new=f.suggestion) %}
           {% set _scope = _('Changes only the date.') %}
           {% endif %}
-          <form method="post" action="{{ url_for('config.data_check_fix', flight_id=f.flight_id) }}"
+          <form method="post" action="{{ url_for('config.data_check_fix', flight_id=f.flight_id, kind=kind) }}"
                 data-confirm="{{ _change }}">
             <input type="hidden" name="key" value="{{ f.key }}">
             <button type="submit" class="btn btn-ac-primary btn-sm">{{ _('Use the GPS value') }}</button>
           </form>
           {% endif %}
-          <form method="post" action="{{ url_for('config.data_check_dismiss', flight_id=f.flight_id) }}">
+          <form method="post" action="{{ url_for('config.data_check_dismiss', flight_id=f.flight_id, kind=kind) }}">
             <input type="hidden" name="key" value="{{ f.key }}">
             <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Dismiss') }}</button>
           </form>

@@ -11,6 +11,7 @@
   create them. Links already shared keep working.
 - People joining through a link-only invitation verify their email before
   OpenHangar creates the account.
+- Filter Data Checks by issue type and dismiss only the selected type in bulk.
 
 ## Maintenance and testing
 

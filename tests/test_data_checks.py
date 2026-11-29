@@ -346,6 +346,57 @@ class TestDataChecksPage:
         response = client.post(url, follow_redirects=True)
         assert "There are no open differences to dismiss." in response.text
 
+    def test_filters_hide_empty_types_and_scope_bulk_dismissal(self, client, app):
+        uid, tid, aircraft_id = _make_user_and_aircraft(app)
+        arrival = _tracked_flight(app, aircraft_id)
+        overlap = _tracked_flight(app, aircraft_id, arr="EDRK")
+        _login(client, uid)
+        url = "/config/data-checks"
+        scoped_url = f"{url}?kind=overlap"
+        bulk_url = f"{url}/dismiss-all"
+
+        page = client.get(scoped_url).text
+        assert "All (2)" in page and "Arrival airfield (1)" in page
+        assert 'aria-current="page">Overlapping flight (1)' in page
+        assert 'href="/config/data-checks?kind=departure"' not in page
+        assert f'action="{url}/{arrival}/fix' not in page
+        assert f'action="{url}/{overlap}/dismiss?kind=overlap"' in page
+        assert "Dismiss all in “Overlapping flight”" in page
+        assert f'action="{bulk_url}?kind=overlap"' in page
+
+        assert "All (2)" in client.get(f"{url}?kind=invalid").text
+        assert client.post(f"{bulk_url}?kind=invalid").status_code == 400
+        response = client.post(f"{bulk_url}?kind=overlap", follow_redirects=True)
+        assert response.request.path == url
+        assert response.request.args["kind"] == "overlap"
+        assert "No open issues in the “Overlapping flight” category." in response.text
+        assert "Overlapping flight (" not in response.text
+        assert "Arrival airfield (1)" in response.text and bulk_url not in response.text
+        with app.app_context():
+            assert dc.open_count(tid) == 1
+            assert DataCheckDismissal.query.one().flight_id == overlap
+
+    def test_individual_actions_preserve_the_selected_type(self, client, app):
+        uid, tid, aircraft_id = _make_user_and_aircraft(app)
+        arrival = _tracked_flight(app, aircraft_id)
+        overlap = _tracked_flight(app, aircraft_id, arr="EDRK")
+        _login(client, uid)
+        url = "/config/data-checks"
+
+        filtered = client.get(f"{url}?kind=arrival").text
+        assert f'action="{url}/{arrival}/fix?kind=arrival"' in filtered
+        response = client.post(
+            f"{url}/{arrival}/fix?kind=arrival", data={"key": "arrival:EDRK"}
+        )
+        assert response.location == f"{url}?kind=arrival"
+        response = client.post(
+            f"{url}/{overlap}/dismiss?kind=overlap", data={"key": "overlap:09:00–11:00"}
+        )
+        assert response.location == f"{url}?kind=overlap"
+        with app.app_context():
+            assert db.session.get(Flight, arrival).arrival_icao == "EDRK"
+            assert dc.open_count(tid) == 0
+
     def test_dismiss_all_one_difference(self, client, app):
         uid, _, aircraft_id = _make_user_and_aircraft(app)
         _tracked_flight(app, aircraft_id)
