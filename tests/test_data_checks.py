@@ -369,6 +369,60 @@ class TestDataChecksPage:
         response = client.post(url, follow_redirects=True)
         assert "There are no open differences to dismiss." in response.text
 
+    def test_pilot_landings_are_checked_without_a_gps_track(self, app, client):
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        with app.app_context():
+            flight = Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 3, 18),
+                departure_icao="EBAW",
+                arrival_icao="EBAW",
+                landing_count=2,
+                landings_day=2,
+                landings_night=1,
+            )
+            db.session.add(flight)
+            db.session.commit()
+            fid = flight.id
+        _login(client, uid)
+        url = f"/config/data-checks/{fid}/dismiss?kind=pilot_landings"
+        page = client.get("/config/data-checks?kind=pilot_landings").text
+        assert "Pilot landings differ from airframe log (1)" in page
+        assert "Pilot logbook: 3" in page
+        assert "Use the GPS value" not in page
+
+        client.post(url, data={"key": "pilot_landings:2:3"})
+        with app.app_context():
+            assert dc.open_count(tid) == 0
+            flight = db.session.get(Flight, fid)
+            flight.landing_count = 1
+            db.session.commit()
+        assert (
+            "Pilot logbook: 3"
+            in client.get("/config/data-checks?kind=pilot_landings").text
+        )
+        client.post(url, data={"key": "pilot_landings:2:3"})
+        with app.app_context():
+            assert dc.open_count(tid) == 1
+
+    def test_pilot_landing_checks_handle_missing_and_matching_values(self):
+        flight = Flight(
+            id=1,
+            aircraft_id=1,
+            date=date(2025, 3, 18),
+            landings_day=2,
+            landings_night=1,
+        )
+        assert dc.check_pilot_landings(flight) is None
+        flight.landing_count = 3
+        assert dc.check_pilot_landings(flight) is None
+        flight.landings_day = flight.landings_night = None
+        assert dc.check_pilot_landings(flight) is None
+        flight.landings_day = 2
+        assert dc.check_pilot_landings(flight) is None
+        flight.landings_day = 4
+        assert dc.check_pilot_landings(flight).gps == "≥4"
+
     def test_possible_local_times_is_a_filterable_review_only_finding(
         self, app, client
     ):

@@ -1850,6 +1850,7 @@ def _data_check_categories() -> dict[str, str]:
         checks.FLIGHT_COUNTER: _("Flight counter start"),
         checks.ENGINE_COUNTER: _("Engine counter start"),
         checks.OVERLAP: _("Overlapping flight"),
+        checks.PILOT_LANDINGS: _("Pilot landings differ from airframe log"),
     }
 
 

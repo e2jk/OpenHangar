@@ -14,6 +14,7 @@
 - Filter Data Checks by issue type and dismiss only the selected type in bulk.
 - Data Checks flags flights that may have been logged in local time. Review the
   flight before changing its date or times.
+- Data Checks flags landing-count discrepancies between the pilot and airframe logs.
 
 ## Maintenance and testing
 

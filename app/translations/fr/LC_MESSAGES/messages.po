@@ -8597,11 +8597,6 @@ msgstr "Vol"
 msgid "Check"
 msgstr "Contrôle"
 
-#: app/templates/config/data_checks.html:50
-#: app/templates/config/data_checks.html:72
-msgid "GPS"
-msgstr "GPS"
-
 #: app/templates/config/data_checks.html:51
 msgid "Action"
 msgstr "Action"
@@ -16989,3 +16984,21 @@ msgstr "Horaires peut-être saisis en heure locale"
 #: app/templates/config/data_checks.html:128
 msgid "Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them."
 msgstr "Les deux heures du carnet sont en avance d’environ la même durée sur celles du GPS. Ouvrez le vol et vérifiez si les heures d’origine ont été notées en heure locale avant de les corriger."
+
+#: app/config/routes.py:1853
+msgid "Pilot landings differ from airframe log"
+msgstr "Nombre d’atterrissages différent dans le carnet du pilote"
+
+#: app/templates/config/data_checks.html:71
+#: app/templates/config/data_checks.html:87
+msgid "Comparison"
+msgstr "Comparaison"
+
+#: app/templates/config/data_checks.html:91
+#, python-format
+msgid "Pilot logbook: %(value)s"
+msgstr "Carnet de vol du pilote : %(value)s"
+
+#: app/templates/config/data_checks.html:130
+msgid "Open the flight to compare the airframe total with the day and night landings."
+msgstr "Ouvrez le vol pour comparer le total du carnet de route aux atterrissages de jour et de nuit."

@@ -68,7 +68,7 @@
       <div class="col-md-2 pe-2" role="columnheader">{{ _('Flight') }}</div>
       <div class="col-md-2 pe-2" role="columnheader">{{ _('Check') }}</div>
       <div class="col-md-2 pe-2" role="columnheader">{{ _('Logbook') }}</div>
-      <div class="col-md-3 pe-2" role="columnheader">{{ _('GPS') }}</div>
+      <div class="col-md-3 pe-2" role="columnheader">{{ _('Comparison') }}</div>
       <div class="col-md-3 text-end" role="columnheader">{{ _('Action') }}</div>
     </div>
     {% for f in findings %}
@@ -84,9 +84,11 @@
         <span class="fw-semibold">{{ f.logged or '—' }}</span>
       </div>
       <div role="cell" class="col-6 col-md-3 pe-2 text-break">
-        <span class="d-block d-md-none small text-body-secondary">{{ _('GPS') }}</span>
+        <span class="d-block d-md-none small text-body-secondary">{{ _('Comparison') }}</span>
         {% if f.kind in ('flight_counter', 'engine_counter') %}
         {{ _('Previous flight ended at %(value)s', value=f.gps) }}
+        {% elif f.kind == 'pilot_landings' %}
+        {{ _('Pilot logbook: %(value)s', value=f.gps) }}
         {% elif f.kind == 'overlap' %}
         {{ _('Another flight of this aircraft is logged %(window)s that day', window=f.gps) }}
         {% else %}
@@ -124,6 +126,8 @@
           {% elif f.kind == 'overlap' %}
           {% set other_flight_link %}<a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.other_flight_id) }}">{{ _('the other flight') }}</a>{% endset %}
           {{ _('Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct.', other_flight=other_flight_link) }}
+          {% elif f.kind == 'pilot_landings' %}
+          {{ _('Open the flight to compare the airframe total with the day and night landings.') }}
           {% elif f.kind == 'possible_local_times' %}
           {{ _('Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them.') }}
           {% elif f.kind in ('flight_counter', 'engine_counter') %}
