@@ -37,56 +37,55 @@ def hours_flown(
     Prefers each flight's directly-logged flight_time over the counter
     delta, matching how duration is resolved everywhere else a Flight's
     hours are shown (a counters-only sum would silently exclude flights
-    logged without a Hobbs reading, e.g. GPS/logbook imports)."""
-    query = Flight.query.filter(
-        Flight.aircraft_id == aircraft_id,
-        Flight.date <= period_end,
-    )
-    if period_start is not None:
-        query = query.filter(Flight.date >= period_start)
-    flights = query.all()
-    return sum(
-        float(f.flight_time)
-        if f.flight_time is not None
-        else float(f.flight_time_counter_end) - float(f.flight_time_counter_start)
-        for f in flights
-        if f.flight_time is not None
-        or (
-            f.flight_time_counter_end is not None
-            and f.flight_time_counter_start is not None
-        )
-    )
+    logged without a Hobbs reading, e.g. GPS/logbook imports). Summed in
+    SQL (reports.utilization)."""
+    # Imported here: reports.utilization imports resolve_period from this module.
+    from reports.utilization import flight_hours_flown
+
+    return flight_hours_flown(aircraft_id, period_start, period_end)
 
 
 def oil_added(aircraft_id: int, period_start: _date | None, period_end: _date) -> float:
     """Sum of oil top-ups (L) logged on flights within [period_start, period_end],
     combining independent before-flight and after-flight top-ups."""
-    query = Flight.query.filter(
-        Flight.aircraft_id == aircraft_id,
-        Flight.date <= period_end,
-        db.or_(
-            Flight.oil_added_before_l.isnot(None), Flight.oil_added_after_l.isnot(None)
-        ),
-    )
+    query = db.session.query(
+        db.func.sum(
+            db.func.coalesce(Flight.oil_added_before_l, 0)
+            + db.func.coalesce(Flight.oil_added_after_l, 0)
+        )
+    ).filter(Flight.aircraft_id == aircraft_id, Flight.date <= period_end)
     if period_start is not None:
         query = query.filter(Flight.date >= period_start)
-    total = sum(
-        (float(f.oil_added_before_l) if f.oil_added_before_l is not None else 0.0)
-        + (float(f.oil_added_after_l) if f.oil_added_after_l is not None else 0.0)
-        for f in query.all()
+    return round(float(query.scalar() or 0), 2)
+
+
+def _has_coverage() -> Any:
+    return db.and_(Expense.coverage_start.isnot(None), Expense.coverage_end.isnot(None))
+
+
+def _sql_in_period(period_start: _date | None, period_end: _date) -> Any:
+    """The expense (or, when it has one, its coverage span) overlaps
+    [period_start, period_end]."""
+    covered = [_has_coverage(), Expense.coverage_start <= period_end]
+    dated = [db.not_(_has_coverage()), Expense.date <= period_end]
+    if period_start is not None:
+        covered.append(Expense.coverage_end >= period_start)
+        dated.append(Expense.date >= period_start)
+    return db.or_(db.and_(*covered), db.and_(*dated))
+
+
+def _sql_counts_in_full(period_start: _date | None, period_end: _date) -> Any:
+    """Expenses whose whole amount belongs to the period (no coverage span,
+    an empty/inverted span, or a span inside the period): _prorated_amount
+    returns their amount unchanged, so SQL can sum them."""
+    inside = [Expense.coverage_end <= period_end]
+    if period_start is not None:
+        inside.append(Expense.coverage_start >= period_start)
+    return db.or_(
+        db.not_(_has_coverage()),
+        Expense.coverage_end < Expense.coverage_start,
+        db.and_(*inside),
     )
-    return round(total, 2)
-
-
-def _in_period(expense: Expense, period_start: _date | None, period_end: _date) -> bool:
-    """True if the expense (or its coverage span) overlaps [period_start, period_end]."""
-    if expense.coverage_start and expense.coverage_end:
-        if expense.coverage_start > period_end:
-            return False
-        return not (period_start is not None and expense.coverage_end < period_start)
-    if expense.date > period_end:
-        return False
-    return not (period_start is not None and expense.date < period_start)
 
 
 def _prorated_amount(
@@ -125,49 +124,89 @@ def compute_cost_dashboard(
         today = _date.today()
     period_start, period_end = resolve_period(period_months, today)
 
-    all_expenses = Expense.query.filter_by(aircraft_id=aircraft.id).all()
-    in_period = [e for e in all_expenses if _in_period(e, period_start, period_end)]
-
-    cost_currencies = {e.currency for e in in_period if not e.is_flight_expense}
-    currencies = {e.currency for e in all_expenses}
+    # Totals are summed in SQL. Only expenses whose coverage span crosses a
+    # period boundary are loaded, to be pro-rated row by row as before (#679).
+    in_period = db.and_(
+        Expense.aircraft_id == aircraft.id, _sql_in_period(period_start, period_end)
+    )
+    currencies = {
+        c
+        for (c,) in db.session.query(Expense.currency)
+        .filter(Expense.aircraft_id == aircraft.id)
+        .distinct()
+    }
+    cost_currencies = {
+        c
+        for (c,) in db.session.query(Expense.currency)
+        .filter(in_period, Expense.is_flight_expense.is_(False))
+        .distinct()
+    }
     if aircraft.reserve_hourly_rate is not None or not currencies:
         currencies.add(RATE_CURRENCY)
     if currency not in currencies:
         currency = RATE_CURRENCY if RATE_CURRENCY in currencies else min(currencies)
 
-    selected = [e for e in in_period if e.currency == currency]
-    per_flight = [e for e in selected if e.is_flight_expense]
-    counted = [e for e in selected if not e.is_flight_expense]
+    selected = db.and_(in_period, Expense.currency == currency)
+    # (is per-flight, category, type) -> amount summed in full
+    totals: dict[tuple[bool, str, str], float] = {}
+    full = db.and_(selected, _sql_counts_in_full(period_start, period_end))
+    for per_flight, category, kind, amount in (
+        db.session.query(
+            Expense.is_flight_expense,
+            Expense.expense_category,
+            Expense.expense_type,
+            db.func.sum(Expense.amount),
+        )
+        .filter(full)
+        .group_by(
+            Expense.is_flight_expense, Expense.expense_category, Expense.expense_type
+        )
+    ):
+        totals[(bool(per_flight), category, kind)] = float(amount or 0)
+    # Per-flight expenses are reported in full (never pro-rated), so their
+    # boundary-crossing rows add their whole amount too.
+    per_flight_partial = (
+        db.session.query(db.func.sum(Expense.amount))
+        .filter(
+            selected,
+            Expense.is_flight_expense.is_(True),
+            db.not_(_sql_counts_in_full(period_start, period_end)),
+        )
+        .scalar()
+    )
+    partial = Expense.query.filter(
+        selected,
+        Expense.is_flight_expense.is_(False),
+        db.not_(_sql_counts_in_full(period_start, period_end)),
+    ).all()
 
-    fixed_total = round(
-        sum(
+    def _counted_sum(fixed: bool | None, kind: str | None = None) -> float:
+        """Non-flight expenses: FIXED only (fixed=True), all but FIXED
+        (fixed=False), optionally of one type; full rows + pro-rated rows."""
+        total = sum(
+            v
+            for (per_flight, category, t), v in totals.items()
+            if not per_flight
+            and (category == ExpenseCategory.FIXED) == fixed
+            and (kind is None or t == kind)
+        )
+        total += sum(
             _prorated_amount(e, period_start, period_end)
-            for e in counted
-            if e.expense_category == ExpenseCategory.FIXED
-        ),
+            for e in partial
+            if (e.expense_category == ExpenseCategory.FIXED) == fixed
+            and (kind is None or e.expense_type == kind)
+        )
+        return round(total, 2)
+
+    fixed_total = _counted_sum(True)
+    operating_total = _counted_sum(False)
+    fuel_total = _counted_sum(False, ExpenseType.FUEL)
+    maintenance_total = _counted_sum(False, ExpenseType.PARTS)
+    excluded_per_flight_total = round(
+        sum(v for (per_flight, _c, _t), v in totals.items() if per_flight)
+        + float(per_flight_partial or 0),
         2,
     )
-    operating = [e for e in counted if e.expense_category != ExpenseCategory.FIXED]
-    operating_total = round(
-        sum(_prorated_amount(e, period_start, period_end) for e in operating), 2
-    )
-    fuel_total = round(
-        sum(
-            _prorated_amount(e, period_start, period_end)
-            for e in operating
-            if e.expense_type == ExpenseType.FUEL
-        ),
-        2,
-    )
-    maintenance_total = round(
-        sum(
-            _prorated_amount(e, period_start, period_end)
-            for e in operating
-            if e.expense_type == ExpenseType.PARTS
-        ),
-        2,
-    )
-    excluded_per_flight_total = round(sum(float(e.amount) for e in per_flight), 2)
 
     hours = hours_flown(aircraft.id, period_start, period_end)
 
