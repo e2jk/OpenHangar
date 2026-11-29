@@ -16,8 +16,10 @@ grouped by kind, with routine dependency updates collapsed into one line.
 
 --later: the batch was shipped to `ship-later` (scripts/ship.sh --later) —
 it merges without a release of its own and goes out with the next daily
-release: its title starts with "[later]" and names its own commits, not the
-summary's title line (which names the whole release). Its body shows only
+release: its title names its own commits, not the summary's title line
+(which names the whole release). It carries no "[later]" prefix: when it
+went out is internal, and the title is what the release's PR list shows
+(older PRs titled with it lose it there, see group_prs). Its body shows only
 what this batch added to or changed in the summary (--base-summary-file:
 next.md as it was before the batch), because next.md keeps everything since
 the previous release and the earlier batches' items are in their own PRs.
@@ -90,7 +92,8 @@ def group(subjects: list[str]) -> tuple[dict[str, list[str]], int]:
 # A PR title or release name longer than this is cut off in GitHub's lists
 # and notifications (and it's the usual limit for a commit subject).
 MAX_TITLE = 72
-# Prefix of a ship-later PR's title: merges now, released with the next one.
+# Prefix ship-later PRs' titles used to carry (until 2026-11-29): removed
+# wherever a title is read, so an older PR still titled with it reads cleanly.
 _LATER = "[later]"
 
 
@@ -125,7 +128,7 @@ def title(subjects: list[str], later: bool = False, summary: str | None = None) 
     if later:
         if not subjects:
             return "ship-later"
-        return f"{_LATER} {name_from_titles(subjects, untyped_first=False)}"
+        return name_from_titles(subjects, untyped_first=False)
     heading, _rest = split_summary(summary)
     if heading:
         # Hand-written; capped in case it slipped past ship.sh's check.
@@ -428,7 +431,8 @@ def drop_released(notes: str, released_urls: set[str]) -> str:
 
 
 def group_prs(notes: str) -> str:
-    """Keep chore PRs together after other PRs in GitHub's generated list.
+    """Keep chore PRs together after other PRs in GitHub's generated list,
+    and drop the "[later] " prefix older ship-later PR titles carry.
 
     Preserve order within each group, nested commit bullets, authors, links and
     the other sections. Titles, rather than labels, also cover unlabelled chores
@@ -442,6 +446,12 @@ def group_prs(notes: str) -> str:
     end = boundary.start() if boundary else len(rest)
     section = rest[:end]
     prefix, *blocks = re.split(r"(?m)(?=^\* )", section)
+    plain = [
+        block.replace("* " + _LATER + " ", "* ", 1)
+        if block.startswith("* " + _LATER + " ")
+        else block
+        for block in blocks
+    ]
 
     def chore(block: str) -> bool:
         titles = _pr_titles(block.splitlines()[0])
@@ -449,7 +459,7 @@ def group_prs(notes: str) -> str:
             titles and _kind(titles[0].removeprefix(_LATER + " ")).lower() == "chore"
         )
 
-    ordered = sorted(blocks, key=chore)
+    ordered = sorted(plain, key=chore)
     if ordered == blocks:
         return notes
     trailing = section[len(section.rstrip("\r\n")) :]
