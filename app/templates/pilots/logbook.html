@@ -122,10 +122,12 @@
   {# ── Pagination (top) — wide screens only, see the partial ─────────────── #}
   {% call(p) lc.pager(pagination, top=true) %}{{ url_for('pilots.logbook', page=p, order=order, per_page=per_page, **filters) }}{% endcall %}
 
+  {% set entry_context = logbook_context('pilot') %}
+
   {# ── Compact logbook list — default on mobile, see components.css ────────── #}
   <div class="ac-form-card p-0 mb-3 oh-logbook-compact" data-oh-logbook-compact>
     {% for e in entries %}
-    <div class="oh-logbook-compact-item oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id) }}">
+    <div class="oh-logbook-compact-item oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-logbook-flight="{{ e.id }}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id, **entry_context) }}">
       <div class="oh-logbook-compact-row1">
         <span class="text-muted oh-fs-085">{{ format_date(e.date, format='dd MMM y') }}</span>
         <span class="oh-text-navy fw-bold">{{ '%g' % e.total_flight_time if e.total_flight_time is not none else '—' }} h</span>
@@ -181,7 +183,7 @@
       </thead>
       <tbody>
         {% for e in entries %}
-        <tr class="oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id) }}">
+        <tr class="oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-logbook-flight="{{ e.id }}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id, **entry_context) }}">
           <td>{{ format_date(e.date, format='dd MMM y') }}</td>
           <td>
             {% if e.entry_type == LogbookEntryType.FSTD %}
@@ -220,22 +222,22 @@
           <td class="col-group oh-mw-160 overflow-hidden oh-text-ellipsis">{{ e.notes or '' }}{% if e.notes and _my_remark %} · {% endif %}{{ _my_remark or '' }}</td>
           <td class="col-actions" data-stop-prop>
             {% if e.other_linked_user_ids(_uid) %}
-            <a href="{{ url_for('flights.crew_entry', flight_id=e.id) }}"
+            <a href="{{ url_for('flights.crew_entry', flight_id=e.id, **entry_context) }}"
                class="btn btn-sm btn-outline-secondary me-1" title="{{ _('My part of this flight') }}">
               <i class="bi bi-person-lines-fill"></i>
             </a>
             {% endif %}
             {% if e.aircraft_id %}
-            <a href="{{ url_for('aircraft.flight_detail', aircraft_id=e.aircraft_id, flight_id=e.id) }}"
+            <a href="{{ url_for('aircraft.flight_detail', aircraft_id=e.aircraft_id, flight_id=e.id, **entry_context) }}"
                class="btn btn-sm btn-outline-secondary me-1" title="{{ _('Aircraft logbook') }}">
               <i class="bi bi-journal-text"></i>
             </a>
             {% endif %}
-            <a href="{{ url_for('pilots.view_entry', entry_id=e.id) }}"
+            <a href="{{ url_for('pilots.view_entry', entry_id=e.id, **entry_context) }}"
                class="btn btn-sm btn-outline-secondary me-1" title="{{ _('View') }}">
               <i class="bi bi-eye"></i>
             </a>
-            <a href="{{ url_for('flights.edit_flight', flight_id=e.id) if e.aircraft_id else url_for('pilots.edit_entry', entry_id=e.id) }}"
+            <a href="{{ url_for('flights.edit_flight', flight_id=e.id, **entry_context) if e.aircraft_id else url_for('pilots.edit_entry', entry_id=e.id, **entry_context) }}"
                class="btn btn-sm btn-outline-secondary me-1" title="{{ _('Edit') }}">
               <i class="bi bi-pencil"></i>
             </a>

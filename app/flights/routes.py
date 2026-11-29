@@ -84,7 +84,6 @@ from utils import (
     db_id,
     list_index,
     login_required,
-    page_number,
     require_pilot_access,
     require_role,
     tenant_pilots,
@@ -116,6 +115,13 @@ from flights.form_parsing import (  # pyright: ignore[reportMissingImports]
     apply_flight_fields,
     flight_is_lenient,
     parse_flight_fields,
+)
+from flights.list_view import (  # pyright: ignore[reportMissingImports]
+    DEFAULT_PAGE_SIZE,
+    PAGE_SIZES,
+    logbook_context,
+    logbook_pagination,
+    logbook_return_url,
 )
 from flights.shared_flight import (  # pyright: ignore[reportMissingImports]
     FIELD_SPECS,
@@ -158,11 +164,6 @@ _NATURE_SUGGESTIONS = [
 ]
 
 _HOUR_MILESTONES = [100, 500, 1000, 2000, 5000]
-
-# Aircraft logbook pagination (list_flights) -- same values/convention as
-# the pilot logbook (pilots/routes.py _VALID_PER_PAGE/_DEFAULT_PER_PAGE).
-_FLIGHTS_VALID_PER_PAGE = (10, 20, 50, 100)
-_FLIGHTS_DEFAULT_PER_PAGE = 20
 
 
 def _skipped_rows_summary(result: Any) -> list[str]:
@@ -780,7 +781,7 @@ def _remember_flights_view(
     view: dict[str, Any] = dict(filters or {})
     if page > 1:
         view["page"] = page
-    if per_page != str(_FLIGHTS_DEFAULT_PER_PAGE):
+    if per_page != str(DEFAULT_PAGE_SIZE):
         view["per_page"] = per_page
     session[_FLIGHTS_VIEW_SESSION_KEY] = {"aircraft_id": aircraft_id, **view}
 
@@ -796,25 +797,19 @@ def flights_list_url(aircraft_id: int) -> str:
 
 @flights_bp.app_context_processor
 def _inject_flights_list_url() -> dict[str, Any]:
-    return {"flights_list_url": flights_list_url}
+    return {
+        "flights_list_url": flights_list_url,
+        "logbook_context": logbook_context,
+        "logbook_return_url": logbook_return_url,
+    }
 
 
 @flights_bp.route("/aircraft/<aircraft_ref:aircraft_id>/flights")
 @login_required
 def list_flights(aircraft_id: int) -> ResponseReturnValue:
     ac = _get_aircraft_or_404(aircraft_id)
-    page = request.args.get("page", 1, type=page_number)
-    pp_raw = request.args.get("per_page", str(_FLIGHTS_DEFAULT_PER_PAGE))
-    show_all = pp_raw == "all"
-    per_page = (
-        None
-        if show_all
-        else (
-            int(pp_raw)
-            if pp_raw.isdigit() and int(pp_raw) in _FLIGHTS_VALID_PER_PAGE
-            else _FLIGHTS_DEFAULT_PER_PAGE
-        )
-    )
+    page, per_page = logbook_pagination()
+    show_all = per_page is None
 
     from flights.list_filters import (  # pyright: ignore[reportMissingImports]
         AIRCRAFT_CREW_CHOICES,
@@ -824,9 +819,7 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
 
     filters = parse_filters(request.args, AIRCRAFT_CREW_CHOICES)
     # "All" is never remembered: the next visit opens on the usual page size.
-    _remember_flights_view(
-        ac.id, page, str(per_page or _FLIGHTS_DEFAULT_PER_PAGE), filters
-    )
+    _remember_flights_view(ac.id, page, str(per_page or DEFAULT_PAGE_SIZE), filters)
     query = apply_filters(
         Flight.query.filter_by(aircraft_id=ac.id), filters, int(session["user_id"])
     ).order_by(
@@ -853,7 +846,7 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
         per_page="all" if show_all else str(per_page),  # validated, never raw
         show_all_truncated=show_all_truncated,
         show_all_limit=SHOW_ALL_LIMIT,
-        valid_per_page=_FLIGHTS_VALID_PER_PAGE,
+        valid_per_page=PAGE_SIZES,
         total_count=total_count,
         total_hours=_flights_total_hours(ac.id),
         milestone_hours=milestone_hours,
@@ -1004,7 +997,9 @@ def edit_flight(flight_id: int) -> ResponseReturnValue:
     # A pilot who confirmed someone else's flight edits only their own part
     # of it and suggests corrections to the rest (flights/shared_flight.py).
     if not can_edit_shared(fe, uid, current_user_role()):
-        return redirect(url_for("flights.crew_entry", flight_id=fe.id))
+        return redirect(
+            url_for("flights.crew_entry", flight_id=fe.id, **logbook_context())
+        )
 
     if request.method == "POST":
         return _handle_log_flight_post(managed_aircraft, uid, fe=fe)
@@ -1089,7 +1084,10 @@ def crew_entry(flight_id: int) -> ResponseReturnValue:
             if not errors:
                 db.session.commit()
                 flash(_("Your part of this flight was saved."), "success")
-                return redirect(url_for("flights.crew_entry", flight_id=fe.id))
+                return redirect(
+                    logbook_return_url(fe.id, fe.aircraft_id)
+                    or url_for("flights.crew_entry", flight_id=fe.id)
+                )
         elif action == "suggest" and not can_edit:
             changes, errors = build_suggestion(fe, request.form)
             form_values.update(
@@ -1111,7 +1109,9 @@ def crew_entry(flight_id: int) -> ResponseReturnValue:
                     ),
                     "success",
                 )
-                return redirect(url_for("flights.crew_entry", flight_id=fe.id))
+                return redirect(
+                    url_for("flights.crew_entry", flight_id=fe.id, **logbook_context())
+                )
         else:
             abort(400)
         for msg in errors:
@@ -2263,6 +2263,7 @@ def _handle_log_flight_post(
     # instead of a FlightEntry; that distinction no longer exists in the
     # unified schema, only aircraft_id being NULL vs set.
     _fe_is_new = fe is None
+    return_url = logbook_return_url(fe.id, fe.aircraft_id) if fe else None
     shared_before: dict[str, str] | None = None
     if fe is None:
         fe = Flight(aircraft_id=ac.id if ac else None, created_by_user_id=uid)
@@ -2411,7 +2412,7 @@ def _handle_log_flight_post(
         if _fe_is_new:
             # A new flight appears on the first page.
             return redirect(url_for("flights.list_flights", aircraft_id=ac.id))
-        return redirect(flights_list_url(ac.id))
+        return redirect(return_url or flights_list_url(ac.id))
 
     flash(
         _(
@@ -2422,7 +2423,7 @@ def _handle_log_flight_post(
         ),
         "success",
     )
-    return redirect(url_for("pilots.logbook"))
+    return redirect(return_url or url_for("pilots.logbook"))
 
 
 def _render_form(

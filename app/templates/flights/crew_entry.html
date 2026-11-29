@@ -16,12 +16,12 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
       {% if can_edit_shared %}
-      <a href="{{ url_for('flights.edit_flight', flight_id=flight.id) if flight.aircraft_id else url_for('pilots.edit_entry', entry_id=flight.id) }}"
+      <a href="{{ url_for('flights.edit_flight', flight_id=flight.id, **logbook_context()) if flight.aircraft_id else url_for('pilots.edit_entry', entry_id=flight.id, **logbook_context()) }}"
          class="btn btn-ac-secondary btn-sm">
         <i class="bi bi-pencil me-1"></i>{{ _('Edit flight details') }}
       </a>
       {% endif %}
-      <a href="{{ url_for('pilots.view_entry', entry_id=flight.id) }}" class="btn btn-ac-ghost">
+      <a href="{{ url_for('pilots.view_entry', entry_id=flight.id, **logbook_context()) }}" class="btn btn-ac-ghost">
         <i class="bi bi-arrow-left me-1"></i>{{ _('Back to flight') }}
       </a>
     </div>
@@ -35,7 +35,7 @@
   {% endif %}
 
   {# ── Personal fields ───────────────────────────────────────────────────── #}
-  <form method="post" class="ac-form-card p-4 mb-4" id="crew-personal-form">
+  <form method="post" {% if logbook_context() %}action="{{ url_for('flights.crew_entry', flight_id=flight.id, **logbook_context()) }}"{% endif %} class="ac-form-card p-4 mb-4" id="crew-personal-form">
     <input type="hidden" name="action" value="personal">
     <h2 class="h6 text-muted mb-3"><i class="bi bi-person me-1"></i>{{ _('Only for you') }}</h2>
     <div class="row g-3">
@@ -90,7 +90,7 @@
   </div>
   {% endif %}
 
-  <form method="post" class="ac-form-card p-4 mb-4" id="crew-suggest-form">
+  <form method="post" {% if logbook_context() %}action="{{ url_for('flights.crew_entry', flight_id=flight.id, **logbook_context()) }}"{% endif %} class="ac-form-card p-4 mb-4" id="crew-suggest-form">
     <input type="hidden" name="action" value="suggest">
     <h2 class="h6 text-muted mb-1"><i class="bi bi-chat-square-text me-1"></i>{{ _('Suggest a correction') }}</h2>
     <p class="text-muted small mb-3">{{ _('Change what is wrong and send it. Nothing changes until %(name)s accepts it; then it applies for both of you.', name=logger.display_name if logger else '—') }}</p>

@@ -40,6 +40,13 @@ from flights.crew_removal import (  # pyright: ignore[reportMissingImports]
     delete_flight_row,
     remove_flight_for_user,
 )
+from flights.list_view import (  # pyright: ignore[reportMissingImports]
+    DEFAULT_PAGE_SIZE,
+    PAGE_SIZES,
+    logbook_context,
+    logbook_pagination,
+    logbook_return_url,
+)
 from flights.shared_flight import (  # pyright: ignore[reportMissingImports]
     can_edit_shared,
     notify_shared_changes,
@@ -91,7 +98,6 @@ from utils import (  # pyright: ignore[reportMissingImports]
     current_user_role,
     db_id,
     login_required,
-    page_number,
     require_pilot_access,
     tenant_pilot_names,
     user_can_access_aircraft,
@@ -338,10 +344,6 @@ def _pilot_doc_context(uid: int) -> dict[str, Any]:
         "medical_from_documents": _medical_from_documents(uid),
         "today": _date.today(),
     }
-
-
-_VALID_PER_PAGE = (10, 20, 50, 100)
-_DEFAULT_PER_PAGE = 20
 
 
 # ── Personal minimums ─────────────────────────────────────────────────────────
@@ -993,7 +995,7 @@ def _remember_logbook_view(
         view["page"] = page
     if order == "asc":
         view["order"] = order
-    if per_page != str(_DEFAULT_PER_PAGE):
+    if per_page != str(DEFAULT_PAGE_SIZE):
         view["per_page"] = per_page
     session[_LOGBOOK_VIEW_SESSION_KEY] = view
 
@@ -1016,18 +1018,8 @@ def logbook() -> ResponseReturnValue:
     uid = _current_user_id()
     # Only "asc" or "desc" — the value is echoed into links and hidden fields.
     order = "asc" if request.args.get("order") == "asc" else "desc"
-    page = request.args.get("page", 1, type=page_number)
-    pp_raw = request.args.get("per_page", str(_DEFAULT_PER_PAGE))
-    show_all = pp_raw == "all"
-    per_page = (
-        None
-        if show_all
-        else (
-            int(pp_raw)
-            if pp_raw.isdigit() and int(pp_raw) in _VALID_PER_PAGE
-            else _DEFAULT_PER_PAGE
-        )
-    )
+    page, per_page = logbook_pagination()
+    show_all = per_page is None
 
     from flights.list_filters import (  # pyright: ignore[reportMissingImports]
         PILOT_CREW_CHOICES,
@@ -1037,7 +1029,7 @@ def logbook() -> ResponseReturnValue:
 
     filters = parse_filters(request.args, PILOT_CREW_CHOICES)
     # "All" is never remembered: the next visit opens on the usual page size.
-    _remember_logbook_view(page, order, str(per_page or _DEFAULT_PER_PAGE), filters)
+    _remember_logbook_view(page, order, str(per_page or DEFAULT_PAGE_SIZE), filters)
 
     q = apply_filters(_my_entries_query(uid), filters, uid)
     if order == "asc":
@@ -1078,7 +1070,7 @@ def logbook() -> ResponseReturnValue:
         show_all_truncated=show_all_truncated,
         show_all_limit=SHOW_ALL_LIMIT,
         per_page="all" if show_all else str(per_page),  # validated, never raw
-        valid_per_page=_VALID_PER_PAGE,
+        valid_per_page=PAGE_SIZES,
         logbook_milestone=logbook_milestone,
         LogbookEntryType=LogbookEntryType,
         minimums_breaches=minimums_breaches,
@@ -1241,12 +1233,16 @@ def edit_entry(entry_id: int) -> ResponseReturnValue:
         abort(404)
 
     if entry.aircraft_id:
-        return redirect(url_for("flights.edit_flight", flight_id=entry.id))
+        return redirect(
+            url_for("flights.edit_flight", flight_id=entry.id, **logbook_context())
+        )
 
     # Confirmed on someone else's flight: only their own part is editable
     # (flights/shared_flight.py).
     if not can_edit_shared(entry, uid, current_user_role()):
-        return redirect(url_for("flights.crew_entry", flight_id=entry.id))
+        return redirect(
+            url_for("flights.crew_entry", flight_id=entry.id, **logbook_context())
+        )
 
     if request.method == "POST":
         values, errors = parse_pilot_fields(request.form)
@@ -1271,7 +1267,7 @@ def edit_entry(entry_id: int) -> ResponseReturnValue:
         db.session.commit()
         notify_shared_changes(entry, uid, shared_before)
         flash(_("Logbook entry updated."), "success")
-        return redirect(logbook_list_url())
+        return redirect(logbook_return_url(entry.id) or logbook_list_url())
 
     return render_template(
         "pilots/entry_form.html",
