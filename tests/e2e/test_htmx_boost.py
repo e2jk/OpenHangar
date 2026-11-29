@@ -1273,7 +1273,10 @@ def test_logbook_back_link_scrolls_to_the_visible_entry(
     flight_id = row.get_attribute("data-logbook-flight")
     assert flight_id
 
-    row.locator("span").first.click()
+    # The row opens a new document. Wait for its scripts to load before testing
+    # whether HTMX intercepts the Back link.
+    with page.expect_navigation(wait_until="load"):
+        row.locator("span").first.click()
     back = page.locator(f'a[href^="/pilot/logbook?flight_row={flight_id}&"]').first
     expect(back).to_be_visible()
     page.evaluate("window.__logbookReturnTest = true")
