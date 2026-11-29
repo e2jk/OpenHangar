@@ -23,5 +23,7 @@
 - Passport browser tests wait for each page to finish loading before using it,
   which removes two intermittent failures.
 - Pilot statistics group flights in the database before calculating distances.
+- Every browser-test action now waits for the page to finish updating first,
+  the cause of most intermittent browser-test failures.
 - Pull requests from this repository that fall behind main are now rebased
   automatically, not only dependency updates.
