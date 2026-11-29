@@ -4,3 +4,7 @@
 - Both logbooks restore the page, page size, filters, and sort order when
   returning from a flight. They scroll to the flight if it is still on that page.
 - Overlap warnings in Data Checks link to both flights.
+
+## Maintenance and testing
+
+- Browser tests wait for the flight page to load before checking logbook return navigation.
