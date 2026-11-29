@@ -8597,11 +8597,6 @@ msgstr "Vlucht"
 msgid "Check"
 msgstr "Controlepunt"
 
-#: app/templates/config/data_checks.html:50
-#: app/templates/config/data_checks.html:72
-msgid "GPS"
-msgstr "GPS"
-
 #: app/templates/config/data_checks.html:51
 msgid "Action"
 msgstr "Actie"
@@ -16989,3 +16984,21 @@ msgstr "Mogelijk lokale tijden"
 #: app/templates/config/data_checks.html:128
 msgid "Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them."
 msgstr "Beide gelogde tijden liggen ongeveer evenveel voor op de GPS-tijden. Open de vlucht en controleer of de oorspronkelijke tijden in lokale tijd zijn genoteerd voordat je ze corrigeert."
+
+#: app/config/routes.py:1853
+msgid "Pilot landings differ from airframe log"
+msgstr "Landingen in het pilotenlogboek wijken af"
+
+#: app/templates/config/data_checks.html:71
+#: app/templates/config/data_checks.html:87
+msgid "Comparison"
+msgstr "Vergelijking"
+
+#: app/templates/config/data_checks.html:91
+#, python-format
+msgid "Pilot logbook: %(value)s"
+msgstr "Pilotenlogboek: %(value)s"
+
+#: app/templates/config/data_checks.html:130
+msgid "Open the flight to compare the airframe total with the day and night landings."
+msgstr "Open de vlucht om het vliegtuigtotaal met de dag- en nachtlandingen te vergelijken."

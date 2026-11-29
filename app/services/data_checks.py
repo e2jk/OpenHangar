@@ -51,6 +51,7 @@ POSSIBLE_LOCAL_TIMES = "possible_local_times"
 FLIGHT_COUNTER = "flight_counter"
 ENGINE_COUNTER = "engine_counter"
 OVERLAP = "overlap"
+PILOT_LANDINGS = "pilot_landings"
 
 # A GPS end within this distance of the logged airfield agrees with it
 # (same radius services.gps_import uses to name the nearest airfield).
@@ -93,6 +94,8 @@ class Finding:
     def key(self) -> str:
         """Identifies the finding for dismissals: a different GPS value
         (a re-imported or combined track) makes it a new finding."""
+        if self.kind == PILOT_LANDINGS:
+            return f"{self.kind}:{self.logged}:{self.gps}"
         return f"{self.kind}:{self.gps}"[:96]
 
 
@@ -376,6 +379,30 @@ def check_overlaps(flights: list[Any]) -> list[Finding]:
     return found
 
 
+def check_pilot_landings(flight: Flight) -> Finding | None:
+    """Flag an airframe total that disagrees with recorded pilot landings."""
+    if flight.landing_count is None:
+        return None
+    day, night = flight.landings_day, flight.landings_night
+    if day is None and night is None:
+        return None
+    minimum = (day or 0) + (night or 0)
+    complete = day is not None and night is not None
+    if minimum <= flight.landing_count and (
+        not complete or minimum == flight.landing_count
+    ):
+        return None
+    return Finding(
+        flight_id=flight.id,
+        aircraft_id=flight.aircraft_id,
+        flight_date=flight.date.isoformat(),
+        kind=PILOT_LANDINGS,
+        logged=str(flight.landing_count),
+        gps=str(minimum) if complete else f"≥{minimum}",
+        suggestion="",
+    )
+
+
 # ── Per-aircraft cache ────────────────────────────────────────────────────────
 
 
@@ -393,8 +420,8 @@ def _fingerprint(aircraft_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    # Version 5 adds the possible local-time finding.
-    return f"5|{count}|{stamp}|{newest_track or ''}"
+    # Version 6 adds the pilot landing comparison.
+    return f"6|{count}|{stamp}|{newest_track or ''}"
 
 
 def _check_aircraft(aircraft_id: int) -> list[Finding]:
@@ -411,7 +438,14 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
     gps = [f for flight, track in rows for f in check_flight(flight, track, airports)]
     every = Flight.query.filter_by(aircraft_id=aircraft_id).all()
     return sorted(
-        gps + check_counters(every) + check_overlaps(every),
+        gps
+        + check_counters(every)
+        + check_overlaps(every)
+        + [
+            finding
+            for flight in every
+            if (finding := check_pilot_landings(flight)) is not None
+        ],
         key=lambda f: (f.flight_date, f.flight_id),
         reverse=True,
     )
@@ -541,6 +575,9 @@ def find(flight: Any, key: str) -> Finding | None:
     no longer applies — already corrected, or the track changed)."""
     from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
 
+    if key.startswith(f"{PILOT_LANDINGS}:"):
+        finding = check_pilot_landings(flight)
+        return finding if finding is not None and finding.key == key else None
     if key.startswith((f"{FLIGHT_COUNTER}:", f"{ENGINE_COUNTER}:", f"{OVERLAP}:")):
         siblings = Flight.query.filter_by(aircraft_id=flight.aircraft_id).all()
         found = [
