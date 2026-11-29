@@ -48,6 +48,18 @@
       }
       apply(isCompact);
 
+      var flightId = new URLSearchParams(window.location.search).get('flight_row');
+      if (flightId && /^[0-9]+$/.test(flightId)) {
+        var visibleView = isCompact ? compact : detailed;
+        var row = visibleView.querySelector('[data-logbook-flight="' + flightId + '"]');
+        if (row) {
+          // Run after HTMX's boosted scroll-to-top and the layout switch.
+          window.requestAnimationFrame(function () {
+            if (row.isConnected) row.scrollIntoView({ block: 'center', behavior: 'instant' });
+          });
+        }
+      }
+
       toggle.addEventListener('change', function () {
         try {
           window.localStorage.setItem(STORAGE_KEY, toggle.checked ? '1' : '0');

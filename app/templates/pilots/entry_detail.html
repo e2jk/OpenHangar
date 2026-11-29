@@ -31,16 +31,16 @@
     </div>
     <div class="d-flex gap-2">
       {% if entry.other_linked_user_ids(session.get('user_id')) %}
-      <a href="{{ url_for('flights.crew_entry', flight_id=entry.id) }}"
+      <a href="{{ url_for('flights.crew_entry', flight_id=entry.id, **logbook_context()) }}"
          class="btn btn-ac-secondary btn-sm">
         <i class="bi bi-person-lines-fill me-1"></i>{{ _('My part of this flight') }}
       </a>
       {% endif %}
-      <a href="{{ url_for('pilots.edit_entry', entry_id=entry.id) }}"
+      <a href="{{ url_for('pilots.edit_entry', entry_id=entry.id, **logbook_context()) }}"
          class="btn btn-ac-secondary btn-sm">
         <i class="bi bi-pencil me-1"></i>{{ _('Edit') }}
       </a>
-      <a href="{{ logbook_list_url() }}" class="btn btn-ac-ghost">
+      <a href="{{ logbook_return_url(entry.id, entry.aircraft_id) or logbook_list_url() }}" class="btn btn-ac-ghost">
         <i class="bi bi-arrow-left me-1"></i>{{ _('Logbook') }}
       </a>
     </div>

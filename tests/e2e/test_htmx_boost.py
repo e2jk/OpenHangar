@@ -1256,3 +1256,31 @@ def test_desktop_navigation_wraps_whole_links(logged_in_page, live_server_url):
         assert (layout["rows"] == 1) == layout["fitsOneRow"]
         if width == 992:
             assert layout["rows"] > 1
+
+
+@pytest.mark.parametrize("layout", ["compact", "detailed"])
+def test_logbook_back_link_scrolls_to_the_visible_entry(
+    fresh_logged_in_page, live_server_url, layout: str
+) -> None:
+    page = fresh_logged_in_page
+    page.set_viewport_size({"width": 1200, "height": 500})
+    list_url = f"{live_server_url}/pilot/logbook?order=asc&page=2&per_page=10"
+    page.goto(list_url)
+    toggle = page.locator("[data-oh-logbook-toggle]")
+    toggle.set_checked(layout == "compact")
+    view = page.locator(f"[data-oh-logbook-{layout}]")
+    row = view.locator("[data-logbook-flight]").last
+    flight_id = row.get_attribute("data-logbook-flight")
+    assert flight_id
+
+    row.locator("span").first.click()
+    back = page.locator(f'a[href^="/pilot/logbook?flight_row={flight_id}&"]').first
+    expect(back).to_be_visible()
+    page.evaluate("window.__logbookReturnTest = true")
+    back.click()
+
+    expect(page).to_have_url(
+        f"{live_server_url}/pilot/logbook?flight_row={flight_id}&order=asc&page=2&per_page=10"
+    )
+    assert page.evaluate("window.__logbookReturnTest") is True
+    expect(view.locator(f'[data-logbook-flight="{flight_id}"]')).to_be_in_viewport()

@@ -4636,3 +4636,48 @@ class TestAircraftLogbookViewRemembered:
             sess["aircraft_flights_view"] = {"aircraft_id": acid + 1, "page": 4}
         page = client.get(f"/aircraft/{acid}/flights/{fid}").data.decode()
         assert 'href="/aircraft/OO-PNH/flights"' in page
+
+    def test_entry_links_keep_the_origin_when_another_list_is_opened(self, app, client):
+        acid, fid = self._setup(app, client)
+        with app.app_context():
+            flight = db.session.get(Flight, fid)
+            flight.pic_user_id = User.query.one().id
+            db.session.commit()
+
+        cases = (
+            (
+                f"/aircraft/{acid}/flights?per_page=all&gps=without",
+                f"/aircraft/OO-PNH/flights/{fid}?logbook=airframe&gps=without&per_page=all",
+                f"/flights/{fid}/edit?logbook=airframe&gps=without&per_page=all",
+                f"/aircraft/OO-PNH/flights?flight_row={fid}&gps=without&per_page=all",
+            ),
+            (
+                "/pilot/logbook?order=asc&per_page=10",
+                f"/pilot/logbook/{fid}/view?logbook=pilot&order=asc&per_page=10",
+                f"/flights/{fid}/edit?logbook=pilot&order=asc&per_page=10",
+                f"/pilot/logbook?flight_row={fid}&order=asc&per_page=10",
+            ),
+        )
+        for list_url, detail_url, edit_url, return_url in cases:
+            page = client.get(list_url).text
+            assert detail_url.replace("&", "&amp;") in page
+            assert edit_url.replace("&", "&amp;") in page
+            assert page.count(f'data-logbook-flight="{fid}"') == 2
+
+            client.get(list_url.split("?")[0])
+            assert return_url.replace("&", "&amp;") in client.get(detail_url).text
+            assert return_url.replace("&", "&amp;") in client.get(edit_url).text
+            response = client.post(
+                edit_url,
+                data={
+                    "date": "2024-06-01",
+                    "departure_icao": "EBOS",
+                    "arrival_icao": "EBBR",
+                    "flight_time_counter_start": "100.0",
+                    "flight_time_counter_end": "101.5",
+                    "crew_name_0": "Test Pilot",
+                    "crew_role_0": "PIC",
+                    "pilot_role": "pic",
+                },
+            )
+            assert response.location == return_url

@@ -40,15 +40,11 @@
         <p class="page-sub"><span class="oh-reg-plate">{{ aircraft.registration }}</span> — {{ aircraft.make }} {{ aircraft.model }}</p>
       {% endif %}
     </div>
-    {% if flight and aircraft %}
-      <a href="{{ flights_list_url(aircraft.id) }}" class="btn btn-ac-ghost">
-        <i class="bi bi-x-lg me-1"></i>{{ _('Cancel') }}
-      </a>
-    {% else %}
-      <a href="{{ url_for('pilots.logbook') }}" class="btn btn-ac-ghost">
-        <i class="bi bi-x-lg me-1"></i>{{ _('Cancel') }}
-      </a>
-    {% endif %}
+    {% set entry_return = logbook_return_url(flight.id, flight.aircraft_id) if flight else none %}
+    {% set cancel_url = entry_return or (flights_list_url(aircraft.id) if flight and aircraft else url_for('pilots.logbook')) %}
+    <a href="{{ cancel_url }}" class="btn btn-ac-ghost">
+      <i class="bi bi-x-lg me-1"></i>{{ _('Cancel') }}
+    </a>
   </div>
 
   {% if not flight and covering_reservation %}
@@ -147,6 +143,7 @@
 
   <div class="ac-form-card">
         <form id="flight-form" method="post" enctype="multipart/form-data"
+              {% if flight and logbook_context() %}action="{{ url_for('flights.edit_flight', flight_id=flight.id, **logbook_context()) }}"{% endif %}
               data-edit-mode="{{ 'true' if flight else 'false' }}"
               data-pilot-name-hint="{{ pilot_name_hint | default('') }}">
 
@@ -910,12 +907,7 @@
             <button type="submit" id="flight-form-submit" class="btn btn-ac-primary">
               <i class="bi bi-check-lg me-1"></i>{{ _('Save') }}
             </button>
-            {% if flight and aircraft %}
-            <a href="{{ flights_list_url(aircraft.id) }}"
-               class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
-            {% else %}
-            <a href="{{ url_for('pilots.logbook') }}" class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
-            {% endif %}
+            <a href="{{ cancel_url }}" class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
           </div>
 
         </form>

@@ -11,6 +11,9 @@
   stand out against a subdued OpenAIP layer.
 - The pilot GPS ZIP button appears when tracks are available.
 
+- Returning from a flight in either logbook restores the page, page size, and
+  filters, and scrolls to the flight when it is still on that page.
+
 ## Maintenance
 
 - Where next? loads the selected passports' visit evidence together.

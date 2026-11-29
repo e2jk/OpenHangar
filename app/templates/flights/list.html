@@ -85,6 +85,8 @@
   {# ── Pagination (top) — wide screens only, see the partial ─────────────── #}
   {% call(p) lc.pager(pagination, top=true) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, page=p, per_page=per_page, **filters) }}{% endcall %}
 
+  {% set entry_context = logbook_context('airframe') %}
+
   {# ── Compact logbook list — default on mobile, see components.css ────────── #}
   <div class="ac-form-card p-0 mb-3 oh-logbook-compact" data-oh-logbook-compact>
     {% for f in flights %}
@@ -92,7 +94,7 @@
                  ((f.flight_time_counter_end - f.flight_time_counter_start) | float
                    if f.flight_time_counter_end is not none and f.flight_time_counter_start is not none
                    else 0.0) %}
-    <div class="oh-logbook-compact-item oh-cursor-pointer" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id) }}">
+    <div class="oh-logbook-compact-item oh-cursor-pointer" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
       <div class="oh-logbook-compact-row1">
         <span class="text-muted oh-fs-085">{{ f.date.strftime('%Y-%m-%d') }}</span>
         <span class="oh-text-navy fw-bold">{{ "%.1f"|format(dur) }} h</span>
@@ -136,7 +138,7 @@
                        if f.flight_time_counter_end is not none and f.flight_time_counter_start is not none
                        else 0.0) %}
         {% set pic = f.pic_name or '—' %}
-        <tr class="oh-cursor-pointer" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id) }}">
+        <tr class="oh-cursor-pointer" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
           <td class="ps-3 text-nowrap">{{ f.date.strftime('%Y-%m-%d') }}</td>
           <td class="fw-semibold oh-text-navy">
             <span title="{{ f.departure_icao | airport_name }}">{{ f.departure_icao }}</span> → <span title="{{ f.arrival_icao | airport_name }}">{{ f.arrival_icao }}</span>
@@ -171,12 +173,12 @@
             {% else %}—{% endif %}
           </td>
           <td class="pe-3 text-end text-nowrap" data-stop-prop>
-            <a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id) }}"
+            <a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}"
                class="btn btn-ac-ghost btn-xs me-1" title="{{ _('View') }}">
               <i class="bi bi-eye"></i>
             </a>
             {% if is_pilot %}
-            <a href="{{ url_for('flights.edit_flight', flight_id=f.id) }}"
+            <a href="{{ url_for('flights.edit_flight', flight_id=f.id, **entry_context) }}"
                class="btn btn-ac-secondary btn-xs me-1">
               <i class="bi bi-pencil"></i>
             </a>

@@ -27,14 +27,14 @@
         {{ _('Edit / New Logbook Entry') }}
       </h1>
     </div>
-    <a href="{{ logbook_list_url() }}" class="btn btn-ac-ghost">
+    <a href="{{ (logbook_return_url(entry.id, entry.aircraft_id) if entry else none) or logbook_list_url() }}" class="btn btn-ac-ghost">
       <i class="bi bi-arrow-left me-1"></i>{{ _('Logbook') }}
     </a>
   </div>
 
   <div class="ac-form-card p-4">
     <form method="POST"
-          action="{{ url_for('pilots.edit_entry', entry_id=entry.id) if action == 'edit' else url_for('pilots.new_entry') }}">
+          action="{{ url_for('pilots.edit_entry', entry_id=entry.id, **logbook_context()) if action == 'edit' else url_for('pilots.new_entry') }}">
 
       {# ── Entry type ───────────────────────────────────────────────────── #}
       <div class="mb-4">
@@ -311,7 +311,7 @@
         <button type="submit" class="btn btn-ac-primary">
           <i class="bi bi-floppy me-1"></i>{% if action == 'edit' %}{{ _('Save Changes') }}{% else %}{{ _('Add Entry') }}{% endif %}
         </button>
-        <a href="{{ logbook_list_url() }}" class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
+        <a href="{{ (logbook_return_url(entry.id, entry.aircraft_id) if entry else none) or logbook_list_url() }}" class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
       </div>
 
     </form>

@@ -3227,6 +3227,24 @@ class TestLogbookViewRemembered:
         rv = client.post(f"/pilot/logbook/{eid}/delete")
         assert rv.headers["Location"].endswith("/pilot/logbook?page=2&per_page=50")
 
+    def test_personal_edit_preserves_explicit_list_context(self, app, client):
+        _uid, eid = self._setup(app, client, "view7@example.com")
+        url = f"/pilot/logbook/{eid}/edit?logbook=pilot&page=2&per_page=10&order=asc"
+        target = f"/pilot/logbook?flight_row={eid}&order=asc&page=2&per_page=10"
+        page = client.get(url).text
+        assert page.count(f'href="{target.replace("&", "&amp;")}"') == 2
+
+        response = client.post(
+            url,
+            data={
+                "date": "2024-06-01",
+                "departure_icao": "EBOS",
+                "arrival_icao": "EBBR",
+                "total_flight_time": "1.5",
+            },
+        )
+        assert response.location == target
+
 
 def test_base_map_tiles_are_toned_down():
     """utils._tone_down matches the web maps' .oh-basemap filter: colour
