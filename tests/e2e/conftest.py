@@ -647,7 +647,7 @@ def unauthenticated_page(browser_context, live_server_url):
 def _admin_login(page) -> None:
     """Sign in as the dev-seed admin from the login page *page* is on.
 
-    The admin has TOTP (JBSWY3DPEHPK3PXP), and the app refuses a code from a
+    The admin has TOTP (JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP), and the app refuses a code from a
     30-second step already used (replay protection): two browser workers,
     or a logout test, signing in within the same step would see the second
     refused. A refused code — or one about to expire — waits for the next
@@ -754,7 +754,7 @@ def logged_in_page(page, live_server_url):
     the first login. We navigate to /login: if already authenticated Flask
     redirects to /, so we only fill the form when the login page is shown.
 
-    The dev-seed admin has TOTP enabled (JBSWY3DPEHPK3PXP). The TOTP
+    The dev-seed admin has TOTP enabled (JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP). The TOTP
     auto-submit JS handles form submission; we just wait for navigation away
     from /login after filling the code.
     """

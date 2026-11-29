@@ -18,8 +18,11 @@
 
 ## Maintenance and testing
 
-- Update pyotp to 2.11.2. Its tighter type information needed small import
-  changes in the two-factor sign-in code.
+- Update pyotp to 2.12.0. Its tighter type information needed small import
+  changes in the two-factor sign-in code, and it now refuses secrets shorter
+  than 112 bits: the development seed's admin uses a new 160-bit TOTP key
+  (`JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`), so re-add it to your authenticator
+  and re-seed development databases. Real accounts already use 160-bit keys.
 - The backlog moved from `docs/backlog.md` to GitHub issues, labelled by kind
   and feature area.
 - Shipping several batches at once no longer loses one of their pull requests.

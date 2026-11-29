@@ -131,7 +131,7 @@ jobs:
           - user: admin
             email: admin@openhangar.dev
             password: openhangar-dev-1
-            totp: JBSWY3DPEHPK3PXP  # fixed dev-seed secret, not a credential
+            totp: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP  # fixed dev-seed secret, not a credential
             evidence: '^/config/$ ^/config/users/$ ^/aircraft/[A-Z0-9-]+/expenses$'
             aircraft: 'OO-PNH OO-ABC OO-GRN OO-TCH'  # the dev seed's fleet
             # Browser crawl: minutes, and the pages it may start from ({reg}

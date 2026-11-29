@@ -37,7 +37,7 @@ from pyotp.totp import TOTP  # pyright: ignore[reportMissingImports]
 
 # Fixed TOTP secret for the dev seed user — add this once to your
 # authenticator app and it will always work across DB resets.
-_DEV_TOTP_SECRET = "JBSWY3DPEHPK3PXP"  # nosec B105  # intentional dev-only constant
+_DEV_TOTP_SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"  # nosec B105  # intentional dev-only constant
 
 # A Personal-account friend (no role, no fleet access) in the seeded group passport.
 _FRIEND = ("friend@openhangar.dev", "openhangar-dev-friend")

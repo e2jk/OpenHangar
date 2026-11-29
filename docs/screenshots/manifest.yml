@@ -17,7 +17,7 @@ auth:
   admin:
     email: "admin@openhangar.dev"
     password: "openhangar-dev-1"
-    totp_secret: "JBSWY3DPEHPK3PXP"
+    totp_secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
   # Personal-account friend in "Flying friends" and "Our places" (no role or 2FA).
   friend:
     email: "friend@openhangar.dev"
