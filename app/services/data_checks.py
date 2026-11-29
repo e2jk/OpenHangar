@@ -85,6 +85,7 @@ class Finding:
     gps: str
     suggestion: str  # the value "use the GPS value" would set ("" = none)
     distance_km: float | None = None  # departure/arrival: GPS end ↔ logged field
+    other_flight_id: int | None = None  # overlaps: the earlier-starting flight
 
     @property
     def key(self) -> str:
@@ -340,6 +341,7 @@ def check_overlaps(flights: list[Any]) -> list[Finding]:
                         logged=f"{start:%H:%M}–{end:%H:%M}",
                         gps=f"{other_start:%H:%M}–{other_end:%H:%M}",
                         suggestion="",
+                        other_flight_id=other.id,
                     )
                 )
                 break
@@ -363,7 +365,8 @@ def _fingerprint(aircraft_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    return f"3|{count}|{stamp}|{newest_track or ''}"
+    # Version 4 adds the other flight ID to cached overlap findings.
+    return f"4|{count}|{stamp}|{newest_track or ''}"
 
 
 def _check_aircraft(aircraft_id: int) -> list[Finding]:
