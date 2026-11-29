@@ -13,6 +13,7 @@ import threading
 import urllib.error
 import urllib.request
 import zipfile
+from collections import Counter
 from datetime import UTC, datetime
 from typing import Any
 
@@ -1837,6 +1838,29 @@ def _data_checks_tenant_id() -> int | None:
     return tu.tenant_id if tu else None
 
 
+def _data_check_categories() -> dict[str, str]:
+    from services import data_checks as checks
+
+    return {
+        checks.DEPARTURE: _("Departure airfield"),
+        checks.ARRIVAL: _("Arrival airfield"),
+        checks.DATE: _("Date"),
+        checks.OUTSIDE_TIMES: _("GPS track outside the logged times"),
+        checks.FLIGHT_COUNTER: _("Flight counter start"),
+        checks.ENGINE_COUNTER: _("Engine counter start"),
+        checks.OVERLAP: _("Overlapping flight"),
+    }
+
+
+def _data_check_kind(categories: dict[str, str]) -> str | None:
+    kind = request.args.get("kind")
+    if kind is None or kind in categories:
+        return kind
+    if request.method == "POST":
+        abort(400)
+    return None
+
+
 @config_bp.route("/data-checks")
 @login_required
 def data_checks() -> ResponseReturnValue:
@@ -1847,15 +1871,27 @@ def data_checks() -> ResponseReturnValue:
         refresh_open_count,
     )
 
+    categories = _data_check_categories()
+    kind = _data_check_kind(categories)
     tid = _data_checks_tenant_id()
     groups = open_findings(tid) if tid is not None else []
+    counts = Counter(finding.kind for _aircraft, group in groups for finding in group)
+    if kind is not None:
+        groups = [
+            (aircraft, matching)
+            for aircraft, group in groups
+            if (matching := [finding for finding in group if finding.kind == kind])
+        ]
     if tid is not None:
         refresh_open_count(tid)
         db.session.commit()
     return render_template(
         "config/data_checks.html",
         groups=groups,
-        total=sum(len(f) for _ac, f in groups),
+        categories=categories,
+        counts=counts,
+        kind=kind,
+        open_total=counts.total(),
     )
 
 
@@ -1898,6 +1934,7 @@ def data_check_fix(flight_id: int) -> ResponseReturnValue:
         refresh_open_count,
     )
 
+    kind = _data_check_kind(_data_check_categories())
     flight, tid = _data_check_flight(flight_id)
     key = request.form.get("key", "")
     finding = find(flight, key)
@@ -1923,7 +1960,7 @@ def data_check_fix(flight_id: int) -> ResponseReturnValue:
     db.session.flush()
     refresh_open_count(tid)
     db.session.commit()
-    return redirect(url_for("config.data_checks"))
+    return redirect(url_for("config.data_checks", kind=kind))
 
 
 @config_bp.route("/data-checks/<int:flight_id>/dismiss", methods=["POST"])
@@ -1936,6 +1973,7 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
         refresh_open_count,
     )
 
+    kind = _data_check_kind(_data_check_categories())
     flight, tid = _data_check_flight(flight_id)
     key = request.form.get("key", "")
     finding = find(flight, key)
@@ -1944,7 +1982,7 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
     flash(_("Difference dismissed."), "info")
     refresh_open_count(tid)
     db.session.commit()
-    return redirect(url_for("config.data_checks"))
+    return redirect(url_for("config.data_checks", kind=kind))
 
 
 @config_bp.post("/data-checks/dismiss-all")
@@ -1957,10 +1995,16 @@ def data_checks_dismiss_all() -> ResponseReturnValue:
         refresh_open_count,
     )
 
+    kind = _data_check_kind(_data_check_categories())
     tid = _data_checks_tenant_id()
     if tid is None:
         abort(404)
-    findings = [finding for _aircraft, group in open_findings(tid) for finding in group]
+    findings = [
+        finding
+        for _aircraft, group in open_findings(tid)
+        for finding in group
+        if kind is None or finding.kind == kind
+    ]
     count = dismiss_findings(findings, session["user_id"])
     if count:
         activity("data_check.dismissed_all", count=count)
@@ -1977,4 +2021,4 @@ def data_checks_dismiss_all() -> ResponseReturnValue:
         flash(_("There are no open differences to dismiss."), "info")
     refresh_open_count(tid)
     db.session.commit()
-    return redirect(url_for("config.data_checks"))
+    return redirect(url_for("config.data_checks", kind=kind))
