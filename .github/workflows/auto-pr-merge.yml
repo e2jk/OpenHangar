@@ -84,8 +84,16 @@ on:
 
 permissions: read-all  # zizmor: ignore[excessive-permissions] intentional: workflow default is read-only, each job opts into exactly the write scopes it needs
 
+# One group per pushed branch, one for the other triggers. A group holds one
+# running and one pending run, and a newer pending run cancels the older one
+# (even with cancel-in-progress: false). With a single group for everything,
+# a push to one lane was cancelled by a push to another lane, or by any CI
+# run finishing (workflow_run), and its PR was never opened (2026-11-29,
+# ship-later--no-later-in-pr-title). Pushes to the same branch still run in
+# order; a newer one supersedes a pending older one, which is fine: it
+# recomputes the PR from that branch's latest commit.
 concurrency:
-  group: auto-pr-merge
+  group: auto-pr-merge-${{ github.event_name == 'push' && github.ref || 'other' }}
   cancel-in-progress: false
 
 jobs:
