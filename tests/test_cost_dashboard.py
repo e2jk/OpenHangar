@@ -81,6 +81,7 @@ def _add_expense(
     coverage_start=None,
     coverage_end=None,
     flight_entry_id=None,
+    currency="EUR",
 ):
     with app.app_context():
         exp = Expense(
@@ -89,7 +90,7 @@ def _add_expense(
             expense_type=expense_type,
             expense_category=expense_category,
             amount=amount,
-            currency="EUR",
+            currency=currency,
             coverage_start=coverage_start,
             coverage_end=coverage_end,
             flight_entry_id=flight_entry_id,
@@ -319,6 +320,22 @@ class TestComputeCostDashboard:
             assert result["operating_per_hour"] == 50.0
             assert result["wet_total"] == 800.0
             assert result["wet_per_hour"] == 200.0
+
+    def test_costs_and_reserve_stay_in_their_own_currency(self, client, app):
+        _, tenant_id = _create_user_and_tenant(app)
+        ac_id = _add_aircraft(app, tenant_id, reserve_hourly_rate=10)
+        _add_expense(app, ac_id, amount=60, currency="GBP")
+        _add_expense(app, ac_id, amount=120, currency="EUR")
+        _add_flight(app, ac_id, hobbs_start=100, hobbs_end=102)
+        _login(app, client)
+        with app.app_context():
+            aircraft = db.session.get(Aircraft, ac_id)
+            assert compute_cost_dashboard(aircraft, 0)["wet_total"] == 140
+
+        page = client.get(f"/aircraft/{ac_id}/costs?period=0&currency=GBP").text
+        assert 'value="GBP" selected' in page
+        assert "60.00 GBP" in page and "30.00 GBP/h" in page
+        assert "120.00" not in page and "140.00" not in page
 
     def test_fuel_and_maintenance_subtotals(self, app):
         _, tenant_id = _create_user_and_tenant(app, "cd2b@example.com")

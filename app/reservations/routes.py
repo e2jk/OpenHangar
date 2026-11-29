@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 
 from expenses.cost_dashboard import (  # pyright: ignore[reportMissingImports]
     DEFAULT_PERIOD_MONTHS,
+    RATE_CURRENCY,
     compute_cost_dashboard,
 )
 from flask import (  # pyright: ignore[reportMissingImports]
@@ -208,7 +209,13 @@ def _parse_datetime(s: str) -> datetime | None:
 
 def _computed_rate(ac: Aircraft) -> float | None:
     """The cost dashboard's wet rate for this aircraft, or None with no history yet."""
-    return compute_cost_dashboard(ac, DEFAULT_PERIOD_MONTHS)["wet_per_hour"]
+    dashboard = compute_cost_dashboard(
+        ac, DEFAULT_PERIOD_MONTHS, currency=RATE_CURRENCY
+    )
+    # A partial EUR rate would understate costs when expenses use another currency.
+    if dashboard["cost_currencies"] - {RATE_CURRENCY}:
+        return None
+    return dashboard["wet_per_hour"]
 
 
 def _effective_rate(
@@ -1607,6 +1614,7 @@ def _draft_rental_charge(ac: Aircraft, r: Reservation, dispatch_record: Any) -> 
             fuel_rows = Expense.query.filter(
                 Expense.flight_entry_id.in_(flight_ids),
                 Expense.expense_type == ExpenseType.FUEL,
+                Expense.currency == RATE_CURRENCY,
                 Expense.created_by_id == r.pilot_user_id,
             ).all()
             fuel_credit_decimal = sum((e.amount for e in fuel_rows), Decimal(0))

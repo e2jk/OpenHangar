@@ -34,14 +34,14 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
-        <div class="ac-stat-value">{{ "%.2f"|format(total_cost) }}</div>
-        <div class="ac-stat-label">{{ _('Total cost (%(currency)s)', currency=period_label) }}</div>
+        <div class="ac-stat-value">{% for currency, (total, rate) in totals.items() %}{{ "%.2f"|format(total) }} {{ currency }}{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}</div>
+        <div class="ac-stat-label">{{ _('Total cost') }}</div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
         <div class="ac-stat-value">
-          {% if cost_per_hour is not none %}{{ "%.2f"|format(cost_per_hour) }}{% else %}—{% endif %}
+          {% for currency, (total, rate) in totals.items() %}{% if rate is not none %}{{ "%.2f"|format(rate) }} {{ currency }}{% else %}—{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}
         </div>
         <div class="ac-stat-label">{{ _('Cost / flight hour') }}</div>
       </div>
@@ -185,7 +185,7 @@
       <tfoot class="oh-bg-light">
         <tr>
           <td colspan="3" class="ps-3 fw-semibold">{{ _('Total') }}</td>
-          <td class="text-end fw-bold">{{ "%.2f"|format(total_cost) }}</td>
+          <td class="text-end fw-bold">{% for currency, (total, rate) in totals.items() %}{{ "%.2f"|format(total) }} {{ currency }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
           <td colspan="2"></td>
         </tr>
       </tfoot>

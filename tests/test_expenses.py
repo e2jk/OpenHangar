@@ -246,6 +246,23 @@ class TestListExpenses:
         resp = client.get(f"/aircraft/{ac_id}/expenses?period=0")
         assert b"75.00" in resp.data  # 150 / 2 h = 75/h
 
+    def test_list_shows_separate_totals_and_rates_for_each_currency(self, client, app):
+        _uid, tenant_id = _create_user_and_tenant(app)
+        ac_id = _add_aircraft(app, tenant_id)
+        _add_expense(app, ac_id, amount=150, currency="EUR")
+        _add_expense(app, ac_id, amount=60, currency="GBP")
+        _add_flight(
+            app, ac_id, hobbs_start=100, hobbs_end=102, flight_date=date.today()
+        )
+        _login(app, client)
+
+        page = client.get(f"/aircraft/{ac_id}/expenses?period=0").text
+        assert "150.00 EUR" in page
+        assert "60.00 GBP" in page
+        assert "75.00 EUR" in page
+        assert "30.00 GBP" in page
+        assert "210.00" not in page
+
     def test_compute_stats_total_cost_and_cost_per_hour_exact_values(self, app):
         """total_cost and cost_per_hour are never independently pinned by the
         route-level tests above (which only check a pre-rounded rate) — call
@@ -264,7 +281,7 @@ class TestListExpenses:
         )
         with app.app_context():
             expenses = Expense.query.filter_by(aircraft_id=ac_id).all()
-            total_cost, cost_per_hour, _label = _compute_stats(expenses, ac_id, 0)
+            total_cost, cost_per_hour = _compute_stats(expenses, ac_id, 0)["EUR"]
         assert total_cost == 165.75
         assert cost_per_hour == 66.3  # 165.75 / 2.5 h
 
@@ -294,7 +311,7 @@ class TestListExpenses:
             db.session.commit()
         with app.app_context():
             expenses = Expense.query.filter_by(aircraft_id=ac_id).all()
-            total_cost, cost_per_hour, _label = _compute_stats(expenses, ac_id, 0)
+            total_cost, cost_per_hour = _compute_stats(expenses, ac_id, 0)["EUR"]
         assert total_cost == 150.0
         assert cost_per_hour == 50.0  # 150 / (2.0 + 1.0) h
 
@@ -310,7 +327,7 @@ class TestListExpenses:
         _add_expense(app, ac_id, amount=50.0, exp_date=date.today())
         with app.app_context():
             expenses = Expense.query.filter_by(aircraft_id=ac_id).all()
-            total_cost, cost_per_hour, _label = _compute_stats(expenses, ac_id, 0)
+            total_cost, cost_per_hour = _compute_stats(expenses, ac_id, 0)["EUR"]
         assert total_cost == 50.0
         assert cost_per_hour is None
 

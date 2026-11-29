@@ -145,7 +145,7 @@
       <div class="row g-3 mb-4">
         <div class="col-sm-6">
           <label for="reserve_hourly_rate" class="form-label">
-            {{ _('Overhaul reserve accrual') }} <span class="text-muted small">({{ _('per hour, optional') }})</span>
+            {{ _('Overhaul reserve accrual') }} (EUR/h) <span class="text-muted small">({{ _('per hour, optional') }})</span>
           </label>
           <input type="number" class="form-control" id="reserve_hourly_rate" name="reserve_hourly_rate"
                  value="{{ '%.2f'|format(aircraft.reserve_hourly_rate|float) if aircraft and aircraft.reserve_hourly_rate is not none else '' }}"

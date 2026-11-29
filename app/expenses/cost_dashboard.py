@@ -11,6 +11,7 @@ from typing import Any
 from models import Aircraft, Expense, ExpenseCategory, ExpenseType, Flight, db
 
 DEFAULT_PERIOD_MONTHS = 12
+RATE_CURRENCY = "EUR"  # Booking rates and overhaul reserves are recorded in EUR.
 PERIOD_OPTIONS = (3, 6, 12, 24, 0)  # 0 = all time
 
 
@@ -113,7 +114,11 @@ def _prorated_amount(
 
 
 def compute_cost_dashboard(
-    aircraft: Aircraft, period_months: int, today: _date | None = None
+    aircraft: Aircraft,
+    period_months: int,
+    today: _date | None = None,
+    *,
+    currency: str | None = None,
 ) -> dict[str, Any]:
     """Compute the fixed/operating/reserve cost breakdown for one aircraft."""
     if today is None:
@@ -123,8 +128,16 @@ def compute_cost_dashboard(
     all_expenses = Expense.query.filter_by(aircraft_id=aircraft.id).all()
     in_period = [e for e in all_expenses if _in_period(e, period_start, period_end)]
 
-    per_flight = [e for e in in_period if e.is_flight_expense]
-    counted = [e for e in in_period if not e.is_flight_expense]
+    cost_currencies = {e.currency for e in in_period if not e.is_flight_expense}
+    currencies = {e.currency for e in all_expenses}
+    if aircraft.reserve_hourly_rate is not None or not currencies:
+        currencies.add(RATE_CURRENCY)
+    if currency not in currencies:
+        currency = RATE_CURRENCY if RATE_CURRENCY in currencies else min(currencies)
+
+    selected = [e for e in in_period if e.currency == currency]
+    per_flight = [e for e in selected if e.is_flight_expense]
+    counted = [e for e in selected if not e.is_flight_expense]
 
     fixed_total = round(
         sum(
@@ -170,7 +183,7 @@ def compute_cost_dashboard(
 
     reserve_rate = (
         float(aircraft.reserve_hourly_rate)
-        if aircraft.reserve_hourly_rate is not None
+        if currency == RATE_CURRENCY and aircraft.reserve_hourly_rate is not None
         else None
     )
     reserve_total = round(reserve_rate * hours, 2) if reserve_rate is not None else 0.0
@@ -180,6 +193,9 @@ def compute_cost_dashboard(
         return round(total / hours, 2) if hours > 0 else None
 
     return {
+        "currency": currency,
+        "currencies": sorted(currencies),
+        "cost_currencies": cost_currencies,
         "period_start": period_start,
         "period_end": period_end,
         "hours_flown": hours,
