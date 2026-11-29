@@ -26,6 +26,7 @@
 - Browser tests wait for the flight page to load before checking logbook return navigation.
 - Passport browser tests wait for each page to finish loading before using it,
   which removes two intermittent failures.
+- Navigation uses fewer database queries to check for passport access and renter ledgers.
 - Pilot statistics group flights in the database before calculating distances.
 - Every browser-test action now waits for the page to finish updating first,
   the cause of most intermittent browser-test failures.

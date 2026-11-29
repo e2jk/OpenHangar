@@ -1072,7 +1072,6 @@ def create_app() -> Flask:
             check_legacy_logbook_data,
             check_update_available,
             current_membership,
-            current_user_role,
         )
 
         is_demo = flask_env == "demo"
@@ -1092,16 +1091,14 @@ def create_app() -> Flask:
                     demo_display_id = slot.display_id
         from services.account_scope import personal_logbook, restricted
 
-        _restricted_account = bool(_in_request and restricted(current_membership()))
-        _personal_logbook = bool(_in_request and personal_logbook(current_membership()))
-        role = current_user_role() if _in_request else None
+        membership = current_membership() if _in_request else None
+        _restricted_account = restricted(membership)
+        _personal_logbook = personal_logbook(membership)
+        role = membership.role if membership else None
         uid = session.get("user_id") if _in_request else None
         _user_flags = db.session.get(User, uid) if uid else None
-        # Phase 23: is_pilot/is_maint also enabled by this membership's
-        # capability flags
-        _flags = current_membership() if _in_request else None
-        _flag_pilot = bool(_flags and _flags.is_pilot)
-        _flag_maint = bool(_flags and _flags.is_maintenance)
+        _flag_pilot = bool(membership and membership.is_pilot)
+        _flag_maint = bool(membership and membership.is_maintenance)
         if _restricted_account:
             role = None
             _flag_pilot = _flag_maint = False
@@ -1110,33 +1107,30 @@ def create_app() -> Flask:
         _tenant_profile = None
         _has_renter_account = False
         _nav_tenant_id: int | None = None
-        if uid:
-            tu = current_membership()
-            if tu:
-                _nav_tenant_id = tu.tenant_id
-                _tenant_profile = TenantProfile.query.filter_by(
-                    tenant_id=tu.tenant_id
-                ).first()
-                if (
-                    _tenant_profile
-                    and _tenant_profile.allows_rental
-                    and not _restricted_account
-                ):
-                    # Phase 37e: nav entry only when there's something to see.
-                    from models import BillingAccount, BillingAccountKind, LedgerEntry
+        if uid and membership:
+            _nav_tenant_id = membership.tenant_id
+            _tenant_profile = TenantProfile.query.filter_by(
+                tenant_id=_nav_tenant_id
+            ).first()
+            if (
+                _tenant_profile
+                and _tenant_profile.allows_rental
+                and not _restricted_account
+            ):
+                from models import BillingAccount, BillingAccountKind, LedgerEntry
 
-                    _renter_account = BillingAccount.query.filter_by(
-                        tenant_id=tu.tenant_id,
-                        user_id=uid,
-                        kind=BillingAccountKind.RENTER,
-                    ).first()
-                    _has_renter_account = bool(
-                        _renter_account
-                        and LedgerEntry.query.filter_by(
-                            account_id=_renter_account.id
-                        ).first()
-                        is not None
+                renter_ledger = (
+                    db.session.query(BillingAccount.id)
+                    .join(LedgerEntry, LedgerEntry.account_id == BillingAccount.id)
+                    .filter(
+                        BillingAccount.tenant_id == _nav_tenant_id,
+                        BillingAccount.user_id == uid,
+                        BillingAccount.kind == BillingAccountKind.RENTER,
                     )
+                )
+                _has_renter_account = bool(
+                    db.session.scalar(db.select(renter_ledger.exists()))
+                )
         _pac = (
             _tenant_profile.planned_aircraft_count
             if _tenant_profile and _tenant_profile.planned_aircraft_count is not None
@@ -1183,12 +1177,9 @@ def create_app() -> Flask:
         else:
             _nav_crew_invite_count = 0
 
-        from passports.access import accessible_group_series, accessible_passports
+        from passports.access import has_accessible_passports
 
-        _has_passports = bool(
-            uid
-            and (accessible_passports().first() or accessible_group_series().first())
-        )
+        _has_passports = bool(_in_request and uid and has_accessible_passports())
 
         return {
             "has_passports": _has_passports,
@@ -1196,7 +1187,8 @@ def create_app() -> Flask:
             # A Personal account that also keeps its own pilot logbook.
             "personal_logbook": _personal_logbook,
             "logged_in": bool(uid),
-            "has_users": User.query.count() > 0,
+            "has_users": _user_flags is not None
+            or bool(db.session.scalar(db.select(User.query.exists()))),
             "flask_env": flask_env,
             "is_demo": is_demo,
             "demo_next_wipe_utc": demo_next_wipe_utc,
