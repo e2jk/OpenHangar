@@ -19,6 +19,7 @@
   changes in the two-factor sign-in code.
 - The backlog moved from `docs/backlog.md` to GitHub issues, labelled by kind
   and feature area.
+- Shipping several batches at once no longer loses one of their pull requests.
 - Browser tests wait for the flight page to load before checking logbook return navigation.
 - Passport browser tests wait for each page to finish loading before using it,
   which removes two intermittent failures.
