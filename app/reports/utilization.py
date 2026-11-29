@@ -24,6 +24,7 @@ __all__ = [
     "flight_hours_flown",
     "flights_in_period",
     "fuel_added",
+    "hours_total",
     "resolve_period",
 ]
 
@@ -45,7 +46,8 @@ def flights_in_period(
     return _flight_period(aircraft_id, period_start, period_end).all()  # type: ignore[no-any-return]
 
 
-def _hours_total(logged: Any, start: Any, end: Any) -> Any:
+def hours_total(logged: Any, start: Any, end: Any) -> Any:
+    """SQL sum preferring directly logged hours over the counter delta."""
     return db.func.sum(db.func.coalesce(logged, end - start))
 
 
@@ -60,7 +62,7 @@ def engine_hours_flown(
     total = (
         _flight_period(aircraft_id, period_start, period_end)
         .with_entities(
-            _hours_total(
+            hours_total(
                 Flight.engine_time,
                 Flight.engine_time_counter_start,
                 Flight.engine_time_counter_end,
@@ -82,7 +84,7 @@ def flight_hours_flown(
     total = (
         _flight_period(aircraft_id, period_start, period_end)
         .with_entities(
-            _hours_total(
+            hours_total(
                 Flight.flight_time,
                 Flight.flight_time_counter_start,
                 Flight.flight_time_counter_end,
@@ -138,12 +140,12 @@ def _period_stats(
         _flight_period(aircraft_id, period_start, period_end)
         .with_entities(
             db.func.count(Flight.id),
-            _hours_total(
+            hours_total(
                 Flight.flight_time,
                 Flight.flight_time_counter_start,
                 Flight.flight_time_counter_end,
             ),
-            _hours_total(
+            hours_total(
                 Flight.engine_time,
                 Flight.engine_time_counter_start,
                 Flight.engine_time_counter_end,

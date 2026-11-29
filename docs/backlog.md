@@ -1134,8 +1134,8 @@ date. Left:
 ## Performance follow-ups (2026-11-25 audit)
 
 Done already: foreign-key indexes, preloaded maintenance records and GPS
-tracks, deferred track images, the download-all ZIP spooled to disk, and
-"Show all" capped at 2,000 rows. Left, each needing some design work:
+tracks, deferred track images, the download-all ZIP spooled to disk,
+SQL grouping for pilot statistics, and "Show all" capped at 2,000 rows. Left, each needing some design work:
 
 - **Data checks "Run"** loads every GPS track of the hangar in one request:
   run it as a background job (the scheduler threads and advisory locks
@@ -1150,8 +1150,8 @@ tracks, deferred track images, the download-all ZIP spooled to disk, and
 - **Every page** runs about 15–20 queries in the context processor
   (`init.py`): count them per page type, cache what is per-user and rarely
   changes (flags, counts) for the request or a short time.
-- **Other reports**, including **pilot stats**, still load and aggregate
-  logbook rows in Python.
+- **Other reports**, such as the aircraft cost dashboard, still load and
+  aggregate logbook rows in Python.
 - **E-mail fan-out** opens one SMTP connection per recipient inside the
   request, and the **manual EASA sync** sleeps 2 s per node in the request:
   move both to the background.

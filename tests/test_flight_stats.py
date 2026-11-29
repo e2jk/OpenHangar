@@ -105,9 +105,17 @@ class TestLoadAirportGeo:
 # ── compute_flight_stats ──────────────────────────────────────────────────────
 
 
+def _stats(app, flights):
+    with app.app_context():
+        db.session.add_all(flights)
+        db.session.commit()
+        query = Flight.query.filter(Flight.id.in_([flight.id for flight in flights]))
+        return compute_flight_stats(query)
+
+
 class TestComputeFlightStats:
-    def test_empty_list(self):
-        stats = compute_flight_stats([])
+    def test_empty_list(self, app):
+        stats = _stats(app, [])
         assert stats["flight_count"] == 0
         assert stats["total_hours"] == 0.0
         assert stats["total_distance_nm"] == 0.0
@@ -117,9 +125,9 @@ class TestComputeFlightStats:
         assert stats["longest_leg"] is None
         assert stats["longest_day"] is None
 
-    def test_basic_two_known_airports(self):
+    def test_basic_two_known_airports(self, app):
         f = _flight(departure_icao="EBOS", arrival_icao="EBBR", flight_time=1.0)
-        stats = compute_flight_stats([f])
+        stats = _stats(app, [f])
         assert stats["flight_count"] == 1
         assert stats["total_hours"] == 1.0
         assert stats["airport_count"] == 2
@@ -128,49 +136,49 @@ class TestComputeFlightStats:
         assert stats["longest_leg"]["arr"] == "EBBR"
         assert stats["longest_leg"]["distance_nm"] == stats["total_distance_nm"]
 
-    def test_unresolvable_airport_codes_still_count_flight_and_hours(self):
+    def test_unresolvable_airport_codes_still_count_flight_and_hours(self, app):
         f = _flight(
             departure_icao="ZZZZ", arrival_icao="ZZZY", flight_time=2.5
         )  # not real ICAO idents
-        stats = compute_flight_stats([f])
+        stats = _stats(app, [f])
         assert stats["flight_count"] == 1
         assert stats["total_hours"] == 2.5
         assert stats["total_distance_nm"] == 0.0
         assert stats["airport_count"] == 0
         assert stats["longest_leg"] is None
 
-    def test_falls_back_to_counter_delta_when_flight_time_missing(self):
+    def test_falls_back_to_counter_delta_when_flight_time_missing(self, app):
         f = _flight(
             flight_time=None,
             flight_time_counter_start=100.0,
             flight_time_counter_end=101.5,
         )
-        stats = compute_flight_stats([f])
+        stats = _stats(app, [f])
         assert stats["total_hours"] == 1.5
 
-    def test_zero_hours_when_neither_flight_time_nor_counters_set(self):
+    def test_zero_hours_when_neither_flight_time_nor_counters_set(self, app):
         f = _flight(flight_time=None)
-        stats = compute_flight_stats([f])
+        stats = _stats(app, [f])
         assert stats["total_hours"] == 0.0
 
-    def test_farthest_corners_across_three_airports(self):
+    def test_farthest_corners_across_three_airports(self, app):
         # EBBR (Brussels, ~50.9N) / EBOS (Ostend, ~51.2N) / LFPG (Paris CDG, ~49.0N)
         flights = [
             _flight(departure_icao="EBBR", arrival_icao="EBOS"),
             _flight(departure_icao="EBBR", arrival_icao="LFPG"),
         ]
-        stats = compute_flight_stats(flights)
+        stats = _stats(app, flights)
         assert stats["farthest_north"]["icao"] == "EBOS"
         assert stats["farthest_south"]["icao"] == "LFPG"
 
-    def test_highest_and_lowest_field(self):
+    def test_highest_and_lowest_field(self, app):
         # LSGG (Geneva, ~1411 ft) is well above EBOS (Ostend, ~13 ft).
         flights = [_flight(departure_icao="EBOS", arrival_icao="LSGG")]
-        stats = compute_flight_stats(flights)
+        stats = _stats(app, flights)
         assert stats["highest_field"]["icao"] == "LSGG"
         assert stats["lowest_field"]["icao"] == "EBOS"
 
-    def test_longest_day_sums_same_date_flights(self):
+    def test_longest_day_sums_same_date_flights(self, app):
         busy_day = date(2024, 7, 1)
         quiet_day = date(2024, 7, 2)
         flights = [
@@ -178,12 +186,35 @@ class TestComputeFlightStats:
             _flight(date=busy_day, departure_icao="EBBR", arrival_icao="EBOS"),
             _flight(date=quiet_day, departure_icao="EBOS", arrival_icao="EBBR"),
         ]
-        stats = compute_flight_stats(flights)
+        stats = _stats(app, flights)
         assert stats["longest_day"]["date"] == busy_day
         assert stats["longest_day"]["flight_count"] == 2
         # Two legs vs. one on the quiet day — busy day's total must be larger.
-        single_leg_distance = compute_flight_stats([flights[2]])["total_distance_nm"]
+        single_leg_distance = _stats(app, [flights[2]])["total_distance_nm"]
         assert stats["longest_day"]["distance_nm"] > single_leg_distance
+
+    def test_repeated_routes_roll_up_hours_and_keep_a_real_flight_link(self, app):
+        with app.app_context():
+            flights = [
+                _flight(flight_time=1.2),
+                _flight(flight_time=2.0),
+                _flight(
+                    flight_time=None,
+                    flight_time_counter_start=100.0,
+                    flight_time_counter_end=101.0,
+                ),
+            ]
+            db.session.add_all(flights)
+            db.session.flush()
+            result = compute_flight_stats(Flight.query)
+            assert result["flight_count"] == 3
+            assert result["total_hours"] == 4.2
+            assert result["longest_day"]["flight_count"] == 3
+            assert result["longest_leg"]["flight_id"] == flights[0].id
+            assert result["total_distance_nm"] == result["longest_day"]["distance_nm"]
+            assert (
+                result["total_distance_nm"] > result["longest_leg"]["distance_nm"] * 2
+            )
 
 
 # ── /pilot/stats route ────────────────────────────────────────────────────────
