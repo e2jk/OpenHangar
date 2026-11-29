@@ -21,7 +21,7 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy import false as sa_false
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, validates
 
 db = SQLAlchemy()
 
@@ -2491,6 +2491,9 @@ class Expense(db.Model):
         db.ForeignKey("flights.id", ondelete="SET NULL"),
         nullable=True,
     )
+    is_flight_expense = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=sa_false()
+    )
     date = db.Column(db.Date, nullable=False)
     expense_type = db.Column(db.String(32), nullable=False, default=ExpenseType.OTHER)
     expense_category = db.Column(
@@ -2548,6 +2551,12 @@ class Expense(db.Model):
         remote_side="Expense.id",
         uselist=False,
     )
+
+    @validates("flight_entry_id", "flight_entry")
+    def _remember_flight_expense(self, _key: str, value: Any) -> Any:
+        if value is not None:
+            self.is_flight_expense = True
+        return value
 
     __table_args__ = (db.Index("ix_expenses_aircraft_id", aircraft_id),)
 

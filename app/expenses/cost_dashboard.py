@@ -123,8 +123,8 @@ def compute_cost_dashboard(
     all_expenses = Expense.query.filter_by(aircraft_id=aircraft.id).all()
     in_period = [e for e in all_expenses if _in_period(e, period_start, period_end)]
 
-    per_flight = [e for e in in_period if e.flight_entry_id is not None]
-    counted = [e for e in in_period if e.flight_entry_id is None]
+    per_flight = [e for e in in_period if e.is_flight_expense]
+    counted = [e for e in in_period if not e.is_flight_expense]
 
     fixed_total = round(
         sum(

@@ -190,7 +190,7 @@ def link_expense(expense: Expense, flight: Flight) -> bool:
     updated = db.session.execute(
         db.update(Expense)
         .where(Expense.id == expense.id, Expense.flight_entry_id.is_(None))
-        .values(flight_entry_id=flight.id)
+        .values(flight_entry_id=flight.id, is_flight_expense=True)
         .returning(Expense.id)
     )
     return updated.scalar_one_or_none() is not None
