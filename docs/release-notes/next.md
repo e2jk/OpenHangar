@@ -17,6 +17,8 @@
 
 - Update pyotp to 2.11.2. Its tighter type information needed small import
   changes in the two-factor sign-in code.
+- The backlog moved from `docs/backlog.md` to GitHub issues, labelled by kind
+  and feature area.
 - Browser tests wait for the flight page to load before checking logbook return navigation.
 - Passport browser tests wait for each page to finish loading before using it,
   which removes two intermittent failures.

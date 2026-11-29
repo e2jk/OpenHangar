@@ -34,8 +34,9 @@ When explicitly invoked for a specific scope (e.g. "all IMG-xx items",
   anything outside this repository's working tree.
 - Remove each completed item from its source doc **in the same commit**
   that implements it:
-  - `docs/backlog.md` — delete the entry entirely (it's a live "still to
-    do" list, not a history).
+  - a GitHub issue (the backlog) — put `Closes #N` in the commit body
+    (it closes when the commit reaches main); never edit `docs/backlog.md`,
+    which only maps old sections to issues.
   - `docs/implementation_plan.md` — tick `- [x]` and add ✅ to the phase
     heading when the whole phase is done; don't delete the phase text.
 - Re-read the **current** version of whatever doc you're working from at

@@ -107,7 +107,7 @@ babel.cfg                 pybabel extraction config (project-root-relative paths
 docker/                   Production docker-compose.yml + .env.example
 docs/
   implementation_plan.md  Phase-by-phase feature checklist — tick boxes when done
-  backlog.md              Live "still to do" list — remove items once implemented
+  backlog.md              Retired: the backlog is GitHub issues; maps old sections to issues
   development.md          Full dev setup guide
   dev-i18n.md             i18n workflow and pybabel commands
   user-guide.md           End-user guide (operating models, roles, feature walkthroughs)
@@ -196,11 +196,16 @@ service worker in dev mode; see `docs/development.md`).
 
 ### Documentation maintenance
 - `docs/implementation_plan.md`: tick `- [x]` and add ✅ to the phase heading when complete.
-- `docs/backlog.md`: remove items as they are implemented. This is a live "still to do"
-  list, not a history.
-- Both files are live and actively edited between sessions — re-read the current version
-  immediately before starting work that depends on them; don't implement from an earlier
-  paraphrase in conversation, it may already be stale.
+- The backlog is GitHub issues (`gh issue list`), not a file: `enhancement` = feature
+  request, `bug`, `internal` = process/CI/tests/performance, plus an `area: …` label.
+  A new idea or follow-up is a new issue. The commit that completes one says
+  `Closes #N` in its body (a commit that does only part of it says so in a comment on
+  the issue). `docs/backlog.md` only maps its former sections to issue numbers — don't
+  add to it.
+- The plan and the issues are live and actively edited between sessions — re-read the
+  current version (`gh issue view N`) immediately before starting work that depends on
+  them; don't implement from an earlier paraphrase in conversation, it may already be
+  stale.
 
 ### Release notes
 `docs/release-notes/next.md` is the hand-written summary of the release being
@@ -436,7 +441,7 @@ Pages deploy. Same checks as above, run centrally — not a separate set of rule
 A change is done when all of the above pass AND:
 - All UI-visible strings are translated in `fr` and `nl`.
 - `docs/implementation_plan.md` is updated if a plan phase was completed.
-- `docs/backlog.md` has the item removed if it was listed there.
+- The commit closes the GitHub issue it completes (`Closes #N` in its body).
 - A commit message (conventional commits format) is ready for the human to run.
 
 ---
@@ -643,4 +648,4 @@ if (dataEl && !dataEl.dataset.ohInited) {
 - The proposed commit message (conventional commits format).
 - Any untested edge cases or open questions.
 - Whether translations need manual review for French typography.
-- Whether `docs/implementation_plan.md` or `docs/backlog.md` needs updating.
+- Whether `docs/implementation_plan.md` needs updating, and which issues it closes.
