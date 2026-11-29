@@ -8,6 +8,8 @@
 - Expense totals and the aircraft cost dashboard report each currency separately.
 - Aircraft share links can expire on a chosen date. Save new links when you
   create them. Links already shared keep working.
+- People joining through a link-only invitation verify their email before
+  OpenHangar creates the account.
 
 ## Maintenance and testing
 

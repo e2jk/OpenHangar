@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set no_history_cache = true %}
 
 {% block title %}{{ _('Accept Invitation') }} — OpenHangar{% endblock %}
 
@@ -18,7 +19,8 @@
           {{ _('Create your account below.') }}
         </p>
 
-        <form method="post">
+        <form method="post" hx-boost="false">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label">{{ _('Email') }}</label>
             <input type="email" name="email" class="form-control"
@@ -29,14 +31,14 @@
           <div class="mb-3">
             <label class="form-label">{{ _('Password') }}</label>
             <input type="password" name="password" class="form-control" required
-                   minlength="12" placeholder="{{ _('At least 12 characters') }}">
+                   minlength="12" maxlength="1024" autocomplete="new-password" placeholder="{{ _('At least 12 characters') }}">
           </div>
           <div class="mb-4">
             <label class="form-label">{{ _('Confirm password') }}</label>
-            <input type="password" name="password2" class="form-control" required>
+            <input type="password" name="password2" class="form-control" autocomplete="new-password" required>
           </div>
           <button type="submit" class="btn btn-ac-primary w-100">
-            <i class="bi bi-check-circle me-1"></i>{{ _('Create account') }}
+            <i class="bi bi-check-circle me-1"></i>{{ _('Create account') if invitation.email else _('Send verification code') }}
           </button>
         </form>
 

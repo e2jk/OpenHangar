@@ -247,7 +247,9 @@ def test_resend_cooldown_rotation_and_saved_cookie(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     codes = iter([123456, 654321])
-    monkeypatch.setattr(registration.secrets, "randbelow", lambda _: next(codes))
+    monkeypatch.setattr(
+        registration.email_verification.secrets, "randbelow", lambda _: next(codes)
+    )
     verify_url, old_code = start(app, client, invited, deliveries)
     cookie = client.get_cookie("session").value
     assert (

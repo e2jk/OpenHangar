@@ -16,6 +16,7 @@ import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pyotp  # pyright: ignore[reportMissingImports]
 import pytest  # pyright: ignore[reportMissingImports]
 from models import (
+    AuthChallenge,
     DemoSlot,
     PermissionBit,
     Role,
@@ -27,6 +28,7 @@ from models import (
     UserInvitation,
     db,
 )  # pyright: ignore[reportMissingImports]
+from services import email_service, email_verification
 
 from tests.auth_helpers import challenge_payload, set_membership_flags
 
@@ -208,7 +210,7 @@ class TestInvitationCreate:
 
 
 class TestInvitationAccept:
-    def _create_invitation(self, app, role=Role.PILOT, expired=False):
+    def _create_invitation(self, app, role=Role.PILOT, expired=False, email=None):
         with app.app_context():
             tenant = Tenant(name="T")
             db.session.add(tenant)
@@ -217,6 +219,7 @@ class TestInvitationAccept:
             inv = UserInvitation(
                 tenant_id=tenant.id,
                 role=role,
+                email=email,
                 expires_at=datetime.now(UTC) + delta,
             )
             db.session.add(inv)
@@ -230,7 +233,9 @@ class TestInvitationAccept:
         assert b"Accept" in response.data
 
     def test_accept_creates_user_and_tenant_user(self, app, client):
-        token, _tid = self._create_invitation(app, role=Role.PILOT)
+        token, _tid = self._create_invitation(
+            app, role=Role.PILOT, email="newuser@test.com"
+        )
         client.post(
             f"/config/users/invite/{token}",
             data={
@@ -247,7 +252,7 @@ class TestInvitationAccept:
             assert tu.role == Role.PILOT
 
     def test_accept_marks_invitation_accepted(self, app, client):
-        token, _ = self._create_invitation(app)
+        token, _ = self._create_invitation(app, email="newuser@test.com")
         client.post(
             f"/config/users/invite/{token}",
             data={
@@ -266,7 +271,7 @@ class TestInvitationAccept:
         assert b"expired" in response.data.lower()
 
     def test_already_accepted_invitation_rejected(self, app, client):
-        token, _ = self._create_invitation(app)
+        token, _ = self._create_invitation(app, email="first@test.com")
         # Accept once
         client.post(
             f"/config/users/invite/{token}",
@@ -305,6 +310,163 @@ class TestInvitationAccept:
             follow_redirects=True,
         )
         assert b"12" in response.data
+
+    def test_invite_rejects_invalid_address_stored_on_invitation(self, app, client):
+        token, _ = self._create_invitation(app, email="invalid-address")
+        result = client.post(
+            f"/config/users/invite/{token}",
+            data={"password": "securepass-123", "password2": "securepass-123"},
+        )
+        assert "A valid email address is required." in result.text
+
+    def test_invite_rejects_oversized_password(self, app, client):
+        token, _ = self._create_invitation(app, email="bound@test.com")
+        result = client.post(
+            f"/config/users/invite/{token}",
+            data={"password": "x" * 1025, "password2": "x" * 1025},
+        )
+        assert "Choose a password between 12 and 1024 characters." in result.text
+
+    def _begin_open_invitation(
+        self, app, client, monkeypatch, email="invitee@test.com"
+    ):
+        sent = []
+        monkeypatch.setattr(
+            email_verification, "new_code", lambda: ("073851", "test-nonce")
+        )
+        monkeypatch.setattr(
+            email_service, "send_email", lambda *args, **kwargs: sent.append(args)
+        )
+        token, _ = self._create_invitation(app)
+        url = f"/config/users/invite/{token}"
+        fields = {
+            "email": email,
+            "password": "securepass-123",
+            "password2": "securepass-123",
+        }
+        response = client.post(url, data=fields, follow_redirects=True)
+        assert response.status_code == 200
+        assert email in response.text and "Verification code" in response.text
+        assert sent[0][0] == email and "073851" in sent[0][2]
+        return token, url, fields
+
+    def test_link_only_invitation_requires_email_proof(self, app, client, monkeypatch):
+        token, url, fields = self._begin_open_invitation(app, client, monkeypatch)
+        with app.app_context():
+            challenge = AuthChallenge.query.one()
+            assert "code" not in challenge.payload
+            assert "password" not in challenge.payload
+            assert challenge.payload["code_hash"] != "073851"
+            assert challenge.payload["password_hash"] != fields["password"]
+            assert User.query.count() == 0
+            assert not UserInvitation.query.filter_by(token=token).one().is_accepted
+
+        other_browser = app.test_client()
+        assert (
+            other_browser.post(f"{url}?verify=1", data={"code": "073851"}).status_code
+            == 302
+        )
+        assert other_browser.post(url, data=fields).status_code == 429
+        other_token, _ = self._create_invitation(app)
+        assert (
+            client.post(
+                f"/config/users/invite/{other_token}?verify=1", data={"code": "073851"}
+            ).status_code
+            == 302
+        )
+        wrong = client.post(f"{url}?verify=1", data={"code": "000000"})
+        assert wrong.status_code == 400
+        with app.app_context():
+            assert AuthChallenge.query.one().payload["attempts"] == 1
+            assert User.query.count() == 0
+
+        response = client.post(
+            f"{url}?verify=1", data={"code": "073851", "email": "fake@test.com"}
+        )
+        assert response.location == "/login"
+        with app.app_context():
+            assert User.query.one().email == fields["email"]
+            assert UserInvitation.query.filter_by(token=token).one().is_accepted
+            assert AuthChallenge.query.count() == 0
+
+    def test_link_only_invitation_throttles_incorrect_codes(
+        self, app, client, monkeypatch
+    ):
+        _token, url, _fields = self._begin_open_invitation(app, client, monkeypatch)
+        for _ in range(5):
+            assert (
+                client.post(f"{url}?verify=1", data={"code": "000000"}).status_code
+                == 400
+            )
+        assert (
+            client.post(f"{url}?verify=1", data={"code": "073851"}).status_code == 429
+        )
+        with app.app_context():
+            challenge = AuthChallenge.query.one()
+            challenge.expires_at = 0
+            db.session.commit()
+            assert User.query.count() == 0
+        assert client.post(f"{url}?verify=1", data={"code": "073851"}).location == url
+
+    def test_link_only_invitation_when_email_cannot_be_sent(
+        self, app, client, monkeypatch
+    ):
+        def unavailable(*args, **kwargs):
+            raise email_service.EmailNotConfiguredError("disabled")
+
+        monkeypatch.setattr(email_service, "send_email", unavailable)
+        token, _ = self._create_invitation(app)
+        response = client.post(
+            f"/config/users/invite/{token}",
+            data={
+                "email": "invitee@test.com",
+                "password": "securepass-123",
+                "password2": "securepass-123",
+            },
+        )
+        assert response.status_code == 503
+        with app.app_context():
+            assert AuthChallenge.query.count() == 0
+            assert User.query.count() == 0
+            assert not UserInvitation.query.one().is_accepted
+
+    def test_link_only_invitation_does_not_claim_link_if_email_is_taken_after_send(
+        self, app, client, monkeypatch
+    ):
+        _token, url, fields = self._begin_open_invitation(app, client, monkeypatch)
+        with app.app_context():
+            db.session.add(
+                User(email=fields["email"], password_hash="existing-account")
+            )
+            db.session.commit()
+        response = client.post(
+            f"{url}?verify=1", data={"code": "073851"}, follow_redirects=True
+        )
+        assert "An account with this email already exists." in response.text
+        with app.app_context():
+            assert User.query.count() == 1
+            assert not UserInvitation.query.one().is_accepted
+
+    def test_verification_must_be_present_and_consumed_before_creating_account(
+        self, app, client, monkeypatch
+    ):
+        from users import invite_verification
+
+        _token, url, _fields = self._begin_open_invitation(app, client, monkeypatch)
+        with (
+            app.app_context(),
+            pytest.raises(invite_verification.VerificationError, match="expired"),
+        ):
+            invite_verification.consume(AuthChallenge(token_hash="missing"), "073851")
+        monkeypatch.setattr(
+            invite_verification.auth_challenges, "consume", lambda challenge: False
+        )
+        assert (
+            client.post(f"{url}?verify=1", data={"code": "073851"}).status_code == 409
+        )
+        with app.app_context():
+            assert User.query.count() == 0
+            assert not UserInvitation.query.one().is_accepted
 
     def test_nonexistent_token_returns_404(self, app, client):
         response = client.get(
@@ -1458,6 +1620,7 @@ class TestAcceptInviteAircraftAccess:
         with app.app_context():
             inv = UserInvitation(
                 tenant_id=tid,
+                email="newpilot@accinv.dev",
                 role=Role.PILOT,
                 aircraft_ids=[ac_id],
                 expires_at=datetime.now(UTC) + timedelta(days=7),
@@ -1731,6 +1894,7 @@ def test_an_invitation_claimed_meanwhile_creates_no_account(app, client):
         inv = UserInvitation(
             tenant_id=tid,
             invited_by_user_id=admin_uid,
+            email="late@race.dev",
             role=Role.PILOT,
             expires_at=datetime.now(UTC) + timedelta(days=1),
         )

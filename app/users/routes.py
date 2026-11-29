@@ -9,6 +9,7 @@ import os
 from datetime import UTC, datetime, timedelta
 
 import pw_hash as _pw  # pyright: ignore[reportMissingImports]
+from extensions import _rate_limiting_disabled, limiter
 from flask import (  # pyright: ignore[reportMissingImports]
     Blueprint,
     abort,
@@ -35,6 +36,8 @@ from models import (
     UserInvitation,
     db,
 )
+from services import email_verification
+from sqlalchemy.exc import IntegrityError
 from utils import (
     absolute_url,
     activity,
@@ -44,6 +47,8 @@ from utils import (
     login_required,
     require_role,
 )
+
+from users import invite_verification
 
 users_bp = Blueprint("users", __name__, url_prefix="/config/users")
 _log = _logging.getLogger("openhangar.users")
@@ -291,6 +296,7 @@ def _try_send_invite_email(
 
 
 @users_bp.route("/invite/<token>", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"], exempt_when=_rate_limiting_disabled)
 def accept_invite(token: str) -> ResponseReturnValue:
     inv = UserInvitation.query.filter_by(token=token).first_or_404()
 
@@ -302,47 +308,94 @@ def accept_invite(token: str) -> ResponseReturnValue:
         flash(_("This invitation has expired."), "danger")
         return redirect(url_for("auth.login"))
 
-    if request.method == "GET":
-        return render_template(
-            "users/invite_accept.html",
-            invitation=inv,
-            role_labels=ROLE_LABELS,
-            prefill_email="",
-        )
+    verify = not inv.email and (
+        request.args.get("verify") == "1" or request.form.get("action") == "verify"
+    )
+    if verify:
+        return _verify_invitation(inv)
 
-    # POST — create user. An invitation sent to an address is for that
-    # address only: the form shows it read-only, and it is not taken from
-    # the form (Places and passport invitations trust the account's address).
-    email = (inv.email or request.form.get("email", "")).strip().lower()
-    password = request.form.get("password", "")
-    password2 = request.form.get("password2", "")
+    email = ""
+    status = 200
+    if request.method == "POST":
+        # An address-bound invitation is for that address only.
+        email = (inv.email or request.form.get("email", "")).strip().lower()
+        password = request.form.get("password", "")
+        password2 = request.form.get("password2", "")
+        errors = []
+        try:
+            if not inv.email:
+                email = email_verification.normalize_address(email)
+            if "@" not in email:
+                raise ValueError
+        except ValueError:
+            errors.append(_("A valid email address is required."))
+        if len(password) < 12:
+            errors.append(_("Password must be at least 12 characters."))
+        elif len(password) > 1024:
+            errors.append(_("Choose a password between 12 and 1024 characters."))
+        if password != password2:
+            errors.append(_("Passwords do not match."))
+        if User.query.filter_by(email=email).first():
+            errors.append(_("An account with this email already exists."))
 
-    errors = []
-    if not email or "@" not in email:
-        errors.append(_("A valid email address is required."))
-    if len(password) < 12:
-        errors.append(_("Password must be at least 12 characters."))
-    if password != password2:
-        errors.append(_("Passwords do not match."))
-    if User.query.filter_by(email=email).first():
-        errors.append(_("An account with this email already exists."))
-
-    if errors:
         for msg in errors:
             flash(msg, "danger")
-        return render_template(
-            "users/invite_accept.html",
-            invitation=inv,
-            role_labels=ROLE_LABELS,
-            prefill_email=email,
-        )
+        if not errors:
+            if inv.email:
+                return _finish_invitation(inv, email, _pw.hash(password))
+            try:
+                invite_verification.begin(inv, email, password)
+                return redirect(url_for("users.accept_invite", token=token, verify=1))
+            except invite_verification.VerificationError as exc:
+                flash(exc.message, "danger")
+                status = exc.status
 
+    return render_template(
+        "users/invite_accept.html",
+        invitation=inv,
+        role_labels=ROLE_LABELS,
+        prefill_email=email,
+    ), status
+
+
+def _verify_invitation(inv: UserInvitation) -> ResponseReturnValue:
+    challenge = invite_verification.pending(inv)
+    if challenge is None:
+        flash(
+            _("This email verification has expired. Start again from the invitation."),
+            "warning",
+        )
+        return redirect(url_for("users.accept_invite", token=inv.token))
+
+    email = challenge.payload["email"]
+    status = 200
+    if request.method == "POST":
+        try:
+            email, password_hash = invite_verification.consume(
+                challenge, request.form.get("code", "").strip()
+            )
+        except invite_verification.VerificationError as exc:
+            db.session.rollback()
+            flash(exc.message, "danger")
+            status = exc.status
+        else:
+            return _finish_invitation(inv, email, password_hash)
+
+    return render_template(
+        "users/invite_verify.html", invitation=inv, email=email
+    ), status
+
+
+def _finish_invitation(
+    inv: UserInvitation, email: str, password_hash: str
+) -> ResponseReturnValue:
     # Claimed first, in one conditional update: two submits of one link at
     # once cannot both create an account.
+    now = datetime.now(UTC)
     claimed = (
-        UserInvitation.query.filter_by(id=inv.id, accepted_at=None).update(
-            {"accepted_at": datetime.now(UTC)}, synchronize_session=False
-        )
+        UserInvitation.query.filter_by(id=inv.id, accepted_at=None)
+        .filter(UserInvitation.expires_at > now)
+        .update({"accepted_at": now}, synchronize_session=False)
         == 1
     )
     if not claimed:
@@ -352,11 +405,16 @@ def accept_invite(token: str) -> ResponseReturnValue:
 
     user = User(
         email=email,
-        password_hash=_pw.hash(password),
+        password_hash=password_hash,
         is_active=True,
     )
     db.session.add(user)
-    db.session.flush()
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        flash(_("An account with this email already exists."), "danger")
+        return redirect(url_for("auth.login"))
 
     db.session.add(
         TenantUser(
@@ -372,6 +430,8 @@ def accept_invite(token: str) -> ResponseReturnValue:
             db.session.add(UserAircraftAccess(user_id=user.id, aircraft_id=acid))
 
     db.session.commit()
+    if not inv.email:
+        session.pop(invite_verification.KEY, None)
     activity(
         "user.invite_accepted", invitation_id=inv.id, email=email, user_id_new=user.id
     )

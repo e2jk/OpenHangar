@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+
+{% block title %}{{ _('Verify your OpenHangar email') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+      <div class="auth-card p-4">
+        <h1 class="auth-title mb-3">{{ _('Verify your OpenHangar email') }}</h1>
+        <p>{{ _('Enter the verification code sent to %(email)s.', email=email) }}</p>
+        <form method="post" action="{{ url_for('users.accept_invite', token=invitation.token, verify=1) }}" hx-boost="false">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label" for="invite-code">{{ _('Verification code') }}</label>
+          <input class="form-control" type="text" name="code" id="invite-code"
+                 inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required>
+          <button type="submit" class="btn btn-ac-primary w-100 mt-3">{{ _('Verify and continue') }}</button>
+        </form>
+        <a href="{{ url_for('users.accept_invite', token=invitation.token) }}" class="d-inline-block mt-3">{{ _('Start again or request a new code') }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

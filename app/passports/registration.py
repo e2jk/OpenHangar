@@ -5,31 +5,25 @@ once, under the same group lock as enrolment. Existing accounts must still sign
 in with their password and authenticator; email proof never replaces those.
 """
 
-import hashlib
 import hmac
 import os
 import re
-import secrets
 import time
-from email.errors import HeaderParseError
-from email.headerregistry import Address
 
 import pw_hash
-from flask import current_app, session
+from flask import session
 from flask_babel import get_locale
 from flask_babel import gettext as _
 from models import (
     AuthChallenge,
-    LoginThrottle,
     Passport,
     PassportGroupBlock,
     PassportSeriesMember,
     TenantUser,
     User,
     db,
-    fits_column,
 )
-from services import auth_challenges, email_service, login_throttle
+from services import auth_challenges, email_service, email_verification
 from services import capability_tokens as tokens
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -45,62 +39,14 @@ ATTEMPTS = 5
 
 
 def _code_digest(code: str, nonce: str) -> str:
-    return hmac.new(
-        str(current_app.config["SECRET_KEY"]).encode(),
-        ("passport-email:v1:" + nonce + ":" + code).encode(),
-        hashlib.sha256,
-    ).hexdigest()
+    return email_verification.code_digest(code, nonce, "passport-email")
 
 
 def _email(value: str) -> str:
-    email = value.strip().lower()
     try:
-        if (
-            not fits_column(User.email, email)
-            or not email.isascii()
-            or any(c.isspace() for c in email)
-        ):
-            raise ValueError("Invalid address")
-        address = Address(addr_spec=email)
-        email = address.addr_spec.lower()
-        if (
-            not email.isascii()
-            or any(c.isspace() for c in email)
-            or not address.username
-            or "." not in address.domain
-            or not fits_column(User.email, email)
-        ):
-            raise ValueError("Invalid address")
-    except (ValueError, HeaderParseError) as exc:
+        return email_verification.normalize_address(value)
+    except ValueError as exc:
         raise BuilderError(_("Enter a valid email address.")) from exc
-    return email
-
-
-def _claim_send(email: str) -> None:
-    """One delivery per address/minute, atomically across processes and browsers."""
-    login_throttle.purge_expired()
-    now = int(time.time())
-    table = LoginThrottle.__table__
-    insert = pg_insert if db.engine.dialect.name == "postgresql" else sqlite_insert
-    claimed = db.session.execute(
-        insert(table)
-        .values(
-            key="passport-mail:" + tokens.email_digest(email),
-            failures=0,
-            window_expires_at=now + 60,
-        )
-        .on_conflict_do_update(
-            index_elements=[table.c.key],
-            set_={"window_expires_at": now + 60},
-            where=table.c.window_expires_at <= now,
-        )
-        .returning(table.c.key)
-    ).scalar_one_or_none()
-    db.session.commit()
-    if claimed is None:
-        raise BuilderError(
-            _("Please wait a minute before requesting another verification email."), 429
-        )
 
 
 def begin(token: str, values: dict[str, str]) -> Passport:
@@ -114,8 +60,11 @@ def begin(token: str, values: dict[str, str]) -> Passport:
         raise BuilderError(_("Passwords do not match."))
     if os.environ.get("OPENHANGAR_ENV") == "demo":
         raise BuilderError(_("Registration email is disabled in demo mode."), 503)
-    _claim_send(email)
-    code, nonce = f"{secrets.randbelow(1000000):06d}", secrets.token_urlsafe(32)
+    if not email_verification.claim_send(email):
+        raise BuilderError(
+            _("Please wait a minute before requesting another verification email."), 429
+        )
+    code, nonce = email_verification.new_code()
     auth_challenges.issue(
         KEY,
         PURPOSE,
