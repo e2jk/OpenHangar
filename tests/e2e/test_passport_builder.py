@@ -567,7 +567,10 @@ def test_linked_editions_copy_combined_map_and_no_js(
     expect(page.locator("#edition-selector")).not_to_have_value("all")
     page.locator("#edition-selector").select_option("all")
     page.locator("#passport-frequency").check()
-    page.get_by_role("button", name="Apply", exact=True).click()
+    # The page before Apply already shows this map with the same marker: wait
+    # for htmx to swap in the new page, or the popup opens on the old map and
+    # disappears with it.
+    click_and_settle(page, page.get_by_role("button", name="Apply", exact=True))
     expect(page.locator("#passport-progress-map .leaflet-map-pane")).to_have_count(1)
     expect(
         page.locator("#passport-progress-map .leaflet-overlay-pane path")
@@ -578,7 +581,7 @@ def test_linked_editions_copy_combined_map_and_no_js(
         "Private edition evidence"
     )
     page.locator("#edition-priority").select_option("oldest")
-    page.get_by_role("button", name="Apply", exact=True).click()
+    click_and_settle(page, page.get_by_role("button", name="Apply", exact=True))
     expect(page.locator("#passport-progress-map .leaflet-map-pane")).to_have_count(1)
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate(

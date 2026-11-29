@@ -17,6 +17,8 @@
 - Update pyotp to 2.11.2. Its tighter type information needed small import
   changes in the two-factor sign-in code.
 - Browser tests wait for the flight page to load before checking logbook return navigation.
+- A passport browser test waits for the page to update before checking the
+  combined map of all editions.
 - Pilot statistics group flights in the database before calculating distances.
 - Pull requests from this repository that fall behind main are now rebased
   automatically, not only dependency updates.
