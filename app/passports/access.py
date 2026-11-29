@@ -27,7 +27,7 @@ def accessible_passports() -> Any:
 
 def passports_for_user(tenant_id: int, user_id: int) -> Any:
     """Explicit account scope for account-export contributors and trusted jobs."""
-    membership = (
+    membership_exists = (
         db.session.query(TenantUser.user_id)
         .join(User, User.id == TenantUser.user_id)
         .filter(
@@ -35,10 +35,9 @@ def passports_for_user(tenant_id: int, user_id: int) -> Any:
             TenantUser.user_id == user_id,
             User.is_active.is_(True),
         )
-        .first()
+        .exists()
+        .correlate(None)
     )
-    if membership is None:
-        return Passport.query.filter(db.false())
     accepted = db.select(PassportParticipant.passport_id).where(
         PassportParticipant.user_id == user_id,
         *active_participation(),
@@ -50,6 +49,7 @@ def passports_for_user(tenant_id: int, user_id: int) -> Any:
         PassportSeriesMember.blocked.is_(False),
     )
     return Passport.query.filter(
+        membership_exists,
         Passport.tenant_id == tenant_id,
         db.or_(Passport.is_group.is_(False), Passport.series_id.in_(group_memberships)),
         db.or_(
@@ -73,13 +73,28 @@ def accessible_group_series() -> Any:
     uid = session.get("user_id")
     if membership is None or uid is None:
         return PassportSeries.query.filter(db.false())
+    return _group_series_for_user(membership.tenant_id, uid)
+
+
+def has_accessible_passports() -> bool:
+    """Whether to show passport navigation without loading its records."""
+    membership = current_membership()
+    uid = session.get("user_id")
+    if membership is None or uid is None:
+        return False
+    rows = passports_for_user(membership.tenant_id, uid)
+    groups = _group_series_for_user(membership.tenant_id, uid)
+    return bool(db.session.scalar(db.select(db.or_(rows.exists(), groups.exists()))))
+
+
+def _group_series_for_user(tenant_id: int, uid: int) -> Any:
     return PassportSeries.query.join(
         PassportSeriesMember, PassportSeriesMember.series_id == PassportSeries.id
     ).filter(
-        PassportSeries.tenant_id == membership.tenant_id,
+        PassportSeries.tenant_id == tenant_id,
         PassportSeries.is_group.is_(True),
         PassportSeriesMember.user_id == uid,
-        PassportSeriesMember.tenant_id == membership.tenant_id,
+        PassportSeriesMember.tenant_id == tenant_id,
         PassportSeriesMember.is_active.is_(True),
         PassportSeriesMember.blocked.is_(False),
     )
