@@ -44,7 +44,7 @@
          class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-map me-1"></i>{{ _('Tracks') }}
       </a>
-      {% if is_pilot or is_owner %}
+      {% call(o) lc.sort_toggle(order) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, order=o, per_page=per_page, **filters) }}{% endcall %}
       <div class="dropdown d-lg-none">
         <button class="btn btn-ac-ghost dropdown-toggle" type="button"
                 data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -63,9 +63,9 @@
           {% endif %}
           <li><a class="dropdown-item" href="{{ url_for('aircraft.flight_tracks', aircraft_id=aircraft.id) }}">
             <i class="bi bi-map me-2"></i>{{ _('Tracks') }}</a></li>
+          {% call(o) lc.sort_toggle(order, menu=true) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, order=o, per_page=per_page, **filters) }}{% endcall %}
         </ul>
       </div>
-      {% endif %}
       <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id) }}"
          class="btn btn-ac-ghost">
         <i class="bi bi-arrow-left me-1"></i>{{ aircraft.registration }}
@@ -75,15 +75,15 @@
 
   {% set _lf_action = url_for('flights.list_flights', aircraft_id=aircraft.id) %}
   {% set _lf_crew_options = [('me', _('My flights'))] %}
-  {% set _lf_hidden = {'per_page': per_page} %}
-  {% set _lf_clear_url = url_for('flights.list_flights', aircraft_id=aircraft.id, per_page=per_page) %}
+  {% set _lf_hidden = {'per_page': per_page, 'order': order} %}
+  {% set _lf_clear_url = url_for('flights.list_flights', aircraft_id=aircraft.id, per_page=per_page, order=order) %}
   {% set _lf_total = total_count %}
   {% include 'partials/_list_filters.html' %}
 
   {% if flights or total_count > 0 %}
 
   {# ── Pagination (top) — wide screens only, see the partial ─────────────── #}
-  {% call(p) lc.pager(pagination, top=true) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, page=p, per_page=per_page, **filters) }}{% endcall %}
+  {% call(p) lc.pager(pagination, top=true) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, page=p, order=order, per_page=per_page, **filters) }}{% endcall %}
 
   {% set entry_context = logbook_context('airframe') %}
 
@@ -222,8 +222,8 @@
 
   {# ── Under the list: pagination + per-page selector + compact switch ────── #}
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3" data-oh-logbook-footer>
-    {% call(p) lc.pager(pagination) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, page=p, per_page=per_page, **filters) }}{% endcall %}
-    {% call(n) lc.display_options(per_page, valid_per_page) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, per_page=n, **filters) }}{% endcall %}
+    {% call(p) lc.pager(pagination) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, page=p, order=order, per_page=per_page, **filters) }}{% endcall %}
+    {% call(n) lc.display_options(per_page, valid_per_page) %}{{ url_for('flights.list_flights', aircraft_id=aircraft.id, per_page=n, order=order, **filters) }}{% endcall %}
   </div>
 
   {% else %}

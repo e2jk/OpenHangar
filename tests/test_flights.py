@@ -4597,8 +4597,8 @@ class TestAircraftLogbookViewRemembered:
 
     def test_flight_page_and_edit_form_links(self, app, client):
         acid, fid = self._setup(app, client)
-        client.get(f"/aircraft/{acid}/flights?page=2&per_page=50")
-        want = 'href="/aircraft/OO-PNH/flights?page=2&amp;per_page=50"'
+        client.get(f"/aircraft/{acid}/flights?page=2&per_page=50&order=asc")
+        want = 'href="/aircraft/OO-PNH/flights?order=asc&amp;page=2&amp;per_page=50"'
         assert want in client.get(f"/aircraft/{acid}/flights/{fid}").data.decode()
         assert client.get(f"/flights/{fid}/edit").data.decode().count(want) == 2
 
@@ -4646,10 +4646,10 @@ class TestAircraftLogbookViewRemembered:
 
         cases = (
             (
-                f"/aircraft/{acid}/flights?per_page=all&gps=without",
-                f"/aircraft/OO-PNH/flights/{fid}?logbook=airframe&gps=without&per_page=all",
-                f"/flights/{fid}/edit?logbook=airframe&gps=without&per_page=all",
-                f"/aircraft/OO-PNH/flights?flight_row={fid}&gps=without&per_page=all",
+                f"/aircraft/{acid}/flights?per_page=all&gps=without&order=asc",
+                f"/aircraft/OO-PNH/flights/{fid}?logbook=airframe&gps=without&order=asc&per_page=all",
+                f"/flights/{fid}/edit?logbook=airframe&gps=without&order=asc&per_page=all",
+                f"/aircraft/OO-PNH/flights?flight_row={fid}&gps=without&order=asc&per_page=all",
             ),
             (
                 "/pilot/logbook?order=asc&per_page=10",

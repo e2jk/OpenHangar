@@ -14788,11 +14788,11 @@ msgstr "In de volgende stap controleert u hoe elke kolom in uw bestand overeenko
 msgid "Excel files with a group header row above the column names are detected automatically. Subtotal rows are skipped."
 msgstr "Excel-bestanden met een groepskoptekstrij boven de kolomnamen worden automatisch herkend. Subtotaalrijen worden overgeslagen."
 
-#: app/templates/pilots/logbook.html:8
+#: app/templates/partials/_logbook_list_controls.html:19
 msgid "Oldest first"
 msgstr "Oudste eerst"
 
-#: app/templates/pilots/logbook.html:8
+#: app/templates/partials/_logbook_list_controls.html:19
 msgid "Newest first"
 msgstr "Nieuwste eerst"
 

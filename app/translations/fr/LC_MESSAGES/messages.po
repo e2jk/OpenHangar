@@ -14788,11 +14788,11 @@ msgstr "À l'étape suivante, vous vérifierez comment chaque colonne de votre f
 msgid "Excel files with a group header row above the column names are detected automatically. Subtotal rows are skipped."
 msgstr "Les fichiers Excel comportant une ligne d'en-tête de groupe au-dessus des noms de colonnes sont détectés automatiquement. Les lignes de sous-total sont ignorées."
 
-#: app/templates/pilots/logbook.html:8
+#: app/templates/partials/_logbook_list_controls.html:19
 msgid "Oldest first"
 msgstr "Du plus ancien"
 
-#: app/templates/pilots/logbook.html:8
+#: app/templates/partials/_logbook_list_controls.html:19
 msgid "Newest first"
 msgstr "Du plus récent"
 

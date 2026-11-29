@@ -14,6 +14,18 @@
   options sit on the left and the pager on the right (`order-lg-last`).
 #}
 
+{% macro sort_toggle(order, menu=false) %}
+{% set ascending = order == 'asc' %}
+{% set label = _('Newest first') if ascending else _('Oldest first') %}
+{% if menu %}<li>{% endif %}
+<a href="{{ caller('desc' if ascending else 'asc') }}"
+   class="{{ 'dropdown-item' if menu else 'btn btn-ac-ghost d-none d-lg-inline-block' }}"
+   {% if not menu %}title="{{ label }}"{% endif %}>
+  <i class="bi {{ 'bi-sort-down' if ascending else 'bi-sort-up' }} {{ 'me-2' if menu else 'me-1' }}" aria-hidden="true"></i>{{ label }}
+</a>
+{% if menu %}</li>{% endif %}
+{% endmacro %}
+
 {% macro pager(pagination, top=false) %}
 {% if pagination and pagination.pages > 1 %}
 <div class="{{ 'd-none d-lg-flex justify-content-end mb-3' if top else 'd-flex justify-content-end order-lg-last ms-lg-auto' }}" data-oh-pager="{{ 'top' if top else 'bottom' }}">
