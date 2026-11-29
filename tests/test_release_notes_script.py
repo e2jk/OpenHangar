@@ -61,10 +61,11 @@ def test_cli(monkeypatch, capsys, tmp_path):
 
 
 def test_later_title_and_body(monkeypatch, capsys):
+    # No "[later]" prefix: it would end up in the release's PR list.
     assert release_notes.title(SUBJECTS, later=True) == (
-        "[later] feat(fuel): add a fuel log (+7 more)"
+        "feat(fuel): add a fuel log (+7 more)"
     )
-    assert release_notes.title(["fix: one"], later=True) == "[later] fix: one"
+    assert release_notes.title(["fix: one"], later=True) == "fix: one"
     assert release_notes.title([], later=True) == "ship-later"
     body = release_notes.body(["feat: x"], None, later=True)
     assert body.startswith("Auto-opened from `ship-later`")
@@ -73,7 +74,7 @@ def test_later_title_and_body(monkeypatch, capsys):
     assert "scheduled 23:20 UTC" in body and "hours later" in body
     monkeypatch.setattr(sys, "stdin", io.StringIO("feat: a\nfix: b\n"))
     release_notes.main(["title", "--later"])
-    assert capsys.readouterr().out == "[later] feat: a (+1 more)\n"
+    assert capsys.readouterr().out == "feat: a (+1 more)\n"
     monkeypatch.setattr(sys, "stdin", io.StringIO("feat: a\n"))
     release_notes.main(["body", "--later"])
     assert "ship-later" in capsys.readouterr().out
@@ -91,7 +92,7 @@ def test_title_from_the_summary_title_line():
     # A ship-later PR is one batch: named after its own commits, not the
     # release's title line.
     assert release_notes.title(SUBJECTS, later=True, summary=SUMMARY) == (
-        "[later] feat(fuel): add a fuel log (+7 more)"
+        "feat(fuel): add a fuel log (+7 more)"
     )
     # No title line, or an empty one: the counts, as before.
     assert release_notes.title(SUBJECTS, summary="**GPS**\n- x").startswith("Release: ")
@@ -340,12 +341,30 @@ def test_generated_prs_group_chores_without_losing_commit_details():
     mixed = "* [later] feat: improve maps (+1 more) by @pilot in https://github.com/o/r/pull/6\n  * feat: improve maps\n  * chore: cleanup\n"
     footer = "\n## New Contributors\n* @new made their first contribution in https://github.com/o/r/pull/2\n\n**Full Changelog**: https://github.com/o/r/compare/v1...v2\n"
     notes = intro + deps + feature + chore + fix + security + mixed + footer
+    # Older ship-later PRs' "[later] " prefix is dropped from the list.
+    chore = chore.replace("* [later] ", "* ", 1)
+    mixed = mixed.replace("* [later] ", "* ", 1)
     expected = intro + feature + fix + mixed + deps + chore + security + footer
     assert release_notes.group_prs(notes) == expected
     assert release_notes.group_prs(expected) == expected
     # Reordering does not hide vulnerability fixes from the release title.
     assert release_notes.release_name("2.0.0", "New maps", expected).endswith(
         "[SECURITY]"
+    )
+
+
+def test_generated_prs_drop_the_later_prefix_even_without_reordering():
+    notes = (
+        "## What's Changed\n"
+        "* [later] feat: maps by @p in url\n"
+        "  * [later] stays: only the PR line's prefix goes\n"
+        "* fix: [later] in the middle stays by @p in url\n"
+    )
+    assert release_notes.group_prs(notes) == (
+        "## What's Changed\n"
+        "* feat: maps by @p in url\n"
+        "  * [later] stays: only the PR line's prefix goes\n"
+        "* fix: [later] in the middle stays by @p in url\n"
     )
 
 
