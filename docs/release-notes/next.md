@@ -4,6 +4,7 @@
 - Both logbooks restore the page, page size, filters, and sort order when
   returning from a flight. They scroll to the flight if it is still on that page.
 - Overlap warnings in Data Checks link to both flights.
+- Flight expenses stay out of the aircraft’s wet rate after deleting the flight.
 
 ## Maintenance and testing
 

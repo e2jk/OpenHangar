@@ -381,7 +381,7 @@ class TestComputeCostDashboard:
         _, tenant_id = _create_user_and_tenant(app, "cd5@example.com")
         ac_id = _add_aircraft(app, tenant_id)
         flight_id = _add_flight(app, ac_id, hobbs_start=100.0, hobbs_end=102.0)
-        _add_expense(
+        expense_id = _add_expense(
             app,
             ac_id,
             amount=30.0,
@@ -390,6 +390,13 @@ class TestComputeCostDashboard:
         )
         with app.app_context():
             ac = db.session.get(Aircraft, ac_id)
+            result = compute_cost_dashboard(ac, DEFAULT_PERIOD_MONTHS)
+            assert result["operating_total"] == 0.0
+            assert result["excluded_per_flight_total"] == 30.0
+
+            db.session.delete(db.session.get(Flight, flight_id))
+            db.session.commit()
+            assert db.session.get(Expense, expense_id).flight_entry_id is None
             result = compute_cost_dashboard(ac, DEFAULT_PERIOD_MONTHS)
             assert result["operating_total"] == 0.0
             assert result["excluded_per_flight_total"] == 30.0
