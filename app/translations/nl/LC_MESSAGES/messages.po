@@ -8688,9 +8688,14 @@ msgstr "GPS-waarde gebruiken"
 msgid "Dismiss"
 msgstr "Terzijde leggen"
 
-#: app/templates/config/data_checks.html:106
-msgid "Open both flights to check their dates and times — or dismiss it if they are right."
-msgstr "Open beide vluchten om hun datum en tijden te controleren — of negeer het als ze kloppen."
+#: app/templates/config/data_checks.html:110
+msgid "the other flight"
+msgstr "de andere vlucht"
+
+#: app/templates/config/data_checks.html:111
+#, python-format
+msgid "Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct."
+msgstr "Open %(other_flight)s om de datums en tijden te vergelijken. Negeer deze waarschuwing als beide vluchten correct zijn."
 
 #: app/templates/config/data_checks.html:106
 msgid "Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced."

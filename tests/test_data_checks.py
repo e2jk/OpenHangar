@@ -9,6 +9,7 @@
 - the daily checks refresh the count.
 """
 
+import json
 from datetime import UTC, date, datetime, time
 from types import SimpleNamespace
 
@@ -735,6 +736,8 @@ class TestOverlaps:
         assert (found[4].logged, found[4].gps) == ("09:30–10:30", "09:00–10:00")
         assert found[2].gps == "09:30–10:30" and found[4].kind == dc.OVERLAP
         assert found[4].suggestion == ""
+        assert found[4].other_flight_id == 1
+        assert found[2].other_flight_id == 4
 
     def test_listed_on_the_page_and_dismissed(self, client, app):
         uid, _tid, ac_id = _make_user_and_aircraft(app)
@@ -752,11 +755,31 @@ class TestOverlaps:
                     )
                 )
             db.session.commit()
+            earlier = Flight.query.filter_by(departure_time=time(9, 0)).one().id
             later = Flight.query.filter_by(departure_time=time(9, 30)).one().id
+
+            # Simulate findings cached before the second flight ID was stored.
+            dc.aircraft_findings(ac_id)
+            db.session.flush()
+            cache = db.session.get(AppSetting, f"data_checks:aircraft:{ac_id}")
+            old_value = json.loads(cache.value)
+            old_value["fingerprint"] = "3|" + old_value["fingerprint"].split("|", 1)[1]
+            for finding in old_value["findings"]:
+                del finding["other_flight_id"]
+            cache.value = json.dumps(old_value)
+            db.session.commit()
         page = client.get("/config/data-checks").data.decode()
         assert "Overlapping flight" in page
         assert "Another flight of this aircraft is logged 09:00–10:00 that day" in page
-        assert "Open both flights" in page
+        other_url = f"/aircraft/OO-GPS/flights/{earlier}"
+        assert f'href="/aircraft/OO-GPS/flights/{later}"' in page
+        assert f'Open <a href="{other_url}">the other flight</a> to compare' in page
+        assert client.get(other_url).status_code == 200
+
+        client.get("/set-language/fr")
+        french_page = client.get("/config/data-checks").text
+        assert f'Ouvrez <a href="{other_url}">l’autre vol</a>' in french_page
+        client.get("/set-language/en")
         client.post(
             f"/config/data-checks/{later}/dismiss", data={"key": "overlap:09:00–10:00"}
         )

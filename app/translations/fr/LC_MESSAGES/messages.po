@@ -8688,9 +8688,14 @@ msgstr "Utiliser la valeur GPS"
 msgid "Dismiss"
 msgstr "Écarter"
 
-#: app/templates/config/data_checks.html:106
-msgid "Open both flights to check their dates and times — or dismiss it if they are right."
-msgstr "Ouvrez les deux vols pour vérifier leurs dates et heures — ou ignorez-le s’ils sont corrects."
+#: app/templates/config/data_checks.html:110
+msgid "the other flight"
+msgstr "l’autre vol"
+
+#: app/templates/config/data_checks.html:111
+#, python-format
+msgid "Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct."
+msgstr "Ouvrez %(other_flight)s pour comparer les dates et les heures. Ignorez cet avertissement si les deux vols sont corrects."
 
 #: app/templates/config/data_checks.html:106
 msgid "Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced."
