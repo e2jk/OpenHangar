@@ -262,7 +262,7 @@ def test_this_releases_migrations_apply_to_existing_rows(
         "users",
         email="ledger@migrated.test",
         password_hash="x",
-        totp_secret="JBSWY3DPEHPK3PXP",
+        totp_secret="JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
     )
     account = _insert(
         engine, "billing_accounts", tenant_id=tenant, user_id=user, kind="renter"
@@ -293,7 +293,7 @@ def test_this_releases_migrations_apply_to_existing_rows(
         assert conn.execute(
             text("SELECT totp_secret, totp_last_step FROM users WHERE id = :u"),
             {"u": user},
-        ).one() == ("JBSWY3DPEHPK3PXP", None)
+        ).one() == ("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", None)
         assert conn.execute(text("SELECT COUNT(*) FROM ledger_entries")).scalar() == 2
     from sqlalchemy.exc import IntegrityError
 

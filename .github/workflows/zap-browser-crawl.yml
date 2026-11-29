@@ -31,7 +31,7 @@ jobs:
           - user: admin
             email: admin@openhangar.dev
             password: openhangar-dev-1
-            totp: JBSWY3DPEHPK3PXP  # fixed dev-seed secret, not a credential
+            totp: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP  # fixed dev-seed secret, not a credential
           - user: pilot
             email: pilot@openhangar.dev
             password: openhangar-dev-3
