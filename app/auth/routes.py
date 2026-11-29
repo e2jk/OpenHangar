@@ -5,7 +5,6 @@ import os
 from datetime import UTC, datetime, timedelta
 
 import pw_hash as _pw
-import pyotp
 from extensions import _rate_limiting_disabled  # pyright: ignore[reportMissingImports]
 from extensions import limiter as _limiter
 from flask import (
@@ -35,6 +34,8 @@ from models import (
     User,
     db,
 )
+from pyotp import random_base32
+from pyotp.totp import TOTP
 from services import auth_challenges as challenges
 from services import auth_sessions
 from services import login_throttle as throttle
@@ -360,8 +361,8 @@ def _login_credentials() -> ResponseReturnValue:
 def _begin_login_enrolment(
     user: User, target_tenant_id: int | None
 ) -> ResponseReturnValue:
-    totp_secret = pyotp.random_base32()
-    totp_uri = pyotp.TOTP(totp_secret).provisioning_uri(
+    totp_secret = random_base32()
+    totp_uri = TOTP(totp_secret).provisioning_uri(
         name=user.email, issuer_name="OpenHangar"
     )
     challenges.issue(
@@ -743,8 +744,8 @@ def _setup_account() -> ResponseReturnValue:
             "auth/setup.html", step="account", phase=1, show_review=False
         )
 
-    totp_secret = pyotp.random_base32()
-    provisioning_uri = pyotp.TOTP(totp_secret).provisioning_uri(
+    totp_secret = random_base32()
+    provisioning_uri = TOTP(totp_secret).provisioning_uri(
         name=email, issuer_name="OpenHangar"
     )
 
@@ -1162,8 +1163,8 @@ def _profile_step_up(user: User, purpose: str) -> bool:
 def _profile_setup_totp(user: User) -> ResponseReturnValue:
     if not _profile_step_up(user, "setup"):
         return redirect(url_for("auth.profile"))
-    totp_secret = pyotp.random_base32()
-    totp_uri = pyotp.TOTP(totp_secret).provisioning_uri(
+    totp_secret = random_base32()
+    totp_uri = TOTP(totp_secret).provisioning_uri(
         name=user.email, issuer_name="OpenHangar"
     )
     challenges.issue(

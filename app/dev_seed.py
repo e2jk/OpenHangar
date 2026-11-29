@@ -12,7 +12,6 @@ Never loaded in production.
 import random
 
 import pw_hash as _pw  # pyright: ignore[reportMissingImports]
-import pyotp  # pyright: ignore[reportMissingImports]
 from _seed_helpers import (  # pyright: ignore[reportMissingImports]
     seed_fleet,
     seed_group_passport,
@@ -34,6 +33,7 @@ from models import (
     UserAllAircraftAccess,
     db,
 )
+from pyotp.totp import TOTP  # pyright: ignore[reportMissingImports]
 
 # Fixed TOTP secret for the dev seed user — add this once to your
 # authenticator app and it will always work across DB resets.
@@ -247,7 +247,7 @@ def seed() -> None:
 
     # ── Log credentials ───────────────────────────────────────────────────────
     admin_email, _, _, _, _ = _USERS[0]
-    totp_uri = pyotp.TOTP(_DEV_TOTP_SECRET).provisioning_uri(
+    totp_uri = TOTP(_DEV_TOTP_SECRET).provisioning_uri(
         name=admin_email, issuer_name="OpenHangar"
     )
 
