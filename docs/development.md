@@ -795,25 +795,40 @@ a change:
   lane never closes or adds to the main worktree's `ship`/`ship-later` PR.
   Lanes only ship `--later`: a release straight away, including any security
   fix (which is always released at once), goes through the main worktree's
-  plain `ship`. Lanes usually both add to `docs/release-notes/next.md`, so
-  the PR that merges second can show "This branch has conflicts": run
-  `bash scripts/ship.sh --later` again in that lane to rebase it.
+  plain `ship`. When another PR merges first, a lane's PR falls behind
+  `main`; the auto-rebase workflow (below) rebases it, and CI runs again.
+  A real conflict ("This branch has conflicts", e.g. both lanes edited the
+  same lines of `docs/release-notes/next.md`) needs a person: rebase the
+  lane's branch onto `main`, resolve it, and run
+  `bash scripts/ship.sh --later` to push the result.
 
   `ship`, `ship-later` and each `ship-later--<lane>` branch are deleted from
   the remote automatically after each merge (repo-wide
   `delete_branch_on_merge`) and simply recreated on the next push.
 
-### Bot dependency-update PRs (Renovate)
+### PRs that fall behind `main` (auto-rebase)
 
-The same ruleset problem also hits Renovate PRs: as soon as any PR merges
-to `main`, every other open PR falls behind and needs a rebase before it
-can merge, even if its own checks already passed.
-[`auto-rebase-stale-bot-prs.yml`](../.github/workflows/auto-rebase-stale-bot-prs.yml)
-nudges each stale PR to rebase automatically (via the `rebase` label,
-Renovate's only API-friendly trigger — it has no comment command), capped
-at 3 attempts per PR so a PR that's stale for a real reason — an actual
-conflict, not just the ruleset cascade — surfaces for a human instead of
-being retried forever.
+The branch ruleset requires a PR to be up to date with `main`: as soon as
+any PR merges, every other open PR falls behind and needs a rebase before
+it can merge, even if its own checks already passed.
+[`auto-rebase-stale-prs.yml`](../.github/workflows/auto-rebase-stale-prs.yml)
+does that after every push to `main` (and every 6 hours), one PR per run:
+
+- a Renovate PR gets the `rebase` label (Renovate's only API-friendly
+  trigger — it has no comment command);
+- any other PR from a branch of this repo (`ship`, `ship-later`, a lane)
+  is rebased onto `main` with GitHub's update-branch API when it is behind
+  and has no conflict. It uses the `PAT_AUTO_PR_MERGE` secret: a push made
+  with the workflow's own token would not start CI. For a PR that changes
+  `.github/workflows/`, the token also needs the Workflows permission;
+- a PR from a fork is never rebased: its merge requires that nothing
+  changed since the owner's approval.
+
+Each PR gets at most 3 attempts, so one that's stale for a real reason
+surfaces for a human instead of being retried forever. Label a PR
+`no-auto-rebase` to leave it alone.
+
+### Bot dependency-update PRs (Renovate)
 
 Renovate PRs are fully tested like a `ship` PR, but a routine update
 doesn't publish a release of its own — several land every day.

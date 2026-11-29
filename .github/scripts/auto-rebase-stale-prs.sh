@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# .github/scripts/auto-rebase-stale-bot-prs.sh
+# .github/scripts/auto-rebase-stale-prs.sh
 #
 # Finds open Renovate PRs against main that have fallen behind, hit a
 # conflict, are sitting on a stale CI run from before the base advanced,
@@ -7,9 +7,19 @@
 # on the shared bot-pipeline lane -- see the dedicated check near the top
 # of the main body below), and recovers them, via Renovate's own
 # API-friendly rebase path where applicable (see
-# .github/workflows/auto-rebase-stale-bot-prs.yml for the full "why" —
+# .github/workflows/auto-rebase-stale-prs.yml for the full "why" —
 # the ruleset's strict required-status-checks policy means any PR merge
 # makes every other open PR stale at once).
+#
+# Any other PR opened from a branch of this repo (`ship`, `ship-later`, a
+# lane, the owner's own branch) is rebased through GitHub's update-branch
+# API instead, with UPDATE_BRANCH_TOKEN (a PAT: a push made with
+# GITHUB_TOKEN starts no CI run). Only when the branch really is behind
+# main, counted with the compare API rather than read from
+# mergeStateStatus (which says UNKNOWN or BLOCKED for a PR that is up to
+# date but still running or failing CI, see below), and only without a
+# conflict, which needs a person. A PR from a fork is never touched (see
+# the workflow).
 #
 # Every PR this script looks at is logged — number, author login, and
 # mergeStateStatus, plus whether it matched the Renovate bot login and
@@ -65,11 +75,16 @@
 # Env vars (all optional, defaults match the workflow):
 #   MAX_ATTEMPTS  max rebase nudges per PR before leaving it for a human (default 3)
 #   MARKER        HTML comment used to count this script's own past comments
+#   UPDATE_BRANCH_TOKEN  token that rebases non-Renovate PRs (the workflow
+#                 passes PAT_AUTO_PR_MERGE); without it they are skipped
+#   DRY_RUN       1 = log what would be done, change nothing (local debugging)
 
 set -uo pipefail
 
 MAX_ATTEMPTS="${MAX_ATTEMPTS:-3}"
 MARKER="${MARKER:-<!-- openhangar-auto-rebase -->}"
+UPDATE_BRANCH_TOKEN="${UPDATE_BRANCH_TOKEN:-}"
+DRY_RUN="${DRY_RUN:-0}"
 
 # Known bot-login spellings. gh CLI >=2.98 reports GitHub App PR authors as
 # "app/<slug>" instead of the classic "<slug>[bot]" — match both so this
@@ -79,7 +94,7 @@ is_renovate() {
 }
 
 echo "Listing open PRs against main..."
-prs_json=$(gh pr list --state open --base main --limit 100 --json number,author,mergeStateStatus,labels,headRefName)
+prs_json=$(gh pr list --state open --base main --limit 100 --json number,author,mergeStateStatus,labels,headRefName,headRefOid,isCrossRepository)
 pr_count=$(echo "$prs_json" | jq 'length')
 echo "Found $pr_count open PR(s) targeting main."
 echo
@@ -122,6 +137,12 @@ else
       number=$(echo "$prs_json" | jq -r --arg b "$stuck_branch" '.[] | select(.headRefName == $b) | .number')
       if [ -n "$number" ]; then
         echo "PR #$number (branch $stuck_branch): CI run $stuck_id has sat pending with 0 jobs for over ${STUCK_MINUTES}m -- recovering."
+        if [ "$DRY_RUN" = "1" ]; then
+          echo "DRY_RUN: would cancel run $stuck_id and close/reopen PR #$number."
+          echo
+          echo "Done — checked $pr_count PR(s)."
+          exit 0
+        fi
         gh run cancel "$stuck_id" || echo "::warning::Failed to cancel run $stuck_id"
         # Close/reopen rather than the rebase label below: this PR may
         # already be perfectly up to date, in which case asking Renovate
@@ -179,40 +200,84 @@ echo "$prs_json" | jq -c '.[]' | shuf | while read -r pr; do
   status=$(echo "$pr" | jq -r '.mergeStateStatus')
   has_skip_label=$(echo "$pr" | jq -r '[.labels[].name] | any(. == "no-auto-rebase")')
 
+  cross_repo=$(echo "$pr" | jq -r '.isCrossRepository')
+  head_sha=$(echo "$pr" | jq -r '.headRefOid')
+
   if is_renovate "$login"; then
-    bot="renovate"
-  else
-    echo "PR #$number: author '$login' does not match a known bot login — skipping."
+    kind="renovate"
+  elif [ "$cross_repo" = "true" ]; then
+    echo "PR #$number: from a fork (author '$login') — skipping: a rebase would undo the owner's approval check (auto-pr-merge.yml)."
     continue
+  else
+    kind="branch"
   fi
 
   if [ "$has_skip_label" = "true" ]; then
-    echo "PR #$number ($bot): labelled 'no-auto-rebase' — skipping."
+    echo "PR #$number ($kind): labelled 'no-auto-rebase' — skipping."
     continue
   fi
 
-  if [ "$status" != "BEHIND" ] && [ "$status" != "DIRTY" ] && [ "$status" != "UNKNOWN" ] && [ "$status" != "BLOCKED" ]; then
-    echo "PR #$number ($bot, author '$login'): mergeStateStatus=$status — not stale, skipping."
-    continue
+  if [ "$kind" = "renovate" ]; then
+    if [ "$status" != "BEHIND" ] && [ "$status" != "DIRTY" ] && [ "$status" != "UNKNOWN" ] && [ "$status" != "BLOCKED" ]; then
+      echo "PR #$number ($kind, author '$login'): mergeStateStatus=$status — not stale, skipping."
+      continue
+    fi
+  else
+    if [ "$status" = "DIRTY" ]; then
+      echo "PR #$number ($kind, author '$login'): conflicts with main — needs a person to rebase it, skipping."
+      continue
+    fi
+    if [ -z "$UPDATE_BRANCH_TOKEN" ]; then
+      echo "::warning::PR #$number ($kind): UPDATE_BRANCH_TOKEN is not set — can't rebase it so that CI runs, skipping."
+      continue
+    fi
+    if ! behind=$(gh api "repos/$GH_REPO/compare/main...$head_sha" --jq '.behind_by'); then
+      echo "::warning::PR #$number ($kind): couldn't compare it with main — skipping."
+      continue
+    fi
+    if [ "$behind" -eq 0 ]; then
+      echo "PR #$number ($kind, author '$login'): up to date with main (mergeStateStatus=$status) — skipping."
+      continue
+    fi
   fi
 
   attempts=$(gh pr view "$number" --json comments \
     --jq "[.comments[] | select(.body | contains(\"$MARKER\"))] | length")
 
   if [ "$attempts" -ge "$MAX_ATTEMPTS" ]; then
-    echo "PR #$number ($bot): mergeStateStatus=$status, already retried $attempts/$MAX_ATTEMPTS times — leaving for a human, not retrying again."
+    echo "PR #$number ($kind): mergeStateStatus=$status, already retried $attempts/$MAX_ATTEMPTS times — leaving for a human, not retrying again."
     continue
   fi
 
   next_attempt=$((attempts + 1))
-  echo "PR #$number ($bot): mergeStateStatus=$status, triggering rebase, attempt $next_attempt/$MAX_ATTEMPTS"
   note="Auto-rebase attempt $next_attempt/$MAX_ATTEMPTS -- this PR fell behind main (or hit a conflict) after another PR merged."
 
-  if ! gh pr edit "$number" --add-label rebase; then
-    echo "::warning::Failed to label PR #$number"
-    continue
+  if [ "$kind" = "renovate" ]; then
+    echo "PR #$number ($kind): mergeStateStatus=$status, triggering rebase, attempt $next_attempt/$MAX_ATTEMPTS"
+    action='Added the rebase label to ask Renovate to rebase this PR.'
+  else
+    echo "PR #$number ($kind): $behind commit(s) behind main, rebasing it onto main, attempt $next_attempt/$MAX_ATTEMPTS"
+    action='Rebased this PR onto main.'
   fi
-  body=$(printf 'Added the rebase label to ask Renovate to rebase this PR.\n\n%s\n%s\n' "$note" "$MARKER")
+
+  if [ "$DRY_RUN" = "1" ]; then
+    echo "DRY_RUN: would act on PR #$number now and comment: $action"
+    echo "Nudged PR #$number this run (dry run) -- leaving any other stale PR for next time."
+    break
+  fi
+
+  if [ "$kind" = "renovate" ]; then
+    if ! gh pr edit "$number" --add-label rebase; then
+      echo "::warning::Failed to label PR #$number"
+      continue
+    fi
+  else
+    if ! GH_TOKEN="$UPDATE_BRANCH_TOKEN" gh pr update-branch "$number" --rebase; then
+      echo "::warning::Failed to rebase PR #$number"
+      continue
+    fi
+  fi
+  body=$(printf '%s\n\n%s\n%s\n' "$action" "$note" "$MARKER")
   if ! gh pr comment "$number" --body "$body"; then
     echo "::warning::Failed to comment on PR #$number"
   fi

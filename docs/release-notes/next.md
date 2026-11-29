@@ -18,3 +18,5 @@
   changes in the two-factor sign-in code.
 - Browser tests wait for the flight page to load before checking logbook return navigation.
 - Pilot statistics group flights in the database before calculating distances.
+- Pull requests from this repository that fall behind main are now rebased
+  automatically, not only dependency updates.
