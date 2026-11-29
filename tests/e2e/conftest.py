@@ -17,6 +17,7 @@ Adding data needed for a new E2E test:
 """
 
 import contextlib
+import functools
 import http.client
 import json
 import os
@@ -26,6 +27,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import warnings
 from pathlib import Path
 
 import pytest
@@ -342,13 +344,123 @@ def _block_external_network(context) -> None:
             route.fulfill(status=204, body="")
 
     context.route("**/*", _handler)
-    # Count htmx settles, so a test can wait for the swap its click started
-    # (click_and_settle) instead of racing it.
-    context.add_init_script(
-        "window.__ohSettled = 0;"
-        "document.addEventListener('htmx:afterSettle', function () {"
-        " window.__ohSettled += 1; });"
+    # The htmx tracker (window.__ohSettled, used by click_and_settle) is added
+    # to every context by the Browser.new_context wrapper below.
+
+
+# ── Waiting for htmx before every action ──────────────────────────────────────
+#
+# hx-boost swaps <body> in place. Measured order for a boosted click (htmx
+# 2.0.11): beforeRequest → beforeSwap → pushedIntoHistory (the URL changes
+# here) → afterSwap → afterRequest → afterSettle, ~160 ms after the URL
+# changed. A test that clicks, waits for the URL, then acts again can act on
+# the page being replaced: the click is lost, or an assertion passes on the
+# old page. That was the recurring "flaky" browser test.
+#
+# So every Playwright action (click, fill, check, select_option, press, …)
+# first waits until htmx is idle: no request in flight (beforeRequest →
+# afterRequest; also covers requests that never swap, e.g. a 204) and no swap
+# waiting to settle (afterSwap → afterSettle). Assertions (expect) don't
+# wait, so a test can still check an in-flight state such as a spinner. The
+# wait is capped and never fails a test: past _HTMX_IDLE_TIMEOUT_MS (e.g. a
+# request an offline test keeps hanging on purpose) it warns and acts anyway,
+# as before. Set E2E_NO_HTMX_WAIT=1 to turn it off when debugging.
+
+_HTMX_TRACKER = """
+if (!window.__ohHtmxTracked) {
+  window.__ohHtmxTracked = true;
+  window.__ohSettled = 0;
+  window.__ohInflight = 0;
+  window.__ohSettling = 0;
+  document.addEventListener('htmx:beforeRequest', function () { window.__ohInflight += 1; });
+  document.addEventListener('htmx:afterRequest', function () {
+    window.__ohInflight = Math.max(0, window.__ohInflight - 1);
+  });
+  document.addEventListener('htmx:afterSwap', function () { window.__ohSettling += 1; });
+  document.addEventListener('htmx:afterSettle', function () {
+    window.__ohSettling = Math.max(0, window.__ohSettling - 1);
+    window.__ohSettled += 1;
+  });
+}
+"""
+_HTMX_IDLE = "() => !(window.__ohInflight > 0 || window.__ohSettling > 0)"
+_HTMX_IDLE_TIMEOUT_MS = 8000
+_HTMX_WAIT = os.environ.get("E2E_NO_HTMX_WAIT", "0") != "1"
+
+
+def wait_for_htmx_idle(page, timeout: float = _HTMX_IDLE_TIMEOUT_MS) -> None:
+    """Wait until no htmx request is in flight and no swap is still settling
+    on `page` (see above). Returns at once on a page without htmx, or with
+    JavaScript disabled."""
+    if getattr(page.context, "_oh_no_js", False):
+        return
+    try:
+        page.wait_for_function(_HTMX_IDLE, timeout=timeout, polling=50)
+    except PlaywrightTimeoutError:
+        warnings.warn(
+            f"htmx still busy after {timeout:.0f} ms on {page.url}: acting anyway",
+            stacklevel=3,
+        )
+    except PlaywrightError:
+        # The page navigated away (a full load) or closed while waiting:
+        # nothing of htmx's is left to wait for.
+        pass
+
+
+def _install_htmx_wait() -> None:
+    from playwright.sync_api import Browser, Locator, Page
+
+    if getattr(Locator, "_oh_htmx_wait", False):
+        return
+
+    new_context = Browser.new_context
+
+    @functools.wraps(new_context)
+    def _new_context(self, *args, **kwargs):
+        context = new_context(self, *args, **kwargs)
+        context.add_init_script(_HTMX_TRACKER)
+        # Without JavaScript nothing is ever busy: skip the wait altogether.
+        context._oh_no_js = kwargs.get("java_script_enabled") is False
+        return context
+
+    Browser.new_context = _new_context
+
+    def _wrap(cls, name, page_of):
+        original = getattr(cls, name)
+
+        @functools.wraps(original)
+        def _waiting(self, *args, **kwargs):
+            if _HTMX_WAIT:
+                wait_for_htmx_idle(page_of(self))
+            return original(self, *args, **kwargs)
+
+        setattr(cls, name, _waiting)
+
+    actions = (
+        "click",
+        "dblclick",
+        "tap",
+        "fill",
+        "clear",
+        "type",
+        "press",
+        "press_sequentially",
+        "check",
+        "uncheck",
+        "set_checked",
+        "select_option",
+        "set_input_files",
+        "drag_to",
     )
+    for name in actions:
+        if hasattr(Locator, name):
+            _wrap(Locator, name, lambda locator: locator.page)
+        if hasattr(Page, name):
+            _wrap(Page, name, lambda page: page)
+    Locator._oh_htmx_wait = True
+
+
+_install_htmx_wait()
 
 
 def click_and_settle(page, locator, *, timeout: float = 15000) -> None:

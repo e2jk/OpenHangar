@@ -518,6 +518,19 @@ The e2e suite (Playwright) is skipped by default. Run with:
 .venv/bin/pytest tests/e2e/ --e2e --override-ini='addopts=' -v
 ```
 
+### e2e actions wait for htmx; assertions don't
+hx-boost changes the URL about 160 ms before the new page has settled, so a
+test that clicks, waits for the URL and acts again can act on the page being
+replaced (a lost click, an assertion passing on the old page). The e2e
+conftest therefore makes every Playwright action (`click`, `fill`, `check`,
+`select_option`, `press`, …) wait first until no htmx request is in flight and
+no swap is still settling, in every browser context. Don't add your own waits
+for that. `expect(...)` does not wait: when the next step is an assertion
+whose text the page before the click may already show, use
+`click_and_settle(page, locator)` so it checks the new page. Busy for over
+8 s (e.g. a request an offline test leaves hanging) only warns and acts
+anyway; `E2E_NO_HTMX_WAIT=1` turns the wait off for debugging.
+
 ### Dev container does not auto-apply new migrations
 The dev Docker Compose setup volume-mounts `app/` for live reload, but that
 only covers Python/template code — it does **not** re-run `alembic upgrade`
