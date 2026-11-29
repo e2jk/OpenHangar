@@ -10,9 +10,9 @@
   visible map tiles have time to load. Off-white routes with a dark outline
   stand out against a subdued OpenAIP layer.
 - The pilot GPS ZIP button appears when tracks are available.
-
-- Returning from a flight in either logbook restores the page, page size, and
-  filters, and scrolls to the flight when it is still on that page.
+- The airframe log can show flights oldest first, like the pilot log.
+- Returning from a flight in either logbook restores the page, page size,
+  filters, and sort order, and scrolls to the flight when it is still on that page.
 
 ## Maintenance
 

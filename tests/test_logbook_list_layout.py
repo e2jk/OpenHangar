@@ -5,6 +5,8 @@ pager only under the list (its top copy is for wide screens)."""
 
 import re
 from datetime import date, timedelta
+from html import unescape
+from urllib.parse import parse_qs, urlsplit
 
 from models import Flight, db  # pyright: ignore[reportMissingImports]
 
@@ -106,3 +108,35 @@ class TestControlsUnderTheList:
             )
             # The pager links keep the page size (and the filters).
             assert "page=2" in page and "per_page=10" in page
+
+
+def test_logbook_sort_toggle_and_list_controls_keep_view(client, app):
+    uid, ac_id = _flights(app, 22)
+    _login(client, uid)
+    for url in _urls(ac_id):
+        default_page = client.get(f"{url}?order=invalid").text
+        descending_ids = re.findall(r'data-logbook-flight="(\d+)"', default_page)[:20]
+        assert len(descending_ids) == 20
+        assert "Oldest first" in default_page
+
+        page = client.get(f"{url}?order=asc&page=2&per_page=10&gps=without").text
+        ascending_ids = re.findall(r'data-logbook-flight="(\d+)"', page)[:10]
+        assert ascending_ids == descending_ids[2:12][::-1]
+
+        queries = [
+            parse_qs(urlsplit(unescape(href)).query)
+            for href in re.findall(r'href="([^"]+)"', page)
+        ]
+        assert (
+            queries.count({"order": ["desc"], "per_page": ["10"], "gps": ["without"]})
+            == 2
+        )
+        assert {
+            "page": ["3"],
+            "order": ["asc"],
+            "per_page": ["10"],
+            "gps": ["without"],
+        } in queries
+        assert {"order": ["asc"], "per_page": ["50"], "gps": ["without"]} in queries
+        assert {"order": ["asc"], "per_page": ["10"]} in queries
+        assert re.search(r'name="order" value="asc"', page)

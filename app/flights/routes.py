@@ -120,8 +120,10 @@ from flights.list_view import (  # pyright: ignore[reportMissingImports]
     DEFAULT_PAGE_SIZE,
     PAGE_SIZES,
     logbook_context,
+    logbook_order,
     logbook_pagination,
     logbook_return_url,
+    logbook_sort_columns,
 )
 from flights.shared_flight import (  # pyright: ignore[reportMissingImports]
     FIELD_SPECS,
@@ -775,12 +777,15 @@ _FLIGHTS_VIEW_SESSION_KEY = "aircraft_flights_view"
 def _remember_flights_view(
     aircraft_id: int,
     page: int,
+    order: str,
     per_page: str,
     filters: dict[str, str] | None = None,
 ) -> None:
     view: dict[str, Any] = dict(filters or {})
     if page > 1:
         view["page"] = page
+    if order == "asc":
+        view["order"] = order
     if per_page != str(DEFAULT_PAGE_SIZE):
         view["per_page"] = per_page
     session[_FLIGHTS_VIEW_SESSION_KEY] = {"aircraft_id": aircraft_id, **view}
@@ -808,6 +813,7 @@ def _inject_flights_list_url() -> dict[str, Any]:
 @login_required
 def list_flights(aircraft_id: int) -> ResponseReturnValue:
     ac = _get_aircraft_or_404(aircraft_id)
+    order = logbook_order()
     page, per_page = logbook_pagination()
     show_all = per_page is None
 
@@ -819,14 +825,12 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
 
     filters = parse_filters(request.args, AIRCRAFT_CREW_CHOICES)
     # "All" is never remembered: the next visit opens on the usual page size.
-    _remember_flights_view(ac.id, page, str(per_page or DEFAULT_PAGE_SIZE), filters)
+    _remember_flights_view(
+        ac.id, page, order, str(per_page or DEFAULT_PAGE_SIZE), filters
+    )
     query = apply_filters(
         Flight.query.filter_by(aircraft_id=ac.id), filters, int(session["user_id"])
-    ).order_by(
-        Flight.date.desc(),
-        Flight.departure_time.desc().nullslast(),
-        Flight.id.desc(),
-    )
+    ).order_by(*logbook_sort_columns(order))
     show_all_truncated = False
     if show_all:
         flights, show_all_truncated = capped_rows(query)
@@ -840,6 +844,7 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
     milestone_hours = session.pop("milestone_hours", None)
     return render_template(
         "flights/list.html",
+        order=order,
         aircraft=ac,
         flights=flights,
         pagination=pagination,

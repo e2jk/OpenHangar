@@ -44,8 +44,10 @@ from flights.list_view import (  # pyright: ignore[reportMissingImports]
     DEFAULT_PAGE_SIZE,
     PAGE_SIZES,
     logbook_context,
+    logbook_order,
     logbook_pagination,
     logbook_return_url,
+    logbook_sort_columns,
 )
 from flights.shared_flight import (  # pyright: ignore[reportMissingImports]
     can_edit_shared,
@@ -1016,8 +1018,7 @@ def _inject_logbook_list_url() -> dict[str, Any]:
 @require_pilot_access
 def logbook() -> ResponseReturnValue:
     uid = _current_user_id()
-    # Only "asc" or "desc" — the value is echoed into links and hidden fields.
-    order = "asc" if request.args.get("order") == "asc" else "desc"
+    order = logbook_order()
     page, per_page = logbook_pagination()
     show_all = per_page is None
 
@@ -1031,19 +1032,9 @@ def logbook() -> ResponseReturnValue:
     # "All" is never remembered: the next visit opens on the usual page size.
     _remember_logbook_view(page, order, str(per_page or DEFAULT_PAGE_SIZE), filters)
 
-    q = apply_filters(_my_entries_query(uid), filters, uid)
-    if order == "asc":
-        q = q.order_by(
-            Flight.date.asc(),
-            Flight.departure_time.asc().nullslast(),
-            Flight.id.asc(),
-        )
-    else:
-        q = q.order_by(
-            Flight.date.desc(),
-            Flight.departure_time.desc().nullslast(),
-            Flight.id.desc(),
-        )
+    q = apply_filters(_my_entries_query(uid), filters, uid).order_by(
+        *logbook_sort_columns(order)
+    )
 
     show_all_truncated = False
     if show_all:

@@ -1,8 +1,11 @@
-"""Shared pagination and navigation context for the two flight logbooks."""
+"""Shared sorting, pagination and navigation context for the two flight logbooks."""
 
 from typing import Any
 
 from flask import request, url_for
+from models import Flight  # pyright: ignore[reportMissingImports]
+from sqlalchemy import asc, desc
+from sqlalchemy.sql import ColumnElement
 from utils import page_number  # pyright: ignore[reportMissingImports]
 
 from flights.list_filters import (  # pyright: ignore[reportMissingImports]
@@ -13,6 +16,19 @@ from flights.list_filters import (  # pyright: ignore[reportMissingImports]
 
 PAGE_SIZES = (10, 20, 50, 100)
 DEFAULT_PAGE_SIZE = 20
+
+
+def logbook_order() -> str:
+    return "asc" if request.args.get("order") == "asc" else "desc"
+
+
+def logbook_sort_columns(order: str) -> tuple[ColumnElement[Any], ...]:
+    direction = asc if order == "asc" else desc
+    return (
+        direction(Flight.date),
+        direction(Flight.departure_time).nullslast(),
+        direction(Flight.id),
+    )
 
 
 def logbook_pagination() -> tuple[int, int | None]:
@@ -31,7 +47,7 @@ def logbook_context(origin: str | None = None) -> dict[str, Any]:
     page, size = logbook_pagination()
     choices = PILOT_CREW_CHOICES if origin == "pilot" else AIRCRAFT_CREW_CHOICES
     context = {"logbook": origin, **parse_filters(request.args, choices)}
-    if origin == "pilot" and request.args.get("order") == "asc":
+    if logbook_order() == "asc":
         context["order"] = "asc"
     if page > 1:
         context["page"] = str(page)
