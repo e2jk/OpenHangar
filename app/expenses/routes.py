@@ -116,10 +116,12 @@ def _expense_prefill(aircraft: Aircraft, fee_kind: str) -> dict[str, Any] | None
 
 
 def _compute_stats(
-    expenses: list[Any], aircraft_id: int, period_months: int
-) -> tuple[float, float | None, str]:
-    """Return (total_cost, cost_per_hour, period_label) for the filtered expense list."""
-    total_cost = sum(float(e.amount) for e in expenses)
+    expenses: list[Expense], aircraft_id: int, period_months: int
+) -> dict[str, tuple[float, float | None]]:
+    """Return the filtered list's total and cost per hour for each currency."""
+    totals: defaultdict[str, float] = defaultdict(float)
+    for expense in expenses:
+        totals[expense.currency] += float(expense.amount)
 
     if period_months > 0:
         cutoff = _date.today() - timedelta(days=period_months * 30)
@@ -127,10 +129,8 @@ def _compute_stats(
             Flight.aircraft_id == aircraft_id,
             Flight.date >= cutoff,
         ).all()
-        period_label = f"last {period_months} months"
     else:
         flights = Flight.query.filter_by(aircraft_id=aircraft_id).all()
-        period_label = "all time"
 
     total_hours = sum(
         float(f.flight_time)
@@ -143,8 +143,10 @@ def _compute_stats(
             and f.flight_time_counter_start is not None
         )
     )
-    cost_per_hour = round(total_cost / total_hours, 2) if total_hours > 0 else None
-    return total_cost, cost_per_hour, period_label
+    return {
+        currency: (total, round(total / total_hours, 2) if total_hours > 0 else None)
+        for currency, total in sorted(totals.items())
+    }
 
 
 @expenses_bp.route("/expenses/fee-checks", methods=["GET", "POST"])
@@ -276,9 +278,7 @@ def list_expenses(aircraft_id: int) -> ResponseReturnValue:
         query = query.filter(Expense.date >= cutoff)
 
     expenses = query.order_by(Expense.date.desc(), Expense.id.desc()).all()
-    total_cost, cost_per_hour, period_label = _compute_stats(
-        expenses, ac.id, period_months
-    )
+    totals = _compute_stats(expenses, ac.id, period_months)
 
     return render_template(
         "expenses/list.html",
@@ -286,9 +286,7 @@ def list_expenses(aircraft_id: int) -> ResponseReturnValue:
         expenses=expenses,
         type_filter=type_filter,
         period_months=period_months,
-        total_cost=total_cost,
-        cost_per_hour=cost_per_hour,
-        period_label=period_label,
+        totals=totals,
         expense_type_labels=ExpenseType.LABELS,
         currencies=_CURRENCIES,
     )
@@ -310,7 +308,9 @@ def cost_dashboard(aircraft_id: int) -> ResponseReturnValue:
     if period_months not in PERIOD_OPTIONS:
         period_months = DEFAULT_PERIOD_MONTHS
 
-    dashboard = compute_cost_dashboard(ac, period_months)
+    dashboard = compute_cost_dashboard(
+        ac, period_months, currency=request.args.get("currency")
+    )
 
     return render_template(
         "expenses/cost_dashboard.html",

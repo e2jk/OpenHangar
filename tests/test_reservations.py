@@ -71,7 +71,9 @@ def _login(app, client, uid):
         sess["user_id"] = uid
 
 
-def _add_expense(app, aircraft_id, amount, category=ExpenseCategory.OPERATING):
+def _add_expense(
+    app, aircraft_id, amount, category=ExpenseCategory.OPERATING, currency="EUR"
+):
     with app.app_context():
         exp = Expense(
             aircraft_id=aircraft_id,
@@ -79,7 +81,7 @@ def _add_expense(app, aircraft_id, amount, category=ExpenseCategory.OPERATING):
             expense_type="fuel",
             expense_category=category,
             amount=amount,
-            currency="EUR",
+            currency=currency,
         )
         db.session.add(exp)
         db.session.commit()
@@ -617,6 +619,17 @@ class TestNewReservation:
             assert res is not None
             assert float(res.hourly_rate) == 100.0
             assert float(res.estimated_cost) == 200.0
+
+    def test_mixed_cost_currencies_do_not_set_an_automatic_euro_rate(self, app, client):
+        uid, tid = _make_user(app, "pilot3@ex.com", role=Role.PILOT)
+        ac_id = _make_aircraft(app, tid)
+        _grant_access(app, uid, ac_id)
+        _add_expense(app, ac_id, amount=120)
+        _add_expense(app, ac_id, amount=60, currency="GBP")
+        _add_flight(app, ac_id, hobbs_start=0, hobbs_end=4)
+        _login(app, client, uid)
+        page = client.get(f"/aircraft/{ac_id}/reservations/new").text
+        assert "computed from the cost dashboard" not in page
 
     def test_manual_rate_takes_precedence_over_computed_rate(self, app, client):
         uid, tid = _make_user(app, "pilot3@ex.com", role=Role.PILOT)

@@ -10459,11 +10459,6 @@ msgstr "Uitgave koppelen"
 msgid "No likely missing fees match these filters."
 msgstr "Er zijn geen waarschijnlijk ontbrekende tarieven die bij deze filters passen."
 
-#: app/templates/expenses/list.html:38
-#, python-format
-msgid "Total cost (%(currency)s)"
-msgstr "Totale kosten (%(currency)s)"
-
 #: app/templates/expenses/list.html:46
 msgid "Cost / flight hour"
 msgstr "Kosten / vlieguur"
@@ -16933,3 +16928,6 @@ msgstr "Eigenaren en beheerders hebben altijd volledige toegang tot de vloot —
 msgid "Permissions updated."
 msgstr "Machtigingen bijgewerkt."
 
+#: app/templates/expenses/list.html:38
+msgid "Total cost"
+msgstr "Totale kosten"

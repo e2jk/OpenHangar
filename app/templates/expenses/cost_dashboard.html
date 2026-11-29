@@ -39,37 +39,45 @@
         {% endfor %}
       </select>
     </div>
+    <div>
+      <label for="cost-currency" class="form-label small mb-1">{{ _('Currency') }}</label>
+      <select id="cost-currency" name="currency" class="form-select form-select-sm" data-auto-submit>
+        {% for option in currencies %}
+        <option value="{{ option }}"{% if option == currency %} selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </div>
   </form>
 
   <!-- Stat cards -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
-        <div class="ac-stat-value">{{ "%.2f"|format(fixed_total) }}</div>
+        <div class="ac-stat-value">{{ "%.2f"|format(fixed_total) }} {{ currency }}</div>
         <div class="ac-stat-label">{{ _('Fixed costs') }}</div>
         <div class="text-muted oh-fs-08">
-          {% if fixed_per_hour is not none %}{{ "%.2f"|format(fixed_per_hour) }} / h{% else %}—{% endif %}
+          {% if fixed_per_hour is not none %}{{ "%.2f"|format(fixed_per_hour) }} {{ currency }}/h{% else %}—{% endif %}
         </div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
-        <div class="ac-stat-value">{{ "%.2f"|format(operating_total) }}</div>
+        <div class="ac-stat-value">{{ "%.2f"|format(operating_total) }} {{ currency }}</div>
         <div class="ac-stat-label">{{ _('Operating costs') }}</div>
         <div class="text-muted oh-fs-08">
-          {% if operating_per_hour is not none %}{{ "%.2f"|format(operating_per_hour) }} / h{% else %}—{% endif %}
+          {% if operating_per_hour is not none %}{{ "%.2f"|format(operating_per_hour) }} {{ currency }}/h{% else %}—{% endif %}
         </div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
         <div class="ac-stat-value">
-          {% if reserve_per_hour is not none %}{{ "%.2f"|format(reserve_per_hour) }}{% else %}—{% endif %}
+          {% if reserve_per_hour is not none %}{{ "%.2f"|format(reserve_per_hour) }} {{ currency }}{% else %}—{% endif %}
         </div>
         <div class="ac-stat-label">{{ _('Overhaul reserve') }}</div>
         <div class="text-muted oh-fs-08">
           {% if reserve_per_hour is not none %}
-            {{ "%.2f"|format(reserve_total) }} {{ _('total') }}
+            {{ "%.2f"|format(reserve_total) }} {{ currency }} {{ _('total') }}
           {% else %}
             {{ _('Not configured') }}
           {% endif %}
@@ -78,10 +86,10 @@
     </div>
     <div class="col-6 col-md-3">
       <div class="ac-stat-card">
-        <div class="ac-stat-value">{{ "%.2f"|format(wet_total) }}</div>
+        <div class="ac-stat-value">{{ "%.2f"|format(wet_total) }} {{ currency }}</div>
         <div class="ac-stat-label">{{ _('Total wet rate') }}</div>
         <div class="text-muted oh-fs-08">
-          {% if wet_per_hour is not none %}{{ "%.2f"|format(wet_per_hour) }} / h{% else %}—{% endif %}
+          {% if wet_per_hour is not none %}{{ "%.2f"|format(wet_per_hour) }} {{ currency }}/h{% else %}—{% endif %}
         </div>
       </div>
     </div>
@@ -93,18 +101,18 @@
       <div class="col-sm-6">
         <div class="text-muted oh-fs-09">{{ _('Fuel & oil') }}</div>
         <div class="fw-semibold fs-5">
-          {{ "%.2f"|format(fuel_total) }}
+          {{ "%.2f"|format(fuel_total) }} {{ currency }}
           <span class="oh-fs-08 text-muted">
-            ({% if fuel_per_hour is not none %}{{ "%.2f"|format(fuel_per_hour) }} / h{% else %}—{% endif %})
+            ({% if fuel_per_hour is not none %}{{ "%.2f"|format(fuel_per_hour) }} {{ currency }}/h{% else %}—{% endif %})
           </span>
         </div>
       </div>
       <div class="col-sm-6">
         <div class="text-muted oh-fs-09">{{ _('Variable maintenance') }}</div>
         <div class="fw-semibold fs-5">
-          {{ "%.2f"|format(maintenance_total) }}
+          {{ "%.2f"|format(maintenance_total) }} {{ currency }}
           <span class="oh-fs-08 text-muted">
-            ({% if maintenance_per_hour is not none %}{{ "%.2f"|format(maintenance_per_hour) }} / h{% else %}—{% endif %})
+            ({% if maintenance_per_hour is not none %}{{ "%.2f"|format(maintenance_per_hour) }} {{ currency }}/h{% else %}—{% endif %})
           </span>
         </div>
       </div>
@@ -138,7 +146,7 @@
             <i class="bi bi-info-circle"></i>
           </span>
         </div>
-        <div class="fw-semibold fs-5">{{ "%.2f"|format(excluded_per_flight_total) }}</div>
+        <div class="fw-semibold fs-5">{{ "%.2f"|format(excluded_per_flight_total) }} {{ currency }}</div>
       </div>
     </div>
   </div>
