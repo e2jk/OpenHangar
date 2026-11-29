@@ -31,6 +31,8 @@
   which removes two intermittent failures.
 - Navigation uses fewer database queries to check for passport access and renter ledgers.
 - Pilot statistics group flights in the database before calculating distances.
+- The aircraft cost dashboard adds up expenses, flight hours and oil in the
+  database instead of loading every expense; results are unchanged.
 - Every browser-test action now waits for the page to finish updating first,
   the cause of most intermittent browser-test failures.
 - Pull requests from this repository that fall behind main are now rebased

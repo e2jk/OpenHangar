@@ -8,8 +8,8 @@ import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 from expenses.cost_dashboard import (  # pyright: ignore[reportMissingImports]
     DEFAULT_PERIOD_MONTHS,
     PERIOD_OPTIONS,
-    _in_period,
     _prorated_amount,
+    _sql_in_period,
     compute_cost_dashboard,
     hours_flown,
     resolve_period,
@@ -211,29 +211,111 @@ class TestProratedAmount:
         assert result == 500.0
 
 
-# ── _in_period ─────────────────────────────────────────────────────────────────
+# ── SQL period filter ─────────────────────────────────────────────────────────────────
 
 
 class TestInPeriod:
-    def test_coverage_span_starting_after_period_end_excluded(self):
-        exp = Expense(coverage_start=date(2026, 1, 1), coverage_end=date(2026, 6, 30))
-        assert _in_period(exp, date(2025, 1, 1), date(2025, 12, 31)) is False
+    """The SQL period filter (the dashboard sums expenses in SQL, #679)."""
 
-    def test_coverage_span_ending_before_bounded_period_start_excluded(self):
-        exp = Expense(coverage_start=date(2024, 1, 1), coverage_end=date(2024, 6, 30))
-        assert _in_period(exp, date(2025, 1, 1), date(2025, 12, 31)) is False
+    START, END = date(2025, 1, 1), date(2025, 12, 31)
 
-    def test_plain_expense_dated_after_period_end_excluded(self):
-        exp = Expense(date=date(2026, 1, 1), coverage_start=None, coverage_end=None)
-        assert _in_period(exp, date(2025, 1, 1), date(2025, 12, 31)) is False
+    def _selected(self, app, start=START, end=END, **fields):
+        _, tenant_id = _create_user_and_tenant(app, f"ip{id(fields)}@example.com")
+        ac_id = _add_aircraft(app, tenant_id)
+        exp_id = _add_expense(app, ac_id, **fields)
+        with app.app_context():
+            return (
+                Expense.query.filter(
+                    Expense.id == exp_id, _sql_in_period(start, end)
+                ).count()
+                == 1
+            )
 
-    def test_plain_expense_dated_before_bounded_period_start_excluded(self):
-        exp = Expense(date=date(2024, 6, 1), coverage_start=None, coverage_end=None)
-        assert _in_period(exp, date(2025, 1, 1), date(2025, 12, 31)) is False
+    def test_coverage_span_starting_after_period_end_excluded(self, app):
+        assert not self._selected(
+            app, coverage_start=date(2026, 1, 1), coverage_end=date(2026, 6, 30)
+        )
 
-    def test_plain_expense_within_period_included(self):
-        exp = Expense(date=date(2025, 6, 1), coverage_start=None, coverage_end=None)
-        assert _in_period(exp, date(2025, 1, 1), date(2025, 12, 31)) is True
+    def test_coverage_span_ending_before_bounded_period_start_excluded(self, app):
+        assert not self._selected(
+            app, coverage_start=date(2024, 1, 1), coverage_end=date(2024, 6, 30)
+        )
+
+    def test_coverage_span_overlapping_the_period_included(self, app):
+        assert self._selected(
+            app,
+            exp_date=date(2026, 3, 1),
+            coverage_start=date(2024, 7, 1),
+            coverage_end=date(2025, 6, 30),
+        )
+
+    def test_plain_expense_dated_after_period_end_excluded(self, app):
+        assert not self._selected(app, exp_date=date(2026, 1, 1))
+
+    def test_plain_expense_dated_before_bounded_period_start_excluded(self, app):
+        assert not self._selected(app, exp_date=date(2024, 6, 1))
+
+    def test_plain_expense_within_period_included(self, app):
+        assert self._selected(app, exp_date=date(2025, 6, 1))
+
+    def test_all_time_period_includes_old_expenses(self, app):
+        assert self._selected(app, start=None, exp_date=date(2001, 6, 1))
+
+
+class TestDashboardLoadsOnlyProratedExpenses:
+    """Totals are summed in SQL: only expenses whose coverage span crosses a
+    period boundary are loaded as rows (#679)."""
+
+    def test_totals_unchanged_and_full_rows_not_loaded(self, app):
+        _, tenant_id = _create_user_and_tenant(app, "sqlsum@example.com")
+        ac_id = _add_aircraft(app, tenant_id)
+        today = date(2025, 12, 31)
+        for i in range(5):
+            _add_expense(app, ac_id, amount=10.0, exp_date=date(2025, 6, 1 + i))
+        _add_expense(
+            app,
+            ac_id,
+            expense_type=ExpenseType.PARTS,
+            amount=40.0,
+            exp_date=date(2025, 3, 1),
+        )
+        _add_expense(  # fixed, fully inside the 12-month period
+            app,
+            ac_id,
+            expense_type=ExpenseType.INSURANCE,
+            expense_category=ExpenseCategory.FIXED,
+            amount=120.0,
+            exp_date=date(2025, 2, 1),
+            coverage_start=date(2025, 2, 1),
+            coverage_end=date(2025, 3, 31),
+        )
+        crossing = _add_expense(  # fixed, half of it in the period
+            app,
+            ac_id,
+            expense_type=ExpenseType.INSURANCE,
+            expense_category=ExpenseCategory.FIXED,
+            amount=365.0,
+            exp_date=date(2025, 1, 1),
+            coverage_start=today - timedelta(days=182),
+            coverage_end=today + timedelta(days=182),
+        )
+        loaded: list[int] = []
+
+        def _on_load(target, _ctx):
+            loaded.append(target.id)
+
+        db.event.listen(Expense, "load", _on_load)
+        try:
+            with app.app_context():
+                aircraft = db.session.get(Aircraft, ac_id)
+                d = compute_cost_dashboard(aircraft, 12, today=today)
+        finally:
+            db.event.remove(Expense, "load", _on_load)
+        assert loaded == [crossing]
+        assert d["fuel_total"] == 50.0
+        assert d["maintenance_total"] == 40.0
+        assert d["operating_total"] == 90.0
+        assert d["fixed_total"] == 120.0 + 183.0
 
 
 # ── hours_flown ────────────────────────────────────────────────────────────────
