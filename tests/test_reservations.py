@@ -1456,12 +1456,14 @@ class TestFleetReservations:
         with app.app_context():
             db.session.add(UserAircraftAccess(user_id=uid, aircraft_id=ac1_id))
             db.session.commit()
+        # Relative to today: the fleet page only shows reservations around now.
+        day = (_date.today() + timedelta(days=1)).isoformat()
         _make_reservation(
             app,
             ac1_id,
             uid,
-            start="2026-09-01T09:00",
-            end="2026-09-01T11:00",
+            start=f"{day}T09:00",
+            end=f"{day}T11:00",
             status=ReservationStatus.CONFIRMED,
         )
         _login(app, client, uid)
