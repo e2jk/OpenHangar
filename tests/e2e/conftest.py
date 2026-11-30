@@ -629,17 +629,51 @@ def page(browser_context, request):
     pg.close()
 
 
+def _start_trace(context) -> bool:
+    """Start tracing a fixture's own browser context (diagnostics only: a
+    failure to start is printed, never raised)."""
+    try:
+        context.tracing.start(screenshots=True, snapshots=True, sources=False)
+    except PlaywrightError as exc:
+        print(f"Playwright trace not started: {exc}")
+        return False
+    return True
+
+
+def _keep_trace(context, page, request, tracing: bool) -> None:
+    """Stop a fixture's context trace: kept, with a screenshot, under
+    TRACE_DIR/<test>/ only if the test failed (as the page fixture does)."""
+    if not _failed(request):
+        if tracing:
+            with contextlib.suppress(Exception):
+                context.tracing.stop()
+        return
+    target = TRACE_DIR / request.node.name
+    target.mkdir(parents=True, exist_ok=True)
+    with contextlib.suppress(Exception):
+        page.screenshot(path=str(target / "failure.png"), full_page=True)
+    if tracing:
+        try:
+            context.tracing.stop(path=str(target / "trace.zip"))
+            print(f"Playwright trace kept in {target}")
+        except PlaywrightError as exc:
+            print(f"Playwright trace not saved: {exc}")
+
+
 @pytest.fixture
-def unauthenticated_page(browser_context, live_server_url):
+def unauthenticated_page(browser_context, live_server_url, request):
     """Fresh page in a brand-new browser context — no inherited session cookies.
-    Used for tests that need to exercise the full login flow from scratch."""
+    Used for tests that need to exercise the full login flow from scratch.
+    Traced like the page fixture (kept only for a failed test)."""
     fresh_ctx = browser_context.browser.new_context(
         base_url=live_server_url,
         ignore_https_errors=live_server_url.startswith("https://"),
     )
     _block_external_network(fresh_ctx)
+    tracing = _start_trace(fresh_ctx)
     pg = fresh_ctx.new_page()
     yield pg
+    _keep_trace(fresh_ctx, pg, request, tracing)
     pg.close()
     fresh_ctx.close()
 
@@ -691,7 +725,7 @@ def _admin_login(page) -> None:
 
 
 @pytest.fixture
-def fresh_logged_in_page(browser_context, live_server_url):
+def fresh_logged_in_page(browser_context, live_server_url, request):
     """Authenticated admin page in a fresh, isolated browser context.
 
     Unlike logged_in_page (which reuses the session-scoped browser context),
@@ -707,17 +741,19 @@ def fresh_logged_in_page(browser_context, live_server_url):
     )
     fresh_ctx.set_default_timeout(10000)
     _block_external_network(fresh_ctx)
+    tracing = _start_trace(fresh_ctx)
     pg = fresh_ctx.new_page()
     pg.goto(f"{live_server_url}/login")
     pg.wait_for_load_state("networkidle")
     _admin_login(pg)
     yield pg
+    _keep_trace(fresh_ctx, pg, request, tracing)
     pg.close()
     fresh_ctx.close()
 
 
 @pytest.fixture
-def fresh_viewer_page(browser_context, live_server_url):
+def fresh_viewer_page(browser_context, live_server_url, request):
     """Authenticated viewer (non-admin, no TOTP) page in a fresh, isolated context.
 
     The viewer account has no TOTP, so this fixture avoids TOTP code reuse
@@ -733,6 +769,7 @@ def fresh_viewer_page(browser_context, live_server_url):
     )
     fresh_ctx.set_default_timeout(10000)
     _block_external_network(fresh_ctx)
+    tracing = _start_trace(fresh_ctx)
     pg = fresh_ctx.new_page()
     pg.goto(f"{live_server_url}/login")
     pg.wait_for_load_state("networkidle")
@@ -742,6 +779,7 @@ def fresh_viewer_page(browser_context, live_server_url):
     pg.wait_for_url(lambda url: "/login" not in url, timeout=10000)
     pg.wait_for_load_state("networkidle")
     yield pg
+    _keep_trace(fresh_ctx, pg, request, tracing)
     pg.close()
     fresh_ctx.close()
 
@@ -861,7 +899,7 @@ def fresh_server():
 
 
 @pytest.fixture(scope="function")
-def setup_page(fresh_server, browser_context):
+def setup_page(fresh_server, browser_context, request):
     """Fresh page in an isolated context pointed at the empty-DB server.
 
     Re-uses the session-scoped playwright browser from browser_context so that
@@ -874,7 +912,9 @@ def setup_page(fresh_server, browser_context):
     )
     fresh_ctx.set_default_timeout(10000)
     _block_external_network(fresh_ctx)
+    tracing = _start_trace(fresh_ctx)
     pg = fresh_ctx.new_page()
     yield pg, fresh_server
+    _keep_trace(fresh_ctx, pg, request, tracing)
     pg.close()
     fresh_ctx.close()
