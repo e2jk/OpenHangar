@@ -77,7 +77,8 @@ msgstr "Een ingevoerd getal is veel te groot, dus er is niets opgeslagen. Contro
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 
-#: app/models.py:999 app/templates/aircraft/flight_detail.html:118
+#: app/logbook_photos/review.py:108 app/models.py:999
+#: app/templates/aircraft/flight_detail.html:118
 #: app/templates/aircraft/gps_import_review.html:67
 #: app/templates/flights/fleet.html:28
 #: app/templates/flights/flight_form.html:311
@@ -944,7 +945,7 @@ msgid "Arrival airfield"
 msgstr "Aankomstvliegveld"
 
 #: app/config/routes.py:1847 app/flights/crew_invites.py:493
-#: app/flights/shared_flight.py:142 app/logbook_photos/review.py:52
+#: app/flights/shared_flight.py:142 app/logbook_photos/review.py:91
 #: app/refuels/routes.py:184 app/templates/aircraft/flight_detail.html:39
 #: app/templates/aircraft/gps_import_history.html:47
 #: app/templates/aircraft/gps_import_review.html:239
@@ -1834,7 +1835,7 @@ msgstr "Import gemarkeerd als historisch: wijzigingen aan de bijbehorende vlucht
 msgid "Import no longer marked as historical: edits to its flights are now subject to the normal validation rules."
 msgstr "Import niet langer gemarkeerd als historisch: wijzigingen aan de bijbehorende vluchten zijn nu weer onderworpen aan de normale validatieregels."
 
-#: app/flights/shared_flight.py:143
+#: app/flights/shared_flight.py:143 app/logbook_photos/review.py:93
 #: app/templates/aircraft/aircraft_form.html:27
 #: app/templates/flights/flight_form.html:266
 #: app/templates/maintenance/_amp_export_body.html:46
@@ -1908,11 +1909,13 @@ msgstr "Vliegtijd eenmotorig"
 msgid "M/E time"
 msgstr "Vliegtijd meermotorig"
 
-#: app/flights/shared_flight.py:154 app/templates/pilots/entry_detail.html:144
+#: app/flights/shared_flight.py:154 app/logbook_photos/review.py:102
+#: app/templates/pilots/entry_detail.html:144
 msgid "Day landings"
 msgstr "Daglandingen"
 
-#: app/flights/shared_flight.py:155 app/templates/flights/flight_form.html:876
+#: app/flights/shared_flight.py:155 app/logbook_photos/review.py:103
+#: app/templates/flights/flight_form.html:876
 #: app/templates/pilots/entry_detail.html:150
 msgid "Night landings"
 msgstr "Nachtlandingen"
@@ -2005,7 +2008,7 @@ msgstr "%(name)s heeft uw correctie geweigerd"
 msgid "Your suggested correction for the flight %(route)s on %(date)s was not applied."
 msgstr "De correctie die u voorstelde voor de vlucht %(route)s van %(date)s is niet toegepast."
 
-#: app/logbook_photos/review.py:53 app/templates/base.html:232
+#: app/logbook_photos/review.py:92 app/templates/base.html:232
 #: app/templates/base.html:356 app/templates/dashboard.html:758
 #: app/templates/landing.html:33 app/templates/landing.html:241
 #: app/templates/partials/_crew_claims.html:49
@@ -2017,34 +2020,42 @@ msgstr "De correctie die u voorstelde voor de vlucht %(route)s van %(date)s is n
 msgid "Pilot"
 msgstr "Piloot"
 
-#: app/logbook_photos/review.py:54 app/templates/expenses/fee_review.html:29
+#: app/logbook_photos/review.py:94 app/templates/expenses/fee_review.html:29
 #: app/templates/passports/detail.html:56 app/templates/passports/print.html:20
 #: app/templates/reports/utilization.html:44
 msgid "From"
 msgstr "Van"
 
-#: app/logbook_photos/review.py:55 app/templates/expenses/fee_review.html:33
+#: app/logbook_photos/review.py:95 app/templates/expenses/fee_review.html:33
 #: app/templates/reports/utilization.html:49
 msgid "To"
 msgstr "Naar"
 
-#: app/logbook_photos/review.py:56
+#: app/logbook_photos/review.py:96
 #: app/templates/flights/airframe_import_review.html:48
 #: app/templates/flights/flight_form.html:469
 msgid "Takeoff"
 msgstr "Opstijgen"
 
-#: app/logbook_photos/review.py:57
+#: app/logbook_photos/review.py:97
 msgid "Landing"
 msgstr "Landing"
 
-#: app/logbook_photos/review.py:58
+#: app/logbook_photos/review.py:98
+msgid "Block off"
+msgstr "Blok af"
+
+#: app/logbook_photos/review.py:99
+msgid "Block on"
+msgstr "Blok aan"
+
+#: app/logbook_photos/review.py:100
 #: app/templates/flights/airframe_import_review.html:51
 #: app/templates/flights/flight_form.html:595
 msgid "Passengers"
 msgstr "Passagiers"
 
-#: app/logbook_photos/review.py:59 app/reports/routes.py:147
+#: app/logbook_photos/review.py:101 app/reports/routes.py:147
 #: app/templates/aircraft/flight_detail.html:88
 #: app/templates/flights/airframe_import_review.html:50
 #: app/templates/maintenance/fleet.html:194
@@ -2056,7 +2067,7 @@ msgstr "Passagiers"
 msgid "Landings"
 msgstr "Landingen"
 
-#: app/logbook_photos/review.py:60 app/templates/flights/fleet.html:29
+#: app/logbook_photos/review.py:104 app/templates/flights/fleet.html:29
 #: app/templates/flights/flight_form.html:635
 #: app/templates/flights/flight_form.html:666
 #: app/templates/offline/aircraft_logbook.html:32
@@ -2065,7 +2076,7 @@ msgstr "Landingen"
 msgid "Flight counter"
 msgstr "Vluchtteller"
 
-#: app/logbook_photos/review.py:61 app/templates/flights/fleet.html:30
+#: app/logbook_photos/review.py:105 app/templates/flights/fleet.html:30
 #: app/templates/flights/flight_form.html:648
 #: app/templates/flights/flight_form.html:679
 #: app/templates/offline/aircraft_logbook.html:33
@@ -2074,35 +2085,65 @@ msgstr "Vluchtteller"
 msgid "Engine counter"
 msgstr "Motorteller"
 
-#: app/logbook_photos/review.py:182
+#: app/logbook_photos/review.py:106
+#: app/templates/aircraft/flight_detail.html:129
+#: app/templates/offline/pilot_logbook.html:34
+#: app/templates/pilots/entry_detail.html:131
+#: app/templates/pilots/entry_form.html:237
+#: app/templates/pilots/entry_form.html:268
+#: app/templates/pilots/logbook.html:176 app/templates/pilots/logbook.html:177
+#: app/templates/pilots/logbook.html:178
+msgid "Night"
+msgstr "Nacht"
+
+#: app/logbook_photos/review.py:107
+msgid "Single-engine"
+msgstr "Eenmotorig"
+
+#: app/logbook_photos/review.py:109 app/templates/offline/pilot_logbook.html:39
+#: app/templates/pilots/entry_detail.html:97
+#: app/templates/pilots/entry_form.html:293
+#: app/templates/pilots/logbook.html:179
+msgid "Dual"
+msgstr "Dubbel"
+
+#: app/logbook_photos/review.py:294
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "Geef een datum in als JJJJ-MM-DD."
 
-#: app/logbook_photos/review.py:186
+#: app/logbook_photos/review.py:298
 msgid "Enter a time as HH:MM."
 msgstr "Geef een tijd in als UU:MM."
 
-#: app/logbook_photos/review.py:191
+#: app/logbook_photos/review.py:303
 msgid "Enter a four-letter ICAO code."
 msgstr "Geef een ICAO-code van vier letters in."
 
-#: app/logbook_photos/review.py:195
+#: app/logbook_photos/review.py:307
 msgid "Enter a whole number."
 msgstr "Geef een geheel getal in."
 
-#: app/logbook_photos/review.py:201 app/logbook_photos/review.py:203
+#: app/logbook_photos/review.py:313 app/logbook_photos/review.py:315
 msgid "Enter a counter value, like 1234.5."
 msgstr "Geef een tellerstand in, zoals 1234.5."
 
-#: app/logbook_photos/review.py:207
+#: app/logbook_photos/review.py:321 app/logbook_photos/review.py:323
+msgid "Enter a duration as H:MM."
+msgstr "Geef een duur in als U:MM."
+
+#: app/logbook_photos/review.py:327
+msgid "This registration is too long."
+msgstr "Dit kenteken is te lang."
+
+#: app/logbook_photos/review.py:331
 msgid "This name is too long."
 msgstr "Deze naam is te lang."
 
-#: app/logbook_photos/review.py:268
+#: app/logbook_photos/review.py:405 app/logbook_photos/review.py:485
 msgid "A flight needs a date."
 msgstr "Een vlucht heeft een datum nodig."
 
-#: app/logbook_photos/review.py:278
+#: app/logbook_photos/review.py:411
 #, python-format
 msgid "Lower than where the previous row ended (%(start)s)."
 msgstr "Lager dan waar de vorige regel eindigde (%(start)s)."
@@ -2119,16 +2160,16 @@ msgstr "Kies het vliegtuig waarvan u het vliegtuiglogboek hebt gefotografeerd."
 msgid "Photos saved. Review them when you're ready, on any device."
 msgstr "Foto’s opgeslagen. Controleer ze wanneer u wilt, op elk toestel."
 
-#: app/logbook_photos/routes.py:233
+#: app/logbook_photos/routes.py:252
 msgid "Some values need a correction: nothing was saved."
 msgstr "Sommige waarden moeten verbeterd worden: er is niets opgeslagen."
 
-#: app/logbook_photos/routes.py:242
+#: app/logbook_photos/routes.py:261
 #, python-format
 msgid "Flights added: %(added)s. Recorded flights completed: %(completed)s."
 msgstr "Vluchten toegevoegd: %(added)s. Geregistreerde vluchten aangevuld: %(completed)s."
 
-#: app/logbook_photos/routes.py:314
+#: app/logbook_photos/routes.py:336
 msgid "Logbook photos discarded."
 msgstr "Logboekfoto’s verwijderd."
 
@@ -5637,7 +5678,8 @@ msgstr "Deze functie is nog niet beschikbaar — ze staat op de planning."
 #: app/templates/auth/setup.html:236 app/templates/auth/setup.html:271
 #: app/templates/auth/setup.html:320 app/templates/auth/setup.html:408
 #: app/templates/config/tenant_create.html:16 app/templates/errors/403.html:23
-#: app/templates/errors/404.html:23 app/templates/logbook_photos/detail.html:53
+#: app/templates/errors/404.html:23
+#: app/templates/logbook_photos/detail.html:102
 #: app/templates/logbook_photos/new.html:16
 #: app/templates/maintenance/amp_export.html:16
 #: app/templates/not_yet_implemented.html:15
@@ -6660,7 +6702,7 @@ msgstr "Foto's"
 #: app/templates/airworthiness/document_form.html:62
 #: app/templates/airworthiness/stc_form.html:48
 #: app/templates/airworthiness/wishlist_form.html:43
-#: app/templates/logbook_photos/detail.html:129
+#: app/templates/logbook_photos/detail.html:66
 #: app/templates/maintenance/amp_declaration_form.html:247
 msgid "Add"
 msgstr "Toevoegen"
@@ -6825,16 +6867,6 @@ msgstr "Blok vertrek (UTC)"
 #: app/templates/aircraft/flight_detail.html:100
 msgid "Block on (UTC)"
 msgstr "Blok aankomst (UTC)"
-
-#: app/templates/aircraft/flight_detail.html:129
-#: app/templates/offline/pilot_logbook.html:34
-#: app/templates/pilots/entry_detail.html:131
-#: app/templates/pilots/entry_form.html:237
-#: app/templates/pilots/entry_form.html:268
-#: app/templates/pilots/logbook.html:176 app/templates/pilots/logbook.html:177
-#: app/templates/pilots/logbook.html:178
-msgid "Night"
-msgstr "Nacht"
 
 #: app/templates/aircraft/flight_detail.html:130
 #: app/templates/pilots/entry_detail.html:137
@@ -11682,7 +11714,7 @@ msgid "Restored on %(date)s"
 msgstr "Teruggeplaatst op %(date)s"
 
 #: app/templates/logbook_photos/detail.html:3
-#: app/templates/logbook_photos/detail.html:49
+#: app/templates/logbook_photos/detail.html:98
 msgid "Logbook photos"
 msgstr "Logboekfoto’s"
 
@@ -11700,8 +11732,8 @@ msgid "left page or spread"
 msgstr "linkerpagina of dubbele pagina"
 
 #: app/templates/logbook_photos/detail.html:33
-#: app/templates/logbook_photos/detail.html:119
-#: app/templates/logbook_photos/detail.html:154
+#: app/templates/logbook_photos/detail.html:56
+#: app/templates/logbook_photos/detail.html:89
 #, python-format
 msgid "Row %(n)s"
 msgstr "Regel %(n)s"
@@ -11710,82 +11742,127 @@ msgstr "Regel %(n)s"
 msgid "Hard to read"
 msgstr "Moeilijk leesbaar"
 
-#: app/templates/logbook_photos/detail.html:58
+#: app/templates/logbook_photos/detail.html:74
+#, python-format
+msgid "Photo: %(value)s"
+msgstr "Foto: %(value)s"
+
+#: app/templates/logbook_photos/detail.html:107
 msgid "These photos have been reviewed and their flights saved."
 msgstr "Deze foto’s zijn nagekeken en hun vluchten opgeslagen."
 
-#: app/templates/logbook_photos/detail.html:61
+#: app/templates/logbook_photos/detail.html:110
 msgid "The photos are being read. This takes a few minutes: reload this page to see the proposed flights."
 msgstr "De foto’s worden gelezen. Dit duurt enkele minuten: herlaad deze pagina om de voorgestelde vluchten te zien."
 
-#: app/templates/logbook_photos/detail.html:66
+#: app/templates/logbook_photos/detail.html:115
 msgid "The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight."
 msgstr "De logboekpagina is niet gevonden op de foto. Neem ze opnieuw recht van boven, op een effen achtergrond, uit direct zonlicht."
 
-#: app/templates/logbook_photos/detail.html:68
+#: app/templates/logbook_photos/detail.html:117
 #, python-format
 msgid "The logbook reader could not read these photos (%(error)s)."
 msgstr "De logboeklezer kon deze foto’s niet lezen (%(error)s)."
 
-#: app/templates/logbook_photos/detail.html:72
+#: app/templates/logbook_photos/detail.html:121
 msgid "Read again"
 msgstr "Opnieuw lezen"
 
-#: app/templates/logbook_photos/detail.html:77
+#: app/templates/logbook_photos/detail.html:126
 msgid "Reading these pages and proposing the flights they contain comes next; for now the photos are kept here."
 msgstr "Het lezen van deze pagina’s en het voorstellen van de vluchten erop volgt binnenkort; voorlopig worden de foto’s hier bewaard."
 
-#: app/templates/logbook_photos/detail.html:84
+#: app/templates/logbook_photos/detail.html:132
+msgid "The airframe logbook photo could not be read."
+msgstr "De foto van het vliegtuiglogboek kon niet gelezen worden."
+
+#: app/templates/logbook_photos/detail.html:132
+msgid "The pilot logbook photo could not be read."
+msgstr "De foto van het pilotenlogboek kon niet gelezen worden."
+
+#: app/templates/logbook_photos/detail.html:133
+msgid "Retake it from straight above, on a plain background, out of direct sunlight."
+msgstr "Neem ze opnieuw recht van boven, op een effen achtergrond, uit direct zonlicht."
+
+#: app/templates/logbook_photos/detail.html:139
 msgid "Show or hide the photos"
 msgstr "Foto’s tonen of verbergen"
 
-#: app/templates/logbook_photos/detail.html:91
+#: app/templates/logbook_photos/detail.html:149
 #, python-format
 msgid "One new flight"
 msgid_plural "%(n)s new flights"
 msgstr[0] "Eén nieuwe vlucht"
 msgstr[1] "%(n)s nieuwe vluchten"
 
-#: app/templates/logbook_photos/detail.html:92
+#: app/templates/logbook_photos/detail.html:150
 msgid "Check each value against its photo above it; values with a yellow border were hard to read. Untick a row to leave it out."
 msgstr "Controleer elke waarde met de foto erboven; waarden met een gele rand waren moeilijk leesbaar. Vink een regel uit om hem weg te laten."
 
-#: app/templates/logbook_photos/detail.html:111
+#: app/templates/logbook_photos/detail.html:151
+msgid "Flights also in your pilot logbook show its values too, and are saved as one flight."
+msgstr "Vluchten die ook in uw pilotenlogboek staan, tonen ook die waarden en worden als één vlucht opgeslagen."
+
+#: app/templates/logbook_photos/detail.html:157
+msgid "From your pilot logbook"
+msgstr "Uit uw pilotenlogboek"
+
+#: app/templates/logbook_photos/detail.html:180
 #, python-format
 msgid "One recorded flight the photos can complete"
 msgid_plural "%(n)s recorded flights the photos can complete"
 msgstr[0] "Eén geregistreerde vlucht die de foto’s kunnen aanvullen"
 msgstr[1] "%(n)s geregistreerde vluchten die de foto’s kunnen aanvullen"
 
-#: app/templates/logbook_photos/detail.html:112
+#: app/templates/logbook_photos/detail.html:181
 msgid "Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept."
 msgstr "Gemarkeerde waarden ontbreken in de geregistreerde vlucht: vink aan welke u wilt toevoegen (moeilijk leesbare staan eerst uitgevinkt). Waar de foto iets anders zegt dan wat geregistreerd is, blijft de geregistreerde waarde behouden."
 
-#: app/templates/logbook_photos/detail.html:137
-#, python-format
-msgid "Photo: %(value)s"
-msgstr "Foto: %(value)s"
-
-#: app/templates/logbook_photos/detail.html:150
+#: app/templates/logbook_photos/detail.html:186
 #, python-format
 msgid "One flight already recorded"
 msgid_plural "%(n)s flights already recorded"
 msgstr[0] "Eén vlucht al geregistreerd"
 msgstr[1] "%(n)s vluchten al geregistreerd"
 
-#: app/templates/logbook_photos/detail.html:160
+#: app/templates/logbook_photos/detail.html:191
+#, python-format
+msgid "One flight only in your pilot logbook"
+msgid_plural "%(n)s flights only in your pilot logbook"
+msgstr[0] "Eén vlucht alleen in uw pilotenlogboek"
+msgstr[1] "%(n)s vluchten alleen in uw pilotenlogboek"
+
+#: app/templates/logbook_photos/detail.html:192
+msgid "Saved in your pilot logbook, like an imported entry."
+msgstr "Opgeslagen in uw pilotenlogboek, zoals een geïmporteerde regel."
+
+#: app/templates/logbook_photos/detail.html:209
+#, python-format
+msgid "One recorded flight your pilot logbook can complete"
+msgid_plural "%(n)s recorded flights your pilot logbook can complete"
+msgstr[0] "Eén geregistreerde vlucht die uw pilotenlogboek kan aanvullen"
+msgstr[1] "%(n)s geregistreerde vluchten die uw pilotenlogboek kan aanvullen"
+
+#: app/templates/logbook_photos/detail.html:214
+#, python-format
+msgid "One pilot logbook row already recorded"
+msgid_plural "%(n)s pilot logbook rows already recorded"
+msgstr[0] "Eén regel van het pilotenlogboek al geregistreerd"
+msgstr[1] "%(n)s regels van het pilotenlogboek al geregistreerd"
+
+#: app/templates/logbook_photos/detail.html:219
 msgid "Save these flights"
 msgstr "Deze vluchten opslaan"
 
-#: app/templates/logbook_photos/detail.html:161
+#: app/templates/logbook_photos/detail.html:220
 msgid "Nothing is saved until you press this button."
 msgstr "Er wordt niets opgeslagen tot u op deze knop drukt."
 
-#: app/templates/logbook_photos/detail.html:163
+#: app/templates/logbook_photos/detail.html:222
 msgid "No new flights were found on these pages."
 msgstr "Er zijn geen nieuwe vluchten gevonden op deze pagina’s."
 
-#: app/templates/logbook_photos/detail.html:173
+#: app/templates/logbook_photos/detail.html:232
 msgid "Discard these photos"
 msgstr "Deze foto’s verwijderen"
 
@@ -12715,13 +12792,6 @@ msgstr "Land. D/N"
 #: app/templates/pilots/logbook.html:179
 msgid "Co-P"
 msgstr "Co-P"
-
-#: app/templates/offline/pilot_logbook.html:39
-#: app/templates/pilots/entry_detail.html:97
-#: app/templates/pilots/entry_form.html:293
-#: app/templates/pilots/logbook.html:179
-msgid "Dual"
-msgstr "Dubbel"
 
 #: app/templates/offline/pilot_logbook.html:40
 #: app/templates/pilots/logbook.html:179

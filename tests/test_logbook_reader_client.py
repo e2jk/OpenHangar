@@ -9,6 +9,7 @@ from datetime import date, time
 
 import pytest
 from models import (  # pyright: ignore[reportMissingImports]
+    Aircraft,
     Flight,
     LogbookPhotoUpdate,
     User,
@@ -74,7 +75,7 @@ class TestQueueing:
         html = client.get(f"/logbook-photos/{update_id}").get_data(as_text=True)
         assert "logbook-reading-queued" in html
 
-    def test_pilot_log_photos_alone_are_not_read_yet(self, app, client, reader_on):
+    def test_pilot_log_photos_alone_are_read(self, app, client, reader_on):
         uid, _tid, _ac = _world(app)
         _login(client, uid)
         client.post(
@@ -82,7 +83,7 @@ class TestQueueing:
             data={"pilot_left": _photo()},
             content_type="multipart/form-data",
         )
-        assert reader_on == []
+        assert len(reader_on) == 1
 
     def test_read_again_after_a_failure_but_not_while_queued(
         self, app, client, reader_on
@@ -175,6 +176,64 @@ class TestContext:
         assert ctx["pilots"] == [] and ctx["previous_pilot"] is None
 
 
+class TestPilotContext:
+    def test_the_pilots_flights_and_the_hangars(self, app, client):
+        uid, tid, ac = _world(app)
+        with app.app_context():
+            db.session.add_all(
+                [
+                    # On a hangar aircraft, block times known.
+                    Flight(
+                        aircraft_id=ac,
+                        date=date(2026, 11, 1),
+                        departure_icao="EBAW",
+                        arrival_icao="EBNM",
+                        departure_time=time(10, 0),
+                        arrival_time=time(11, 6),
+                        takeoff_time=time(10, 10),
+                        landing_time=time(11, 0),
+                        pic_user_id=uid,
+                    ),
+                    # Elsewhere, only a single-pilot time.
+                    Flight(
+                        date=date(2026, 11, 2),
+                        departure_icao="LFAV",
+                        arrival_icao="EBAW",
+                        other_aircraft_registration="OO-ABC",
+                        other_aircraft_type="C152",
+                        single_pilot_se=0.7,
+                        pic_user_id=uid,
+                    ),
+                    # No time at all.
+                    Flight(date=date(2026, 11, 3), second_crew_user_id=uid),
+                ]
+            )
+            db.session.commit()
+            ctx = logbook_reader.build_pilot_context(uid, tid, date(2026, 11, 30))
+        assert [f["total"] for f in ctx["recent"]] == ["1:06", "0:42", None]
+        assert [f["registration"] for f in ctx["recent"]] == ["OO-LB", "OO-ABC", None]
+        assert ctx["types"] == ["C152", "DR400"]
+        assert ctx["registrations"] == ["OO-ABC", "OO-LB"]
+        assert [(f["takeoff"], f["landing"]) for f in ctx["aircraft_flights"]] == [
+            ("10:10", "11:00")
+        ]
+
+    def test_a_pilot_without_a_hangar_aircraft(self, app, client):
+        uid, tid, ac = _world(app)
+        with app.app_context():
+            db.session.delete(db.session.get(Aircraft, ac))
+            db.session.commit()
+            ctx = logbook_reader.build_pilot_context(uid, tid, date(2026, 11, 30))
+        assert ctx["aircraft_flights"] == [] and ctx["recent"] == []
+
+    def test_nothing_readable(self, app, client, reader_on):
+        update_id = _upload(app, client)[2]
+        _set(app, update_id, aircraft_id=None, reading_status=None)
+        with app.app_context():
+            logbook_reader.read_update(update_id)
+            assert db.session.get(LogbookPhotoUpdate, update_id).reading_status is None
+
+
 class _Response(io.BytesIO):
     status = 200
 
@@ -204,18 +263,50 @@ class TestReading:
             sent["body"] = json.loads(request.data)
             snippet = base64.b64encode(b"jpeg bytes").decode()
             rows = [{"row": 1, "snippet_jpeg_b64": snippet}, {"row": 2}]
-            return _Response(json.dumps({"rows": rows}).encode())
+            body = {"airframe": {"rows": rows}, "links": []}
+            return _Response(json.dumps(body).encode())
 
         monkeypatch.setattr(logbook_reader.urllib.request, "urlopen", urlopen)
         status, error, result = self._read(app, update_id)
-        rows = json.loads(result)
+        rows = json.loads(result)["airframe"]
         assert (status, error) == ("done", None)
         # The row's photo strip is stored as a file next to the photos.
         assert (_folder(app) / rows[0]["snippet"]).read_bytes() == b"jpeg bytes"
         assert rows[1]["snippet"] is None
         assert sent["url"] == URL + "/read"
-        assert sent["body"]["layout"] == "airframe-be"
-        assert [p["slot"] for p in sent["body"]["photos"]] == ["left"]
+        book = sent["body"]["books"]["airframe"]
+        assert book["layout"] == "airframe-be"
+        assert [p["slot"] for p in book["photos"]] == ["left"]
+        assert "pilot" not in sent["body"]["books"]
+
+    def test_both_books_read_together(self, app, client, reader_on, monkeypatch):
+        uid, _tid, ac = _world(app)
+        _login(client, uid)
+        client.post(
+            "/logbook-photos/new",
+            data={"aircraft_id": ac, "airframe_left": _photo(), "pilot_left": _photo()},
+            content_type="multipart/form-data",
+        )
+        with app.app_context():
+            update_id = LogbookPhotoUpdate.query.one().id
+        sent = {}
+
+        def urlopen(request, timeout):
+            sent["body"] = json.loads(request.data)
+            body = {
+                "airframe": {"rows": [{"row": 1}]},
+                "pilot": {"error": "logbook-not-found"},
+                "links": [],
+            }
+            return _Response(json.dumps(body).encode())
+
+        monkeypatch.setattr(logbook_reader.urllib.request, "urlopen", urlopen)
+        status, _error, result = self._read(app, update_id)
+        assert set(sent["body"]["books"]) == {"airframe", "pilot"}
+        assert set(sent["body"]["context"]["pilot"]) >= {"recent", "aircraft_flights"}
+        stored = json.loads(result)
+        # One book read is enough to review; the other's error is kept.
+        assert status == "done" and stored["errors"] == {"pilot": "logbook-not-found"}
 
     def test_a_reader_error_is_kept(self, app, client, reader_on, monkeypatch):
         update_id = self._queued(app, client, reader_on)

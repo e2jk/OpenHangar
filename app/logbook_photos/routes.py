@@ -70,11 +70,11 @@ def _photos(update: LogbookPhotoUpdate) -> list[LogbookPhoto]:
 
 
 def _start_reading(update: LogbookPhotoUpdate) -> None:
-    """Queue the reading of the airframe photos, when the reader is enabled."""
-    if (
-        logbook_reader.reader_url() is None
-        or update.aircraft_id is None
-        or not any(p.book == "airframe" for p in _photos(update))
+    """Queue the reading of the photos (both logbooks together), when the
+    reader is enabled."""
+    books = {p.book for p in _photos(update)}
+    if logbook_reader.reader_url() is None or not (
+        "pilot" in books or ("airframe" in books and update.aircraft_id is not None)
     ):
         return
     update.reading_status = logbook_reader.ReadingStatus.QUEUED
@@ -174,30 +174,42 @@ def new() -> ResponseReturnValue:
     return redirect(url_for("logbook_photos.detail", update_id=update.id))
 
 
-def _rows(update: LogbookPhotoUpdate) -> list[dict[str, Any]]:
+def _result(update: LogbookPhotoUpdate) -> dict[str, Any]:
+    """The stored reading (both books), empty while not read."""
     if update.reading_status != logbook_reader.ReadingStatus.DONE:
-        return []
-    rows: list[dict[str, Any]] = json.loads(update.reading_result or "[]")
-    return rows
+        return {}
+    return review.normalise(json.loads(update.reading_result or "[]"))
+
+
+def _snippets(update: LogbookPhotoUpdate) -> list[str]:
+    result = _result(update)
+    return [
+        r["snippet"]
+        for book in ("airframe", "pilot")
+        for r in result.get(book) or []
+        if r.get("snippet")
+    ]
 
 
 def _review_page(
     update: LogbookPhotoUpdate,
-    groups: dict[str, list[review.Row]] | None,
+    groups: dict[str, dict[str, list[review.Row]]] | None,
     form: Any = None,
     errors: dict[str, str] | None = None,
     status: int = 200,
 ) -> ResponseReturnValue:
+    result = _result(update)
     return (
         render_template(
             "logbook_photos/detail.html",
             update=update,
             groups=groups,
+            book_errors=result.get("errors") or {},
             form=form or {},
             errors=errors or {},
             labels=review.labels(),
-            columns=[name for name, _attr, _strip in review.COLUMNS],
-            strip_column=review.STRIP_COLUMN,
+            columns=review.COLUMNS,
+            pilot_extra=review.PILOT_EXTRA,
             reader_enabled=logbook_reader.reader_url() is not None,
         ),
         status,
@@ -210,7 +222,7 @@ def _review_page(
 def detail(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
     done = update.reading_status == logbook_reader.ReadingStatus.DONE
-    groups = review.build(_rows(update), update.aircraft_id) if done else None
+    groups = review.build(_result(update), update.aircraft_id) if done else None
     return _review_page(update, groups)
 
 
@@ -219,22 +231,29 @@ def detail(update_id: int) -> ResponseReturnValue:
 @require_pilot_access
 def save(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
-    rows = _rows(update)
+    result = _result(update)
     if (
-        not rows
+        not result
         or update.status != LogbookPhotoUpdateStatus.PENDING
-        or update.aircraft_id is None
-        or not user_can_access_aircraft(update.aircraft_id)
+        or (
+            result.get("airframe")
+            and (
+                update.aircraft_id is None
+                or not user_can_access_aircraft(update.aircraft_id)
+            )
+        )
     ):
         return redirect(url_for("logbook_photos.detail", update_id=update.id))
-    groups = review.build(rows, update.aircraft_id)
-    outcome, changes = review.save(groups, request.form, update.aircraft_id)
+    groups = review.build(result, update.aircraft_id)
+    outcome, changes = review.save(
+        groups, request.form, update.aircraft_id, session["user_id"]
+    )
     if outcome.errors:
         flash(_("Some values need a correction: nothing was saved."), "warning")
         return _review_page(update, groups, request.form, outcome.errors, 400)
     for flight in outcome.created:
         db.session.add(flight)
-    review.apply(changes)
+    review.apply(changes, session["user_id"])
     update.status = LogbookPhotoUpdateStatus.SAVED
     db.session.commit()
     flash(
@@ -245,18 +264,21 @@ def save(update_id: int) -> ResponseReturnValue:
         ),
         "success",
     )
-    return redirect(url_for("flights.list_flights", aircraft_id=update.aircraft_id))
+    if update.aircraft_id is not None and result.get("airframe"):
+        return redirect(url_for("flights.list_flights", aircraft_id=update.aircraft_id))
+    return redirect(url_for("pilots.logbook"))
 
 
 @logbook_photos_bp.route(
-    "/logbook-photos/<int:update_id>/rows/<int:row>/<string:column>.jpg"
+    "/logbook-photos/<int:update_id>/<string:book>/rows/<int:row>/<string:column>.jpg"
 )
 @login_required
 @require_pilot_access
-def cell(update_id: int, row: int, column: str) -> ResponseReturnValue:
+def cell(update_id: int, book: str, row: int, column: str) -> ResponseReturnValue:
     """One cell of a row as photographed, cut from the row's strip."""
     update = _own_update(update_id)
-    match = next((r for r in _rows(update) if r.get("row") == row), None)
+    rows = _result(update).get(book) if book in ("airframe", "pilot") else None
+    match = next((r for r in rows or [] if r.get("row") == row), None)
     span = (match or {}).get("columns", {}).get(column)
     if match is None or not match.get("snippet") or span is None:
         abort(404)
@@ -306,7 +328,7 @@ def photo(update_id: int, photo_id: int) -> ResponseReturnValue:
 def discard(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
     names = [p.filename for p in _photos(update)]
-    names += [r["snippet"] for r in _rows(update) if r.get("snippet")]
+    names += _snippets(update)
     db.session.delete(update)
     db.session.commit()
     for name in names:

@@ -146,22 +146,22 @@ def page(app, client):
 
 def _form(**override):
     form = {
-        "r2_pax_add": "1",
-        "r2_pax": "1",
-        "r3_include": "1",
-        "r3_date": "2026-11-13",
-        "r3_pilot": "KLEIN",
-        "r3_from": "ebaw",
-        "r3_to": "EBNM",
-        "r3_takeoff": "1054",
-        "r3_landing": "11:30",
-        "r3_pax": "1",
-        "r3_landings": "2",
-        "r3_flight_end": "1560,8",
-        "r3_engine_end": "1980.1",
-        "r4_date": "2026-11-13",
-        "r4_flight_end": "1561.5",
-        "r4_engine_end": "1981.0",
+        "a2_pax_add": "1",
+        "a2_pax": "1",
+        "a3_include": "1",
+        "a3_date": "2026-11-13",
+        "a3_pilot": "KLEIN",
+        "a3_from": "ebaw",
+        "a3_to": "EBNM",
+        "a3_takeoff": "1054",
+        "a3_landing": "11:30",
+        "a3_pax": "1",
+        "a3_landings": "2",
+        "a3_flight_end": "1560,8",
+        "a3_engine_end": "1980.1",
+        "a4_date": "2026-11-13",
+        "a4_flight_end": "1561.5",
+        "a4_engine_end": "1981.0",
     }
     form.update(override)
     return {k: v for k, v in form.items() if v is not None}
@@ -172,11 +172,11 @@ class TestReviewPage:
         html = client.get(f"/logbook-photos/{page['update']}").get_data(as_text=True)
         assert "One flight already recorded" in html and "Row 1:" in html
         assert "One recorded flight the photos can complete" in html
-        assert 'name="r2_pax"' in html and "Photo: 16:35" in html
+        assert 'name="a2_pax"' in html and "Photo: 16:35" in html
         assert "Photo: 17:45" not in html  # unsure readings aren't conflicts
         assert "2 new flights" in html and 'value="2026-11-13"' in html
-        assert 'name="r3_include"' in html and "bg-warning-subtle" in html
-        assert f"/logbook-photos/{page['update']}/rows/3/date.jpg" in html
+        assert 'name="a3_include"' in html and "bg-warning-subtle" in html
+        assert f"/logbook-photos/{page['update']}/airframe/rows/3/date.jpg" in html
 
     def test_an_empty_reading(self, app, client, page):
         with app.app_context():
@@ -186,7 +186,7 @@ class TestReviewPage:
         assert "No new flights were found" in html
 
     def test_a_cell_cut_from_its_row(self, client, page):
-        base = f"/logbook-photos/{page['update']}/rows"
+        base = f"/logbook-photos/{page['update']}/airframe/rows"
         r = client.get(f"{base}/3/date.jpg")
         assert r.status_code == 200 and r.mimetype == "image/jpeg"
         with Image.open(io.BytesIO(r.data)) as cut:
@@ -199,7 +199,7 @@ class TestReviewPage:
 
     def test_a_missing_strip_file(self, app, client, page):
         (_folder(app) / "strip.jpg").unlink()
-        r = client.get(f"/logbook-photos/{page['update']}/rows/3/date.jpg")
+        r = client.get(f"/logbook-photos/{page['update']}/airframe/rows/3/date.jpg")
         assert r.status_code == 404
 
     def test_an_account_pilot_is_recorded(self, app, client, page):
@@ -215,7 +215,7 @@ class TestReviewPage:
                 ),
                 page["aircraft"],
             )
-            pilot = groups["enriched"][0].cells[1]
+            pilot = groups["airframe"]["enriched"][0].cells[1]
             assert (pilot.recorded, pilot.kind) == ("PEETERS", "recorded")
             db.session.get(User, page["user"]).name = None
             db.session.commit()
@@ -225,7 +225,7 @@ class TestReviewPage:
                 ),
                 page["aircraft"],
             )
-            assert groups["enriched"][0].cells[1].kind == "recorded"
+            assert groups["airframe"]["enriched"][0].cells[1].kind == "recorded"
 
 
 class TestSaving:
@@ -255,7 +255,7 @@ class TestSaving:
 
     def test_a_row_continues_the_new_row_above(self, app, client, page):
         client.post(
-            f"/logbook-photos/{page['update']}/save", data=_form(r4_include="1")
+            f"/logbook-photos/{page['update']}/save", data=_form(a4_include="1")
         )
         with app.app_context():
             row4 = Flight.query.filter(Flight.flight_time_counter_end == 1561.5).one()
@@ -277,16 +277,16 @@ class TestSaving:
     @pytest.mark.parametrize(
         ("field", "value", "message"),
         [
-            ("r3_date", "13/11/26", "YYYY-MM-DD"),
-            ("r3_date", "", "needs a date"),
-            ("r3_takeoff", "25:10", "HH:MM"),
-            ("r3_to", "EB1", "four-letter"),
-            ("r3_pax", "x", "whole number"),
-            ("r3_flight_end", "abc", "counter value"),
-            ("r3_engine_end", "-3", "counter value"),
-            ("r3_flight_end", "1500.0", "Lower than where the previous row ended"),
-            ("r3_pilot", "X" * 200, "too long"),
-            ("r2_pax", "many", "whole number"),
+            ("a3_date", "13/11/26", "YYYY-MM-DD"),
+            ("a3_date", "", "needs a date"),
+            ("a3_takeoff", "25:10", "HH:MM"),
+            ("a3_to", "EB1", "four-letter"),
+            ("a3_pax", "x", "whole number"),
+            ("a3_flight_end", "abc", "counter value"),
+            ("a3_engine_end", "-3", "counter value"),
+            ("a3_flight_end", "1500.0", "Lower than where the previous row ended"),
+            ("a3_pilot", "X" * 200, "too long"),
+            ("a2_pax", "many", "whole number"),
         ],
     )
     def test_invalid_values_save_nothing(
@@ -304,13 +304,13 @@ class TestSaving:
 
     def test_a_left_out_row_is_not_checked(self, app, client, page):
         r = client.post(
-            f"/logbook-photos/{page['update']}/save", data=_form(r4_date="nonsense")
+            f"/logbook-photos/{page['update']}/save", data=_form(a4_date="nonsense")
         )
         assert r.status_code == 302
 
     def test_an_unticked_value_is_not_added(self, app, client, page):
         client.post(
-            f"/logbook-photos/{page['update']}/save", data=_form(r2_pax_add=None)
+            f"/logbook-photos/{page['update']}/save", data=_form(a2_pax_add=None)
         )
         with app.app_context():
             assert db.session.get(Flight, page["enrich"]).passenger_count is None
@@ -330,17 +330,17 @@ class TestSaving:
             tag = re.search(rf'<input[^>]*name="{name}"[^>]*>', html).group(0)
             return "checked" in tag
 
-        assert not ticked("r2_to_add") and ticked("r2_pax_add")
+        assert not ticked("a2_to_add") and ticked("a2_pax_add")
         # Ticked anyway, it replaces the placeholder.
         client.post(
             f"/logbook-photos/{page['update']}/save",
-            data=_form(r2_to_add="1", r2_to="EBNM"),
+            data=_form(a2_to_add="1", a2_to="EBNM"),
         )
         with app.app_context():
             assert db.session.get(Flight, page["enrich"]).arrival_icao == "EBNM"
 
     def test_an_empty_added_value_adds_nothing(self, app, client, page):
-        client.post(f"/logbook-photos/{page['update']}/save", data=_form(r2_pax=""))
+        client.post(f"/logbook-photos/{page['update']}/save", data=_form(a2_pax=""))
         with app.app_context():
             assert db.session.get(Flight, page["enrich"]).passenger_count is None
 
@@ -360,10 +360,20 @@ class TestSaving:
 
 class TestHelpers:
     def test_shown_values(self):
-        assert review._shown("from", "zzzz") is None
-        assert review._shown("pilot", "  ") is None
-        assert review._shown("pax", "") is None
-        assert review._shown("pilot", "Wim Peeters") == "PEETERS"
+        col = {c.name: c for c in review.COLUMNS["airframe"]}
+        pcol = {c.name: c for c in review.COLUMNS["pilot"]}
+        assert review._shown(col["from"], "zzzz") is None
+        assert review._shown(col["pilot"], "  ") is None
+        assert review._shown(col["pax"], "") is None
+        assert review._shown(col["pilot"], "Wim Peeters") == "PEETERS"
+        assert review._shown(pcol["se"], Decimal("1.1")) == "1:06"
+        assert review._shown(pcol["se"], "") is None
+        assert review._shown(pcol["registration"], "oo-lkn") == "OOLKN"
+        assert review.normalise([{"row": 1}]) == {
+            "airframe": [{"row": 1}],
+            "links": [],
+            "errors": {},
+        }
 
     def test_completing_never_overwrites_and_fills_durations(self, app, page):
         with app.app_context():
@@ -374,7 +384,8 @@ class TestHelpers:
                 [
                     (flight, "takeoff_time", time(8, 0)),  # already recorded
                     (flight, "engine_time_counter_end", Decimal("1979.0")),
-                ]
+                ],
+                1,
             )
             assert flight.takeoff_time == time(16, 30)
             assert float(flight.flight_time) == 1.2  # from its counters
