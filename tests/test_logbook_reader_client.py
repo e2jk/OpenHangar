@@ -1,6 +1,7 @@
 """Reading photographed airframe logbooks with the companion reader (#695):
 the context sent, the HTTP call, storing the proposals and showing them."""
 
+import base64
 import io
 import json
 import urllib.error
@@ -15,7 +16,7 @@ from models import (  # pyright: ignore[reportMissingImports]
 )
 from services import logbook_reader  # pyright: ignore[reportMissingImports]
 
-from tests.test_logbook_photo_updates import _login, _photo, _world
+from tests.test_logbook_photo_updates import _folder, _login, _photo, _world
 
 URL = "http://reader:8080"
 
@@ -95,27 +96,6 @@ class TestQueueing:
 
 
 class TestDetail:
-    def test_proposed_rows_are_shown(self, app, client, reader_on):
-        _uid, _ac, update_id = _upload(app, client)
-        rows = [
-            {"row": 1, "status": "recorded", "fields": {}},
-            {
-                "row": 2,
-                "status": "new",
-                "fields": {
-                    "date": {"value": "2026-11-13", "source": "read"},
-                    "to": {"value": "EBNM", "source": "doubtful"},
-                    "pax": {"value": None, "source": "read"},
-                    "landings": {"value": None, "source": "read"},
-                },
-            },
-        ]
-        _set(app, update_id, reading_status="done", reading_result=json.dumps(rows))
-        html = client.get(f"/logbook-photos/{update_id}").get_data(as_text=True)
-        assert "One row on these pages is already recorded" in html
-        assert "One new flight read from the photos" in html
-        assert "2026-11-13" in html and "EBNM ?" in html
-
     def test_no_new_rows(self, app, client, reader_on):
         _uid, _ac, update_id = _upload(app, client)
         _set(app, update_id, reading_status="done", reading_result="[]")
@@ -222,11 +202,17 @@ class TestReading:
         def urlopen(request, timeout):
             sent["url"] = request.full_url
             sent["body"] = json.loads(request.data)
-            return _Response(json.dumps({"rows": [{"row": 1}]}).encode())
+            snippet = base64.b64encode(b"jpeg bytes").decode()
+            rows = [{"row": 1, "snippet_jpeg_b64": snippet}, {"row": 2}]
+            return _Response(json.dumps({"rows": rows}).encode())
 
         monkeypatch.setattr(logbook_reader.urllib.request, "urlopen", urlopen)
         status, error, result = self._read(app, update_id)
-        assert (status, error, json.loads(result)) == ("done", None, [{"row": 1}])
+        rows = json.loads(result)
+        assert (status, error) == ("done", None)
+        # The row's photo strip is stored as a file next to the photos.
+        assert (_folder(app) / rows[0]["snippet"]).read_bytes() == b"jpeg bytes"
+        assert rows[1]["snippet"] is None
         assert sent["url"] == URL + "/read"
         assert sent["body"]["layout"] == "airframe-be"
         assert [p["slot"] for p in sent["body"]["photos"]] == ["left"]

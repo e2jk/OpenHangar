@@ -2,8 +2,48 @@
 
 {% block title %}{{ _('Logbook photos') }} — OpenHangar{% endblock %}
 
+{% macro photo_grid(update) %}
+<div class="row g-3">
+  {% for p in update.photos %}
+  <div class="col-md-6">
+    <figure class="figure w-100">
+      <img class="img-fluid rounded border" alt="" loading="lazy"
+           src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=p.id) }}">
+      <figcaption class="figure-caption">
+        {{ _('Airframe logbook') if p.book == 'airframe' else _('Pilot logbook') }}
+        — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
+      </figcaption>
+    </figure>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro cell_image(update, row, name) %}
+{%- if row.snippet and row.columns.get(strip_column[name]) -%}
+<img class="oh-review-cell border" alt="" loading="lazy"
+     src="{{ url_for('logbook_photos.cell', update_id=update.id, row=row.number, column=strip_column[name]) }}">
+{%- endif -%}
+{% endmacro %}
+
+{% macro include_box(row) %}
+{% set key = 'r' ~ row.number ~ '_include' %}
+<input class="form-check-input oh-review-include" type="checkbox" name="{{ key }}" value="1"
+       id="{{ key }}" {% if not form or form.get(key) == '1' %}checked{% endif %}>
+<label class="form-check-label small text-nowrap" for="{{ key }}">{{ _('Row %(n)s', n=row.number) }}</label>
+{% endmacro %}
+
+{% macro value_input(row, cell) %}
+{% set key = 'r' ~ row.number ~ '_' ~ cell.name %}
+<input type="text" name="{{ key }}" aria-label="{{ labels[cell.name] }}"
+       value="{{ form.get(key) if form else (cell.read or '') }}"
+       class="form-control form-control-sm{% if errors.get(key) %} is-invalid{% elif cell.source == 'doubtful' %} border-warning border-2 bg-warning-subtle{% endif %}"
+       {% if cell.source == 'doubtful' %}title="{{ _('Hard to read') }}"{% endif %}>
+{% if errors.get(key) %}<div class="invalid-feedback">{{ errors[key] }}</div>{% endif %}
+{% endmacro %}
+
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid py-4">
   <div class="page-header mb-4">
     <div>
       <h1 class="page-title"><i class="bi bi-camera me-2"></i>{{ _('Logbook photos') }}</h1>
@@ -13,7 +53,10 @@
       <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
     </a>
   </div>
-  {% if update.reading_status == 'queued' %}
+
+  {% if update.status == 'saved' %}
+  <div class="alert alert-success">{{ _('These photos have been reviewed and their flights saved.') }}</div>
+  {% elif update.reading_status == 'queued' %}
   <div class="alert alert-info" id="logbook-reading-queued">
     <i class="bi bi-hourglass-split me-1"></i>{{ _('The photos are being read. This takes a few minutes: reload this page to see the proposed flights.') }}
   </div>
@@ -30,56 +73,106 @@
     </form>
     {% endif %}
   </div>
-  {% elif update.reading_status == 'done' %}
-  {% if recorded %}<p class="text-muted">{{ ngettext('One row on these pages is already recorded.', '%(n)s rows on these pages are already recorded.', recorded, n=recorded) }}</p>{% endif %}
-  {% if new_rows %}
-  <h2 class="h5">{{ ngettext('One new flight read from the photos', '%(n)s new flights read from the photos', new_rows|length, n=new_rows|length) }}</h2>
-  <p class="small text-muted">{{ _('Values marked with a question mark were hard to read: check them against the photo.') }}</p>
-  <div class="table-responsive mb-4">
-    <table class="table table-sm align-middle">
-      <thead><tr>
-        <th>{{ _('Date') }}</th><th>{{ _('Pilot') }}</th><th>{{ _('From') }}</th><th>{{ _('To') }}</th>
-        <th>{{ _('Takeoff') }}</th><th>{{ _('Landing') }}</th><th>{{ _('Flight counter') }}</th>
-        <th>{{ _('Engine counter') }}</th><th>{{ _('Landings') }}</th>
-      </tr></thead>
-      <tbody>
-        {% for r in new_rows %}
-        <tr>
-          {% for name in ['date', 'pilot', 'from', 'to', 'takeoff', 'landing', 'flight_end', 'engine_end', 'landings'] %}
-          {% set f = r.fields.get(name) %}
-          <td{% if f and f.source == 'doubtful' %} class="text-warning-emphasis fw-semibold" title="{{ _('Hard to read') }}"{% endif %}>
-            {%- if f %}{{ f.value if f.value is not none else '' }}{% if f.source == 'doubtful' %} ?{% endif %}{% endif -%}
-          </td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="text-muted">{{ _('No new flights were found on these pages.') }}</p>
-  {% endif %}
-  {% else %}
+  {% elif update.reading_status is none %}
   <p class="text-muted">{{ _('Reading these pages and proposing the flights they contain comes next; for now the photos are kept here.') }}</p>
   {% endif %}
-  <div class="row g-3 mb-4">
-    {% for p in update.photos %}
-    <div class="col-md-6">
-      <figure class="figure w-100">
-        <img class="img-fluid rounded border" alt="" loading="lazy"
-             src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=p.id) }}">
-        <figcaption class="figure-caption">
-          {{ _('Airframe logbook') if p.book == 'airframe' else _('Pilot logbook') }}
-          — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
-        </figcaption>
-      </figure>
+
+  {% if groups and update.status != 'saved' %}
+  <p>
+    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse"
+            data-bs-target="#logbook-photo-panel" aria-expanded="false" aria-controls="logbook-photo-panel">
+      <i class="bi bi-images me-1"></i>{{ _('Show or hide the photos') }}
+    </button>
+  </p>
+  <div class="collapse mb-4" id="logbook-photo-panel">{{ photo_grid(update) }}</div>
+
+  <form method="POST" action="{{ url_for('logbook_photos.save', update_id=update.id) }}" class="oh-review">
+    {% if groups.new %}
+    <h2 class="h5">{{ ngettext('One new flight', '%(n)s new flights', groups.new|length, n=groups.new|length) }}</h2>
+    <p class="small text-muted">{{ _('Check each value against its photo above it; values with a yellow border were hard to read. Untick a row to leave it out.') }}</p>
+    <div class="table-responsive mb-4">
+      <table class="table table-sm align-top" id="logbook-review-new">
+        <thead><tr><th></th>{% for name in columns %}<th class="small">{{ labels[name] }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in groups.new %}
+          <tr>
+            <td>{{ include_box(row) }}</td>
+            {% for cell in row.cells %}
+            <td>{{ cell_image(update, row, cell.name) }}{{ value_input(row, cell) }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-    {% endfor %}
-  </div>
-  <form method="POST" action="{{ url_for('logbook_photos.discard', update_id=update.id) }}">
+    {% endif %}
+
+    {% if groups.enriched %}
+    <h2 class="h5">{{ ngettext('One recorded flight the photos can complete', '%(n)s recorded flights the photos can complete', groups.enriched|length, n=groups.enriched|length) }}</h2>
+    <p class="small text-muted">{{ _('Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept.') }}</p>
+    <div class="table-responsive mb-4">
+      <table class="table table-sm align-top" id="logbook-review-enriched">
+        <thead><tr><th></th>{% for name in columns %}<th class="small">{{ labels[name] }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in groups.enriched %}
+          <tr>
+            <td><span class="small text-nowrap">{{ _('Row %(n)s', n=row.number) }}</span></td>
+            {% for cell in row.cells %}
+            <td>
+              {% if cell.kind == 'add' %}
+              {% set add = 'r' ~ row.number ~ '_' ~ cell.name ~ '_add' %}
+              {{ cell_image(update, row, cell.name) }}
+              <div class="bg-success-subtle rounded p-1">
+                <div class="form-check mb-1">
+                  <input class="form-check-input oh-review-add" type="checkbox" name="{{ add }}" value="1" id="{{ add }}"
+                         {% if (form and form.get(add) == '1') or (not form and cell.source != 'doubtful') %}checked{% endif %}>
+                  <label class="form-check-label small" for="{{ add }}">{{ _('Add') }}</label>
+                </div>
+                {{ value_input(row, cell) }}
+              </div>
+              {% else %}
+              <span class="small">{{ cell.recorded or '' }}</span>
+              {% if cell.kind == 'conflict' %}
+              {{ cell_image(update, row, cell.name) }}
+              <div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1"></i>{{ _('Photo: %(value)s', value=cell.read) }}</div>
+              {% endif %}
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if groups.complete %}
+    <h2 class="h6 text-muted">{{ ngettext('One flight already recorded', '%(n)s flights already recorded', groups.complete|length, n=groups.complete|length) }}</h2>
+    <ul class="small text-muted mb-4" id="logbook-review-complete">
+      {% for row in groups.complete %}
+      {% set c = row.cells %}
+      <li>{{ _('Row %(n)s', n=row.number) }}: {{ c[0].recorded }} · {{ c[2].recorded or '' }} → {{ c[3].recorded or '' }}{% if c[4].recorded %} · {{ c[4].recorded }}–{{ c[5].recorded or '' }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if groups.new or groups.enriched %}
+    <button type="submit" class="btn btn-ac-primary"><i class="bi bi-check2 me-1"></i>{{ _('Save these flights') }}</button>
+    <span class="small text-muted ms-2">{{ _('Nothing is saved until you press this button.') }}</span>
+    {% else %}
+    <p class="text-muted">{{ _('No new flights were found on these pages.') }}</p>
+    {% endif %}
+  </form>
+  {% else %}
+  <div class="mb-4">{{ photo_grid(update) }}</div>
+  {% endif %}
+
+  {% if update.status != 'saved' %}
+  <form method="POST" action="{{ url_for('logbook_photos.discard', update_id=update.id) }}" class="mt-4">
     <button type="submit" class="btn btn-outline-danger">
       <i class="bi bi-trash me-1"></i>{{ _('Discard these photos') }}
     </button>
   </form>
+  {% endif %}
 </div>
 {% endblock %}
