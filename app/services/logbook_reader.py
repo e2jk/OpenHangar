@@ -22,6 +22,8 @@ from typing import Any
 
 from flask import Flask, current_app
 
+from services import images  # pyright: ignore[reportMissingImports]
+
 log = logging.getLogger(__name__)
 
 # The reader takes a few minutes per page (CPU only); allow for a queue.
@@ -69,6 +71,7 @@ def build_context(aircraft_id: int, today: date) -> dict[str, Any]:
     flights.reverse()
     recent = [
         {
+            "id": f.id,
             "date": f.date.isoformat(),
             "from": f.departure_icao,
             "to": f.arrival_icao,
@@ -163,9 +166,16 @@ def read_update(update_id: int) -> None:
         log.warning("logbook reader unreachable: %s", exc)
         status, body = 0, {"error": UNREACHABLE}
     if status == 200 and isinstance(body.get("rows"), list):
+        rows = body["rows"]
+        for row in rows:
+            # Each row as photographed, kept next to the photos for review.
+            encoded = row.pop("snippet_jpeg_b64", None)
+            row["snippet"] = (
+                images.store(folder, base64.b64decode(encoded)) if encoded else None
+            )
         update.reading_status = ReadingStatus.DONE
         update.reading_error = None
-        update.reading_result = json.dumps(body["rows"])
+        update.reading_result = json.dumps(rows)
     else:
         update.reading_status = ReadingStatus.FAILED
         update.reading_error = str(body.get("error") or UNREACHABLE)[:32]

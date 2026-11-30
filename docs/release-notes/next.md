@@ -8,11 +8,15 @@
 - Optional reading of those photos: with the new companion container
   `openhangar-reader` running on your own server (no API key, no photo leaves
   it) and `OPENHANGAR_LOGBOOK_READER_URL` set, photos of an airframe logbook
-  are read in the background. Rows already in OpenHangar are recognised; the
-  new flights are listed with their date, pilot, airfields, times, counters
-  and landings, with hard-to-read values marked. Adding them to the logbook
-  from a review screen, and reading the pilot logbook, come next. See
-  "Logbook photo reading" in the self-hosting guide.
+  are read in the background. See "Logbook photo reading" in the
+  self-hosting guide.
+- Reviewing what was read, laid out like the paper page: each value under
+  the photo of its own cell, hard-to-read ones highlighted. New flights are
+  added (counters continuing from the row above); flights already recorded
+  are completed with values they lack, and a value the photo reads
+  differently is shown but never overwrites a recorded one. Each row can be
+  left out, and nothing is saved until you confirm. Reading the pilot
+  logbook comes next.
 
 **Maintenance**
 

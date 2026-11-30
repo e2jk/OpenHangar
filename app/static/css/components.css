@@ -278,3 +278,23 @@ tr.clickable-row { cursor: pointer; }
 .toast.text-bg-light .btn-close {
   --bs-btn-close-filter: none;
 }
+
+/* Logbook photo review (#696): a dismissed row fades; each cell's photo
+   cut-out sits above its input, at most the column's width. */
+.oh-review tr:has(.oh-review-include:not(:checked)) > td:not(:first-child) {
+  opacity: 0.4;
+}
+.oh-review td:has(.oh-review-add:not(:checked)) .form-control {
+  opacity: 0.4;
+}
+.oh-review-cell {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 3.5rem;
+  margin-bottom: 0.25rem;
+  border-radius: 0.2rem;
+}
+.oh-review input.form-control {
+  min-width: 4.5rem;
+}

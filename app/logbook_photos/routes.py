@@ -6,6 +6,7 @@ logbook reader enabled, the airframe photos are read in the background and
 the proposed rows shown (#695); the full review screen (#696) comes next.
 """
 
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    make_response,
     redirect,
     render_template,
     request,
@@ -30,6 +32,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     LogbookPhotoUpdateStatus,
     db,
 )
+from PIL import Image
 from services import images, logbook_reader  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     accessible_aircraft,
@@ -39,6 +42,8 @@ from utils import (  # pyright: ignore[reportMissingImports]
     require_pilot_access,
     user_can_access_aircraft,
 )
+
+from logbook_photos import review  # pyright: ignore[reportMissingImports]
 
 logbook_photos_bp = Blueprint("logbook_photos", __name__)
 
@@ -169,21 +174,107 @@ def new() -> ResponseReturnValue:
     return redirect(url_for("logbook_photos.detail", update_id=update.id))
 
 
+def _rows(update: LogbookPhotoUpdate) -> list[dict[str, Any]]:
+    if update.reading_status != logbook_reader.ReadingStatus.DONE:
+        return []
+    rows: list[dict[str, Any]] = json.loads(update.reading_result or "[]")
+    return rows
+
+
+def _review_page(
+    update: LogbookPhotoUpdate,
+    groups: dict[str, list[review.Row]] | None,
+    form: Any = None,
+    errors: dict[str, str] | None = None,
+    status: int = 200,
+) -> ResponseReturnValue:
+    return (
+        render_template(
+            "logbook_photos/detail.html",
+            update=update,
+            groups=groups,
+            form=form or {},
+            errors=errors or {},
+            labels=review.labels(),
+            columns=[name for name, _attr, _strip in review.COLUMNS],
+            strip_column=review.STRIP_COLUMN,
+            reader_enabled=logbook_reader.reader_url() is not None,
+        ),
+        status,
+    )
+
+
 @logbook_photos_bp.route("/logbook-photos/<int:update_id>")
 @login_required
 @require_pilot_access
 def detail(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
-    rows: list[dict[str, Any]] = []
-    if update.reading_status == logbook_reader.ReadingStatus.DONE:
-        rows = json.loads(update.reading_result or "[]")
-    return render_template(
-        "logbook_photos/detail.html",
-        update=update,
-        new_rows=[r for r in rows if r.get("status") == "new"],
-        recorded=sum(1 for r in rows if r.get("status") == "recorded"),
-        reader_enabled=logbook_reader.reader_url() is not None,
+    done = update.reading_status == logbook_reader.ReadingStatus.DONE
+    groups = review.build(_rows(update), update.aircraft_id) if done else None
+    return _review_page(update, groups)
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/save", methods=["POST"])
+@login_required
+@require_pilot_access
+def save(update_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    rows = _rows(update)
+    if (
+        not rows
+        or update.status != LogbookPhotoUpdateStatus.PENDING
+        or update.aircraft_id is None
+        or not user_can_access_aircraft(update.aircraft_id)
+    ):
+        return redirect(url_for("logbook_photos.detail", update_id=update.id))
+    groups = review.build(rows, update.aircraft_id)
+    outcome, changes = review.save(groups, request.form, update.aircraft_id)
+    if outcome.errors:
+        flash(_("Some values need a correction: nothing was saved."), "warning")
+        return _review_page(update, groups, request.form, outcome.errors, 400)
+    for flight in outcome.created:
+        db.session.add(flight)
+    review.apply(changes)
+    update.status = LogbookPhotoUpdateStatus.SAVED
+    db.session.commit()
+    flash(
+        _(
+            "Flights added: %(added)s. Recorded flights completed: %(completed)s.",
+            added=len(outcome.created),
+            completed=outcome.completed,
+        ),
+        "success",
     )
+    return redirect(url_for("flights.list_flights", aircraft_id=update.aircraft_id))
+
+
+@logbook_photos_bp.route(
+    "/logbook-photos/<int:update_id>/rows/<int:row>/<string:column>.jpg"
+)
+@login_required
+@require_pilot_access
+def cell(update_id: int, row: int, column: str) -> ResponseReturnValue:
+    """One cell of a row as photographed, cut from the row's strip."""
+    update = _own_update(update_id)
+    match = next((r for r in _rows(update) if r.get("row") == row), None)
+    span = (match or {}).get("columns", {}).get(column)
+    if match is None or not match.get("snippet") or span is None:
+        abort(404)
+    path = _folder() / match["snippet"]
+    if not path.is_file():
+        abort(404)
+    with Image.open(path) as strip:
+        x0, x1 = (max(0, min(int(x), strip.width)) for x in span)
+        if x1 <= x0:
+            abort(404)
+        buffer = io.BytesIO()
+        strip.crop((x0, 0, x1, strip.height)).convert("RGB").save(
+            buffer, "JPEG", quality=85
+        )
+    response = make_response(buffer.getvalue())
+    response.mimetype = "image/jpeg"
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
 
 
 @logbook_photos_bp.route("/logbook-photos/<int:update_id>/read", methods=["POST"])
@@ -215,6 +306,7 @@ def photo(update_id: int, photo_id: int) -> ResponseReturnValue:
 def discard(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
     names = [p.filename for p in _photos(update)]
+    names += [r["snippet"] for r in _rows(update) if r.get("snippet")]
     db.session.delete(update)
     db.session.commit()
     for name in names:
