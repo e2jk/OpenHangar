@@ -472,7 +472,10 @@ jobs:
           # font never loaded at runtime. Reviewed and documented in
           # THIRD_PARTY_LICENSES.md — see that file for the full reasoning,
           # not a blanket exemption for future GPL/LGPL-2.1/OFL dependencies.
-          allow-dependencies-licenses: "pkg:pypi/pyphen, pkg:pypi/fonttools"
+          # numpy (bundled Zlib/CC0-1.0 components) and protobuf (Google's
+          # BSD-style license, no SPDX id): permissive, needed by the logbook
+          # reader image only — also in THIRD_PARTY_LICENSES.md.
+          allow-dependencies-licenses: "pkg:pypi/pyphen, pkg:pypi/fonttools, pkg:pypi/numpy, pkg:pypi/protobuf"
 
   version:
     name: Compute build version

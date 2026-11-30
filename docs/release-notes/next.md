@@ -13,3 +13,12 @@
   and landings, with hard-to-read values marked. Adding them to the logbook
   from a review screen, and reading the pilot logbook, come next. See
   "Logbook photo reading" in the self-hosting guide.
+
+**Maintenance**
+
+- The logbook reader image (`ghcr.io/e2jk/openhangar-reader`, amd64 and
+  arm64) is tested and published by its own CI workflow. Its numpy and
+  protobuf dependencies (permissive licenses) are accepted one by one in the
+  license check, with the reasoning in THIRD_PARTY_LICENSES.md.
+- A reservations test that began failing once its fixed date was in the past
+  now uses tomorrow's date.
