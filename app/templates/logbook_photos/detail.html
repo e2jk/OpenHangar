@@ -10,7 +10,7 @@
       <img class="img-fluid rounded border" alt="" loading="lazy"
            src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=p.id) }}">
       <figcaption class="figure-caption">
-        {{ _('Airframe logbook') if p.book == 'airframe' else _('Pilot logbook') }}
+        {{ _('Aircraft logbook') if p.book == 'airframe' else _('Pilot logbook') }}
         — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
       </figcaption>
     </figure>
@@ -129,7 +129,7 @@
   {% if groups and update.status != 'saved' %}
   {% for book, error in book_errors.items() %}
   <div class="alert alert-warning">
-    {{ _('The airframe logbook photo could not be read.') if book == 'airframe' else _('The pilot logbook photo could not be read.') }}
+    {{ _('The aircraft logbook photo could not be read.') if book == 'airframe' else _('The pilot logbook photo could not be read.') }}
     {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}{% endif %}
   </div>
   {% endfor %}
@@ -153,7 +153,8 @@
       <table class="table table-sm align-top" id="logbook-review-new">
         <thead>
           {% if linked %}
-          <tr><th colspan="{{ columns.airframe|length + 1 }}"></th>
+          {% set airframe_span = (columns.airframe | length) + 1 %}
+          <tr><th colspan="{{ airframe_span }}"></th>
               <th colspan="{{ pilot_extra|length }}" class="small text-center border-start">{{ _('From your pilot logbook') }}</th></tr>
           {% endif %}
           <tr><th></th>{% for c in columns.airframe %}<th class="small">{{ labels[c.name] }}</th>{% endfor %}

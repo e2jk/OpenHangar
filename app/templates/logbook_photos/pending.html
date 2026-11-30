@@ -17,7 +17,7 @@
     {% for u in updates %}
     <a class="list-group-item list-group-item-action" href="{{ url_for('logbook_photos.detail', update_id=u.id) }}">
       <strong>{{ format_datetime(u.created_at) }}</strong>
-      — {{ ngettext('one photo', '%(num)s photos', u.photos|length) }}
+      — {{ ngettext('one photo of a page', '%(num)s photos of pages', u.photos|length) }}
       {% if u.aircraft %}<span class="oh-reg-plate ms-2">{{ u.aircraft.registration }}</span>{% endif %}
     </a>
     {% endfor %}

@@ -246,7 +246,7 @@ def test_a_pilot_only_update(app, client):
         db.session.commit()
         update_id = update.id
     html = client.get(f"/logbook-photos/{update_id}").get_data(as_text=True)
-    assert "The airframe logbook photo could not be read" in html
+    assert "The aircraft logbook photo could not be read" in html
     r = client.post(
         f"/logbook-photos/{update_id}/save",
         data={"p1_include": "1", "p1_date": "2026-11-13", "p1_se": "1:06"},

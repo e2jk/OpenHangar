@@ -2152,24 +2152,24 @@ msgstr "Inférieur à la fin de la ligne précédente (%(start)s)."
 msgid "Add at least one photo of a logbook page."
 msgstr "Ajoutez au moins une photo d’une page de carnet."
 
-#: app/logbook_photos/routes.py:156
-msgid "Choose the aircraft whose airframe logbook you photographed."
-msgstr "Choisissez l’avion dont vous avez photographié le carnet de route."
+#: app/logbook_photos/routes.py:155
+msgid "Choose the aircraft whose logbook you photographed."
+msgstr "Choisissez l’avion dont vous avez photographié le carnet."
 
-#: app/logbook_photos/routes.py:188
+#: app/logbook_photos/routes.py:186
 msgid "Photos saved. Review them when you're ready, on any device."
 msgstr "Photos enregistrées. Vérifiez-les quand vous voulez, sur n’importe quel appareil."
 
-#: app/logbook_photos/routes.py:267
+#: app/logbook_photos/routes.py:265
 msgid "Some values need a correction: nothing was saved."
 msgstr "Certaines valeurs doivent être corrigées : rien n’a été enregistré."
 
-#: app/logbook_photos/routes.py:276
+#: app/logbook_photos/routes.py:274
 #, python-format
 msgid "Flights added: %(added)s. Recorded flights completed: %(completed)s."
 msgstr "Vols ajoutés : %(added)s. Vols enregistrés complétés : %(completed)s."
 
-#: app/logbook_photos/routes.py:351
+#: app/logbook_photos/routes.py:349
 msgid "Logbook photos discarded."
 msgstr "Photos de carnet supprimées."
 
@@ -11403,6 +11403,8 @@ msgstr "Départ/arrivée correspondent au démarrage/arrêt moteur (bloc départ
 
 #: app/templates/flights/flight_form.html:491
 #: app/templates/flights/list.html:14
+#: app/templates/logbook_photos/detail.html:13
+#: app/templates/logbook_photos/new.html:24
 #: app/templates/pilots/entry_detail.html:178
 #: app/templates/pilots/logbook.html:237
 msgid "Aircraft logbook"
@@ -11726,11 +11728,6 @@ msgstr "Restauré le %(date)s"
 msgid "Logbook photos"
 msgstr "Photos de carnet"
 
-#: app/templates/logbook_photos/detail.html:13
-#: app/templates/logbook_photos/new.html:24
-msgid "Airframe logbook"
-msgstr "Carnet de route de l’avion"
-
 #: app/templates/logbook_photos/detail.html:14
 msgid "right page"
 msgstr "page de droite"
@@ -11781,8 +11778,8 @@ msgid "Reading these pages and proposing the flights they contain comes next; fo
 msgstr "La lecture de ces pages et la proposition des vols qu’elles contiennent arrivent bientôt ; pour l’instant, les photos sont conservées ici."
 
 #: app/templates/logbook_photos/detail.html:132
-msgid "The airframe logbook photo could not be read."
-msgstr "La photo du carnet de route n’a pas pu être lue."
+msgid "The aircraft logbook photo could not be read."
+msgstr "La photo du carnet de vol cellule n’a pas pu être lue."
 
 #: app/templates/logbook_photos/detail.html:132
 msgid "The pilot logbook photo could not be read."
@@ -11811,66 +11808,66 @@ msgstr "Vérifiez chaque valeur avec sa photo au-dessus ; les valeurs bordées
 msgid "Flights also in your pilot logbook show its values too, and are saved as one flight."
 msgstr "Les vols présents aussi dans votre carnet de vol en affichent les valeurs et sont enregistrés comme un seul vol."
 
-#: app/templates/logbook_photos/detail.html:157
+#: app/templates/logbook_photos/detail.html:158
 msgid "From your pilot logbook"
 msgstr "De votre carnet de vol"
 
-#: app/templates/logbook_photos/detail.html:180
+#: app/templates/logbook_photos/detail.html:181
 #, python-format
 msgid "One recorded flight the photos can complete"
 msgid_plural "%(n)s recorded flights the photos can complete"
 msgstr[0] "Un vol enregistré que les photos peuvent compléter"
 msgstr[1] "%(n)s vols enregistrés que les photos peuvent compléter"
 
-#: app/templates/logbook_photos/detail.html:181
+#: app/templates/logbook_photos/detail.html:182
 msgid "Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept."
 msgstr "Les valeurs mises en évidence manquent au vol enregistré : cochez celles à ajouter (les valeurs difficiles à lire sont décochées au départ). Quand la photo indique autre chose que ce qui est enregistré, la valeur enregistrée est conservée."
 
-#: app/templates/logbook_photos/detail.html:186
+#: app/templates/logbook_photos/detail.html:187
 #, python-format
 msgid "One flight already recorded"
 msgid_plural "%(n)s flights already recorded"
 msgstr[0] "Un vol déjà enregistré"
 msgstr[1] "%(n)s vols déjà enregistrés"
 
-#: app/templates/logbook_photos/detail.html:191
+#: app/templates/logbook_photos/detail.html:192
 #, python-format
 msgid "One flight only in your pilot logbook"
 msgid_plural "%(n)s flights only in your pilot logbook"
 msgstr[0] "Un vol présent uniquement dans votre carnet de vol"
 msgstr[1] "%(n)s vols présents uniquement dans votre carnet de vol"
 
-#: app/templates/logbook_photos/detail.html:192
+#: app/templates/logbook_photos/detail.html:193
 msgid "Saved in your pilot logbook, like an imported entry."
 msgstr "Enregistré dans votre carnet de vol, comme une entrée importée."
 
-#: app/templates/logbook_photos/detail.html:209
+#: app/templates/logbook_photos/detail.html:210
 #, python-format
 msgid "One recorded flight your pilot logbook can complete"
 msgid_plural "%(n)s recorded flights your pilot logbook can complete"
 msgstr[0] "Un vol enregistré que votre carnet de vol peut compléter"
 msgstr[1] "%(n)s vols enregistrés que votre carnet de vol peut compléter"
 
-#: app/templates/logbook_photos/detail.html:214
+#: app/templates/logbook_photos/detail.html:215
 #, python-format
 msgid "One pilot logbook row already recorded"
 msgid_plural "%(n)s pilot logbook rows already recorded"
 msgstr[0] "Une ligne du carnet de vol déjà enregistrée"
 msgstr[1] "%(n)s lignes du carnet de vol déjà enregistrées"
 
-#: app/templates/logbook_photos/detail.html:219
+#: app/templates/logbook_photos/detail.html:220
 msgid "Save these flights"
 msgstr "Enregistrer ces vols"
 
-#: app/templates/logbook_photos/detail.html:220
+#: app/templates/logbook_photos/detail.html:221
 msgid "Nothing is saved until you press this button."
 msgstr "Rien n’est enregistré avant que vous appuyiez sur ce bouton."
 
-#: app/templates/logbook_photos/detail.html:222
+#: app/templates/logbook_photos/detail.html:223
 msgid "No new flights were found on these pages."
 msgstr "Aucun nouveau vol n’a été trouvé sur ces pages."
 
-#: app/templates/logbook_photos/detail.html:232
+#: app/templates/logbook_photos/detail.html:233
 msgid "Discard these photos"
 msgstr "Supprimer ces photos"
 
@@ -11916,10 +11913,10 @@ msgstr "Ajouter des photos"
 
 #: app/templates/logbook_photos/pending.html:20
 #, python-format
-msgid "one photo"
-msgid_plural "%(num)s photos"
-msgstr[0] "une photo"
-msgstr[1] "%(num)s photos"
+msgid "one photo of a page"
+msgid_plural "%(num)s photos of pages"
+msgstr[0] "une photo de page"
+msgstr[1] "%(num)s photos de pages"
 
 #: app/templates/logbook_photos/pending.html:26
 msgid "No logbook photos waiting for review."
