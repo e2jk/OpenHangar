@@ -189,7 +189,9 @@ class TestReviewPage:
         base = f"/logbook-photos/{page['update']}/rows"
         r = client.get(f"{base}/3/date.jpg")
         assert r.status_code == 200 and r.mimetype == "image/jpeg"
-        assert Image.open(io.BytesIO(r.data)).size == (50, 20)
+        with Image.open(io.BytesIO(r.data)) as cut:
+            size = cut.size
+        assert size == (50, 20)
         assert client.get(f"{base}/3/pilot.jpg").status_code == 404  # empty span
         assert client.get(f"{base}/3/engine.jpg").status_code == 404  # unknown
         assert client.get(f"{base}/4/date.jpg").status_code == 404  # no strip
