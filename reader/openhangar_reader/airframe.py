@@ -355,18 +355,9 @@ def read_airframe(
 
         match = by_flight.get(round(f_end, 1)) or by_engine.get(round(e_end, 1))
         if match is not None:
-            # Already in OpenHangar: its recorded values, not the reading.
-            for name, key in (
-                ("date", "date"),
-                ("from", "from"),
-                ("to", "to"),
-                ("takeoff", "takeoff"),
-                ("landing", "landing"),
-                ("flight_end", "flight_end"),
-                ("engine_end", "engine_end"),
-            ):
-                if match.get(key) is not None:
-                    put(name, match[key], "recorded")
+            # Already in OpenHangar: the fields keep what the page says (the
+            # app compares them with the recorded flight: values it lacks,
+            # conflicts); the chain continues from the recorded values.
             prev["date"] = date.fromisoformat(match["date"])
             prev["to"] = match.get("to") or prev["to"]
             prev["flight"], prev["engine"] = (
@@ -377,6 +368,7 @@ def read_airframe(
             {
                 "row": r,
                 "status": "recorded" if match is not None else "new",
+                "flight_id": match.get("id") if match is not None else None,
                 "fields": fields,
             }
         )
