@@ -28,7 +28,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .airframe import read_airframe
 from .model import Reader, ensure_model
-from .pages import LAYOUTS, cut_cells, straighten
+from .pages import LAYOUTS, cut_cells, orient, straighten
 
 log = logging.getLogger("openhangar_reader")
 MAX_BODY = 64 * 1024 * 1024
@@ -63,6 +63,26 @@ def _photo(entry: dict[str, Any]) -> np.ndarray:
     return cv2.cvtColor(np.asarray(rgb), cv2.COLOR_RGB2BGR)
 
 
+def _join(pages: list[np.ndarray]) -> np.ndarray:
+    """Left and right pages side by side, at the left page's height."""
+    height = pages[0].shape[0]
+    return np.hstack(
+        [cv2.resize(p, (int(p.shape[1] * height / p.shape[0]), height)) for p in pages]
+    )
+
+
+def _cells(images: list[np.ndarray], layout: Any) -> dict[Any, np.ndarray] | None:
+    """The cells of the spread: from the straightened photos, or, for photos
+    already cropped to the page (where straightening would crop further),
+    from the photos as they are."""
+    for prepare in (straighten, orient):
+        try:
+            return cut_cells(_join([prepare(img, layout) for img in images]), layout)
+        except ValueError:
+            continue
+    return None
+
+
 def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
     """(HTTP status, JSON body) for one /read request."""
     layout = LAYOUTS.get(payload.get("layout", ""))
@@ -77,26 +97,8 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
         ]
     except (KeyError, binascii.Error, UnidentifiedImageError, OSError, ValueError):
         return 422, {"error": "bad-photo"}
-    try:
-        pages = [straighten(img, layout) for img in images]
-        spread = (
-            pages[0]
-            if len(pages) == 1
-            else np.hstack(
-                [
-                    cv2.resize(
-                        p,
-                        (
-                            int(p.shape[1] * pages[0].shape[0] / p.shape[0]),
-                            pages[0].shape[0],
-                        ),
-                    )
-                    for p in pages
-                ]
-            )
-        )
-        cells = cut_cells(spread, layout)
-    except ValueError:
+    cells = _cells(images, layout)
+    if cells is None:
         return 422, {"error": "logbook-not-found"}
     rows = read_airframe(reader, cells, layout.rows, payload.get("context") or {})
     return 200, {"rows": rows}
