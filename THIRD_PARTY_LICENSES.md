@@ -67,6 +67,22 @@ in this repo — WeasyPrint uses fonttools' library code, never its test
 assets — and OFL doesn't attach any obligation to software that merely
 depends on a package containing an OFL font it doesn't use.
 
+## numpy and protobuf — permissive, in the optional logbook reader
+
+The optional logbook-reader image (`reader/`) runs the handwriting model
+with onnxruntime, which requires numpy and protobuf. Neither is used by the
+main OpenHangar image.
+
+- **numpy** is BSD-3-Clause; the license scan lists the licenses of
+  components bundled in its wheels too (0BSD, MIT, Zlib, CC0-1.0). All are
+  permissive: none carries a copyleft obligation.
+- **protobuf** is under Google's Protocol Buffers license (reported as
+  `LicenseRef-scancode-protobuf`, as it has no SPDX identifier), a
+  BSD-3-Clause-style permissive license.
+
+Both are accepted per package in the dependency review (`ci.yml`), not by
+allowing Zlib, CC0-1.0 or that license for every future dependency.
+
 ## Native libraries in the Docker image (apk layer)
 
 `docker/Dockerfile`'s runtime stage installs `pango` (for WeasyPrint's PDF
