@@ -3,6 +3,7 @@
 {% block title %}{{ _('Flight Tracks') }} — {{ aircraft.registration }} — OpenHangar{% endblock %}
 
 
+{% from 'partials/_share_button.html' import share_button %}
 {% block content %}
 <div class="container py-4">
 
@@ -13,10 +14,15 @@
       </h1>
       <p class="page-sub"><span class="oh-reg-plate">{{ aircraft.registration }}</span> — {{ aircraft.make }} {{ aircraft.model }}</p>
     </div>
-    <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id) }}"
-       class="btn btn-ac-ghost">
-      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
-    </a>
+    <div class="d-flex gap-2 flex-wrap">
+      {% if track_rows %}
+      {{ share_button(aircraft.registration ~ ' — ' ~ _('Flight Tracks'), aircraft.registration ~ ' — ' ~ _('Flight Tracks'), request.url, url_for('aircraft.flight_tracks_gif', aircraft_id=aircraft.id), 'tracks.gif', _('Share the tracks')) }}
+      {% endif %}
+      <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id) }}"
+         class="btn btn-ac-ghost">
+        <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+      </a>
+    </div>
   </div>
 
   {% set _gif_url    = url_for('aircraft.flight_tracks_gif', aircraft_id=aircraft.id) %}

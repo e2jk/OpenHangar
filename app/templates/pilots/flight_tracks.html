@@ -3,6 +3,7 @@
 {% block title %}{{ _('My Flight Tracks') }} — OpenHangar{% endblock %}
 
 
+{% from 'partials/_share_button.html' import share_button %}
 {% block content %}
 <div class="container py-4">
 
@@ -14,6 +15,7 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
       {% if track_rows %}
+      {{ share_button(_('My flight tracks'), _('My flight tracks'), request.url, url_for('pilots.pilot_tracks_gif'), 'tracks.gif', _('Share my tracks')) }}
       <a href="{{ url_for('pilots.download_gps_logs') }}" class="btn btn-ac-secondary" hx-boost="false">
         <i class="bi bi-file-zip me-1"></i>{{ _('Download all original GPS files (zip)') }}
       </a>

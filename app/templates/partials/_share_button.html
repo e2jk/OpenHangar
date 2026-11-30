@@ -1,0 +1,11 @@
+{# Share through the device's share sheet (#654). Hidden until the script
+   sees the browser can share (navigator.share: phones, some desktops). An
+   optional file (a track image or GIF) is attached where the device can
+   share files, else only the text and link are shared. #}
+{% macro share_button(title, text, url, file_url=none, file_name=none, label=none) %}
+<button type="button" class="btn btn-ac-ghost d-none" data-oh-share
+        data-share-title="{{ title }}" data-share-text="{{ text }}" data-share-url="{{ url }}"
+        {% if file_url %}data-share-file="{{ file_url }}" data-share-file-name="{{ file_name }}"{% endif %}>
+  <i class="bi bi-share me-1"></i>{{ label or _('Share…') }}
+</button>
+{% endmacro %}

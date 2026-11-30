@@ -36,6 +36,10 @@
   one page with its open snags (grounding ones first) and the maintenance
   overdue or due soon, with boxes to tick and lines for notes — to print
   and take to the aircraft.
+- **Share** buttons, on phones and other devices that can share: a flight
+  (its route, date and time, with its track image), an aircraft, and the
+  animated flight tracks (yours, or an aircraft's) through the device's
+  share sheet — messaging, mail, AirDrop.
 
 **Maintenance**
 

@@ -3,6 +3,7 @@
 {% block title %}{{ entry.date }} {{ entry.departure_icao }}→{{ entry.arrival_icao }} — {{ aircraft.registration }} — OpenHangar{% endblock %}
 
 
+{% from 'partials/_share_button.html' import share_button %}
 {% block content %}
 <div class="container py-4">
 
@@ -17,6 +18,12 @@
       </p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      {{ share_button(
+           aircraft.registration ~ ' · ' ~ entry.date,
+           aircraft.registration ~ ' · ' ~ entry.date ~ ' · ' ~ (entry.departure_icao or '') ~ '→' ~ (entry.arrival_icao or '') ~ ((' · ' ~ entry.flight_time ~ ' h') if entry.flight_time else ''),
+           url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=entry.id, _external=True),
+           url_for('flights.flight_track_image', flight_id=entry.id) if entry.gps_track else none,
+           'track.png') }}
       {% if is_owner and (entry.departure_icao or entry.arrival_icao) %}
       <a href="{{ url_for('expenses.add_expense', aircraft_id=aircraft.id, flight_entry_id=entry.id, fee_kind='landing_fee' if entry.arrival_icao else 'takeoff_fee') }}"
          class="btn btn-ac-ghost btn-sm">{{ _('Record airfield fee') }}</a>
