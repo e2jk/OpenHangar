@@ -21,6 +21,7 @@ from .pages import has_ink
 DIGITS = "0123456789"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 DOUBT = 2.0  # log-prob margin below which the best candidate is "doubtful"
+BEAM = 8  # partial counter chains kept per row
 
 
 def _dist(a: str, b: str) -> int:
@@ -69,7 +70,7 @@ def ditto(cell: np.ndarray, widest: int) -> bool:
 
 
 def counter_chain(
-    reader, cells, rows, field, starts, hi
+    reader, cells, rows, field, starts, hi, memo: dict | None = None
 ) -> tuple[float, list[float], list[str]]:
     # hi: the largest increment (hours), for every row or per row (a list).
     """The page's counter end values chosen together (Viterbi over tenths):
@@ -79,9 +80,11 @@ def counter_chain(
     states: dict[int, tuple[float, list[int]]] = {
         round(s * 10): (0.0, [round(s * 10)]) for s in starts
     }
+    # Scores (and each cell's encoding) kept across chain runs on the same
+    # page: the flight chain is run twice, the second time on a subset.
+    memo = {} if memo is None else memo
     margins: list[float] = []
     for r in rows:
-        hidden = reader.encode(_img(cells[(r, field)]))
         cache: dict[tuple[int, int], float] = {}
         nxt: dict[int, tuple[float, list[int]]] = {}
         for e_prev, (cost, path) in states.items():
@@ -89,13 +92,18 @@ def counter_chain(
             for k in range(1, round(row_hi * 10) + 1):
                 e = e_prev + k
                 if (e, k) not in cache:
-                    cache[(e, k)] = reader.score(hidden, f"{e / 10:.1f}/{k / 10:.1f}")
+                    text = f"{e / 10:.1f}/{k / 10:.1f}"
+                    if (r, field, text) not in memo:
+                        if (r, field) not in memo:
+                            memo[(r, field)] = reader.encode(_img(cells[(r, field)]))
+                        memo[(r, field, text)] = reader.score(memo[(r, field)], text)
+                    cache[(e, k)] = memo[(r, field, text)]
                 c = cost - cache[(e, k)]
                 if e not in nxt or c < nxt[e][0]:
                     nxt[e] = (c, path + [e])
         ranked = sorted(cache.values(), reverse=True)
         margins.append(ranked[0] - ranked[1] if len(ranked) > 1 else 99.0)
-        states = dict(sorted(nxt.items(), key=lambda kv: kv[1][0])[:8])
+        states = dict(sorted(nxt.items(), key=lambda kv: kv[1][0])[:BEAM])
     path = min(states.values(), key=lambda v: v[0])[1]
     sources = ["read" if m >= DOUBT else "implied" for m in margins]
     return path[0] / 10, [e / 10 for e in path[1:]], sources
@@ -123,8 +131,9 @@ def read_airframe(
     # (read more reliably) picks it, the engine chain starts from its engine
     # value, then the flight chain is re-run with each row's flight time
     # bounded by its engine time (+0.1 for rounding).
+    memo: dict = {}  # the page's counter scores, shared by the three chains
     flight0, flights, flight_src = counter_chain(
-        reader, cells, rows, "flight", flight_starts[-40:], 3.0
+        reader, cells, rows, "flight", flight_starts[-40:], 3.0, memo
     )
     anchor_pair = next(
         (
@@ -141,7 +150,7 @@ def read_airframe(
         else engine_starts[-40:]
     )
     engine0, engines, engine_src = counter_chain(
-        reader, cells, rows, "engine", engine_from, 4.0
+        reader, cells, rows, "engine", engine_from, 4.0, memo
     )
     engine_incs = [
         round(e - p, 1) for p, e in zip([engine0, *engines[:-1]], engines, strict=True)
@@ -153,6 +162,7 @@ def read_airframe(
         "flight",
         [flight0],
         [max(0.1, i + 0.1) for i in engine_incs],
+        memo,
     )
     by_flight = {
         round(f["flight_end"], 1): f for f in recent if f.get("flight_end") is not None
@@ -306,16 +316,19 @@ def read_airframe(
         ht = reader.encode(_img(cells[(r, "takeoff")]))
         hl = reader.encode(_img(cells[(r, "landing")]))
         pairs = []
+        landing_scores: dict[int, float] = {}  # each landing time scored once
         for a in starts:
             sa = reader.score(ht, f"{a // 60:02d}{a % 60:02d}")
             for delta in range(-12, 13):
                 b = a + inc + delta
                 if 0 < b < 24 * 60:
+                    if b not in landing_scores:
+                        landing_scores[b] = reader.score(
+                            hl, f"{b // 60:02d}{b % 60:02d}"
+                        )
                     pairs.append(
                         (
-                            sa
-                            + reader.score(hl, f"{b // 60:02d}{b % 60:02d}")
-                            - 0.15 * abs(delta),
+                            sa + landing_scores[b] - 0.15 * abs(delta),
                             a,
                             b,
                         )
