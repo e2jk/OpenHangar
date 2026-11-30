@@ -170,6 +170,38 @@ container will write the key into the database automatically on every startup
 
 ---
 
+## Logbook photo reading (optional)
+
+Pilots can photograph the latest pages of a paper airframe logbook and have
+OpenHangar propose the flights written on them. The reading happens in a
+separate container on your own server: no photo or logbook data is sent to
+any outside service, and no API key is needed.
+
+Add the reader to your `docker-compose.yml`, next to the web service:
+
+```yaml
+  reader:
+    image: ghcr.io/e2jk/openhangar-reader:latest
+    restart: unless-stopped
+    volumes:
+      - reader-models:/models   # the handwriting model, downloaded once
+```
+
+declare the volume (`volumes: { reader-models: {} }`), and point the web
+container at it in `.env`:
+
+```bash
+OPENHANGAR_LOGBOOK_READER_URL=http://reader:8080
+```
+
+On its first start the reader downloads its model (about 250 MB, pinned and
+checksum-verified); `docker compose ps` shows it healthy once it is ready.
+Reading one page takes a few minutes of CPU, and the reader handles one
+page at a time. Leave the
+variable unset to turn the feature off: photos are then only stored.
+
+---
+
 ## Backups
 
 OpenHangar produces encrypted ZIP backups of the database dump and all uploaded

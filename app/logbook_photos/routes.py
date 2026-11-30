@@ -1,11 +1,14 @@
 """Pending logbook updates from photographed paper logbooks (#689, #694).
 
-Stage 1: the upload form (airframe and/or pilot logbook, a left and an
-optional right page each), the list of pending updates and discarding one.
-Reading the photos (#695) and the review screen (#696) come next.
+The upload form (airframe and/or pilot logbook, a left and an optional
+right page each), the list of pending updates and discarding one. With the
+logbook reader enabled, the airframe photos are read in the background and
+the proposed rows shown (#695); the full review screen (#696) comes next.
 """
 
+import json
 from pathlib import Path
+from typing import Any
 
 from flask import (
     Blueprint,
@@ -27,7 +30,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     LogbookPhotoUpdateStatus,
     db,
 )
-from services import images  # pyright: ignore[reportMissingImports]
+from services import images, logbook_reader  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     accessible_aircraft,
     current_membership,
@@ -59,6 +62,20 @@ def _photos(update: LogbookPhotoUpdate) -> list[LogbookPhoto]:
         .all()
     )
     return photos
+
+
+def _start_reading(update: LogbookPhotoUpdate) -> None:
+    """Queue the reading of the airframe photos, when the reader is enabled."""
+    if (
+        logbook_reader.reader_url() is None
+        or update.aircraft_id is None
+        or not any(p.book == "airframe" for p in _photos(update))
+    ):
+        return
+    update.reading_status = logbook_reader.ReadingStatus.QUEUED
+    update.reading_error = None
+    db.session.commit()
+    logbook_reader.start(update.id)
 
 
 def _own_update(update_id: int) -> LogbookPhotoUpdate:
@@ -147,6 +164,7 @@ def new() -> ResponseReturnValue:
     for b, s, n in stored:
         db.session.add(LogbookPhoto(update_id=update.id, book=b, slot=s, filename=n))
     db.session.commit()
+    _start_reading(update)
     flash(_("Photos saved. Review them when you're ready, on any device."), "success")
     return redirect(url_for("logbook_photos.detail", update_id=update.id))
 
@@ -155,7 +173,27 @@ def new() -> ResponseReturnValue:
 @login_required
 @require_pilot_access
 def detail(update_id: int) -> ResponseReturnValue:
-    return render_template("logbook_photos/detail.html", update=_own_update(update_id))
+    update = _own_update(update_id)
+    rows: list[dict[str, Any]] = []
+    if update.reading_status == logbook_reader.ReadingStatus.DONE:
+        rows = json.loads(update.reading_result or "[]")
+    return render_template(
+        "logbook_photos/detail.html",
+        update=update,
+        new_rows=[r for r in rows if r.get("status") == "new"],
+        recorded=sum(1 for r in rows if r.get("status") == "recorded"),
+        reader_enabled=logbook_reader.reader_url() is not None,
+    )
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/read", methods=["POST"])
+@login_required
+@require_pilot_access
+def read_again(update_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    if update.reading_status != logbook_reader.ReadingStatus.QUEUED:
+        _start_reading(update)
+    return redirect(url_for("logbook_photos.detail", update_id=update.id))
 
 
 @logbook_photos_bp.route("/logbook-photos/<int:update_id>/photos/<int:photo_id>")

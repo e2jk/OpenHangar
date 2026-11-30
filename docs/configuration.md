@@ -63,6 +63,7 @@ documented inline in [`docker/.env.example`](../docker/.env.example).
 | [`OPENHANGAR_ALERT_WEBHOOK_URL`](#openhangar_alert_webhook_url) | No | — | [Security alerting](#security-alerting) |
 | [`OPENHANGAR_OPENAIP_API_KEY`](#openhangar_openaip_api_key) | No | — | [Maps](#maps) |
 | [`OPENHANGAR_GEOCODER_URL`](#openhangar_geocoder_url) | No | `https://nominatim.openstreetmap.org` | [Maps](#maps) |
+| [`OPENHANGAR_LOGBOOK_READER_URL`](#openhangar_logbook_reader_url) | No | *(off)* | [Logbook reader](#logbook-reader) |
 | [`OPENHANGAR_AIRWORTHINESS_EASA_SYNC_HOUR`](#openhangar_airworthiness_easa_sync_hour) | No | *(random 1–5)* | [Airworthiness](#airworthiness) |
 | [`OPENHANGAR_GATUS_ENDPOINT_URL`](#openhangar_gatus_endpoint_url) | No | — | [Monitoring](#monitoring) |
 | [`OPENHANGAR_GATUS_AUTH_HEADER`](#openhangar_gatus_auth_header) | No | — | [Monitoring](#monitoring) |
@@ -794,6 +795,32 @@ of a Nominatim-compatible geocoder.
 - Searches go from the OpenHangar server, never from the browser: users' IP
   addresses are not sent to the geocoder. The search text is never logged or
   stored on disk.
+
+---
+
+## Logbook reader
+
+### `OPENHANGAR_LOGBOOK_READER_URL`
+
+Reading photos of paper airframe logbooks and proposing the flights they
+contain. The reading runs in a separate, optional container
+(`ghcr.io/e2jk/openhangar-reader`), on your own server: no photo leaves it.
+See [Self-hosting → Logbook photo reading](self-hosting.md#logbook-photo-reading-optional).
+
+- **Default:** unset — photos of logbook pages are only stored, for review by
+  hand.
+- **Format:** the reader's base URL as the web container sees it, for example
+  `http://reader:8080` (without `/read`).
+- **Effect:** after photos of an airframe logbook are uploaded, they are sent
+  to the reader in the background, with the aircraft's recent recorded
+  flights, usual airfields and pilots, so it can cross-check what it reads.
+  Reading a page takes a few minutes on a typical server CPU. The proposed
+  rows appear on the pending update's page; values that were hard to read
+  are marked.
+- **The reader container** downloads its handwriting model (about 250 MB, a
+  pinned version checked against its SHA-256) on first start into its
+  `/models` volume, and only then reports ready. It needs no API key and
+  makes no other outside connection.
 
 ---
 

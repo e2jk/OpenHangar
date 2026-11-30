@@ -961,6 +961,7 @@ msgstr "Aérodrome d’arrivée"
 #: app/templates/flights/flight_form.html:292
 #: app/templates/flights/list.html:133
 #: app/templates/flights/logbook_component.html:96
+#: app/templates/logbook_photos/detail.html:41
 #: app/templates/maintenance/amp_declaration_form.html:196
 #: app/templates/maintenance/amp_declaration_form.html:242
 #: app/templates/maintenance/amp_import_history.html:32
@@ -2005,19 +2006,19 @@ msgstr "%(name)s a refusé votre correction"
 msgid "Your suggested correction for the flight %(route)s on %(date)s was not applied."
 msgstr "La correction que vous avez suggérée pour le vol %(route)s du %(date)s n’a pas été appliquée."
 
-#: app/logbook_photos/routes.py:116
+#: app/logbook_photos/routes.py:130
 msgid "Add at least one photo of a logbook page."
 msgstr "Ajoutez au moins une photo d’une page de carnet."
 
-#: app/logbook_photos/routes.py:122
+#: app/logbook_photos/routes.py:136
 msgid "Choose the aircraft whose airframe logbook you photographed."
 msgstr "Choisissez l’avion dont vous avez photographié le carnet de route."
 
-#: app/logbook_photos/routes.py:153
+#: app/logbook_photos/routes.py:168
 msgid "Photos saved. Review them when you're ready, on any device."
 msgstr "Photos enregistrées. Vérifiez-les quand vous voulez, sur n’importe quel appareil."
 
-#: app/logbook_photos/routes.py:187
+#: app/logbook_photos/routes.py:222
 msgid "Logbook photos discarded."
 msgstr "Photos de carnet supprimées."
 
@@ -3714,6 +3715,7 @@ msgstr "Nombre de vols"
 
 #: app/reports/routes.py:147 app/templates/aircraft/flight_detail.html:88
 #: app/templates/flights/airframe_import_review.html:50
+#: app/templates/logbook_photos/detail.html:43
 #: app/templates/maintenance/fleet.html:194
 #: app/templates/maintenance/list.html:134
 #: app/templates/maintenance/trigger_form.html:63
@@ -4691,7 +4693,8 @@ msgstr "Tableau de bord"
 
 #: app/templates/base.html:232 app/templates/base.html:356
 #: app/templates/dashboard.html:758 app/templates/landing.html:33
-#: app/templates/landing.html:241 app/templates/partials/_crew_claims.html:49
+#: app/templates/landing.html:241 app/templates/logbook_photos/detail.html:41
+#: app/templates/partials/_crew_claims.html:49
 #: app/templates/reservations/calendar.html:193
 #: app/templates/reservations/detail.html:29
 #: app/templates/reservations/fleet.html:37 app/templates/users/list.html:118
@@ -4716,7 +4719,7 @@ msgstr "Saisir un vol"
 
 #: app/templates/aircraft/flight_detail.html:114 app/templates/base.html:239
 #: app/templates/base.html:360 app/templates/flights/flight_form.html:845
-#: app/templates/logbook_photos/detail.html:24
+#: app/templates/logbook_photos/detail.html:72
 #: app/templates/logbook_photos/new.html:46
 #: app/templates/pilots/logbook.html:16
 msgid "Pilot logbook"
@@ -10491,12 +10494,14 @@ msgid "Airfield"
 msgstr "Aérodrome"
 
 #: app/templates/expenses/fee_review.html:29
+#: app/templates/logbook_photos/detail.html:41
 #: app/templates/passports/detail.html:56 app/templates/passports/print.html:20
 #: app/templates/reports/utilization.html:44
 msgid "From"
 msgstr "De"
 
 #: app/templates/expenses/fee_review.html:33
+#: app/templates/logbook_photos/detail.html:41
 #: app/templates/reports/utilization.html:49
 msgid "To"
 msgstr "À"
@@ -10907,6 +10912,7 @@ msgstr "Conserver le carnet de cet appareil tel quel pour toutes"
 
 #: app/templates/flights/airframe_import_review.html:48
 #: app/templates/flights/flight_form.html:469
+#: app/templates/logbook_photos/detail.html:42
 msgid "Takeoff"
 msgstr "Décollage"
 
@@ -11114,6 +11120,7 @@ msgstr "Journal de vol de toute votre flotte."
 #: app/templates/flights/fleet.html:29
 #: app/templates/flights/flight_form.html:635
 #: app/templates/flights/flight_form.html:666
+#: app/templates/logbook_photos/detail.html:42
 #: app/templates/offline/aircraft_logbook.html:32
 #: app/templates/reservations/checkin.html:34
 #: app/templates/reservations/checkout.html:56
@@ -11123,6 +11130,7 @@ msgstr "Compteur de vol"
 #: app/templates/flights/fleet.html:30
 #: app/templates/flights/flight_form.html:648
 #: app/templates/flights/flight_form.html:679
+#: app/templates/logbook_photos/detail.html:43
 #: app/templates/offline/aircraft_logbook.html:33
 #: app/templates/reservations/checkin.html:30
 #: app/templates/reservations/checkout.html:50
@@ -11635,24 +11643,71 @@ msgstr "Restauré le %(date)s"
 msgid "Logbook photos"
 msgstr "Photos de carnet"
 
-#: app/templates/logbook_photos/detail.html:16
+#: app/templates/logbook_photos/detail.html:18
+msgid "The photos are being read. This takes a few minutes: reload this page to see the proposed flights."
+msgstr "Les photos sont en cours de lecture. Cela prend quelques minutes : rechargez cette page pour voir les vols proposés."
+
+#: app/templates/logbook_photos/detail.html:23
+msgid "The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight."
+msgstr "La page du carnet n’a pas été trouvée sur la photo. Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct."
+
+#: app/templates/logbook_photos/detail.html:25
+#, python-format
+msgid "The logbook reader could not read these photos (%(error)s)."
+msgstr "Le lecteur de carnets n’a pas pu lire ces photos (%(error)s)."
+
+#: app/templates/logbook_photos/detail.html:29
+msgid "Read again"
+msgstr "Relire"
+
+#: app/templates/logbook_photos/detail.html:34
+#, python-format
+msgid "One row on these pages is already recorded."
+msgid_plural "%(n)s rows on these pages are already recorded."
+msgstr[0] "Une ligne de ces pages est déjà enregistrée."
+msgstr[1] "%(n)s lignes de ces pages sont déjà enregistrées."
+
+#: app/templates/logbook_photos/detail.html:36
+#, python-format
+msgid "One new flight read from the photos"
+msgid_plural "%(n)s new flights read from the photos"
+msgstr[0] "Un nouveau vol lu sur les photos"
+msgstr[1] "%(n)s nouveaux vols lus sur les photos"
+
+#: app/templates/logbook_photos/detail.html:37
+msgid "Values marked with a question mark were hard to read: check them against the photo."
+msgstr "Les valeurs suivies d’un point d’interrogation étaient difficiles à lire : vérifiez-les sur la photo."
+
+#: app/templates/logbook_photos/detail.html:42
+msgid "Landing"
+msgstr "Atterrissage"
+
+#: app/templates/logbook_photos/detail.html:50
+msgid "Hard to read"
+msgstr "Difficile à lire"
+
+#: app/templates/logbook_photos/detail.html:60
+msgid "No new flights were found on these pages."
+msgstr "Aucun nouveau vol n’a été trouvé sur ces pages."
+
+#: app/templates/logbook_photos/detail.html:63
 msgid "Reading these pages and proposing the flights they contain comes next; for now the photos are kept here."
 msgstr "La lecture de ces pages et la proposition des vols qu’elles contiennent arrivent bientôt ; pour l’instant, les photos sont conservées ici."
 
-#: app/templates/logbook_photos/detail.html:24
+#: app/templates/logbook_photos/detail.html:72
 #: app/templates/logbook_photos/new.html:24
 msgid "Airframe logbook"
 msgstr "Carnet de route de l’avion"
 
-#: app/templates/logbook_photos/detail.html:25
+#: app/templates/logbook_photos/detail.html:73
 msgid "right page"
 msgstr "page de droite"
 
-#: app/templates/logbook_photos/detail.html:25
+#: app/templates/logbook_photos/detail.html:73
 msgid "left page or spread"
 msgstr "page de gauche ou double page"
 
-#: app/templates/logbook_photos/detail.html:33
+#: app/templates/logbook_photos/detail.html:81
 msgid "Discard these photos"
 msgstr "Supprimer ces photos"
 
