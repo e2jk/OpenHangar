@@ -13,6 +13,7 @@ The model is downloaded at startup into OPENHANGAR_READER_MODEL_DIR
 
 import base64
 import binascii
+import contextlib
 import io
 import json
 import logging
@@ -28,7 +29,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .airframe import read_airframe
 from .model import Reader, ensure_model
-from .pages import LAYOUTS, cut_cells, orient, straighten
+from .pages import LAYOUTS, cut_cells, orient, straighten, straighten_page
+from .pilot import read_pilot
 
 log = logging.getLogger("openhangar_reader")
 MAX_BODY = 64 * 1024 * 1024
@@ -78,17 +80,31 @@ def _cells(
     strips: dict[int, np.ndarray],
     columns: dict[str, tuple[int, int]],
 ) -> dict[Any, np.ndarray] | None:
-    """The cells of the spread (and each row's strip): from the straightened
-    photos, or, for photos already cropped to the page (where straightening
-    would crop further), from the photos as they are."""
-    for prepare in (straighten, orient):
-        try:
-            return cut_cells(
-                _join([prepare(img, layout) for img in images]),
-                layout,
-                strips,
-                columns,
+    """The cells of the spread (and each row's strip). One photo: the
+    straightened spread, or, for a photo already cropped to the spread
+    (where straightening would crop further), the photo as it is. Two
+    photos: each page straightened on its own, joined where they meet."""
+    attempts: list[tuple[list[np.ndarray], bool]] = []
+    if len(images) == 2:
+        with contextlib.suppress(ValueError):
+            attempts.append(
+                (
+                    [
+                        straighten_page(images[0], layout, "left"),
+                        straighten_page(images[1], layout, "right"),
+                    ],
+                    True,
+                )
             )
+    for prepare in (straighten, orient):
+        with contextlib.suppress(ValueError):
+            attempts.append(([prepare(img, layout) for img in images], False))
+    for pages, separate in attempts:
+        joined = _join(pages)
+        # The left page sets the height, so it keeps its width.
+        split = pages[0].shape[1] if separate else None
+        try:
+            return cut_cells(joined, layout, strips, columns, split=split)
         except ValueError:
             continue
     return None
@@ -130,7 +146,8 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
     cells = _cells(images, layout, strips, columns)
     if cells is None:
         return 422, {"error": "logbook-not-found"}
-    rows = read_airframe(reader, cells, layout.rows, payload.get("context") or {})
+    read_rows = read_pilot if layout.name.startswith("pilot") else read_airframe
+    rows = read_rows(reader, cells, layout.rows, payload.get("context") or {})
     for row in rows:
         strip = strips[row["row"]]
         scale = _scale(strip)
