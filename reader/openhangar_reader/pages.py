@@ -468,8 +468,16 @@ def cell_ink(
     return cv2.copyMakeBorder(crop, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255)
 
 
-def cut_cells(page: np.ndarray, layout: Layout) -> dict[tuple[int, str], np.ndarray]:
-    """{(row 1..N, field): ink image} for a straightened, upright spread."""
+def cut_cells(
+    page: np.ndarray,
+    layout: Layout,
+    strips: dict[int, np.ndarray] | None = None,
+    columns: dict[str, tuple[int, int]] | None = None,
+) -> dict[tuple[int, str], np.ndarray]:
+    """{(row 1..N, field): ink image} for a straightened, upright spread.
+    With `strips`, also fills it with each row as photographed (left and
+    right page parts side by side), for showing next to the reading; with
+    `columns`, each field's x range in those strips."""
     w = page.shape[1]
     mid = w // 2
     cols = vertical_lines(page)
@@ -492,6 +500,28 @@ def cut_cells(page: np.ndarray, layout: Layout) -> dict[tuple[int, str], np.ndar
                 cells[(r + 1, field)] = cell_ink(
                     page, paper, bounds[ci - 1], bounds[ci], rows[r], rows[r + 1]
                 )
+    if columns is not None:
+        offset = left[-1] - left[0]
+        for ci, field in layout.left_fields.items():
+            columns[field] = (left[ci - 1] - left[0], left[ci] - left[0])
+        for ci, field in layout.right_fields.items():
+            columns[field] = (
+                offset + right[ci - 1] - right[0],
+                offset + right[ci] - right[0],
+            )
+    if strips is not None:
+        for r in range(layout.rows):
+            parts = [
+                page[rows[r] : rows[r + 1], bounds[0] : bounds[-1]]
+                for bounds, rows in ((left, rows_left), (right, rows_right))
+            ]
+            height = max(1, parts[0].shape[0])
+            strips[r + 1] = np.hstack(
+                [
+                    cv2.resize(p, (p.shape[1], height)) if p.shape[0] != height else p
+                    for p in parts
+                ]
+            )
     return cells
 
 

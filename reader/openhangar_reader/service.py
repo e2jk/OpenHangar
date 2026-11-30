@@ -33,6 +33,7 @@ from .pages import LAYOUTS, cut_cells, orient, straighten
 log = logging.getLogger("openhangar_reader")
 MAX_BODY = 64 * 1024 * 1024
 MAX_PHOTOS = 2
+SNIPPET_WIDTH = 2400  # px: rows stay readable, a page's snippets ~0.5 MB
 
 
 class State:
@@ -71,16 +72,43 @@ def _join(pages: list[np.ndarray]) -> np.ndarray:
     )
 
 
-def _cells(images: list[np.ndarray], layout: Any) -> dict[Any, np.ndarray] | None:
-    """The cells of the spread: from the straightened photos, or, for photos
-    already cropped to the page (where straightening would crop further),
-    from the photos as they are."""
+def _cells(
+    images: list[np.ndarray],
+    layout: Any,
+    strips: dict[int, np.ndarray],
+    columns: dict[str, tuple[int, int]],
+) -> dict[Any, np.ndarray] | None:
+    """The cells of the spread (and each row's strip): from the straightened
+    photos, or, for photos already cropped to the page (where straightening
+    would crop further), from the photos as they are."""
     for prepare in (straighten, orient):
         try:
-            return cut_cells(_join([prepare(img, layout) for img in images]), layout)
+            return cut_cells(
+                _join([prepare(img, layout) for img in images]),
+                layout,
+                strips,
+                columns,
+            )
         except ValueError:
             continue
     return None
+
+
+def _scale(strip: np.ndarray) -> float:
+    return min(1.0, SNIPPET_WIDTH / strip.shape[1])
+
+
+def _snippet(strip: np.ndarray) -> str:
+    """A row as photographed: JPEG, base64, at most SNIPPET_WIDTH wide."""
+    if strip.shape[1] > SNIPPET_WIDTH:
+        scale = _scale(strip)
+        strip = cv2.resize(
+            strip,
+            (SNIPPET_WIDTH, max(1, round(strip.shape[0] * scale))),
+            interpolation=cv2.INTER_AREA,
+        )
+    ok, data = cv2.imencode(".jpg", strip, [cv2.IMWRITE_JPEG_QUALITY, 75])
+    return base64.b64encode(data.tobytes()).decode() if ok else ""
 
 
 def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
@@ -97,10 +125,21 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
         ]
     except (KeyError, binascii.Error, UnidentifiedImageError, OSError, ValueError):
         return 422, {"error": "bad-photo"}
-    cells = _cells(images, layout)
+    strips: dict[int, np.ndarray] = {}
+    columns: dict[str, tuple[int, int]] = {}
+    cells = _cells(images, layout, strips, columns)
     if cells is None:
         return 422, {"error": "logbook-not-found"}
     rows = read_airframe(reader, cells, layout.rows, payload.get("context") or {})
+    for row in rows:
+        strip = strips[row["row"]]
+        scale = _scale(strip)
+        row["snippet_jpeg_b64"] = _snippet(strip)
+        # Where each field's cell is in the snippet (pixels), to show it alone.
+        row["columns"] = {
+            field: [round(x0 * scale), round(x1 * scale)]
+            for field, (x0, x1) in columns.items()
+        }
     return 200, {"rows": rows}
 
 

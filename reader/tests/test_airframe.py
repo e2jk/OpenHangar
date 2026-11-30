@@ -73,6 +73,7 @@ CTX = {
             "landing": "10:12",
         },
         {
+            "id": 42,
             "date": "2026-11-02",
             "from": "EGHF",
             "to": "EBAW",
@@ -140,8 +141,10 @@ def test_a_page_continuing_the_recorded_flights():
     rows = read_airframe(reader, _page(reader, PAGE), 4, CTX)
     assert [r["status"] for r in rows] == ["recorded", "new", "new"]  # row 4 empty
 
+    # Matched to recorded flight 42; the fields say what the page says.
+    assert rows[0]["flight_id"] == 42 and rows[1]["flight_id"] is None
     recorded = rows[0]["fields"]
-    assert recorded["date"] == {"value": "2026-11-02", "source": "recorded"}
+    assert recorded["date"] == {"value": "2026-11-02", "source": "read"}
     assert recorded["flight_end"]["value"] == 1560.2
 
     expected = {

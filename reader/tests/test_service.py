@@ -4,6 +4,7 @@
 import base64
 import hashlib
 import io
+import itertools
 import json
 import threading
 import urllib.error
@@ -51,8 +52,30 @@ def _jpeg(img: np.ndarray) -> bytes:
 
 
 def test_cells_of_a_ruled_spread():
-    cells = cut_cells(ruled_spread(), AIRFRAME_BE)
+    strips: dict = {}
+    columns: dict = {}
+    cells = cut_cells(ruled_spread(), AIRFRAME_BE, strips, columns)
     assert {r for r, _f in cells} == set(range(1, AIRFRAME_BE.rows + 1))
+    # Each row as photographed: both pages' parts, one row high.
+    assert sorted(strips) == list(range(1, AIRFRAME_BE.rows + 1))
+    assert all(s.shape[1] > 20 * s.shape[0] for s in strips.values())
+    # Columns in paper order, inside the strip, not overlapping.
+    order = [
+        "date",
+        "pilot",
+        "from",
+        "to",
+        "takeoff",
+        "landing",
+        "duration",
+        "pax",
+        "landings",
+        "flight",
+        "engine",
+    ]
+    spans = [columns[f] for f in order]
+    assert all(a[1] <= b[0] for a, b in itertools.pairwise(spans))
+    assert 0 <= spans[0][0] and spans[-1][1] <= strips[1].shape[1]
     assert {"date", "pilot", "from", "to", "flight", "engine"} <= {f for _r, f in cells}
 
 
@@ -125,6 +148,26 @@ def test_read_a_spread_in_two_photos():
     assert (status, body) == (200, {"rows": []})
     status, body = service.read(_payload(_jpeg(spread)), _NoText())
     assert status == 200 and isinstance(body["rows"], list)
+
+
+def test_rows_come_with_a_snippet(monkeypatch):
+    monkeypatch.setattr(
+        service, "read_airframe", lambda reader, cells, rows, ctx: [{"row": 2}]
+    )
+    status, body = service.read(_payload(_jpeg(ruled_spread())), _NoText())
+    snippet = base64.b64decode(body["rows"][0]["snippet_jpeg_b64"])
+    image = cv2.imdecode(np.frombuffer(snippet, np.uint8), cv2.IMREAD_COLOR)
+    assert status == 200 and image.shape[1] <= service.SNIPPET_WIDTH
+    x0, x1 = body["rows"][0]["columns"]["engine"]
+    assert 0 < x0 < x1 <= image.shape[1]
+
+
+def test_a_narrow_strip_is_not_enlarged():
+    data = base64.b64decode(service._snippet(np.zeros((10, 50, 3), np.uint8)))
+    assert cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR).shape[:2] == (
+        10,
+        50,
+    )
 
 
 # ── HTTP ───────────────────────────────────────────────────────────────────
