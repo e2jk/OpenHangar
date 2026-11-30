@@ -292,17 +292,16 @@ def find_pages(photo: np.ndarray, work: int = 1600) -> list[np.ndarray] | None:
     the paper's brightness — works on white floors and in sunlight. None when
     fewer than three long lines are found."""
     scale = work / max(photo.shape[:2])
-    small = cv2.resize(photo, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    gray = cv2.cvtColor(
+        cv2.resize(photo, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA),
+        cv2.COLOR_BGR2GRAY,
+    )
     # Lines running up/down (a portrait shot of a landscape book): turn first.
-    rotated = False
     if len(_long_lines(cv2.rotate(gray, cv2.ROTATE_90_CLOCKWISE))) > len(
         _long_lines(gray)
     ):
         photo = cv2.rotate(photo, cv2.ROTATE_90_CLOCKWISE)
-        small = cv2.rotate(small, cv2.ROTATE_90_CLOCKWISE)
         gray = cv2.rotate(gray, cv2.ROTATE_90_CLOCKWISE)
-        rotated = True
     lines = _long_lines(gray)
     if len(lines) < 3:
         return None
@@ -316,7 +315,6 @@ def find_pages(photo: np.ndarray, work: int = 1600) -> list[np.ndarray] | None:
         left = [lines[i] for i in order[:cut]]
         right = [lines[i] for i in order[cut:]]
         groups = [g for g in (left, right) if len(g) >= 3]
-    del rotated
     return [warp(photo, _page_quad(g) / scale) for g in groups]
 
 
