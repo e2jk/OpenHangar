@@ -20,6 +20,13 @@
 
 **Maintenance**
 
+- The logbook reader learned the EASA pilot logbook (not used by the app
+  yet): its layout, page photos taken separately, and reading its rows
+  with the times checking each other and rows matched to recorded flights,
+  including the aircraft's own (airframe-logbook) flights for their dates.
+  Its column and row placement also became sturdier for the airframe
+  logbook.
+
 - The logbook reader image (`ghcr.io/e2jk/openhangar-reader`, amd64 and
   arm64) is tested and published by its own CI workflow. Its numpy and
   protobuf dependencies (permissive licenses) are accepted one by one in the

@@ -31,7 +31,23 @@ class Layout:
     rows: int
     # A printed row above the flight rows for totals carried forward from the
     # previous page ("Report / Overdracht"): ruled like the others, skipped.
+    # On the left page, the right page, or both.
     carry_row: bool = False
+    carry_row_left: bool | None = None  # None: as carry_row
+    # Width of the spread the bounds were measured on: on a photo the
+    # template's scale stays near page width / width (a template stretched
+    # or squeezed far from that fits lines it shouldn't, upside down too).
+    width: int | None = None
+    # Where the first flight row starts, as a fraction of the straightened
+    # page's height: breaks ties between row placements one row apart (a
+    # ruled header above or a totals row below lines up as well as rows do).
+    first_row: float | None = None
+
+    def scale_range(self, page_width: int) -> tuple[float, float]:
+        if self.width is None:
+            return (0.3, 3.0)
+        expected = page_width / self.width
+        return (0.8 * expected, 1.25 * expected)
 
 
 # The Belgian "carnet de route / reisdagboek" airframe logbook (17 rows a page).
@@ -52,7 +68,58 @@ AIRFRAME_BE = Layout(
     rows=17,
     carry_row=True,
 )
-LAYOUTS = {AIRFRAME_BE.name: AIRFRAME_BE}
+# The usual EASA "Pilots Log Book" (FCL.050): 11 rows a page; the right
+# page starts with a ruled row of totals brought forward.
+PILOT_EASA = Layout(
+    name="pilot-easa",
+    left_bounds=(72, 240, 400, 562, 828, 1093, 1220, 1487, 1612, 1730, 1846),
+    left_fields={
+        1: "date",
+        2: "type",
+        3: "registration",
+        4: "pic",
+        5: "from",
+        6: "departure",
+        7: "to",
+        8: "arrival",
+        9: "night",
+        10: "ifr",
+    },
+    right_bounds=(
+        1916,
+        2000,
+        2048,
+        2138,
+        2276,
+        2403,
+        2521,
+        2641,
+        2765,
+        2886,
+        3000,
+        3150,
+    ),
+    right_fields={
+        1: "landings_day",
+        2: "landings_night",
+        3: "se",
+        4: "me",
+        5: "multi",
+        6: "total",
+        7: "capacity",
+        8: "pic_time",
+        9: "copilot",
+        10: "dual",
+        11: "instructor",
+    },
+    rows=11,
+    carry_row=True,
+    carry_row_left=False,
+    width=3713,
+    first_row=0.236,
+)
+
+LAYOUTS = {AIRFRAME_BE.name: AIRFRAME_BE, PILOT_EASA.name: PILOT_EASA}
 
 # ── 1. Straighten ────────────────────────────────────────────────────────────
 
@@ -156,13 +223,19 @@ def vertical_lines(page: np.ndarray) -> list[int]:
 
 
 def fit_template(
-    template: tuple[int, ...], detected: list[int], tol: float
+    template: tuple[int, ...],
+    detected: list[int],
+    tol: float,
+    scale: tuple[float, float] = (0.3, 3.0),
 ) -> list[int]:
-    return _fit(template, detected, tol)[1]
+    return _fit(template, detected, tol, scale)[1]
 
 
 def _fit(
-    template: tuple[int, ...], detected: list[int], tol: float
+    template: tuple[int, ...],
+    detected: list[int],
+    tol: float,
+    scale: tuple[float, float] = (0.3, 3.0),
 ) -> tuple[int, list[int]]:
     """The template's boundaries placed on a page: the scale/offset lining up
     the most template lines with detected ones; each then snaps to its
@@ -173,22 +246,44 @@ def _fit(
             for j in range(len(detected)):
                 for m in range(j + 1, len(detected)):
                     a = (detected[m] - detected[j]) / (template[k] - template[i])
-                    if not 0.3 < a < 3:
+                    if not scale[0] < a < scale[1]:
                         continue
                     b = detected[j] - a * template[i]
                     mapped = [a * x + b for x in template]
-                    res = [min(abs(x - d) for d in detected) for x in mapped]
-                    inliers = sum(r < tol for r in res)
-                    err = sum(r for r in res if r < tol)
+                    snapped = _snap(mapped, detected, tol)
+                    inliers = sum(d is not None for d in snapped)
+                    err = sum(
+                        abs(d - x)
+                        for x, d in zip(mapped, snapped, strict=True)
+                        if d is not None
+                    )
                     if best is None or (inliers, -err) > (best[0], -best[1]):
                         best = (inliers, err, mapped)
     if best is None:
         raise ValueError("no column template fit")
-    out = []
-    for x in best[2]:
-        d = min(detected, key=lambda d: abs(d - x))
-        out.append(int(d if abs(d - x) < tol else x))
-    return best[0], out
+    snapped = _snap(best[2], detected, tol)
+    return best[0], [
+        int(d if d is not None else x) for x, d in zip(best[2], snapped, strict=True)
+    ]
+
+
+def _snap(mapped: list[float], detected: list[int], tol: float) -> list[int | None]:
+    """Each mapped template line's detected line (within tol), one-to-one:
+    a detected line is claimed by the nearest template line only, so a
+    template squeezed onto a few dense lines doesn't count them twice."""
+    pairs = sorted(
+        (abs(x - d), i, d)
+        for i, x in enumerate(mapped)
+        for d in detected
+        if abs(x - d) < tol
+    )
+    out: list[int | None] = [None] * len(mapped)
+    used: set[int] = set()
+    for _dist, i, d in pairs:
+        if out[i] is None and d not in used:
+            out[i] = d
+            used.add(d)
+    return out
 
 
 def orient(page: np.ndarray, layout: "Layout") -> np.ndarray:
@@ -215,7 +310,7 @@ def orient(page: np.ndarray, layout: "Layout") -> np.ndarray:
             with contextlib.suppress(
                 ValueError
             ):  # no fit on this side: it adds nothing
-                score += _fit(template, side, tol)[0]
+                score += _fit(template, side, tol, layout.scale_range(w))[0]
         if score > best[0]:
             best = (score, cand)
     return best[1]
@@ -344,6 +439,41 @@ def straighten(photo: np.ndarray, layout: "Layout") -> np.ndarray:
     return orient(joined, layout)
 
 
+def straighten_page(photo: np.ndarray, layout: "Layout", side: str) -> np.ndarray:
+    """One page photographed on its own ("left" or "right"), upright: the
+    paper outline, then the rotation where that page's half of the column
+    template fits best (a single page can be shot any way round)."""
+    quad = find_paper(photo)
+    area = photo.shape[0] * photo.shape[1]
+    page = (
+        warp(photo, quad)
+        if quad is not None and cv2.contourArea(quad.astype(np.float32)) < 0.9 * area
+        else photo
+    )
+    template = layout.left_bounds if side == "left" else layout.right_bounds
+    span = template[-1] - template[0]
+    best: tuple[int, np.ndarray] | None = None
+    for turn in (
+        None,
+        cv2.ROTATE_90_CLOCKWISE,
+        cv2.ROTATE_180,
+        cv2.ROTATE_90_COUNTERCLOCKWISE,
+    ):
+        cand = page if turn is None else cv2.rotate(page, turn)
+        w = cand.shape[1]
+        if w < cand.shape[0]:
+            continue  # a logbook page is wider than tall
+        # The table spans most of a page's width.
+        scale = (0.6 * w / span, 1.1 * w / span)
+        with contextlib.suppress(ValueError):
+            score = _fit(template, vertical_lines(cand), 0.012 * 2 * w, scale)[0]
+            if best is None or score > best[0]:
+                best = (score, cand)
+    if best is None:
+        raise ValueError("no column template fit")
+    return best[1]
+
+
 def _handwriting_profile(region: np.ndarray) -> np.ndarray:
     gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
     fg = cv2.adaptiveThreshold(
@@ -364,16 +494,13 @@ def _handwriting_profile(region: np.ndarray) -> np.ndarray:
     return fg.sum(axis=1).astype(float)
 
 
-def row_bounds(
+def _comb(
     page: np.ndarray, x0: int, x1: int, rows: int, first_y: int
-) -> list[int]:
-    """Row boundaries on one page: a comb of `rows` equal rows (spacing = the
-    usual gap between ruled lines) placed where it lines up with the most
-    detected lines, faint ones included (a missed or extra line barely
-    matters); then shifted slightly so the boundaries cross the least
-    handwriting."""
-    region = page[:, x0:x1]
-    gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
+) -> tuple[float, dict[float, int]]:
+    """Where a comb of `rows` equal rows can sit on one page (spacing = the
+    usual gap between ruled lines): {top: detected lines it lines up with},
+    faint lines included (a missed or extra line barely matters)."""
+    gray = cv2.cvtColor(page[:, x0:x1], cv2.COLOR_BGR2GRAY)
     lines = [
         y
         for y in _peaks(_line_mask(gray, True).sum(axis=1).astype(float), 0.12, 4)
@@ -386,24 +513,28 @@ def row_bounds(
     med = float(np.median(gaps))
     s = float(np.median(gaps[(gaps > 0.6 * med) & (gaps < 1.4 * med)]))
     tol = 0.18 * s
-    best_top, best_hits = None, -1
+    tops: dict[float, int] = {}
     for y in lines:
         for k in range(rows + 1):
             top = y - k * s
             if top < first_y - tol or top + rows * s > page.shape[0] + tol:
                 continue
-            hits = sum(
+            tops[top] = sum(
                 any(abs(line - (top + j * s)) < tol for line in lines)
                 for j in range(rows + 1)
             )
-            if hits > best_hits or (
-                hits == best_hits and best_top is not None and top < best_top
-            ):
-                best_top, best_hits = top, hits
-    if best_top is None:
+    if not tops:
         raise ValueError("the rows don't fit on the page")
-    bounds = [best_top + k * s for k in range(rows + 1)]
-    profile = _handwriting_profile(region)
+    return s, tops
+
+
+def _settle(
+    page: np.ndarray, x0: int, x1: int, top: float, s: float, rows: int
+) -> list[int]:
+    """The comb's boundaries, shifted slightly so they cross the least
+    handwriting."""
+    bounds = [top + k * s for k in range(rows + 1)]
+    profile = _handwriting_profile(page[:, x0:x1])
     best = (float("inf"), 0.0)
     for d in np.arange(-s / 4, s / 4, 1.0):
         ys = [int(y + d) for y in bounds[1:-1]]
@@ -413,6 +544,61 @@ def row_bounds(
         if cost < best[0]:
             best = (cost, d)
     return [int(y + best[1]) for y in bounds]
+
+
+def _best_top(tops: dict[float, int]) -> float:
+    """Most lines matched; on a tie, the higher comb."""
+    return min(tops, key=lambda t: (-tops[t], t))
+
+
+def row_bounds(
+    page: np.ndarray, x0: int, x1: int, rows: int, first_y: int
+) -> list[int]:
+    """Row boundaries on one page."""
+    s, tops = _comb(page, x0, x1, rows, first_y)
+    return _settle(page, x0, x1, _best_top(tops), s, rows)
+
+
+def spread_rows(
+    page: np.ndarray,
+    gutter: int,
+    rows: int,
+    skips: tuple[int, int],
+    first_y: int,
+    first_row: float | None = None,
+) -> tuple[list[int], list[int]]:
+    """Row boundaries on both pages, placed together: the flight rows sit at
+    the same heights on both, so the pair of combs lining up with the most
+    lines on the two pages wins (one page alone can be fooled: a ruled
+    header looks like rows too). Each list starts at the first flight row
+    (carried-forward rows skipped)."""
+    w = page.shape[1]
+    (sl, left), (sr, right) = (
+        _comb(page, 0, gutter, rows + skips[0], first_y),
+        _comb(page, gutter, w, rows + skips[1], first_y),
+    )
+    pairs = [
+        (hl + hr, abs((tr + skips[1] * sr) - (tl + skips[0] * sl)), tl, tr)
+        for tl, hl in left.items()
+        for tr, hr in right.items()
+        if abs((tr + skips[1] * sr) - (tl + skips[0] * sl)) < sl / 2
+    ]
+    if pairs and first_row is not None:
+        # Nearly the most lines matched, then nearest the expected position.
+        most = max(p[0] for p in pairs)
+        target = first_row * page.shape[0]
+        _hits, _diff, tl, tr = min(
+            (p for p in pairs if p[0] >= most - 1),
+            key=lambda p: abs(p[2] + skips[0] * sl - target),
+        )
+    elif pairs:
+        _hits, _diff, tl, tr = min(pairs, key=lambda p: (-p[0], p[1], p[2]))
+    else:
+        tl, tr = _best_top(left), _best_top(right)
+    return (
+        _settle(page, 0, gutter, tl, sl, rows + skips[0])[skips[0] :],
+        _settle(page, gutter, w, tr, sr, rows + skips[1])[skips[1] :],
+    )
 
 
 # ── 4. Cells ─────────────────────────────────────────────────────────────────
@@ -473,22 +659,44 @@ def cut_cells(
     layout: Layout,
     strips: dict[int, np.ndarray] | None = None,
     columns: dict[str, tuple[int, int]] | None = None,
+    split: int | None = None,
 ) -> dict[tuple[int, str], np.ndarray]:
     """{(row 1..N, field): ink image} for a straightened, upright spread.
     With `strips`, also fills it with each row as photographed (left and
     right page parts side by side), for showing next to the reading; with
     `columns`, each field's x range in those strips."""
     w = page.shape[1]
-    mid = w // 2
+    # Two page photos side by side: they meet at `split`.
+    mid = split if split is not None else w // 2
     cols = vertical_lines(page)
     tol = 0.012 * w
-    left = fit_template(layout.left_bounds, [c for c in cols if c < mid], tol)
-    right = fit_template(layout.right_bounds, [c for c in cols if c >= mid * 0.95], tol)
-    gutter = (left[-1] + right[0]) // 2
+    scale_left = scale_right = layout.scale_range(w)
+    if split is not None:
+        # Two photos: each page's own scale (its table spans most of it).
+        span_l = layout.left_bounds[-1] - layout.left_bounds[0]
+        span_r = layout.right_bounds[-1] - layout.right_bounds[0]
+        scale_left = (0.6 * mid / span_l, 1.1 * mid / span_l)
+        scale_right = (0.6 * (w - mid) / span_r, 1.1 * (w - mid) / span_r)
+    left = fit_template(
+        layout.left_bounds, [c for c in cols if c < mid], tol, scale_left
+    )
+    right = fit_template(
+        layout.right_bounds,
+        [c for c in cols if c >= (mid if split is not None else mid * 0.95)],
+        tol,
+        scale_right,
+    )
+    gutter = split if split is not None else (left[-1] + right[0]) // 2
     first_y = int(0.12 * page.shape[0])
-    skip = 1 if layout.carry_row else 0
-    rows_left = row_bounds(page, 0, gutter, layout.rows + skip, first_y)[skip:]
-    rows_right = row_bounds(page, gutter, w, layout.rows + skip, first_y)[skip:]
+    skip_right = 1 if layout.carry_row else 0
+    skip_left = (
+        skip_right
+        if layout.carry_row_left is None
+        else (1 if layout.carry_row_left else 0)
+    )
+    rows_left, rows_right = spread_rows(
+        page, gutter, layout.rows, (skip_left, skip_right), first_y, layout.first_row
+    )
     paper = np.median(page.reshape(-1, 3), axis=0).astype(np.float32)
     cells = {}
     for bounds, fields, rows in (
