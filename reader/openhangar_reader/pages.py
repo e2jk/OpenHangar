@@ -1,0 +1,501 @@
+"""Page geometry: from a photo to the ink of each table cell.
+
+1. find the logbook in the photo and straighten it (perspective), upright;
+2. fit the logbook model's column template to the ruled lines, per page of
+   the spread (each half lies at its own angle);
+3. place the model's rows on the regularly spaced ruled lines, aligned to
+   the gaps between the handwritten lines;
+4. cut each cell: the handwriting strokes whose centre lies inside it, with
+   the printed ruling removed, on white.
+"""
+
+import contextlib
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+
+# ── Logbook models ───────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class Layout:
+    """A logbook model: column boundaries on each page (any unit: only their
+    proportions matter), the fields between them, and rows per page."""
+
+    name: str
+    left_bounds: tuple[int, ...]
+    left_fields: dict[int, str]  # index of the column's right boundary -> field
+    right_bounds: tuple[int, ...]
+    right_fields: dict[int, str]
+    rows: int
+    # A printed row above the flight rows for totals carried forward from the
+    # previous page ("Report / Overdracht"): ruled like the others, skipped.
+    carry_row: bool = False
+
+
+# The Belgian "carnet de route / reisdagboek" airframe logbook (17 rows a page).
+AIRFRAME_BE = Layout(
+    name="airframe-be",
+    left_bounds=(75, 230, 504, 690, 873, 1056, 1210, 1366, 1521, 1917),
+    left_fields={
+        1: "date",
+        2: "pilot",
+        4: "from",
+        5: "to",
+        6: "takeoff",
+        7: "landing",
+        8: "duration",
+    },
+    right_bounds=(2022, 2089, 2174, 2377, 2566, 2946, 3210),
+    right_fields={1: "pax", 2: "landings", 3: "flight", 4: "engine"},
+    rows=17,
+    carry_row=True,
+)
+LAYOUTS = {AIRFRAME_BE.name: AIRFRAME_BE}
+
+# ── 1. Straighten ────────────────────────────────────────────────────────────
+
+
+def order_corners(pts: np.ndarray) -> np.ndarray:
+    """TL, TR, BR, BL."""
+    s = pts.sum(axis=1)
+    d = np.diff(pts, axis=1).ravel()
+    return np.array(
+        [pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]],
+        np.float32,
+    )
+
+
+def find_paper(img: np.ndarray, work: int = 1200) -> np.ndarray | None:
+    """Corners of the largest bright, colourless region (the open logbook)."""
+    scale = work / max(img.shape[:2])
+    small = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
+    _, bright = cv2.threshold(hsv[:, :, 2], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    paper = cv2.bitwise_and(bright, (hsv[:, :, 1] < 90).astype(np.uint8) * 255)
+    k = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
+    paper = cv2.morphologyEx(
+        cv2.morphologyEx(paper, cv2.MORPH_CLOSE, k), cv2.MORPH_OPEN, k
+    )
+    contours, _ = cv2.findContours(paper, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None
+    c = max(contours, key=cv2.contourArea)
+    if cv2.contourArea(c) < 0.15 * small.shape[0] * small.shape[1]:
+        return None
+    hull = cv2.convexHull(c)
+    peri = cv2.arcLength(hull, True)
+    for eps in np.linspace(0.01, 0.08, 15):
+        approx = cv2.approxPolyDP(hull, eps * peri, True)
+        if len(approx) == 4:
+            return order_corners(approx.reshape(4, 2).astype(np.float32) / scale)
+    return order_corners(
+        cv2.boxPoints(cv2.minAreaRect(hull)).astype(np.float32) / scale
+    )
+
+
+def warp(img: np.ndarray, quad: np.ndarray) -> np.ndarray:
+    tl, tr, br, bl = quad
+    w = int(max(np.linalg.norm(tr - tl), np.linalg.norm(br - bl)))
+    h = int(max(np.linalg.norm(bl - tl), np.linalg.norm(br - tr)))
+    dst = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], np.float32)
+    m = cv2.getPerspectiveTransform(quad.astype(np.float32), dst)
+    return cv2.warpPerspective(
+        img, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+    )
+
+
+def blur_score(img: np.ndarray) -> float:
+    """Variance of the Laplacian at a fixed width: low means blurred (about
+    160 for a shaken photo, 400+ for a sharp one)."""
+    small = cv2.resize(img, (1600, max(1, int(1600 * img.shape[0] / img.shape[1]))))
+    return float(
+        cv2.Laplacian(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()
+    )
+
+
+# ── 2-3. Grid ────────────────────────────────────────────────────────────────
+
+
+def _line_mask(gray: np.ndarray, horizontal: bool) -> np.ndarray:
+    binar = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 31, 12
+    )
+    h, w = gray.shape
+    size = (max(w // 25, 20), 1) if horizontal else (1, max(h // 18, 20))
+    return cv2.morphologyEx(
+        binar, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, size)
+    )
+
+
+def _peaks(profile: np.ndarray, min_frac: float, min_gap: int) -> list[int]:
+    """One position per drawn line (neighbouring rows/columns of one line merge)."""
+    if profile.max() <= 0:
+        return []
+    idx = np.where(profile >= profile.max() * min_frac)[0]
+    out: list[int] = []
+    group: list[int] = []
+    for i in idx:
+        if group and i - group[-1] > min_gap:
+            out.append(int(np.average(group, weights=profile[group])))
+            group = []
+        group.append(int(i))
+    if group:
+        out.append(int(np.average(group, weights=profile[group])))
+    return out
+
+
+def vertical_lines(page: np.ndarray) -> list[int]:
+    gray = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
+    return _peaks(
+        _line_mask(gray, False).sum(axis=0).astype(float),
+        0.12,
+        max(page.shape[1] // 400, 4),
+    )
+
+
+def fit_template(
+    template: tuple[int, ...], detected: list[int], tol: float
+) -> list[int]:
+    return _fit(template, detected, tol)[1]
+
+
+def _fit(
+    template: tuple[int, ...], detected: list[int], tol: float
+) -> tuple[int, list[int]]:
+    """The template's boundaries placed on a page: the scale/offset lining up
+    the most template lines with detected ones; each then snaps to its
+    detected line, or keeps its mapped position when that line was missed."""
+    best: tuple[int, float, list[float]] | None = None
+    for i in range(len(template)):
+        for k in range(i + 1, len(template)):
+            for j in range(len(detected)):
+                for m in range(j + 1, len(detected)):
+                    a = (detected[m] - detected[j]) / (template[k] - template[i])
+                    if not 0.3 < a < 3:
+                        continue
+                    b = detected[j] - a * template[i]
+                    mapped = [a * x + b for x in template]
+                    res = [min(abs(x - d) for d in detected) for x in mapped]
+                    inliers = sum(r < tol for r in res)
+                    err = sum(r for r in res if r < tol)
+                    if best is None or (inliers, -err) > (best[0], -best[1]):
+                        best = (inliers, err, mapped)
+    if best is None:
+        raise ValueError("no column template fit")
+    out = []
+    for x in best[2]:
+        d = min(detected, key=lambda d: abs(d - x))
+        out.append(int(d if abs(d - x) < tol else x))
+    return best[0], out
+
+
+def orient(page: np.ndarray, layout: "Layout") -> np.ndarray:
+    """The spread the right way up: wider than tall, and the rotation where
+    the logbook's column template fits the ruled lines best (the template is
+    asymmetric, so upside down it lines up badly). No OCR needed."""
+    if page.shape[0] > page.shape[1]:
+        cands = [
+            cv2.rotate(page, cv2.ROTATE_90_CLOCKWISE),
+            cv2.rotate(page, cv2.ROTATE_90_COUNTERCLOCKWISE),
+        ]
+    else:
+        cands = [page, cv2.rotate(page, cv2.ROTATE_180)]
+    best = (-1, cands[0])
+    for cand in cands:
+        w = cand.shape[1]
+        cols = vertical_lines(cand)
+        tol = 0.012 * w
+        score = 0
+        for template, side in (
+            (layout.left_bounds, [c for c in cols if c < w // 2]),
+            (layout.right_bounds, [c for c in cols if c >= w * 0.475]),
+        ):
+            with contextlib.suppress(
+                ValueError
+            ):  # no fit on this side: it adds nothing
+                score += _fit(template, side, tol)[0]
+        if score > best[0]:
+            best = (score, cand)
+    return best[1]
+
+
+def _long_lines(gray: np.ndarray) -> list[np.ndarray]:
+    """Pixel sets of the long horizontal ruled lines (each at least a quarter
+    of the image wide)."""
+    binar = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 31, 12
+    )
+    w = gray.shape[1]
+    mask = cv2.morphologyEx(
+        binar,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (max(w // 40, 15), 1)),
+    )
+    mask = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_RECT, (9, 3)))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    out = []
+    for i in range(1, n):
+        if (
+            stats[i, cv2.CC_STAT_WIDTH] >= 0.25 * w
+            and stats[i, cv2.CC_STAT_HEIGHT] < 0.08 * gray.shape[0]
+        ):
+            ys, xs = np.where(labels == i)
+            out.append(np.column_stack([xs, ys]))
+    return out
+
+
+def _fit_line(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    vx, vy, x0, y0 = cv2.fitLine(
+        points.astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01
+    ).ravel()
+    return np.array([x0, y0]), np.array([vx, vy])
+
+
+def _cross(
+    a: tuple[np.ndarray, np.ndarray], b: tuple[np.ndarray, np.ndarray]
+) -> np.ndarray:
+    (p, d), (q, e) = a, b
+    t = np.linalg.solve(np.array([d, -e]).T, q - p)
+    return p + t[0] * d
+
+
+def _page_quad(lines: list[np.ndarray]) -> np.ndarray:
+    """A page's table frame from its long lines: first and last line, and the
+    lines through their start and end points."""
+    lines = sorted(lines, key=lambda pts: pts[:, 1].mean())
+    # Edges from the full-width lines only: partial ones (a "Report" box,
+    # footnotes) end mid-page and would pull the frame's sides inwards.
+    widths = [pts[:, 0].max() - pts[:, 0].min() for pts in lines]
+    full = [pts for pts, w in zip(lines, widths, strict=True) if w >= 0.8 * max(widths)]
+    starts = np.array([pts[np.argmin(pts[:, 0])] for pts in full])
+    ends = np.array([pts[np.argmax(pts[:, 0])] for pts in full])
+    top, bottom = _fit_line(lines[0]), _fit_line(lines[-1])
+    left, right = _fit_line(starts), _fit_line(ends)
+    quad = np.array(
+        [
+            _cross(top, left),
+            _cross(top, right),
+            _cross(bottom, right),
+            _cross(bottom, left),
+        ],
+        np.float32,
+    )
+    # A little margin, so printed text just outside the frame (headers) stays.
+    c = quad.mean(axis=0)
+    return c + (quad - c) * 1.03
+
+
+def find_pages(photo: np.ndarray, work: int = 1600) -> list[np.ndarray] | None:
+    """Straightened pages (left to right) found by their ruled table, not by
+    the paper's brightness — works on white floors and in sunlight. None when
+    fewer than three long lines are found."""
+    scale = work / max(photo.shape[:2])
+    small = cv2.resize(photo, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    # Lines running up/down (a portrait shot of a landscape book): turn first.
+    rotated = False
+    if len(_long_lines(cv2.rotate(gray, cv2.ROTATE_90_CLOCKWISE))) > len(
+        _long_lines(gray)
+    ):
+        photo = cv2.rotate(photo, cv2.ROTATE_90_CLOCKWISE)
+        small = cv2.rotate(small, cv2.ROTATE_90_CLOCKWISE)
+        gray = cv2.rotate(gray, cv2.ROTATE_90_CLOCKWISE)
+        rotated = True
+    lines = _long_lines(gray)
+    if len(lines) < 3:
+        return None
+    centres = np.array([pts[:, 0].mean() for pts in lines])
+    groups = [lines]
+    if centres.max() - centres.min() > 0.3 * gray.shape[1]:
+        # Two pages: split at the widest gap between line centres.
+        order = np.argsort(centres)
+        gaps = np.diff(centres[order])
+        cut = int(np.argmax(gaps)) + 1
+        left = [lines[i] for i in order[:cut]]
+        right = [lines[i] for i in order[cut:]]
+        groups = [g for g in (left, right) if len(g) >= 3]
+    del rotated
+    return [warp(photo, _page_quad(g) / scale) for g in groups]
+
+
+def straighten(photo: np.ndarray, layout: "Layout") -> np.ndarray:
+    """From a photo (BGR, camera rotation already applied) to the upright
+    spread, background removed. The paper's outline first; when it isn't
+    found or covers almost the whole photo (a white floor), the ruled table
+    frame of each page instead."""
+    quad = find_paper(photo)
+    area = photo.shape[0] * photo.shape[1]
+    if quad is not None and cv2.contourArea(quad.astype(np.float32)) < 0.9 * area:
+        return orient(warp(photo, quad), layout)
+    pages = find_pages(photo)
+    if not pages:
+        raise ValueError("logbook not found in the photo")
+    height = max(p.shape[0] for p in pages)
+    joined = np.hstack(
+        [
+            cv2.resize(
+                p,
+                (int(p.shape[1] * height / p.shape[0]), height),
+                interpolation=cv2.INTER_CUBIC,
+            )
+            for p in pages
+        ]
+    )
+    return orient(joined, layout)
+
+
+def _handwriting_profile(region: np.ndarray) -> np.ndarray:
+    gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
+    fg = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 31, 15
+    )
+    w = fg.shape[1]
+    hl = cv2.morphologyEx(
+        fg,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (max(w // 8, 25), 1)),
+    )
+    vl = cv2.morphologyEx(
+        fg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 40))
+    )
+    fg = cv2.bitwise_and(
+        fg, cv2.bitwise_not(cv2.dilate(hl | vl, np.ones((3, 3), np.uint8)))
+    )
+    return fg.sum(axis=1).astype(float)
+
+
+def row_bounds(
+    page: np.ndarray, x0: int, x1: int, rows: int, first_y: int
+) -> list[int]:
+    """Row boundaries on one page: a comb of `rows` equal rows (spacing = the
+    usual gap between ruled lines) placed where it lines up with the most
+    detected lines, faint ones included (a missed or extra line barely
+    matters); then shifted slightly so the boundaries cross the least
+    handwriting."""
+    region = page[:, x0:x1]
+    gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
+    lines = [
+        y
+        for y in _peaks(_line_mask(gray, True).sum(axis=1).astype(float), 0.12, 4)
+        if y >= first_y
+    ]
+    gaps = np.diff(lines)
+    gaps = gaps[gaps > 0.02 * page.shape[0]]
+    if len(lines) < 3 or len(gaps) == 0:
+        raise ValueError("no row lines found")
+    med = float(np.median(gaps))
+    s = float(np.median(gaps[(gaps > 0.6 * med) & (gaps < 1.4 * med)]))
+    tol = 0.18 * s
+    best_top, best_hits = None, -1
+    for y in lines:
+        for k in range(rows + 1):
+            top = y - k * s
+            if top < first_y - tol or top + rows * s > page.shape[0] + tol:
+                continue
+            hits = sum(
+                any(abs(line - (top + j * s)) < tol for line in lines)
+                for j in range(rows + 1)
+            )
+            if hits > best_hits or (
+                hits == best_hits and best_top is not None and top < best_top
+            ):
+                best_top, best_hits = top, hits
+    if best_top is None:
+        raise ValueError("the rows don't fit on the page")
+    bounds = [best_top + k * s for k in range(rows + 1)]
+    profile = _handwriting_profile(region)
+    best = (float("inf"), 0.0)
+    for d in np.arange(-s / 4, s / 4, 1.0):
+        ys = [int(y + d) for y in bounds[1:-1]]
+        if min(ys) < 0 or max(ys) >= len(profile):
+            continue
+        cost = sum(profile[max(y - 2, 0) : y + 3].sum() for y in ys)
+        if cost < best[0]:
+            best = (cost, d)
+    return [int(y + best[1]) for y in bounds]
+
+
+# ── 4. Cells ─────────────────────────────────────────────────────────────────
+
+
+def _ink(band: np.ndarray, paper: np.ndarray) -> np.ndarray:
+    """Foreground mask: white-balanced against the paper (warm indoor light
+    makes blue ink look grey), then clearly darker than the paper."""
+    balanced = np.clip(band.astype(np.float32) / paper * 255.0, 0, 255).astype(np.uint8)
+    gray = cv2.cvtColor(balanced, cv2.COLOR_BGR2GRAY)
+    if (gray < 200).mean() < 0.01:
+        return np.zeros(gray.shape, np.uint8)
+    _, dark = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return dark
+
+
+def cell_ink(
+    page: np.ndarray, paper: np.ndarray, x0: int, x1: int, y0: int, y1: int
+) -> np.ndarray:
+    """The cell's handwriting in black on white, cropped tight: strokes whose
+    centre lies in the cell, from a larger band (handwriting spills over the
+    ruled lines), long printed lines removed. All white when empty."""
+    py, px = int(0.4 * (y1 - y0)), int(0.15 * (x1 - x0))
+    by0, bx0 = max(y0 - py, 0), max(x0 - px, 0)
+    band = page[by0 : y1 + py, bx0 : x1 + px]
+    fg = _ink(band, paper)
+    h, w = fg.shape
+    hl = cv2.morphologyEx(
+        fg,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (max(w // 3, 25), 1)),
+    )
+    vl = cv2.morphologyEx(
+        fg,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(int(h * 0.6), 25))),
+    )
+    fg = cv2.bitwise_and(
+        fg, cv2.bitwise_not(cv2.dilate(hl | vl, np.ones((3, 3), np.uint8)))
+    )
+    fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, labels, stats, cent = cv2.connectedComponentsWithStats((fg > 0).astype(np.uint8))
+    out = np.full(fg.shape, 255, np.uint8)
+    cy0, cy1, cx0, cx1 = y0 - by0, y1 - by0, x0 - bx0, x1 - bx0
+    for i in range(1, n):
+        cx, cy = cent[i]
+        if cy0 <= cy < cy1 and cx0 <= cx < cx1 and stats[i, cv2.CC_STAT_AREA] >= 6:
+            out[labels == i] = 0
+    ys, xs = np.where(out == 0)
+    if len(xs) == 0:
+        return np.full((max(cy1 - cy0, 1), max(cx1 - cx0, 1)), 255, np.uint8)
+    crop = out[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    return cv2.copyMakeBorder(crop, 12, 12, 16, 16, cv2.BORDER_CONSTANT, value=255)
+
+
+def cut_cells(page: np.ndarray, layout: Layout) -> dict[tuple[int, str], np.ndarray]:
+    """{(row 1..N, field): ink image} for a straightened, upright spread."""
+    w = page.shape[1]
+    mid = w // 2
+    cols = vertical_lines(page)
+    tol = 0.012 * w
+    left = fit_template(layout.left_bounds, [c for c in cols if c < mid], tol)
+    right = fit_template(layout.right_bounds, [c for c in cols if c >= mid * 0.95], tol)
+    gutter = (left[-1] + right[0]) // 2
+    first_y = int(0.12 * page.shape[0])
+    skip = 1 if layout.carry_row else 0
+    rows_left = row_bounds(page, 0, gutter, layout.rows + skip, first_y)[skip:]
+    rows_right = row_bounds(page, gutter, w, layout.rows + skip, first_y)[skip:]
+    paper = np.median(page.reshape(-1, 3), axis=0).astype(np.float32)
+    cells = {}
+    for bounds, fields, rows in (
+        (left, layout.left_fields, rows_left),
+        (right, layout.right_fields, rows_right),
+    ):
+        for ci, field in fields.items():
+            for r in range(layout.rows):
+                cells[(r + 1, field)] = cell_ink(
+                    page, paper, bounds[ci - 1], bounds[ci], rows[r], rows[r + 1]
+                )
+    return cells
+
+
+def has_ink(cell: np.ndarray) -> bool:
+    return bool((cell == 0).sum() >= 30)
