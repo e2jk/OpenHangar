@@ -810,7 +810,8 @@ See [Self-hosting → Logbook photo reading](self-hosting.md#logbook-photo-readi
 - **Default:** unset — photos of logbook pages are only stored, for review by
   hand.
 - **Format:** the reader's base URL as the web container sees it, for example
-  `http://reader:8080` (without `/read`).
+  `http://reader:8080` (without `/read`). Only `http://` and `https://` URLs
+  are used; anything else is ignored, with a warning in the log.
 - **Effect:** after photos of an airframe logbook are uploaded, they are sent
   to the reader in the background, with the aircraft's recent recorded
   flights, usual airfields and pilots, so it can cross-check what it reads.

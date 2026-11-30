@@ -13,6 +13,7 @@ import logging
 import os
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from datetime import date
@@ -37,8 +38,14 @@ class ReadingStatus:
 
 
 def reader_url() -> str | None:
+    """The reader's base URL; only http(s) is accepted."""
     url = os.environ.get("OPENHANGAR_LOGBOOK_READER_URL", "").strip().rstrip("/")
-    return url or None
+    if not url:
+        return None
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        log.warning("OPENHANGAR_LOGBOOK_READER_URL ignored: not an http(s) URL")
+        return None
+    return url
 
 
 def _hm(value: Any) -> str | None:
@@ -109,7 +116,7 @@ def _post(url: str, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:  # nosec B310 - admin-configured reader URL
+        with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:  # nosec B310  # scheme restricted to http(s) in reader_url()
             return response.status, json.load(response)
     except urllib.error.HTTPError as exc:
         try:
