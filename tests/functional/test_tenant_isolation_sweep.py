@@ -93,6 +93,7 @@ class TenantWorld:
     inv_id: int
     auth_id: int
     entry_id: int  # standalone Flight (aircraft_id NULL) — pilots/offline blueprints' "entry_id"
+    update_id: int  # pending logbook-photo update (logbook_photos blueprint)
 
 
 def _build_tenant_world(app, client_factory, suffix: str) -> TenantWorld:
@@ -102,6 +103,7 @@ def _build_tenant_world(app, client_factory, suffix: str) -> TenantWorld:
             Component,
             Expense,
             Flight,
+            LogbookPhotoUpdate,
             MaintenanceDowntime,
             MaintenanceTrigger,
             Passport,
@@ -280,6 +282,10 @@ def _build_tenant_world(app, client_factory, suffix: str) -> TenantWorld:
             function_pic=1.0,
         )
         db.session.add(pilot_entry)
+        logbook_update = LogbookPhotoUpdate(
+            tenant_id=tenant.id, created_by_user_id=admin.id
+        )
+        db.session.add(logbook_update)
         series = PassportSeries(
             tenant_id=tenant.id,
             owner_user_id=admin.id,
@@ -351,6 +357,7 @@ def _build_tenant_world(app, client_factory, suffix: str) -> TenantWorld:
             "inv_id": invitation.id,
             "auth_id": renter_auth.id,
             "entry_id": pilot_entry.id,
+            "update_id": logbook_update.id,
         }
         admin_email = admin.email
 

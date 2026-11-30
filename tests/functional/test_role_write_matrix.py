@@ -188,6 +188,8 @@ ENDPOINT_TABLE: dict[str, set[str]] = {
     # flights_bp
     "flights.log_flight": _PILOT_ACCESS_ROLES,
     "flights.photo_hints": _PILOT_ACCESS_ROLES,
+    "logbook_photos.new": _PILOT_ACCESS_ROLES,
+    "logbook_photos.discard": _PILOT_ACCESS_ROLES,
     "flights.edit_flight": _PILOT_ACCESS_ROLES,
     "flights.parse_gps_api": _PILOT_ACCESS_ROLES,
     "flights.delete_flight": _PILOT_ACCESS_ROLES,
