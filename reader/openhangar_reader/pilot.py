@@ -240,9 +240,11 @@ def _airframe_match(
     after: date | None = None,
     used: set[Any] | None = None,
 ) -> Any:
-    """The aircraft's recorded flight (from its airframe logbook) that this
-    pilot-log row is: same airfields, and its takeoff and landing within the
-    row's block times (taxiing takes a while: up to 40 minutes each side)."""
+    """The aircraft's flight (recorded, or read from its airframe logbook in
+    the same reading) that this pilot-log row is: its takeoff and landing
+    within the row's block times (taxiing takes a while: up to 40 minutes
+    each side) and at least one airfield in common (the other may be
+    misread in either book)."""
     dep = _minutes(fields["departure"]["value"])
     arr = _minutes(fields["arrival"]["value"])
     if dep is None or arr is None:
@@ -255,7 +257,10 @@ def _airframe_match(
             continue
         takeoff, landing = _minutes(f.get("takeoff")), _minutes(f.get("landing"))
         if (
-            places == (f.get("from"), f.get("to"))
+            any(
+                a == b
+                for a, b in zip(places, (f.get("from"), f.get("to")), strict=True)
+            )
             and takeoff is not None
             and landing is not None
             and dep - 5 <= takeoff <= dep + 40
@@ -427,7 +432,10 @@ def read_pilot(
         total = times["total"]
         for name in DURATIONS:
             cell = cells.get((r, name))
-            part = name in ("night", "ifr")  # part of the flight, if any
+            # Only the single-pilot and PIC columns usually repeat the total;
+            # the others (night, dual, ...) must show real handwriting and are
+            # read on their own: a few dark specks are no "dual" flight.
+            part = name not in ("se", "pic_time")
             if cell is None or not has_ink(cell) or (part and (cell == 0).sum() < 80):
                 put(name, None, "read")
                 continue
@@ -474,16 +482,21 @@ def read_pilot(
             put(name, int(value), source)
             margins[name] = ranked[0][0] - ranked[1][0]
         if len(margins) == 2:
-            # Both columns seem written: keep the clearer one.
-            weaker = min(margins, key=lambda n: margins[n])
-            if margins[weaker] < DOUBT:
-                put(weaker, None, "doubtful")
+            # Both columns seem written: the one with less ink is a stray mark.
+            weaker = min(margins, key=lambda n: int((cells[(r, n)] == 0).sum()))
+            put(weaker, None, "doubtful")
 
+        # A row of the airframe page read alongside: the same flight, not a
+        # recorded one.
+        linked = match.get("airframe_row") if match is not None else None
         out.append(
             {
                 "row": r,
-                "status": "recorded" if match is not None else "new",
-                "flight_id": match.get("id") if match is not None else None,
+                "status": "recorded" if match is not None and linked is None else "new",
+                "flight_id": match.get("id")
+                if match is not None and linked is None
+                else None,
+                "airframe_row": linked,
                 "fields": fields,
             }
         )

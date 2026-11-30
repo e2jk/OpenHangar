@@ -153,7 +153,7 @@ def test_recorded_rows_new_rows_and_the_aircrafts_flights():
             "to": "LFAV",
             "arrival": "1554",
             "landings_day": "1",
-            "landings_night": "x",
+            "landings_night": "//",  # a stray mark: little ink
             "se": "1:06",
             "total": "1:66",
             "pic_time": "1:06",
