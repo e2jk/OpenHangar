@@ -10,6 +10,7 @@
 """
 
 import contextlib
+import itertools
 from dataclasses import dataclass
 
 import cv2
@@ -290,6 +291,11 @@ def orient(page: np.ndarray, layout: "Layout") -> np.ndarray:
     """The spread the right way up: wider than tall, and the rotation where
     the logbook's column template fits the ruled lines best (the template is
     asymmetric, so upside down it lines up badly). No OCR needed."""
+    return _oriented(page, layout)[1]
+
+
+def _oriented(page: np.ndarray, layout: "Layout") -> tuple[int, np.ndarray]:
+    """orient(), with how many of the layout's column lines it lined up."""
     if page.shape[0] > page.shape[1]:
         cands = [
             cv2.rotate(page, cv2.ROTATE_90_CLOCKWISE),
@@ -313,7 +319,7 @@ def orient(page: np.ndarray, layout: "Layout") -> np.ndarray:
                 score += _fit(template, side, tol, layout.scale_range(w))[0]
         if score > best[0]:
             best = (score, cand)
-    return best[1]
+    return best
 
 
 def _long_lines(gray: np.ndarray) -> list[np.ndarray]:
@@ -400,43 +406,67 @@ def find_pages(photo: np.ndarray, work: int = 1600) -> list[np.ndarray] | None:
     lines = _long_lines(gray)
     if len(lines) < 3:
         return None
+    w = gray.shape[1]
     centres = np.array([pts[:, 0].mean() for pts in lines])
     groups = [lines]
-    if centres.max() - centres.min() > 0.3 * gray.shape[1]:
-        # Two pages: split at the widest gap between line centres.
-        order = np.argsort(centres)
-        gaps = np.diff(centres[order])
-        cut = int(np.argmax(gaps)) + 1
-        left = [lines[i] for i in order[:cut]]
-        right = [lines[i] for i in order[cut:]]
-        groups = [g for g in (left, right) if len(g) >= 3]
+    if centres.max() - centres.min() > 0.3 * w:
+        # Two pages. On a book lying flat some ruled lines run straight
+        # across both: the spine is where one page's own lines end and the
+        # other's begin, and every line is cut there.
+        single = [pts for pts in lines if np.ptp(pts[:, 0]) < 0.6 * w]
+        ends = [pts[:, 0].max() for pts in single if pts[:, 0].mean() < w / 2]
+        starts = [pts[:, 0].min() for pts in single if pts[:, 0].mean() >= w / 2]
+        spine = (
+            (float(np.median(ends)) + float(np.median(starts))) / 2
+            if ends and starts
+            else float(np.median(centres))
+        )
+        halves: tuple[list[np.ndarray], list[np.ndarray]] = ([], [])
+        for pts in lines:
+            for half, part in zip(
+                halves, (pts[pts[:, 0] < spine], pts[pts[:, 0] >= spine]), strict=True
+            ):
+                if len(part) and np.ptp(part[:, 0]) >= 0.15 * w:
+                    half.append(part)
+        groups = [g for g in halves if len(g) >= 3]
     return [warp(photo, _page_quad(g) / scale) for g in groups]
 
 
 def straighten(photo: np.ndarray, layout: "Layout") -> np.ndarray:
     """From a photo (BGR, camera rotation already applied) to the upright
-    spread, background removed. The paper's outline first; when it isn't
-    found or covers almost the whole photo (a white floor), the ruled table
-    frame of each page instead."""
+    spread, background removed. Each way of finding the page is tried — its
+    paper outline (unless it covers almost the whole photo: a white floor),
+    the ruled table frame of each page — and the one where the logbook's
+    columns line up best wins: sunlight on the table or a light floor can
+    fool either, but not both the same way."""
+    found: list[np.ndarray] = []
     quad = find_paper(photo)
     area = photo.shape[0] * photo.shape[1]
     if quad is not None and cv2.contourArea(quad.astype(np.float32)) < 0.9 * area:
-        return orient(warp(photo, quad), layout)
+        found.append(warp(photo, quad))
     pages = find_pages(photo)
-    if not pages:
-        raise ValueError("logbook not found in the photo")
-    height = max(p.shape[0] for p in pages)
-    joined = np.hstack(
-        [
-            cv2.resize(
-                p,
-                (int(p.shape[1] * height / p.shape[0]), height),
-                interpolation=cv2.INTER_CUBIC,
+    if pages:
+        height = max(p.shape[0] for p in pages)
+        found.append(
+            np.hstack(
+                [
+                    cv2.resize(
+                        p,
+                        (int(p.shape[1] * height / p.shape[0]), height),
+                        interpolation=cv2.INTER_CUBIC,
+                    )
+                    for p in pages
+                ]
             )
-            for p in pages
-        ]
+        )
+    if not found:
+        raise ValueError("logbook not found in the photo")
+    # The first (the paper outline) wins a tie: it keeps the page's margins.
+    best = max(
+        ((_oriented(page, layout), -k) for k, page in enumerate(found)),
+        key=lambda c: (c[0][0], c[1]),
     )
-    return orient(joined, layout)
+    return best[0][1]
 
 
 def straighten_page(photo: np.ndarray, layout: "Layout", side: str) -> np.ndarray:
@@ -577,6 +607,11 @@ def spread_rows(
         _comb(page, 0, gutter, rows + skips[0], first_y),
         _comb(page, gutter, w, rows + skips[1], first_y),
     )
+    # Rows that line up with too few ruled lines (a sun stripe across the
+    # page, say) are a guess: better a clear "retake" than wrong rows.
+    for tops, rows_here in ((left, rows + skips[0]), (right, rows + skips[1])):
+        if max(tops.values()) < 0.6 * (rows_here + 1):
+            raise ValueError("the logbook's rows aren't clear in the photo")
     pairs = [
         (hl + hr, abs((tr + skips[1] * sr) - (tl + skips[0] * sl)), tl, tr)
         for tl, hl in left.items()
@@ -697,6 +732,14 @@ def cut_cells(
     rows_left, rows_right = spread_rows(
         page, gutter, layout.rows, (skip_left, skip_right), first_y, layout.first_row
     )
+    # A fit that makes no sense (columns or rows out of order, or off the
+    # page) is no logbook found, never an empty cell.
+    h = page.shape[0]
+    for bounds, limit in ((left, w), (right, w), (rows_left, h), (rows_right, h)):
+        if any(b <= a for a, b in itertools.pairwise(bounds)) or not (
+            0 <= bounds[0] and bounds[-1] <= limit
+        ):
+            raise ValueError("the logbook's columns or rows don't fit the page")
     paper = np.median(page.reshape(-1, 3), axis=0).astype(np.float32)
     cells = {}
     for bounds, fields, rows in (

@@ -9,8 +9,11 @@
   `openhangar-reader` running on your own server (no API key, no photo leaves
   it) and `OPENHANGAR_LOGBOOK_READER_URL` set, the photos
   are read in the background (only an `http://` or `https://` address is
-  used; anything else is ignored, with a warning in the log). See "Logbook
-  photo reading" in the self-hosting guide.
+  used; anything else is ignored, with a warning in the log). Photos taken
+  at an angle, on a dark table with part of the page in shade, or on a
+  light floor are read too; one the reader can't be sure of (a stripe of
+  sunlight across the page, say) asks for a new photo rather than guessing.
+  See "Logbook photo reading" in the self-hosting guide.
 - Reviewing what was read, laid out like the paper page: each value under
   the photo of its own cell, hard-to-read ones highlighted. New flights are
   added (counters continuing from the row above); flights already recorded

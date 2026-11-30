@@ -11756,8 +11756,8 @@ msgid "The photos are being read. This takes a few minutes: reload this page to 
 msgstr "Les photos sont en cours de lecture. Cela prend quelques minutes : rechargez cette page pour voir les vols proposés."
 
 #: app/templates/logbook_photos/detail.html:115
-msgid "The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight."
-msgstr "La page du carnet n’a pas été trouvée sur la photo. Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct."
+msgid "The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still."
+msgstr "La page du carnet n’a pas été trouvée sur la photo. Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct, en tenant le téléphone immobile."
 
 #: app/templates/logbook_photos/detail.html:117
 #, python-format
@@ -11781,8 +11781,8 @@ msgid "The pilot logbook photo could not be read."
 msgstr "La photo du carnet de vol du pilote n’a pas pu être lue."
 
 #: app/templates/logbook_photos/detail.html:133
-msgid "Retake it from straight above, on a plain background, out of direct sunlight."
-msgstr "Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct."
+msgid "Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still."
+msgstr "Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct, en tenant le téléphone immobile."
 
 #: app/templates/logbook_photos/detail.html:139
 msgid "Show or hide the photos"

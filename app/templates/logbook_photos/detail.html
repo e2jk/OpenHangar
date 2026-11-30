@@ -112,7 +112,7 @@
   {% elif update.reading_status == 'failed' %}
   <div class="alert alert-warning">
     {% if update.reading_error == 'logbook-not-found' %}
-    {{ _('The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight.') }}
+    {{ _('The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}
     {% else %}
     {{ _('The logbook reader could not read these photos (%(error)s).', error=update.reading_error) }}
     {% endif %}
@@ -130,7 +130,7 @@
   {% for book, error in book_errors.items() %}
   <div class="alert alert-warning">
     {{ _('The airframe logbook photo could not be read.') if book == 'airframe' else _('The pilot logbook photo could not be read.') }}
-    {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight.') }}{% endif %}
+    {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}{% endif %}
   </div>
   {% endfor %}
   <p>

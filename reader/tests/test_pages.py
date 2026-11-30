@@ -79,3 +79,53 @@ def test_helpers_on_empty_images():
     blank = np.full((400, 600, 3), 240, np.uint8)
     assert pages.find_pages(blank) is None
     assert pages.blur_score(pilot_spread()) > pages.blur_score(blank)
+
+
+def _airframe_spread(on: int) -> np.ndarray:
+    """The ruled airframe spread of test_service on a background of `on`."""
+    from tests.test_service import ruled_spread
+
+    spread = ruled_spread()
+    photo = np.full((1800, 4200, 3), on, np.uint8)
+    photo[250 : 250 + spread.shape[0], 450 : 450 + spread.shape[1]] = spread
+    return photo
+
+
+def test_a_light_floor_falls_back_to_the_ruled_frames():
+    # The page barely stands out from the floor: its ruled lines find it.
+    page = pages.straighten(_airframe_spread(238), pages.AIRFRAME_BE)
+    assert page.shape[1] > 2 * page.shape[0]
+    assert pages._oriented(page, pages.AIRFRAME_BE)[0] >= 14
+
+
+def test_lines_across_the_spine_are_cut_there():
+    photo = np.full((1800, 4000, 3), 30, np.uint8)
+    cv2.rectangle(photo, (150, 200), (3850, 1600), (245, 245, 245), -1)
+    for k in range(12):
+        y = 300 + 100 * k
+        if k % 3 == 0:  # some lines run straight across both pages
+            cv2.line(photo, (250, y), (3750, y), (40, 40, 40), 4)
+        else:
+            cv2.line(photo, (250, y), (1900, y), (40, 40, 40), 4)
+            cv2.line(photo, (2100, y), (3750, y), (40, 40, 40), 4)
+    found = pages.find_pages(photo)
+    assert found is not None and len(found) == 2
+    widths = [p.shape[1] for p in found]
+    assert max(widths) < 1.3 * min(widths)
+
+
+def test_unclear_rows_are_refused():
+    page = np.full((1300, 3300, 3), 245, np.uint8)
+    for x in (*pages.AIRFRAME_BE.left_bounds, *pages.AIRFRAME_BE.right_bounds):
+        cv2.line(page, (x, 100), (x, 1250), (60, 60, 60), 3)
+    for y in (300, 360, 420):  # three rows' lines, where 18 are needed
+        cv2.line(page, (40, y), (3260, y), (60, 60, 60), 2)
+    with pytest.raises(ValueError, match="rows aren't clear"):
+        pages.cut_cells(page, pages.AIRFRAME_BE)
+
+
+def test_rows_out_of_order_are_no_logbook(monkeypatch):
+    rows = list(range(100, 100 + 60 * (L.rows + 1), 60))
+    monkeypatch.setattr(pages, "spread_rows", lambda *a, **k: (rows[::-1], rows))
+    with pytest.raises(ValueError, match="don't fit"):
+        pages.cut_cells(pilot_spread(), L)
