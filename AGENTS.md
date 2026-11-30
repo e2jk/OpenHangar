@@ -103,6 +103,9 @@ app/
     flights · hangar · maintenance · pilots · reservations · services
     share · snags · squawk · users
 
+reader/                   Optional logbook-reader companion container (#695): its own
+                          Dockerfile (Debian, onnxruntime), requirements, tests
+                          (`cd reader && pytest`); published by .github/workflows/reader.yml
 babel.cfg                 pybabel extraction config (project-root-relative paths)
 docker/                   Production docker-compose.yml + .env.example
 docs/

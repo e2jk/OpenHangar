@@ -1,0 +1,118 @@
+name: Logbook reader
+
+# The optional companion container that reads photos of paper logbooks
+# (reader/, #695): its tests on every change to it, and its image
+# (ghcr.io/e2jk/openhangar-reader, amd64 + arm64) published from main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reader/**'
+      - '.github/workflows/reader.yml'
+  pull_request:
+    paths:
+      - 'reader/**'
+      - '.github/workflows/reader.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reader-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/e2jk/openhangar-reader
+
+jobs:
+  test:
+    name: Reader tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+          cache-dependency-path: |
+            reader/requirements.txt
+            reader/requirements-test.txt
+
+      - name: Install dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet --require-hashes \
+            -r reader/requirements.txt -r reader/requirements-test.txt
+
+      # The handwriting model (~250 MB, pinned revision): cached by the file
+      # that pins it, so it is only downloaded again when the pin changes.
+      - name: Cache the handwriting model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/reader-models
+          key: reader-model-${{ hashFiles('reader/openhangar_reader/model.py') }}
+
+      - name: Download the model (checksum-verified)
+        working-directory: reader
+        run: ../.venv/bin/python -c "from pathlib import Path; from openhangar_reader.model import ensure_model; ensure_model(Path.home() / 'reader-models')"
+
+      - name: Tests
+        working-directory: reader
+        run: OPENHANGAR_READER_MODEL_DIR="$HOME/reader-models" ../.venv/bin/python -m pytest -q
+
+      - name: Lint Dockerfile with hadolint
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: reader/Dockerfile
+
+  image:
+    name: Reader image (amd64, arm64)
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write   # GHCR push (main only)
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU (arm64)
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (and on main, push) linux/amd64 + linux/arm64
+        run: |
+          OUTPUT=(--output type=cacheonly)
+          if [ "${PUBLISH}" = "true" ]; then
+            OUTPUT=(--push -t "${IMAGE}:latest" -t "${IMAGE}:sha-${GIT_SHA}")
+          fi
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GIT_SHA}" \
+            --label "org.opencontainers.image.description=OpenHangar logbook reader (optional companion)" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            "${OUTPUT[@]}" \
+            reader

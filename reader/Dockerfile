@@ -19,11 +19,11 @@ RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
 
 COPY openhangar_reader /app/openhangar_reader
 WORKDIR /app
-USER reader
+USER 1000:1000
 VOLUME ["/models"]
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10m --retries=3 \
-    CMD python -c "import json,urllib.request,sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4))['ready'] else 1)"
+    CMD ["python", "-c", "import json,urllib.request,sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4))['ready'] else 1)"]
 
 CMD ["python", "-m", "openhangar_reader.service"]

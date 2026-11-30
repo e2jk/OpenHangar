@@ -20,7 +20,7 @@ from .pages import has_ink
 
 DIGITS = "0123456789"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-DOUBT = 2.0
+DOUBT = 2.0  # log-prob margin below which the best candidate is "doubtful"
 
 
 def _dist(a: str, b: str) -> int:
@@ -39,7 +39,7 @@ def _new_name(free: str, known: list[str], max_dist: int) -> list[str]:
     just a misreading of a known name (then the known name competes alone)."""
     if not free or any(_dist(free, k) <= max_dist for k in known):
         return []
-    return [free]  # log-prob margin below which the best candidate is "doubtful"
+    return [free]
 
 
 def _img(cell: np.ndarray) -> Image.Image:
@@ -209,12 +209,11 @@ def read_airframe(
         if ditto(cell, widest["date"]) and prev["date"] is not None:
             put("date", prev["date"].isoformat(), "implied")
         else:
-            start = prev["date"] or date.today() - timedelta(days=365)
-            today = ctx_today
+            start = prev["date"] or ctx_today - timedelta(days=365)
             window = [
                 start + timedelta(days=k)
                 for k in range(150)
-                if start + timedelta(days=k) <= today
+                if start + timedelta(days=k) <= ctx_today
             ] or [start]
             texts = [d.strftime("%d/%m/%y") for d in window]
             # Entries follow each other closely: among similar readings, the

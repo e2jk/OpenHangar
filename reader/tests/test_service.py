@@ -1,0 +1,268 @@
+"""The reader's HTTP service, model download, tokenizer and page geometry
+(without the real model)."""
+
+import base64
+import hashlib
+import io
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import cv2
+import numpy as np
+import pytest
+from openhangar_reader import model, service
+from openhangar_reader.pages import AIRFRAME_BE, cut_cells, straighten
+from openhangar_reader.tokenizer import Tokenizer
+from PIL import Image
+
+# ── Synthetic spread: the airframe layout's ruled lines on white paper ──────
+
+
+def ruled_spread() -> np.ndarray:
+    """An upright, already-cropped spread with the layout's columns and rows."""
+    w, h = 3300, 1300
+    page = np.full((h, w, 3), 245, np.uint8)
+    top, step = 160, 60
+    for x in (*AIRFRAME_BE.left_bounds, *AIRFRAME_BE.right_bounds):
+        cv2.line(page, (x, top - 120), (x, top + 18 * step), (60, 60, 60), 3)
+    for k in range(AIRFRAME_BE.rows + 2):
+        y = top + k * step
+        cv2.line(page, (40, y), (w - 40, y), (60, 60, 60), 2)
+    # Handwriting in row 2 (the first row after the carried-forward one).
+    cv2.putText(
+        page,
+        "13/11/26",
+        (90, top + 2 * step - 15),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1.2,
+        (20, 20, 20),
+        3,
+    )
+    return page
+
+
+def _jpeg(img: np.ndarray) -> bytes:
+    ok, data = cv2.imencode(".jpg", img)
+    assert ok
+    return data.tobytes()
+
+
+def test_cells_of_a_ruled_spread():
+    cells = cut_cells(ruled_spread(), AIRFRAME_BE)
+    assert {r for r, _f in cells} == set(range(1, AIRFRAME_BE.rows + 1))
+    assert {"date", "pilot", "from", "to", "flight", "engine"} <= {f for _r, f in cells}
+
+
+def test_a_photo_on_a_dark_table_is_straightened():
+    spread = ruled_spread()
+    src = np.float32([[0, 0], [3300, 0], [3300, 1300], [0, 1300]])
+    dst = np.float32([[400, 300], [3800, 420], [3750, 1800], [350, 1700]])
+    warped = cv2.warpPerspective(
+        spread,
+        cv2.getPerspectiveTransform(src, dst),
+        (4200, 2200),
+        borderValue=(30, 30, 30),
+    )
+    page = straighten(warped, AIRFRAME_BE)
+    assert page.shape[1] > 2 * page.shape[0]
+    assert len({r for r, _f in cut_cells(page, AIRFRAME_BE)}) == AIRFRAME_BE.rows
+
+
+# ── /read without the model ────────────────────────────────────────────────
+
+
+class _NoText:
+    def encode(self, image):
+        return ""
+
+    def score(self, hidden, text):
+        return -1.0
+
+    def read(self, image, chars=None, max_len=16):
+        return ""
+
+    def best(self, image, candidates):
+        return [(-1.0, c) for c in candidates]
+
+
+def _payload(*images, layout="airframe-be"):
+    return {
+        "layout": layout,
+        "photos": [
+            {"slot": "left", "jpeg_b64": base64.b64encode(i).decode()} for i in images
+        ],
+        "context": {},
+    }
+
+
+@pytest.mark.parametrize(
+    ("payload", "error"),
+    [
+        (_payload(b"x", layout="other"), "unknown-layout"),
+        ({"layout": "airframe-be", "photos": []}, "photo-count"),
+        (
+            {"layout": "airframe-be", "photos": [{"slot": "left", "jpeg_b64": "@@"}]},
+            "bad-photo",
+        ),
+        (_payload(b"not a jpeg"), "bad-photo"),
+        (_payload(_jpeg(np.full((800, 1200, 3), 255, np.uint8))), "logbook-not-found"),
+    ],
+)
+def test_read_refusals(payload, error):
+    assert service.read(payload, _NoText()) == (422, {"error": error})
+
+
+def test_read_a_spread_in_two_photos():
+    spread = ruled_spread()
+    mid = spread.shape[1] // 2
+    status, body = service.read(
+        _payload(_jpeg(spread[:, :mid]), _jpeg(spread[:, mid:])), _NoText()
+    )
+    # Two half-page photos are rejoined; with no handwriting nothing is proposed.
+    assert (status, body) == (200, {"rows": []})
+    status, body = service.read(_payload(_jpeg(spread)), _NoText())
+    assert status == 200 and isinstance(body["rows"], list)
+
+
+# ── HTTP ───────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def server(monkeypatch):
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), service.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    monkeypatch.setattr(service.State, "reader", None)
+    monkeypatch.setattr(service.State, "error", None)
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+
+
+def _call(url, data=None, headers=None):
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers=headers or {},
+        method="POST" if data is not None else "GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, json.load(e)
+
+
+def test_health_and_unknown_paths(server, monkeypatch):
+    assert _call(server + "/health") == (200, {"ready": False, "error": None})
+    assert _call(server + "/nope")[0] == 404
+    assert _call(server + "/nope", b"{}")[0] == 404
+    monkeypatch.setattr(service.State, "reader", _NoText())
+    assert _call(server + "/health")[1]["ready"] is True
+
+
+def test_post_checks(server, monkeypatch):
+    assert _call(server + "/read", b"{}")[0] == 503  # model not ready
+    assert _call(server + "/read", b"not json")[0] == 400
+    monkeypatch.setattr(service, "MAX_BODY", 10)
+    assert _call(server + "/read", b"x" * 11)[0] == 413
+    monkeypatch.setattr(service.State, "reader", _NoText())
+    monkeypatch.setattr(service, "MAX_BODY", 1 << 20)
+    assert _call(
+        server + "/read", json.dumps({"layout": "x", "photos": []}).encode()
+    ) == (422, {"error": "unknown-layout"})
+
+
+def test_load_reports_a_failure(tmp_path, monkeypatch):
+    def broken(model_dir):
+        raise OSError("offline")
+
+    monkeypatch.setattr(service, "ensure_model", broken)
+    monkeypatch.setattr(service.State, "error", None)
+    service.load(tmp_path, 1)
+    assert service.State.error == "OSError: offline"
+
+
+def test_load_success(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "ensure_model", lambda d: None)
+    monkeypatch.setattr(service, "Reader", lambda d, t: "reader")
+    monkeypatch.setattr(service.State, "reader", None)
+    service.load(tmp_path, 1)
+    assert service.State.reader == "reader"
+
+
+# ── Model download ─────────────────────────────────────────────────────────
+
+
+def test_download_verifies_and_keeps_only_good_files(tmp_path, monkeypatch):
+    good = b"weights"
+    monkeypatch.setattr(
+        model,
+        "FILES",
+        {"onnx/a.onnx": hashlib.sha256(good).hexdigest(), "config.json": None},
+    )
+    served = {"onnx/a.onnx": good, "config.json": b"{}"}
+    fetched = []
+
+    def opener(url, timeout):
+        name = url.split(f"{model.REVISION}/", 1)[1]
+        fetched.append(name)
+        return io.BytesIO(served[name])
+
+    model.ensure_model(tmp_path, opener)
+    assert (tmp_path / "onnx/a.onnx").read_bytes() == good and model.model_ready(
+        tmp_path
+    )
+    model.ensure_model(tmp_path, opener)  # already there: nothing fetched again
+    assert fetched == ["onnx/a.onnx", "config.json"]
+
+    (tmp_path / "onnx/a.onnx").write_bytes(b"tampered")
+    served["onnx/a.onnx"] = b"wrong"
+    with pytest.raises(ValueError, match="checksum"):
+        model.ensure_model(tmp_path, opener)
+    assert sorted(p.name for p in (tmp_path / "onnx").iterdir()) == ["a.onnx"]
+
+
+def test_pixels_are_a_white_padded_square():
+    x = model.pixels(Image.new("L", (40, 10), 0))
+    assert x.shape == (1, 3, model.SIZE, model.SIZE)
+    assert x[0, 0, 0, 0] == 1.0 and x[0, 0, model.SIZE // 2, model.SIZE // 2] == -1.0
+
+
+# ── Tokenizer ──────────────────────────────────────────────────────────────
+
+
+def test_tokenizer(tmp_path):
+    vocab = [
+        ["<s>", 0.0],
+        ["<unk>", 0.0],
+        ["</s>", 0.0],
+        ["▁", -2.0],
+        ["1", -3.0],
+        ["2", -3.0],
+        ["▁12", -1.0],
+        ["/", -3.0],
+        ["▁EB", -2.0],
+        ["AW", -2.0],
+    ]
+    path = tmp_path / "tokenizer.json"
+    path.write_text(
+        json.dumps(
+            {
+                "model": {"type": "Unigram", "unk_id": 1, "vocab": vocab},
+                "added_tokens": [
+                    {"id": 0, "special": True},
+                    {"id": 2, "special": True},
+                ],
+            }
+        )
+    )
+    tok = Tokenizer(path)
+    assert tok.encode("12/2") == [6, 7, 5]
+    assert tok.encode("  EBAW ") == [8, 9]
+    assert tok.encode("1é€2") == [3, 4, 1, 5]  # unknown characters merged into one
+    assert tok.decode([0, 8, 9, 2]) == "EBAW"
+    path.write_text(json.dumps({"model": {"type": "BPE"}}))
+    with pytest.raises(ValueError, match="Unigram"):
+        Tokenizer(path)
