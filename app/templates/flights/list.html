@@ -34,6 +34,12 @@
         <i class="bi bi-cloud-arrow-down me-1"></i>{{ _('Offline logbook') }}
       </a>
       {% endif %}
+      {% if is_pilot %}
+      <a href="{{ url_for('logbook_photos.new', aircraft_id=aircraft.id) }}"
+         class="btn btn-ac-ghost d-none d-lg-inline-block">
+        <i class="bi bi-camera me-1"></i>{{ _('Update from photos') }}
+      </a>
+      {% endif %}
       {% if is_owner %}
       <a href="{{ url_for('flights.airframe_import_upload', aircraft_id=aircraft.id) }}"
          class="btn btn-ac-secondary d-none d-lg-inline-block">
@@ -56,6 +62,10 @@
             <i class="bi bi-geo-alt me-2"></i>{{ _('Import GPS') }}</a></li>
           <li><a class="dropdown-item" href="{{ url_for('offline.aircraft_logbook', aircraft_id=aircraft.id) }}">
             <i class="bi bi-cloud-arrow-down me-2"></i>{{ _('Offline logbook') }}</a></li>
+          {% endif %}
+          {% if is_pilot %}
+          <li><a class="dropdown-item" href="{{ url_for('logbook_photos.new', aircraft_id=aircraft.id) }}">
+            <i class="bi bi-camera me-2"></i>{{ _('Update from photos') }}</a></li>
           {% endif %}
           {% if is_owner %}
           <li><a class="dropdown-item" href="{{ url_for('flights.airframe_import_upload', aircraft_id=aircraft.id) }}">

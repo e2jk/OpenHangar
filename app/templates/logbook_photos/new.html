@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Update logbooks from photos') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-camera me-2"></i>{{ _('Update logbooks from photos') }}
+      </h1>
+      <p class="page-sub">{{ _('Photograph the latest pages of your paper logbooks. Review them now or later, on any device.') }}</p>
+    </div>
+    <a href="{{ url_for('logbook_photos.pending') }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+  </div>
+
+  <form method="POST" action="{{ url_for('logbook_photos.new') }}" enctype="multipart/form-data">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="ac-form-card p-4 h-100">
+          <h2 class="h5 mb-3"><i class="bi bi-airplane me-2"></i>{{ _('Airframe logbook') }}</h2>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="aircraft_id">{{ _('Aircraft') }}</label>
+            <select class="form-select" name="aircraft_id" id="aircraft_id">
+              {% if aircraft|length != 1 %}<option value="">{{ _('Choose an aircraft') }}</option>{% endif %}
+              {% for ac in aircraft %}
+              <option value="{{ ac.id }}" {{ 'selected' if (request.form.get('aircraft_id') or request.args.get('aircraft_id')) == ac.id|string }}>{{ ac.registration }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="airframe_left">{{ _('Left page, or the whole spread') }}</label>
+            <input class="form-control" type="file" name="airframe_left" id="airframe_left" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="mb-1">
+            <label class="form-label fw-semibold" for="airframe_right">{{ _('Right page (optional)') }}</label>
+            <input class="form-control" type="file" name="airframe_right" id="airframe_right" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="ac-form-card p-4 h-100">
+          <h2 class="h5 mb-3"><i class="bi bi-journal-text me-2"></i>{{ _('Pilot logbook') }}</h2>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="pilot_left">{{ _('Left page, or the whole spread') }}</label>
+            <input class="form-control" type="file" name="pilot_left" id="pilot_left" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="mb-1">
+            <label class="form-label fw-semibold" for="pilot_right">{{ _('Right page (optional)') }}</label>
+            <input class="form-control" type="file" name="pilot_right" id="pilot_right" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="form-text mt-3">
+      {{ _('Fill in one logbook or both: with both, each logbook helps check the other. One photo is taken as the whole open logbook; add a right-page photo when the book does not lie flat.') }}
+    </p>
+    <button type="submit" class="btn btn-ac-primary mt-2">
+      <i class="bi bi-cloud-upload me-1"></i>{{ _('Save photos') }}
+    </button>
+  </form>
+</div>
+{% endblock %}

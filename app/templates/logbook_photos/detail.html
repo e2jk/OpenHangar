@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Logbook photos') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-camera me-2"></i>{{ _('Logbook photos') }}</h1>
+      {% if update.aircraft %}<p class="page-sub"><span class="oh-reg-plate">{{ update.aircraft.registration }}</span></p>{% endif %}
+    </div>
+    <a href="{{ url_for('logbook_photos.pending') }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+  </div>
+  <p class="text-muted">{{ _('Reading these pages and proposing the flights they contain comes next; for now the photos are kept here.') }}</p>
+  <div class="row g-3 mb-4">
+    {% for p in update.photos %}
+    <div class="col-md-6">
+      <figure class="figure w-100">
+        <img class="img-fluid rounded border" alt="" loading="lazy"
+             src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=p.id) }}">
+        <figcaption class="figure-caption">
+          {{ _('Airframe logbook') if p.book == 'airframe' else _('Pilot logbook') }}
+          — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
+        </figcaption>
+      </figure>
+    </div>
+    {% endfor %}
+  </div>
+  <form method="POST" action="{{ url_for('logbook_photos.discard', update_id=update.id) }}">
+    <button type="submit" class="btn btn-outline-danger">
+      <i class="bi bi-trash me-1"></i>{{ _('Discard these photos') }}
+    </button>
+  </form>
+</div>
+{% endblock %}

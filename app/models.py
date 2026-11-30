@@ -5296,3 +5296,71 @@ def _revoke_changed_account_scope(
         .where(User.id == membership.user_id)
         .values(auth_version=secrets.token_hex(16))
     )
+
+
+# ── Logbook photos: pending updates from photographed paper logbooks ─────────
+
+
+class LogbookPhotoUpdateStatus:
+    """A pending update is a draft until its flights are saved or it is discarded."""
+
+    PENDING = "pending"  # photos stored, not reviewed yet
+    SAVED = "saved"
+
+
+class LogbookPhotoUpdate(db.Model):
+    """Photos of the latest paper-logbook pages (airframe and/or pilot),
+    taken e.g. at the airfield and reviewed later, on any device (#694)."""
+
+    __tablename__ = "logbook_photo_updates"
+    __table_args__ = (
+        db.Index(
+            "ix_logbook_photo_updates_tenant_user", "tenant_id", "created_by_user_id"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(
+        db.Integer, db.ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    created_by_user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    # The aircraft whose airframe logbook was photographed (None: pilot log only).
+    aircraft_id = db.Column(
+        db.Integer, db.ForeignKey("aircraft.id", ondelete="SET NULL"), nullable=True
+    )
+    status = db.Column(
+        db.String(16), nullable=False, default=LogbookPhotoUpdateStatus.PENDING
+    )
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+    )
+
+    aircraft = db.relationship("Aircraft")
+    photos = db.relationship(
+        "LogbookPhoto",
+        backref="update",
+        cascade="all, delete-orphan",
+        order_by="LogbookPhoto.id",
+    )
+
+
+class LogbookPhoto(db.Model):
+    """One photo of an update: a logbook ("airframe"/"pilot") and a slot
+    ("left"/"right"). A lone "left" photo holds the whole spread."""
+
+    __tablename__ = "logbook_photos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    update_id = db.Column(
+        db.Integer,
+        db.ForeignKey("logbook_photo_updates.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    book = db.Column(db.String(8), nullable=False)  # "airframe" | "pilot"
+    slot = db.Column(db.String(8), nullable=False)  # "left" | "right"
+    filename = db.Column(db.String(64), nullable=False)

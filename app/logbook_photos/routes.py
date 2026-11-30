@@ -1,0 +1,185 @@
+"""Pending logbook updates from photographed paper logbooks (#689, #694).
+
+Stage 1: the upload form (airframe and/or pilot logbook, a left and an
+optional right page each), the list of pending updates and discarding one.
+Reading the photos (#695) and the review screen (#696) come next.
+"""
+
+from pathlib import Path
+
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
+from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
+from flask_babel import gettext as _
+from models import (  # pyright: ignore[reportMissingImports]
+    LogbookPhoto,
+    LogbookPhotoUpdate,
+    LogbookPhotoUpdateStatus,
+    db,
+)
+from services import images  # pyright: ignore[reportMissingImports]
+from utils import (  # pyright: ignore[reportMissingImports]
+    accessible_aircraft,
+    current_membership,
+    db_id,
+    login_required,
+    require_pilot_access,
+    user_can_access_aircraft,
+)
+
+logbook_photos_bp = Blueprint("logbook_photos", __name__)
+
+# Logbook pages keep more pixels than other photos: the handwriting must stay readable.
+_MAX_SIDE = 4096
+BOOKS = ("airframe", "pilot")
+SLOTS = ("left", "right")
+
+
+def _folder() -> Path:
+    return (
+        Path(current_app.config.get("UPLOAD_FOLDER", "/data/uploads"))
+        / "logbook-photos"
+    )
+
+
+def _photos(update: LogbookPhotoUpdate) -> list[LogbookPhoto]:
+    photos: list[LogbookPhoto] = (
+        LogbookPhoto.query.filter_by(update_id=update.id)
+        .order_by(LogbookPhoto.id)
+        .all()
+    )
+    return photos
+
+
+def _own_update(update_id: int) -> LogbookPhotoUpdate:
+    """A pending update of the signed-in user in this hangar, or 404."""
+    membership = current_membership()
+    update = db.session.get(LogbookPhotoUpdate, update_id)
+    if (
+        update is None
+        or membership is None
+        or update.tenant_id != membership.tenant_id
+        or update.created_by_user_id != session.get("user_id")
+    ):
+        abort(404)
+    return update
+
+
+@logbook_photos_bp.route("/logbook-photos/")
+@login_required
+@require_pilot_access
+def pending() -> ResponseReturnValue:
+    # require_pilot_access already refused anyone without a membership here.
+    membership = current_membership()
+    updates = (
+        LogbookPhotoUpdate.query.filter_by(
+            tenant_id=membership.tenant_id,
+            created_by_user_id=session.get("user_id"),
+            status=LogbookPhotoUpdateStatus.PENDING,
+        )
+        .order_by(LogbookPhotoUpdate.created_at.desc())
+        .all()
+    )
+    return render_template("logbook_photos/pending.html", updates=updates)
+
+
+@logbook_photos_bp.route("/logbook-photos/new", methods=["GET", "POST"])
+@login_required
+@require_pilot_access
+def new() -> ResponseReturnValue:
+    membership = current_membership()  # present: see pending()
+    aircraft = accessible_aircraft(membership.tenant_id).all()
+    if request.method == "GET":
+        return render_template("logbook_photos/new.html", aircraft=aircraft)
+
+    aircraft_id = request.form.get("aircraft_id", type=db_id)
+    files = {
+        (book, slot): request.files.get(f"{book}_{slot}")
+        for book in BOOKS
+        for slot in SLOTS
+    }
+    chosen = {key: f for key, f in files.items() if f is not None and f.filename}
+    if not chosen:
+        flash(_("Add at least one photo of a logbook page."), "warning")
+        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
+    if any(book == "airframe" for book, _slot in chosen) and (
+        aircraft_id is None or not user_can_access_aircraft(aircraft_id)
+    ):
+        flash(
+            _("Choose the aircraft whose airframe logbook you photographed."), "warning"
+        )
+        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
+
+    stored: list[tuple[str, str, str]] = []
+    try:
+        for (book, slot), upload in chosen.items():
+            data = images.clean_photo(upload, max_side=_MAX_SIDE)
+            # A lone photo of a logbook holds the whole spread: keep it as "left".
+            alone = sum(1 for b, _s in chosen if b == book) == 1
+            stored.append(
+                (book, "left" if alone else slot, images.store(_folder(), data))
+            )
+    except images.PhotoError as exc:
+        for _book, _slot, name in stored:
+            (_folder() / name).unlink(missing_ok=True)
+        flash(str(exc), "warning")
+        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
+
+    update = LogbookPhotoUpdate(
+        tenant_id=membership.tenant_id,
+        created_by_user_id=session["user_id"],
+        aircraft_id=aircraft_id
+        if any(b == "airframe" for b, _s, _n in stored)
+        else None,
+    )
+    db.session.add(update)
+    db.session.flush()
+    for b, s, n in stored:
+        db.session.add(LogbookPhoto(update_id=update.id, book=b, slot=s, filename=n))
+    db.session.commit()
+    flash(_("Photos saved. Review them when you're ready, on any device."), "success")
+    return redirect(url_for("logbook_photos.detail", update_id=update.id))
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>")
+@login_required
+@require_pilot_access
+def detail(update_id: int) -> ResponseReturnValue:
+    return render_template("logbook_photos/detail.html", update=_own_update(update_id))
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/photos/<int:photo_id>")
+@login_required
+@require_pilot_access
+def photo(update_id: int, photo_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    match = next((p for p in _photos(update) if p.id == photo_id), None)
+    if match is None:
+        abort(404)
+    response = send_from_directory(_folder(), match.filename, mimetype="image/jpeg")
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/discard", methods=["POST"])
+@login_required
+@require_pilot_access
+def discard(update_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    names = [p.filename for p in _photos(update)]
+    db.session.delete(update)
+    db.session.commit()
+    for name in names:
+        (_folder() / name).unlink(missing_ok=True)
+    flash(_("Logbook photos discarded."), "success")
+    return redirect(url_for("logbook_photos.pending"))

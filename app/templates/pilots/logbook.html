@@ -23,6 +23,9 @@
       {# On phones these secondary actions collapse into the "More" dropdown
          below instead of stacking across several rows above the logbook
          content. #}
+      <a href="{{ url_for('logbook_photos.new') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
+        <i class="bi bi-camera me-1"></i>{{ _('Update from photos') }}
+      </a>
       {% if not personal_logbook %}<a href="{{ url_for('offline.pilot_logbook') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-cloud-arrow-down me-1"></i>{{ _('Offline logbook') }}
       </a>
@@ -51,6 +54,8 @@
           <i class="bi bi-three-dots me-1"></i>{{ _('More') }}
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('logbook_photos.new') }}">
+            <i class="bi bi-camera me-2"></i>{{ _('Update from photos') }}</a></li>
           {% if not personal_logbook %}<li><a class="dropdown-item" href="{{ url_for('offline.pilot_logbook') }}">
             <i class="bi bi-cloud-arrow-down me-2"></i>{{ _('Offline logbook') }}</a></li>
           <li><a class="dropdown-item" href="{{ url_for('pilots.import_upload') }}">

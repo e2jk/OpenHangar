@@ -17,7 +17,10 @@ class PhotoError(ValueError):
     """A photo cannot be accepted; its message is suitable for a form error."""
 
 
-def clean_photo(upload: FileStorage | None) -> bytes:
+def clean_photo(upload: FileStorage | None, max_side: int = 2000) -> bytes:
+    """The photo upright, re-encoded as JPEG without metadata, at most
+    `max_side` pixels on its longer side (logbook pages keep more, so their
+    handwriting stays readable)."""
     if upload is None or not upload.filename:
         raise PhotoError(_("Choose a photo to upload."))
     raw = upload.stream.read(MAX_PHOTO_BYTES + 1)
@@ -35,7 +38,7 @@ def clean_photo(upload: FileStorage | None) -> bytes:
                 original.load()
                 upright = ImageOps.exif_transpose(original)
                 rgb = upright.convert("RGB")
-                rgb.thumbnail((2000, 2000))
+                rgb.thumbnail((max_side, max_side))
                 # Copy pixels into a clean image: no EXIF, GPS, comments or profiles.
                 clean = Image.new("RGB", rgb.size)
                 clean.paste(rgb)
