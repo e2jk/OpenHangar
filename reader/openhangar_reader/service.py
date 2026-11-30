@@ -1,0 +1,158 @@
+"""The reader's HTTP service (#695): standard library only.
+
+GET  /health -> {"ready": bool, "error": str|null}
+POST /read   {"layout": "airframe-be", "photos": [{"slot": "left"|"right",
+              "jpeg_b64": "..."}], "context": {...}}
+             -> {"rows": [...]} (see airframe.read_airframe)
+             -> 422 {"error": "logbook-not-found" | "unknown-layout" | ...}
+
+One reading at a time (it uses every CPU); requests queue behind a lock.
+The model is downloaded at startup into OPENHANGAR_READER_MODEL_DIR
+(default /models), pinned and checksum-verified.
+"""
+
+import base64
+import binascii
+import io
+import json
+import logging
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from .airframe import read_airframe
+from .model import Reader, ensure_model
+from .pages import LAYOUTS, cut_cells, straighten
+
+log = logging.getLogger("openhangar_reader")
+MAX_BODY = 64 * 1024 * 1024
+MAX_PHOTOS = 2
+
+
+class State:
+    reader: Any = None
+    error: str | None = None
+    lock = threading.Lock()
+
+
+def load(model_dir: Path, threads: int) -> None:
+    """Download (if needed) and load the model; failures are reported by /health."""
+    try:
+        ensure_model(model_dir)
+        State.reader = Reader(model_dir, threads)
+        log.info("model ready")
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+    ) as exc:  # download, checksum, onnxruntime: shown by /health
+        State.error = f"{type(exc).__name__}: {exc}"
+        log.error("model not available: %s", State.error)
+
+
+def _photo(entry: dict[str, Any]) -> np.ndarray:
+    raw = base64.b64decode(entry["jpeg_b64"], validate=True)
+    with Image.open(io.BytesIO(raw)) as img:
+        rgb = ImageOps.exif_transpose(img).convert("RGB")
+    return cv2.cvtColor(np.asarray(rgb), cv2.COLOR_RGB2BGR)
+
+
+def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
+    """(HTTP status, JSON body) for one /read request."""
+    layout = LAYOUTS.get(payload.get("layout", ""))
+    if layout is None:
+        return 422, {"error": "unknown-layout"}
+    photos = payload.get("photos") or []
+    if not 1 <= len(photos) <= MAX_PHOTOS:
+        return 422, {"error": "photo-count"}
+    try:
+        images = [
+            _photo(p) for p in sorted(photos, key=lambda p: p.get("slot") != "left")
+        ]
+    except (KeyError, binascii.Error, UnidentifiedImageError, OSError, ValueError):
+        return 422, {"error": "bad-photo"}
+    try:
+        pages = [straighten(img, layout) for img in images]
+        spread = (
+            pages[0]
+            if len(pages) == 1
+            else np.hstack(
+                [
+                    cv2.resize(
+                        p,
+                        (
+                            int(p.shape[1] * pages[0].shape[0] / p.shape[0]),
+                            pages[0].shape[0],
+                        ),
+                    )
+                    for p in pages
+                ]
+            )
+        )
+        cells = cut_cells(spread, layout)
+    except ValueError:
+        return 422, {"error": "logbook-not-found"}
+    rows = read_airframe(reader, cells, layout.rows, payload.get("context") or {})
+    return 200, {"rows": rows}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "openhangar-reader"
+
+    def _send(self, status: int, body: dict[str, Any]) -> None:
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self) -> None:
+        if self.path == "/health":
+            self._send(200, {"ready": State.reader is not None, "error": State.error})
+        else:
+            self._send(404, {"error": "not-found"})
+
+    def do_POST(self) -> None:
+        if self.path != "/read":
+            self._send(404, {"error": "not-found"})
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        if not 0 < length <= MAX_BODY:
+            self._send(413, {"error": "too-large"})
+            return
+        try:
+            payload = json.loads(self.rfile.read(length))
+        except ValueError:
+            self._send(400, {"error": "bad-json"})
+            return
+        if State.reader is None:
+            self._send(503, {"error": "model-not-ready"})
+            return
+        with State.lock:
+            status, body = read(payload, State.reader)
+        self._send(status, body)
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        log.info("%s %s", self.address_string(), fmt % args)
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
+    model_dir = Path(os.environ.get("OPENHANGAR_READER_MODEL_DIR", "/models"))
+    threads = int(os.environ.get("OPENHANGAR_READER_THREADS", str(os.cpu_count() or 2)))
+    port = int(os.environ.get("OPENHANGAR_READER_PORT", "8080"))
+    threading.Thread(target=load, args=(model_dir, threads), daemon=True).start()
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()  # nosec B104 - container service
+
+
+if __name__ == "__main__":
+    main()
