@@ -27,6 +27,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from . import joint
 from .airframe import read_airframe
 from .model import Reader, ensure_model
 from .pages import LAYOUTS, cut_cells, orient, straighten, straighten_page
@@ -127,27 +128,29 @@ def _snippet(strip: np.ndarray) -> str:
     return base64.b64encode(data.tobytes()).decode() if ok else ""
 
 
-def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
-    """(HTTP status, JSON body) for one /read request."""
+def _book(
+    payload: dict[str, Any], reader: Any, context: dict[str, Any]
+) -> tuple[int, dict[str, Any], dict[Any, np.ndarray]]:
+    """(HTTP status, body, cells) for one logbook's photos."""
     layout = LAYOUTS.get(payload.get("layout", ""))
     if layout is None:
-        return 422, {"error": "unknown-layout"}
+        return 422, {"error": "unknown-layout"}, {}
     photos = payload.get("photos") or []
     if not 1 <= len(photos) <= MAX_PHOTOS:
-        return 422, {"error": "photo-count"}
+        return 422, {"error": "photo-count"}, {}
     try:
         images = [
             _photo(p) for p in sorted(photos, key=lambda p: p.get("slot") != "left")
         ]
     except (KeyError, binascii.Error, UnidentifiedImageError, OSError, ValueError):
-        return 422, {"error": "bad-photo"}
+        return 422, {"error": "bad-photo"}, {}
     strips: dict[int, np.ndarray] = {}
     columns: dict[str, tuple[int, int]] = {}
     cells = _cells(images, layout, strips, columns)
     if cells is None:
-        return 422, {"error": "logbook-not-found"}
+        return 422, {"error": "logbook-not-found"}, {}
     read_rows = read_pilot if layout.name.startswith("pilot") else read_airframe
-    rows = read_rows(reader, cells, layout.rows, payload.get("context") or {})
+    rows = read_rows(reader, cells, layout.rows, context)
     for row in rows:
         strip = strips[row["row"]]
         scale = _scale(strip)
@@ -157,7 +160,45 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
             field: [round(x0 * scale), round(x1 * scale)]
             for field, (x0, x1) in columns.items()
         }
-    return 200, {"rows": rows}
+    return 200, {"rows": rows}, cells
+
+
+def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
+    """(HTTP status, JSON body) for one /read request: one logbook
+    ({"layout", "photos", "context"} -> {"rows"}), or both read together
+    ({"books": {"airframe": {...}, "pilot": {...}}, "context": {"airframe":
+    ..., "pilot": ...}} -> {"airframe": {"rows"} | {"error"}, "pilot": ...,
+    "links": [[airframe row, pilot row], ...]})."""
+    if "books" not in payload:
+        status, body, _cells_read = _book(payload, reader, payload.get("context") or {})
+        return status, body
+    books = payload.get("books") or {}
+    context = payload.get("context") or {}
+    out: dict[str, Any] = {"links": []}
+    cells: dict[str, dict[Any, np.ndarray]] = {}
+    airframe_rows: list[dict[str, Any]] = []
+    if books.get("airframe"):
+        status, body, cells["airframe"] = _book(
+            books["airframe"], reader, context.get("airframe") or {}
+        )
+        out["airframe"] = body
+        airframe_rows = body.get("rows", [])
+    if books.get("pilot"):
+        # The airframe page's rows date and link the pilot page's.
+        pilot_context = dict(context.get("pilot") or {})
+        pilot_context["aircraft_flights"] = [
+            *(pilot_context.get("aircraft_flights") or []),
+            *joint.as_aircraft_flights(airframe_rows),
+        ]
+        status, body, cells["pilot"] = _book(books["pilot"], reader, pilot_context)
+        out["pilot"] = body
+        if airframe_rows and "rows" in body:
+            out["links"] = joint.settle(
+                reader, airframe_rows, body["rows"], cells["airframe"], cells["pilot"]
+            )
+    if not ({"airframe", "pilot"} & set(out)):
+        return 422, {"error": "no-book"}
+    return 200, out
 
 
 class Handler(BaseHTTPRequestHandler):
