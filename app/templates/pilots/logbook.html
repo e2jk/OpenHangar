@@ -26,6 +26,11 @@
       <a href="{{ url_for('logbook_photos.new') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-camera me-1"></i>{{ _('Update from photos') }}
       </a>
+      {% set oh_pending_photos = pending_photo_updates() %}{% if oh_pending_photos %}
+      <a href="{{ url_for('logbook_photos.pending') }}" class="btn btn-ac-ghost d-none d-lg-inline-block" id="pending-photo-updates">
+        <i class="bi bi-hourglass-split me-1"></i>{{ ngettext('One pending photo update', '%(n)s pending photo updates', oh_pending_photos, n=oh_pending_photos) }}
+      </a>
+      {% endif %}
       {% if not personal_logbook %}<a href="{{ url_for('offline.pilot_logbook') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-cloud-arrow-down me-1"></i>{{ _('Offline logbook') }}
       </a>
@@ -56,6 +61,8 @@
         <ul class="dropdown-menu dropdown-menu-end">
           <li><a class="dropdown-item" href="{{ url_for('logbook_photos.new') }}">
             <i class="bi bi-camera me-2"></i>{{ _('Update from photos') }}</a></li>
+          {% if oh_pending_photos %}<li><a class="dropdown-item" href="{{ url_for('logbook_photos.pending') }}">
+            <i class="bi bi-hourglass-split me-2"></i>{{ ngettext('One pending photo update', '%(n)s pending photo updates', oh_pending_photos, n=oh_pending_photos) }}</a></li>{% endif %}
           {% if not personal_logbook %}<li><a class="dropdown-item" href="{{ url_for('offline.pilot_logbook') }}">
             <i class="bi bi-cloud-arrow-down me-2"></i>{{ _('Offline logbook') }}</a></li>
           <li><a class="dropdown-item" href="{{ url_for('pilots.import_upload') }}">

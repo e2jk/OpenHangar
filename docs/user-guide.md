@@ -194,6 +194,63 @@ Every import is recorded on the **Pilot → Import history** page.  If you impor
 
 ---
 
+### Updating logbooks from photos
+
+Flights written in a paper logbook — the aircraft's airframe logbook, your
+pilot logbook, or both — can be added to OpenHangar from photos of the
+latest pages, instead of typing them in.
+
+1. On your pilot logbook or an aircraft's flights, click **Update from
+   photos**.
+2. Add photos of the pages: one photo of the open logbook, or the left and
+   right pages separately. Add both logbooks at once if you like — they are
+   then read together. For the airframe logbook, choose the aircraft.
+3. Save. The photos wait as a **pending update** (**Pilot → Logbook
+   photos**) that you can review later, on any device — snap them at the
+   airfield, review them at home.
+
+**Taking a good photo:** hold the phone straight above the page, keep the
+whole page in the picture (including its margins), lay the logbook on a
+plain background, keep it out of direct sunlight, and hold still. A photo
+that can't be read reliably asks for a new one rather than guessing.
+
+#### Reading and reviewing
+
+When your instance has the logbook reader enabled (see the self-hosting
+guide), the photos are read in the background — this takes a few minutes;
+reload the update's page to see the result. The reading runs on your own
+server: no photo is sent anywhere else.
+
+The review is laid out like the paper pages: each value sits under the
+photo of its own cell, so you can check it at a glance, and values that
+were hard to read are highlighted. Rows fall into three groups:
+
+- **New flights**: not in OpenHangar yet. Correct any value, or untick a
+  row to leave it out.
+- **Recorded flights the photos can complete**: the flight exists, but the
+  page has values it lacks (for example your block times for a flight
+  entered from the aircraft's logbook). Tick the values to add —
+  hard-to-read ones start unticked. Where the photo says something
+  different from what is recorded, it is shown, but the recorded value is
+  never changed.
+- **Already recorded**: listed briefly, nothing to do.
+
+When both logbooks were photographed, each corrects the other: a flight in
+both is shown as one row — the aircraft logbook's values, then yours — and
+saved as **one flight**, with the counters from the aircraft's logbook and
+your block and function times, with you as its pilot. A flight in only one
+book stays on its own: another pilot's flight only appears in the aircraft's
+logbook; a flight on another aircraft only in yours (it is saved in your
+logbook like an imported entry).
+
+Nothing is saved until you press **Save these flights**. Counters of new
+airframe rows continue from the row above, and a value that doesn't fit
+(a date, a time, a counter lower than the previous row's) is pointed out
+before anything is saved. **Discard these photos** removes the update and
+its photos.
+
+---
+
 ### Airfield passports
 
 Open **Airfield passports → Create passport**. Name the passport and optionally

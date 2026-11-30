@@ -4,7 +4,9 @@
   an aircraft's airframe logbook, "Update from photos" stores photos of the
   latest pages (one photo of the open logbook, or the left and right pages
   separately), for both logbooks at once if you like. They wait as a pending
-  update you can open later on any device.
+  update you can open later on any device (linked from both logbooks while
+  any are waiting). The user guide has a new section, "Updating logbooks
+  from photos".
 - Optional reading of those photos: with the new companion container
   `openhangar-reader` running on your own server (no API key, no photo leaves
   it) and `OPENHANGAR_LOGBOOK_READER_URL` set, the photos
