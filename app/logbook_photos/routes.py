@@ -152,9 +152,7 @@ def new() -> ResponseReturnValue:
     if any(book == "airframe" for book, _slot in chosen) and (
         aircraft_id is None or not user_can_access_aircraft(aircraft_id)
     ):
-        flash(
-            _("Choose the aircraft whose airframe logbook you photographed."), "warning"
-        )
+        flash(_("Choose the aircraft whose logbook you photographed."), "warning")
         return render_template("logbook_photos/new.html", aircraft=aircraft), 400
 
     stored: list[tuple[str, str, str]] = []

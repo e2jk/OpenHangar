@@ -42,3 +42,4 @@
   license check, with the reasoning in THIRD_PARTY_LICENSES.md.
 - A reservations test that began failing once its fixed date was in the past
   now uses tomorrow's date.
+- Dependency update: cachecontrol 0.15.0.
