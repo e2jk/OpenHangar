@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -129,9 +129,128 @@ def _post(url: str, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         return exc.code, body
 
 
+def _block(f: Any) -> str | None:
+    """A recorded flight's block time as h:mm: arrival - departure, else
+    the single-pilot or flight time."""
+    if f.departure_time is not None and f.arrival_time is not None:
+        minutes = (
+            f.arrival_time.hour * 60
+            + f.arrival_time.minute
+            - f.departure_time.hour * 60
+            - f.departure_time.minute
+        ) % 1440
+    else:
+        hours = f.single_pilot_se if f.single_pilot_se is not None else f.flight_time
+        if hours is None:
+            return None
+        minutes = round(float(hours) * 60)
+    return f"{minutes // 60}:{minutes % 60:02d}"
+
+
+def build_pilot_context(user_id: int, tenant_id: int, today: date) -> dict[str, Any]:
+    """What the reader cross-checks a pilot-logbook page against: the
+    pilot's recorded flights, and the hangar's aircraft's flights (a pilot
+    row inside one's block times is that flight)."""
+    from models import Aircraft, Flight, db  # pyright: ignore[reportMissingImports]
+    from utils import _load_airport_names  # pyright: ignore[reportMissingImports]
+
+    mine = (
+        Flight.query.filter(
+            db.or_(Flight.pic_user_id == user_id, Flight.second_crew_user_id == user_id)
+        )
+        .order_by(Flight.date.desc(), Flight.id.desc())
+        .limit(_RECENT)
+        .all()
+    )
+    mine.reverse()
+    fleet = {a.id: a for a in Aircraft.query.filter_by(tenant_id=tenant_id).all()}
+
+    def registration(f: Any) -> Any:
+        ac = fleet.get(f.aircraft_id)
+        return ac.registration if ac is not None else f.other_aircraft_registration
+
+    def aircraft_type(f: Any) -> Any:
+        ac = fleet.get(f.aircraft_id)
+        return ac.model if ac is not None else f.other_aircraft_type
+
+    recent = [
+        {
+            "id": f.id,
+            "date": f.date.isoformat(),
+            "from": f.departure_icao,
+            "to": f.arrival_icao,
+            "departure": _hm(f.departure_time),
+            "arrival": _hm(f.arrival_time),
+            "total": _block(f),
+            "registration": registration(f),
+            "type": aircraft_type(f),
+        }
+        for f in mine
+    ]
+    airfields = Counter(
+        code
+        for f in mine
+        for code in (f.departure_icao, f.arrival_icao)
+        if code and len(code) == 4 and code.isalpha() and code != "ZZZZ"
+    )
+    aircraft_flights = (
+        Flight.query.filter(
+            Flight.aircraft_id.in_(list(fleet)),
+            Flight.date >= today - timedelta(days=120),
+            Flight.takeoff_time.isnot(None),
+            Flight.landing_time.isnot(None),
+        )
+        .order_by(Flight.date, Flight.takeoff_time)
+        .all()
+        if fleet
+        else []
+    )
+    return {
+        "today": today.isoformat(),
+        "recent": recent,
+        "airfields": dict(airfields),
+        "registrations": sorted(
+            {
+                r
+                for r in (
+                    *(x["registration"] for x in recent),
+                    *(a.registration for a in fleet.values()),
+                )
+                if r
+            }
+        ),
+        "types": sorted({t for t in (x["type"] for x in recent) if t}),
+        "pic_names": [],
+        "aircraft_flights": [
+            {
+                "id": f.id,
+                "date": f.date.isoformat(),
+                "from": f.departure_icao,
+                "to": f.arrival_icao,
+                "takeoff": _hm(f.takeoff_time),
+                "landing": _hm(f.landing_time),
+            }
+            for f in aircraft_flights
+        ],
+        "airfield_codes": sorted(
+            code for code in _load_airport_names() if len(code) == 4 and code.isalpha()
+        ),
+    }
+
+
+def _keep_snippets(rows: list[dict[str, Any]], folder: Path) -> None:
+    """Each row as photographed, stored next to the photos for review."""
+    for row in rows:
+        encoded = row.pop("snippet_jpeg_b64", None)
+        row["snippet"] = (
+            images.store(folder, base64.b64decode(encoded)) if encoded else None
+        )
+
+
 def read_update(update_id: int) -> None:
-    """Send the update's airframe photos to the reader and store the result.
-    Runs inside an app context."""
+    """Send the update's photos (both logbooks in one reading, so each
+    corrects the other) to the reader and store the result. Runs inside an
+    app context."""
     from models import (  # pyright: ignore[reportMissingImports]
         LogbookPhoto,
         LogbookPhotoUpdate,
@@ -140,45 +259,60 @@ def read_update(update_id: int) -> None:
 
     update = db.session.get(LogbookPhotoUpdate, update_id)
     url = reader_url()
-    if update is None or url is None or update.aircraft_id is None:
+    if update is None or url is None:
         return
     folder = (
         Path(current_app.config.get("UPLOAD_FOLDER", "/data/uploads"))
         / "logbook-photos"
     )
-    photos = [
-        {
-            "slot": p.slot,
-            "jpeg_b64": base64.b64encode((folder / p.filename).read_bytes()).decode(),
-        }
-        for p in LogbookPhoto.query.filter_by(update_id=update.id, book="airframe")
+    photos: dict[str, list[dict[str, str]]] = {}
+    for p in (
+        LogbookPhoto.query.filter_by(update_id=update.id)
         .order_by(LogbookPhoto.id)
         .all()
-    ]
-    payload = {
-        "layout": "airframe-be",
-        "photos": photos,
-        "context": build_context(update.aircraft_id, date.today()),
-    }
+    ):
+        photos.setdefault(p.book, []).append(
+            {
+                "slot": p.slot,
+                "jpeg_b64": base64.b64encode(
+                    (folder / p.filename).read_bytes()
+                ).decode(),
+            }
+        )
+    books: dict[str, Any] = {}
+    context: dict[str, Any] = {}
+    today = date.today()
+    if photos.get("airframe") and update.aircraft_id is not None:
+        books["airframe"] = {"layout": "airframe-be", "photos": photos["airframe"]}
+        context["airframe"] = build_context(update.aircraft_id, today)
+    if photos.get("pilot"):
+        books["pilot"] = {"layout": "pilot-easa", "photos": photos["pilot"]}
+        context["pilot"] = build_pilot_context(
+            update.created_by_user_id, update.tenant_id, today
+        )
+    if not books:
+        return
     try:
-        status, body = _post(url, payload)
+        status, body = _post(url, {"books": books, "context": context})
     except (OSError, ValueError) as exc:
         log.warning("logbook reader unreachable: %s", exc)
         status, body = 0, {"error": UNREACHABLE}
-    if status == 200 and isinstance(body.get("rows"), list):
-        rows = body["rows"]
-        for row in rows:
-            # Each row as photographed, kept next to the photos for review.
-            encoded = row.pop("snippet_jpeg_b64", None)
-            row["snippet"] = (
-                images.store(folder, base64.b64decode(encoded)) if encoded else None
-            )
+    result: dict[str, Any] = {"links": body.get("links") or [], "errors": {}}
+    for book in books:
+        got = body.get(book) if status == 200 else None
+        if isinstance(got, dict) and isinstance(got.get("rows"), list):
+            _keep_snippets(got["rows"], folder)
+            result[book] = got["rows"]
+        else:
+            error = (got or {}).get("error") if isinstance(got, dict) else None
+            result["errors"][book] = str(error or body.get("error") or UNREACHABLE)[:32]
+    if any(book in result for book in books):
         update.reading_status = ReadingStatus.DONE
         update.reading_error = None
-        update.reading_result = json.dumps(rows)
+        update.reading_result = json.dumps(result)
     else:
         update.reading_status = ReadingStatus.FAILED
-        update.reading_error = str(body.get("error") or UNREACHABLE)[:32]
+        update.reading_error = next(iter(result["errors"].values()))
     db.session.commit()
 
 

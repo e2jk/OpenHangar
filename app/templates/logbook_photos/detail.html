@@ -19,27 +19,76 @@
 </div>
 {% endmacro %}
 
-{% macro cell_image(update, row, name) %}
-{%- if row.snippet and row.columns.get(strip_column[name]) -%}
+{% macro cell_image(update, row, column) %}
+{%- if row.snippet and row.columns.get(column.strip) -%}
 <img class="oh-review-cell border" alt="" loading="lazy"
-     src="{{ url_for('logbook_photos.cell', update_id=update.id, row=row.number, column=strip_column[name]) }}">
+     src="{{ url_for('logbook_photos.cell', update_id=update.id, book=row.book, row=row.number, column=column.strip) }}">
 {%- endif -%}
 {% endmacro %}
 
 {% macro include_box(row) %}
-{% set key = 'r' ~ row.number ~ '_include' %}
+{% set key = row.key ~ '_include' %}
 <input class="form-check-input oh-review-include" type="checkbox" name="{{ key }}" value="1"
        id="{{ key }}" {% if not form or form.get(key) == '1' %}checked{% endif %}>
 <label class="form-check-label small text-nowrap" for="{{ key }}">{{ _('Row %(n)s', n=row.number) }}</label>
 {% endmacro %}
 
 {% macro value_input(row, cell) %}
-{% set key = 'r' ~ row.number ~ '_' ~ cell.name %}
+{% set key = row.key ~ '_' ~ cell.name %}
 <input type="text" name="{{ key }}" aria-label="{{ labels[cell.name] }}"
        value="{{ form.get(key) if form else (cell.read or '') }}"
        class="form-control form-control-sm{% if errors.get(key) %} is-invalid{% elif cell.source == 'doubtful' %} border-warning border-2 bg-warning-subtle{% endif %}"
        {% if cell.source == 'doubtful' %}title="{{ _('Hard to read') }}"{% endif %}>
 {% if errors.get(key) %}<div class="invalid-feedback">{{ errors[key] }}</div>{% endif %}
+{% endmacro %}
+
+{% macro new_cell(update, row, cell) %}
+<td>{{ cell_image(update, row, cell.column) }}{{ value_input(row, cell) }}</td>
+{% endmacro %}
+
+{% macro enriched_table(update, rows, cols, table_id) %}
+<div class="table-responsive mb-4">
+  <table class="table table-sm align-top" id="{{ table_id }}">
+    <thead><tr><th></th>{% for c in cols %}<th class="small">{{ labels[c.name] }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><span class="small text-nowrap">{{ _('Row %(n)s', n=row.number) }}</span></td>
+        {% for cell in row.cells %}
+        <td>
+          {% if cell.kind == 'add' %}
+          {% set add = row.key ~ '_' ~ cell.name ~ '_add' %}
+          {{ cell_image(update, row, cell.column) }}
+          <div class="bg-success-subtle rounded p-1">
+            <div class="form-check mb-1">
+              <input class="form-check-input oh-review-add" type="checkbox" name="{{ add }}" value="1" id="{{ add }}"
+                     {% if (form and form.get(add) == '1') or (not form and cell.source != 'doubtful') %}checked{% endif %}>
+              <label class="form-check-label small" for="{{ add }}">{{ _('Add') }}</label>
+            </div>
+            {{ value_input(row, cell) }}
+          </div>
+          {% else %}
+          <span class="small">{{ cell.recorded or '' }}</span>
+          {% if cell.kind == 'conflict' %}
+          {{ cell_image(update, row, cell.column) }}
+          <div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1"></i>{{ _('Photo: %(value)s', value=cell.read) }}</div>
+          {% endif %}
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro complete_list(rows, list_id, departure, arrival) %}
+<ul class="small text-muted mb-4" id="{{ list_id }}">
+  {% for row in rows %}
+  <li>{{ _('Row %(n)s', n=row.number) }}: {{ row.cell('date').recorded }} · {{ row.cell('from').recorded or '' }} → {{ row.cell('to').recorded or '' }}{% if row.cell(departure).recorded %} · {{ row.cell(departure).recorded }}–{{ row.cell(arrival).recorded or '' }}{% endif %}</li>
+  {% endfor %}
+</ul>
 {% endmacro %}
 
 {% block content %}
@@ -78,6 +127,12 @@
   {% endif %}
 
   {% if groups and update.status != 'saved' %}
+  {% for book, error in book_errors.items() %}
+  <div class="alert alert-warning">
+    {{ _('The airframe logbook photo could not be read.') if book == 'airframe' else _('The pilot logbook photo could not be read.') }}
+    {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight.') }}{% endif %}
+  </div>
+  {% endfor %}
   <p>
     <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse"
             data-bs-target="#logbook-photo-panel" aria-expanded="false" aria-controls="logbook-photo-panel">
@@ -86,20 +141,34 @@
   </p>
   <div class="collapse mb-4" id="logbook-photo-panel">{{ photo_grid(update) }}</div>
 
+  {% set airframe = groups.airframe %}
+  {% set pilot = groups.pilot %}
+  {% set linked = airframe.new | selectattr('partner') | list %}
   <form method="POST" action="{{ url_for('logbook_photos.save', update_id=update.id) }}" class="oh-review">
-    {% if groups.new %}
-    <h2 class="h5">{{ ngettext('One new flight', '%(n)s new flights', groups.new|length, n=groups.new|length) }}</h2>
-    <p class="small text-muted">{{ _('Check each value against its photo above it; values with a yellow border were hard to read. Untick a row to leave it out.') }}</p>
+    {% if airframe.new %}
+    <h2 class="h5">{{ ngettext('One new flight', '%(n)s new flights', airframe.new|length, n=airframe.new|length) }}</h2>
+    <p class="small text-muted">{{ _('Check each value against its photo above it; values with a yellow border were hard to read. Untick a row to leave it out.') }}
+      {% if linked %}{{ _('Flights also in your pilot logbook show its values too, and are saved as one flight.') }}{% endif %}</p>
     <div class="table-responsive mb-4">
       <table class="table table-sm align-top" id="logbook-review-new">
-        <thead><tr><th></th>{% for name in columns %}<th class="small">{{ labels[name] }}</th>{% endfor %}</tr></thead>
+        <thead>
+          {% if linked %}
+          <tr><th colspan="{{ columns.airframe|length + 1 }}"></th>
+              <th colspan="{{ pilot_extra|length }}" class="small text-center border-start">{{ _('From your pilot logbook') }}</th></tr>
+          {% endif %}
+          <tr><th></th>{% for c in columns.airframe %}<th class="small">{{ labels[c.name] }}</th>{% endfor %}
+              {% if linked %}{% for c in pilot_extra %}<th class="small{% if loop.first %} border-start{% endif %}">{{ labels[c.name] }}</th>{% endfor %}{% endif %}</tr>
+        </thead>
         <tbody>
-          {% for row in groups.new %}
+          {% for row in airframe.new %}
           <tr>
             <td>{{ include_box(row) }}</td>
-            {% for cell in row.cells %}
-            <td>{{ cell_image(update, row, cell.name) }}{{ value_input(row, cell) }}</td>
+            {% for cell in row.cells %}{{ new_cell(update, row, cell) }}{% endfor %}
+            {% if linked %}
+            {% for c in pilot_extra %}
+            {% if row.partner %}{{ new_cell(update, row.partner, row.partner.cell(c.name)) }}{% else %}<td></td>{% endif %}
             {% endfor %}
+            {% endif %}
           </tr>
           {% endfor %}
         </tbody>
@@ -107,38 +176,28 @@
     </div>
     {% endif %}
 
-    {% if groups.enriched %}
-    <h2 class="h5">{{ ngettext('One recorded flight the photos can complete', '%(n)s recorded flights the photos can complete', groups.enriched|length, n=groups.enriched|length) }}</h2>
+    {% if airframe.enriched %}
+    <h2 class="h5">{{ ngettext('One recorded flight the photos can complete', '%(n)s recorded flights the photos can complete', airframe.enriched|length, n=airframe.enriched|length) }}</h2>
     <p class="small text-muted">{{ _('Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept.') }}</p>
+    {{ enriched_table(update, airframe.enriched, columns.airframe, 'logbook-review-enriched') }}
+    {% endif %}
+
+    {% if airframe.complete %}
+    <h2 class="h6 text-muted">{{ ngettext('One flight already recorded', '%(n)s flights already recorded', airframe.complete|length, n=airframe.complete|length) }}</h2>
+    {{ complete_list(airframe.complete, 'logbook-review-complete', 'takeoff', 'landing') }}
+    {% endif %}
+
+    {% if pilot.new %}
+    <h2 class="h5">{{ ngettext('One flight only in your pilot logbook', '%(n)s flights only in your pilot logbook', pilot.new|length, n=pilot.new|length) }}</h2>
+    <p class="small text-muted">{{ _('Saved in your pilot logbook, like an imported entry.') }}</p>
     <div class="table-responsive mb-4">
-      <table class="table table-sm align-top" id="logbook-review-enriched">
-        <thead><tr><th></th>{% for name in columns %}<th class="small">{{ labels[name] }}</th>{% endfor %}</tr></thead>
+      <table class="table table-sm align-top" id="logbook-review-pilot-new">
+        <thead><tr><th></th>{% for c in columns.pilot %}<th class="small">{{ labels[c.name] }}</th>{% endfor %}</tr></thead>
         <tbody>
-          {% for row in groups.enriched %}
+          {% for row in pilot.new %}
           <tr>
-            <td><span class="small text-nowrap">{{ _('Row %(n)s', n=row.number) }}</span></td>
-            {% for cell in row.cells %}
-            <td>
-              {% if cell.kind == 'add' %}
-              {% set add = 'r' ~ row.number ~ '_' ~ cell.name ~ '_add' %}
-              {{ cell_image(update, row, cell.name) }}
-              <div class="bg-success-subtle rounded p-1">
-                <div class="form-check mb-1">
-                  <input class="form-check-input oh-review-add" type="checkbox" name="{{ add }}" value="1" id="{{ add }}"
-                         {% if (form and form.get(add) == '1') or (not form and cell.source != 'doubtful') %}checked{% endif %}>
-                  <label class="form-check-label small" for="{{ add }}">{{ _('Add') }}</label>
-                </div>
-                {{ value_input(row, cell) }}
-              </div>
-              {% else %}
-              <span class="small">{{ cell.recorded or '' }}</span>
-              {% if cell.kind == 'conflict' %}
-              {{ cell_image(update, row, cell.name) }}
-              <div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1"></i>{{ _('Photo: %(value)s', value=cell.read) }}</div>
-              {% endif %}
-              {% endif %}
-            </td>
-            {% endfor %}
+            <td>{{ include_box(row) }}</td>
+            {% for cell in row.cells %}{{ new_cell(update, row, cell) }}{% endfor %}
           </tr>
           {% endfor %}
         </tbody>
@@ -146,17 +205,17 @@
     </div>
     {% endif %}
 
-    {% if groups.complete %}
-    <h2 class="h6 text-muted">{{ ngettext('One flight already recorded', '%(n)s flights already recorded', groups.complete|length, n=groups.complete|length) }}</h2>
-    <ul class="small text-muted mb-4" id="logbook-review-complete">
-      {% for row in groups.complete %}
-      {% set c = row.cells %}
-      <li>{{ _('Row %(n)s', n=row.number) }}: {{ c[0].recorded }} · {{ c[2].recorded or '' }} → {{ c[3].recorded or '' }}{% if c[4].recorded %} · {{ c[4].recorded }}–{{ c[5].recorded or '' }}{% endif %}</li>
-      {% endfor %}
-    </ul>
+    {% if pilot.enriched %}
+    <h2 class="h5">{{ ngettext('One recorded flight your pilot logbook can complete', '%(n)s recorded flights your pilot logbook can complete', pilot.enriched|length, n=pilot.enriched|length) }}</h2>
+    {{ enriched_table(update, pilot.enriched, columns.pilot, 'logbook-review-pilot-enriched') }}
     {% endif %}
 
-    {% if groups.new or groups.enriched %}
+    {% if pilot.complete %}
+    <h2 class="h6 text-muted">{{ ngettext('One pilot logbook row already recorded', '%(n)s pilot logbook rows already recorded', pilot.complete|length, n=pilot.complete|length) }}</h2>
+    {{ complete_list(pilot.complete, 'logbook-review-pilot-complete', 'departure', 'arrival') }}
+    {% endif %}
+
+    {% if airframe.new or airframe.enriched or pilot.new or pilot.enriched %}
     <button type="submit" class="btn btn-ac-primary"><i class="bi bi-check2 me-1"></i>{{ _('Save these flights') }}</button>
     <span class="small text-muted ms-2">{{ _('Nothing is saved until you press this button.') }}</span>
     {% else %}
