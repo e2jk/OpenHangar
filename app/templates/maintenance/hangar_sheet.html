@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Hangar sheet') }} — {{ aircraft.registration }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="hangar-sheet">
+  <div class="d-flex justify-content-between align-items-start mb-3 hangar-sheet-actions">
+    <a href="{{ url_for('maintenance.list_triggers', aircraft_id=aircraft.id) }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+    <button type="button" class="btn btn-ac-primary" data-oh-print>
+      <i class="bi bi-printer me-1"></i>{{ _('Print') }}
+    </button>
+  </div>
+
+  <h1 class="h3 mb-1">{{ _('Hangar sheet') }} — <span class="oh-reg-plate">{{ aircraft.registration }}</span></h1>
+  <p class="text-muted mb-3">
+    {{ aircraft.make }} {{ aircraft.model }} · {{ _('Printed %(date)s', date=today.isoformat()) }}
+    {% if current_flight_hours is not none %} · {{ _('Flight hours: %(hours)s', hours="%.1f"|format(current_flight_hours|float)) }}{% endif %}
+    {% if current_hobbs is not none %} · {{ _('Engine hours: %(hours)s', hours="%.1f"|format(current_hobbs|float)) }}{% endif %}
+  </p>
+
+  <h2 class="h5">{{ _('Open snags') }}</h2>
+  {% if snags %}
+  <table class="table table-sm mb-4" id="hangar-sheet-snags">
+    <thead><tr><th>{{ _('Snag') }}</th><th>{{ _('Reported') }}</th><th class="hangar-sheet-check">{{ _('Checked') }}</th></tr></thead>
+    <tbody>
+      {% for snag in snags %}
+      <tr>
+        <td>
+          {% if snag.is_grounding %}<span class="badge text-bg-danger me-1">{{ _('Grounding') }}</span>{% endif %}
+          <strong>{{ snag.title }}</strong>
+          {% if snag.description %}<div class="small text-muted">{{ snag.description }}</div>{% endif %}
+        </td>
+        <td class="small text-nowrap">{{ snag.reported_at.strftime('%Y-%m-%d') }}{% if snag.reporter %}<br>{{ snag.reporter }}{% endif %}</td>
+        <td class="hangar-sheet-check"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted mb-4">{{ _('No open snags.') }}</p>
+  {% endif %}
+
+  <h2 class="h5">{{ _('Maintenance overdue or due soon') }}</h2>
+  {% if due %}
+  <table class="table table-sm mb-4" id="hangar-sheet-due">
+    <thead><tr><th>{{ _('Item') }}</th><th>{{ _('Due') }}</th><th class="hangar-sheet-check">{{ _('Checked') }}</th></tr></thead>
+    <tbody>
+      {% for trigger, status in due %}
+      <tr>
+        <td>
+          <span class="badge {{ 'text-bg-danger' if status == 'overdue' else 'text-bg-warning' }} me-1">{{ _('Overdue') if status == 'overdue' else _('Due soon') }}</span>
+          <strong>{{ trigger.name }}</strong>
+          {% if trigger.component %}<span class="small text-muted">— {{ trigger.component.type }}{% if trigger.component.position %} ({{ trigger.component.position }}){% endif %}</span>{% endif %}
+        </td>
+        <td class="small text-nowrap">
+          {% if trigger.due_date %}<div>{{ trigger.due_date.strftime('%Y-%m-%d') }}</div>{% endif %}
+          {% if trigger.due_engine_hours is not none %}
+          <div>{{ "%.1f"|format(trigger.due_engine_hours|float) }} h ({{ _('flight') if trigger.hours_basis == 'flight' else _('engine') }})</div>
+          {% set projected_date = projected_dates.get(trigger.id) %}
+          {% if projected_date %}<div class="text-muted">~{{ projected_date.strftime('%Y-%m-%d') }} {{ _('(est.)') }}</div>{% endif %}
+          {% endif %}
+          {% if trigger.due_landings is not none %}<div>{{ trigger.due_landings }} {{ _('landings') }}</div>{% endif %}
+        </td>
+        <td class="hangar-sheet-check"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted mb-4">{{ _('Nothing overdue or due soon.') }}</p>
+  {% endif %}
+
+  <h2 class="h5">{{ _('Notes') }}</h2>
+  <div class="hangar-sheet-notes">
+    {% for _line in range(6) %}<div class="hangar-sheet-line"></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

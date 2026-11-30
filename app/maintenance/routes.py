@@ -432,6 +432,62 @@ def list_triggers(aircraft_id: int) -> ResponseReturnValue:
     )
 
 
+@maintenance_bp.route("/aircraft/<aircraft_ref:aircraft_id>/maintenance/hangar-sheet")
+@login_required
+def hangar_sheet(aircraft_id: int) -> ResponseReturnValue:
+    """One printable page to carry to the aircraft: its open snags and the
+    maintenance that is overdue or due soon (#666)."""
+    ac = _get_aircraft_or_404(aircraft_id)
+    maint_view = AuthorizationService.maintenance_view_level(
+        session["user_id"], aircraft_id, _tenant_id()
+    )
+    if maint_view == "none":
+        abort(403)
+    current_hobbs = ac.total_engine_hours
+    current_landings = ac.total_landings
+    current_flight_hours = ac.total_flight_hours
+    triggers = (
+        MaintenanceTrigger.query.options(selectinload(MaintenanceTrigger.records))  # type: ignore[arg-type]
+        .filter_by(aircraft_id=ac.id)
+        .order_by(MaintenanceTrigger.name)
+        .all()
+    )
+    order = {"overdue": 0, "due_soon": 1}
+    due = sorted(
+        (
+            (t, status)
+            for t in triggers
+            if (
+                status := t.status(
+                    current_engine_hours=current_hobbs,
+                    current_landings=current_landings,
+                    current_flight_hours=current_flight_hours,
+                )
+            )
+            in order
+        ),
+        key=lambda row: order[row[1]],
+    )
+    snags = (
+        Snag.query.filter(Snag.aircraft_id == ac.id, Snag.resolved_at.is_(None))
+        .order_by(Snag.is_grounding.desc(), Snag.reported_at)
+        .all()
+    )
+    return render_template(
+        "maintenance/hangar_sheet.html",
+        aircraft=ac,
+        due=due,
+        snags=snags,
+        current_hobbs=current_hobbs,
+        current_flight_hours=current_flight_hours,
+        current_landings=current_landings,
+        projected_dates=_projected_due_dates(
+            ac.id, [t for t, _s in due], current_hobbs, current_flight_hours
+        ),
+        today=_date.today(),
+    )
+
+
 # ── Add trigger ───────────────────────────────────────────────────────────────
 
 

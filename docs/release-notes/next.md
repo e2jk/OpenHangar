@@ -32,6 +32,11 @@
   logbook entry). Your logbook can also complete recorded flights with your
   times. Page photos may be taken separately, left and right.
 
+- A printable **hangar sheet** per aircraft (Maintenance → Hangar sheet):
+  one page with its open snags (grounding ones first) and the maintenance
+  overdue or due soon, with boxes to tick and lines for notes — to print
+  and take to the aircraft.
+
 **Maintenance**
 
 - The logbook reader's column and row placement became sturdier (for the
