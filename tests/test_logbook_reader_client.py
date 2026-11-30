@@ -49,6 +49,12 @@ def _set(app, update_id, **values):
 
 
 class TestQueueing:
+    def test_only_http_urls_are_used(self, monkeypatch):
+        monkeypatch.setenv("OPENHANGAR_LOGBOOK_READER_URL", "file:///etc/passwd")
+        assert logbook_reader.reader_url() is None
+        monkeypatch.setenv("OPENHANGAR_LOGBOOK_READER_URL", "https://reader.lan/")
+        assert logbook_reader.reader_url() == "https://reader.lan"
+
     def test_off_without_the_url(self, app, client, monkeypatch):
         monkeypatch.delenv("OPENHANGAR_LOGBOOK_READER_URL", raising=False)
         _uid, _ac, update_id = _upload(app, client)
