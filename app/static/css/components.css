@@ -298,3 +298,16 @@ tr.clickable-row { cursor: pointer; }
 .oh-review input.form-control {
   min-width: 4.5rem;
 }
+
+/* Hangar sheet (#666): one page to print and carry to the aircraft, with
+   boxes to tick and lines to write on. */
+.hangar-sheet-check { width: 5rem; }
+.hangar-sheet-line { border-bottom: 1px solid #999; height: 1.8rem; }
+@media print {
+  body:has(#hangar-sheet) > :not(main), body:has(#hangar-sheet) main > :not(#hangar-sheet),
+  .hangar-sheet-actions { display: none !important; }
+  #hangar-sheet { max-width: none; padding: 0 !important; color: #111; }
+  #hangar-sheet .table { --bs-table-bg: #fff; --bs-table-color: #111; --bs-table-border-color: #888; }
+  #hangar-sheet .hangar-sheet-check { border: 1px solid #888; }
+  #hangar-sheet tr { break-inside: avoid; }
+}

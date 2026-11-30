@@ -59,6 +59,10 @@
         </ul>
       </div>
       {% endif %}
+      <a href="{{ url_for('maintenance.hangar_sheet', aircraft_id=aircraft.id) }}"
+         class="btn btn-ac-ghost" id="hangar-sheet-link">
+        <i class="bi bi-printer me-1"></i>{{ _('Hangar sheet') }}
+      </a>
       <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id) }}"
          class="btn btn-ac-ghost">
         <i class="bi bi-arrow-left me-1"></i>{{ aircraft.registration }}
