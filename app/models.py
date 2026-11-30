@@ -5338,6 +5338,11 @@ class LogbookPhotoUpdate(db.Model):
         nullable=False,
         default=lambda: datetime.now(UTC),
     )
+    # Reading by the logbook reader (#695): None when it isn't enabled;
+    # "queued", then "done" (rows proposed) or "failed" (reading_error).
+    reading_status = db.Column(db.String(16), nullable=True)
+    reading_error = db.Column(db.String(32), nullable=True)
+    reading_result = db.Column(db.Text, nullable=True)  # JSON list of rows
 
     aircraft = db.relationship("Aircraft")
     photos = db.relationship(

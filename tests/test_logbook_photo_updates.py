@@ -89,6 +89,8 @@ class TestForm:
     def test_an_invalid_image_stores_nothing(self, app, client):
         uid, _tid, ac = _world(app)
         _login(client, uid)
+        # The upload folder is shared by the worker's tests: compare, don't expect empty.
+        before = set(_folder(app).glob("*.jpg"))
         r = client.post(
             "/logbook-photos/new",
             data={
@@ -101,7 +103,7 @@ class TestForm:
         assert r.status_code == 400
         with app.app_context():
             assert LogbookPhotoUpdate.query.count() == 0
-        assert not any(_folder(app).glob("*.jpg")) if _folder(app).exists() else True
+        assert set(_folder(app).glob("*.jpg")) == before
 
 
 class TestSaving:

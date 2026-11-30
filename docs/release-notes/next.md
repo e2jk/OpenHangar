@@ -4,5 +4,12 @@
   an aircraft's airframe logbook, "Update from photos" stores photos of the
   latest pages (one photo of the open logbook, or the left and right pages
   separately), for both logbooks at once if you like. They wait as a pending
-  update you can open later on any device. Reading the pages and proposing the
-  flights they contain comes in a later release.
+  update you can open later on any device.
+- Optional reading of those photos: with the new companion container
+  `openhangar-reader` running on your own server (no API key, no photo leaves
+  it) and `OPENHANGAR_LOGBOOK_READER_URL` set, photos of an airframe logbook
+  are read in the background. Rows already in OpenHangar are recognised; the
+  new flights are listed with their date, pilot, airfields, times, counters
+  and landings, with hard-to-read values marked. Adding them to the logbook
+  from a review screen, and reading the pilot logbook, come next. See
+  "Logbook photo reading" in the self-hosting guide.

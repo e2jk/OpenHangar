@@ -13,7 +13,55 @@
       <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
     </a>
   </div>
+  {% if update.reading_status == 'queued' %}
+  <div class="alert alert-info" id="logbook-reading-queued">
+    <i class="bi bi-hourglass-split me-1"></i>{{ _('The photos are being read. This takes a few minutes: reload this page to see the proposed flights.') }}
+  </div>
+  {% elif update.reading_status == 'failed' %}
+  <div class="alert alert-warning">
+    {% if update.reading_error == 'logbook-not-found' %}
+    {{ _('The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight.') }}
+    {% else %}
+    {{ _('The logbook reader could not read these photos (%(error)s).', error=update.reading_error) }}
+    {% endif %}
+    {% if reader_enabled %}
+    <form method="POST" action="{{ url_for('logbook_photos.read_again', update_id=update.id) }}" class="mt-2">
+      <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>{{ _('Read again') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% elif update.reading_status == 'done' %}
+  {% if recorded %}<p class="text-muted">{{ ngettext('One row on these pages is already recorded.', '%(n)s rows on these pages are already recorded.', recorded, n=recorded) }}</p>{% endif %}
+  {% if new_rows %}
+  <h2 class="h5">{{ ngettext('One new flight read from the photos', '%(n)s new flights read from the photos', new_rows|length, n=new_rows|length) }}</h2>
+  <p class="small text-muted">{{ _('Values marked with a question mark were hard to read: check them against the photo.') }}</p>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm align-middle">
+      <thead><tr>
+        <th>{{ _('Date') }}</th><th>{{ _('Pilot') }}</th><th>{{ _('From') }}</th><th>{{ _('To') }}</th>
+        <th>{{ _('Takeoff') }}</th><th>{{ _('Landing') }}</th><th>{{ _('Flight counter') }}</th>
+        <th>{{ _('Engine counter') }}</th><th>{{ _('Landings') }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in new_rows %}
+        <tr>
+          {% for name in ['date', 'pilot', 'from', 'to', 'takeoff', 'landing', 'flight_end', 'engine_end', 'landings'] %}
+          {% set f = r.fields.get(name) %}
+          <td{% if f and f.source == 'doubtful' %} class="text-warning-emphasis fw-semibold" title="{{ _('Hard to read') }}"{% endif %}>
+            {%- if f %}{{ f.value if f.value is not none else '' }}{% if f.source == 'doubtful' %} ?{% endif %}{% endif -%}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">{{ _('No new flights were found on these pages.') }}</p>
+  {% endif %}
+  {% else %}
   <p class="text-muted">{{ _('Reading these pages and proposing the flights they contain comes next; for now the photos are kept here.') }}</p>
+  {% endif %}
   <div class="row g-3 mb-4">
     {% for p in update.photos %}
     <div class="col-md-6">
