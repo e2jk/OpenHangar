@@ -249,3 +249,28 @@ def test_airframe_log_links_to_the_form_with_its_aircraft(app, client):
     assert f"/logbook-photos/new?aircraft_id={ac}" in html
     form = client.get(f"/logbook-photos/new?aircraft_id={ac}").get_data(as_text=True)
     assert f'value="{ac}" selected' in form
+
+
+def test_pending_updates_are_linked_from_both_logbooks(app, client):
+    uid, _tid, ac = _world(app)
+    _login(client, uid)
+    pages = (f"/aircraft/{ac}/flights", "/pilot/logbook")
+    for page in pages:
+        assert "pending-photo-updates" not in client.get(page).get_data(as_text=True)
+    client.post(
+        "/logbook-photos/new",
+        data={"aircraft_id": ac, "airframe_left": _photo()},
+        content_type="multipart/form-data",
+    )
+    for page in pages:
+        html = client.get(page).get_data(as_text=True)
+        assert "One pending photo update" in html and 'href="/logbook-photos/"' in html
+
+
+def test_no_pending_count_without_a_hangar(app):
+    from logbook_photos.routes import (  # pyright: ignore[reportMissingImports]
+        pending_photo_updates,
+    )
+
+    with app.test_request_context():
+        assert pending_photo_updates() == 0

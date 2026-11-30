@@ -69,6 +69,21 @@ def _photos(update: LogbookPhotoUpdate) -> list[LogbookPhoto]:
     return photos
 
 
+@logbook_photos_bp.app_template_global()
+def pending_photo_updates() -> int:
+    """How many pending logbook-photo updates the signed-in user has: a
+    template function, so it only costs a query on the pages that show it."""
+    membership = current_membership()
+    if membership is None:
+        return 0
+    count: int = LogbookPhotoUpdate.query.filter_by(
+        tenant_id=membership.tenant_id,
+        created_by_user_id=session.get("user_id"),
+        status=LogbookPhotoUpdateStatus.PENDING,
+    ).count()
+    return count
+
+
 def _start_reading(update: LogbookPhotoUpdate) -> None:
     """Queue the reading of the photos (both logbooks together), when the
     reader is enabled."""
