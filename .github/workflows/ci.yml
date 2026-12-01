@@ -1537,6 +1537,16 @@ jobs:
           echo "=== $FRESHDB_DB logs ==="
           docker logs "$FRESHDB_DB" || true
 
+      - name: Upload Playwright traces of failed tests
+        # Kept by the setup_page fixture (tests/e2e/conftest.py) only for
+        # failed tests; open with `playwright show-trace <file>`.
+        if: failure() && hashFiles('test-results/playwright-traces/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-traces-fresh-db
+          path: test-results/playwright-traces/
+          retention-days: 7
+
       - name: Tear down fresh environment
         if: always()
         run: |
