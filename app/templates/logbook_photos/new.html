@@ -17,6 +17,10 @@
     </a>
   </div>
 
+  <div class="alert alert-light border small mb-4" id="logbook-photo-tips">
+    <i class="bi bi-lightbulb me-1"></i>{{ _('For a photo that reads well: hold the phone straight above the page, keep the whole page in the picture, lay the logbook flat on a plain background, out of direct sunlight, and hold still.') }}
+  </div>
+
   <form method="POST" action="{{ url_for('logbook_photos.new') }}" enctype="multipart/form-data">
     <div class="row g-4">
       <div class="col-lg-6">

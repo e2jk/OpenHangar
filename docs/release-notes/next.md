@@ -16,12 +16,15 @@
   light floor are read too; one the reader can't be sure of (a stripe of
   sunlight across the page, say) asks for a new photo rather than guessing.
   See "Logbook photo reading" in the self-hosting guide.
-- Reviewing what was read, laid out like the paper page: each value under
+- Reviewing what was read, starting from where your logbooks in OpenHangar
+  stop (the aircraft's last flight with counters, your last flight), laid
+  out like the paper page: each value under
   the photo of its own cell, hard-to-read ones highlighted. New flights are
   added (counters continuing from the row above); flights already recorded
   are completed with values they lack, and a value the photo reads
   differently is shown but never overwrites a recorded one. Each row can be
-  left out, and nothing is saved until you confirm.
+  left out, and nothing is saved until you confirm. Flights saved this way
+  link back to the photos they came from.
 - The pilot logbook (EASA "Pilots Log Book") is read too, and both
   logbooks of an update are read together so each corrects the other: a
   flight in both is linked, its date and airfields settled on both photos,
