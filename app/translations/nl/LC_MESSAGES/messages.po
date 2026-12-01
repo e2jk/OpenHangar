@@ -1884,11 +1884,11 @@ msgstr "Vertrektijd"
 msgid "Arrival time"
 msgstr "Aankomsttijd"
 
-#: app/flights/shared_flight.py:149
+#: app/flights/shared_flight.py:149 app/logbook_photos/review.py:96
 msgid "Takeoff time"
 msgstr "Opstijgtijd"
 
-#: app/flights/shared_flight.py:150
+#: app/flights/shared_flight.py:150 app/logbook_photos/review.py:97
 #: app/templates/flights/airframe_import_review.html:49
 #: app/templates/flights/flight_form.html:474
 msgid "Landing time"
@@ -2030,16 +2030,6 @@ msgstr "Van"
 #: app/templates/reports/utilization.html:49
 msgid "To"
 msgstr "Naar"
-
-#: app/logbook_photos/review.py:96
-#: app/templates/flights/airframe_import_review.html:48
-#: app/templates/flights/flight_form.html:469
-msgid "Takeoff"
-msgstr "Opstijgen"
-
-#: app/logbook_photos/review.py:97
-msgid "Landing"
-msgstr "Landen"
 
 #: app/logbook_photos/review.py:98
 msgid "Block off"
@@ -11032,6 +11022,11 @@ msgstr[1] "Alle %(n)d resterende rijen overslaan en het logboek van dit vliegtui
 msgid "Keep this aircraft's log as it is for all"
 msgstr "Logboek van dit vliegtuig voor alle rijen ongewijzigd laten"
 
+#: app/templates/flights/airframe_import_review.html:48
+#: app/templates/flights/flight_form.html:469
+msgid "Takeoff"
+msgstr "Opstijgen"
+
 #: app/templates/flights/airframe_import_review.html:53
 #: app/templates/flights/flight_form.html:554
 msgid "Flight counter end"
@@ -15024,11 +15019,8 @@ msgstr "Vermelding toevoegen"
 
 #: app/templates/pilots/flight_tracks.html:3
 #: app/templates/pilots/flight_tracks.html:13
-msgid "My Flight Tracks"
-msgstr "Mijn vluchttracés"
-
 #: app/templates/pilots/flight_tracks.html:18
-msgid "My flight tracks"
+msgid "My Flight Tracks"
 msgstr "Mijn vluchttracés"
 
 #: app/templates/pilots/flight_tracks.html:18

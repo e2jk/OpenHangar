@@ -1884,11 +1884,11 @@ msgstr "Heure de départ"
 msgid "Arrival time"
 msgstr "Heure d'arrivée"
 
-#: app/flights/shared_flight.py:149
+#: app/flights/shared_flight.py:149 app/logbook_photos/review.py:96
 msgid "Takeoff time"
 msgstr "Heure de décollage"
 
-#: app/flights/shared_flight.py:150
+#: app/flights/shared_flight.py:150 app/logbook_photos/review.py:97
 #: app/templates/flights/airframe_import_review.html:49
 #: app/templates/flights/flight_form.html:474
 msgid "Landing time"
@@ -2030,16 +2030,6 @@ msgstr "De"
 #: app/templates/reports/utilization.html:49
 msgid "To"
 msgstr "À"
-
-#: app/logbook_photos/review.py:96
-#: app/templates/flights/airframe_import_review.html:48
-#: app/templates/flights/flight_form.html:469
-msgid "Takeoff"
-msgstr "Décollage"
-
-#: app/logbook_photos/review.py:97
-msgid "Landing"
-msgstr "Atterrissage"
 
 #: app/logbook_photos/review.py:98
 msgid "Block off"
@@ -11032,6 +11022,11 @@ msgstr[1] "Ignorer les %(n)d lignes restantes et conserver le carnet de cet appa
 msgid "Keep this aircraft's log as it is for all"
 msgstr "Conserver le carnet de cet appareil tel quel pour toutes"
 
+#: app/templates/flights/airframe_import_review.html:48
+#: app/templates/flights/flight_form.html:469
+msgid "Takeoff"
+msgstr "Décollage"
+
 #: app/templates/flights/airframe_import_review.html:53
 #: app/templates/flights/flight_form.html:554
 msgid "Flight counter end"
@@ -15024,11 +15019,8 @@ msgstr "Ajouter une entrée"
 
 #: app/templates/pilots/flight_tracks.html:3
 #: app/templates/pilots/flight_tracks.html:13
-msgid "My Flight Tracks"
-msgstr "Mes traces de vol"
-
 #: app/templates/pilots/flight_tracks.html:18
-msgid "My flight tracks"
+msgid "My Flight Tracks"
 msgstr "Mes traces de vol"
 
 #: app/templates/pilots/flight_tracks.html:18
