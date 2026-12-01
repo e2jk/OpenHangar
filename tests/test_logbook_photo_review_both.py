@@ -10,6 +10,7 @@ import pytest
 from models import (  # pyright: ignore[reportMissingImports]
     Flight,
     LogbookPhotoUpdate,
+    User,
     db,
 )
 
@@ -260,3 +261,80 @@ def test_a_pilot_row_cell_and_an_unknown_book(client, both):
     base = f"/logbook-photos/{both['update']}"
     assert client.get(f"{base}/pilot/rows/6/date.jpg").status_code == 404  # no strip
     assert client.get(f"{base}/other/rows/6/date.jpg").status_code == 404
+
+
+def test_saved_flights_keep_their_photos(app, client, both):
+    client.post(f"/logbook-photos/{both['update']}/save", data=FORM)
+    with app.app_context():
+        one = Flight.query.filter_by(takeoff_time=time(14, 48)).one()
+        only_pilot = Flight.query.filter_by(other_aircraft_registration="OO-ABC").one()
+        assert one.logbook_photo_update_id == both["update"]
+        assert only_pilot.logbook_photo_update_id == both["update"]
+        # A recorded flight that was only completed isn't "from" the photos.
+        assert db.session.get(Flight, both["recorded"]).logbook_photo_update_id is None
+        ids = one.id, only_pilot.id
+    html = client.get(f"/aircraft/{both['aircraft']}/flights/{ids[0]}").get_data(
+        as_text=True
+    )
+    assert "Added from photos of the paper logbook" in html
+    assert f"/logbook-photos/{both['update']}" in html
+    html = client.get(f"/pilot/logbook/{ids[1]}/view").get_data(as_text=True)
+    assert "flight-logbook-photos" in html
+
+
+def test_another_pilot_sees_where_a_flight_came_from_without_the_link(
+    app, client, both
+):
+    client.post(f"/logbook-photos/{both['update']}/save", data=FORM)
+    with app.app_context():
+        other = User(email="other@example.com", password_hash="x", is_active=True)
+        db.session.add(other)
+        db.session.flush()
+        flight = Flight.query.filter_by(takeoff_time=time(14, 48)).one()
+        flight.logbook_photo_update.created_by_user_id = other.id
+        db.session.commit()
+        flight_id = flight.id
+    html = client.get(f"/aircraft/{both['aircraft']}/flights/{flight_id}").get_data(
+        as_text=True
+    )
+    assert "Added from photos" in html and "See the photos" not in html
+
+
+def test_the_review_says_where_the_logbooks_stop(app, client, both):
+    html = client.get(f"/logbook-photos/{both['update']}").get_data(as_text=True)
+    assert "Where your logbooks in OpenHangar stop" in html
+    # No airframe flight with counters, no pilot flight yet in this hangar.
+    assert "no flight with counters recorded yet" in html
+    assert "no flight recorded yet" in html
+    with app.app_context():
+        db.session.add_all(
+            [
+                Flight(
+                    aircraft_id=both["aircraft"],
+                    date=date(2026, 11, 2),
+                    departure_icao="EGHF",
+                    arrival_icao="EBAW",
+                    flight_time_counter_end=1560.2,
+                ),
+                Flight(
+                    date=date(2026, 11, 3),
+                    departure_icao="EBAW",
+                    arrival_icao="LFAV",
+                    other_aircraft_registration="OO-ABC",
+                    departure_time=time(10, 0),
+                    arrival_time=time(11, 6),
+                    pic_user_id=both["user"],
+                ),
+            ]
+        )
+        db.session.commit()
+    html = client.get(f"/logbook-photos/{both['update']}").get_data(as_text=True)
+    assert "2026-11-02 · EGHF → EBAW · counters 1560.2 / —" in html
+    assert "2026-11-03 · OO-ABC · EBAW → LFAV · 10:00–11:06" in html
+
+
+def test_the_upload_form_gives_photo_tips(app, client):
+    uid, _tid, _ac = _world(app)
+    _login(client, uid)
+    html = client.get("/logbook-photos/new").get_data(as_text=True)
+    assert "logbook-photo-tips" in html and "hold still" in html

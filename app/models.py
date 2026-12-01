@@ -1282,6 +1282,14 @@ class Flight(db.Model):
         nullable=True,
         index=True,
     )
+    # Logbook photos it was read from and saved with (#689): the pages stay
+    # with the flights they created.
+    logbook_photo_update_id = db.Column(
+        db.Integer,
+        db.ForeignKey("logbook_photo_updates.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     # Bulk airframe logbook import (CSV/Excel)
     airframe_import_batch_id = db.Column(
         db.Integer,
@@ -1320,6 +1328,7 @@ class Flight(db.Model):
     aircraft = db.relationship("Aircraft", back_populates="flights")
     reservation = db.relationship("Reservation", back_populates="flights")
     gps_track = db.relationship("GpsTrack", foreign_keys=[gps_track_id])
+    logbook_photo_update = db.relationship("LogbookPhotoUpdate")
     gps_import_batch = db.relationship(
         "AircraftGpsImportBatch", foreign_keys=[gps_import_batch_id]
     )

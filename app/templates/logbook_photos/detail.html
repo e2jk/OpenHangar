@@ -141,6 +141,24 @@
   </p>
   <div class="collapse mb-4" id="logbook-photo-panel">{{ photo_grid(update) }}</div>
 
+  {% if last_recorded %}
+  <div class="small text-muted mb-4" id="logbook-last-recorded">
+    <div class="fw-semibold">{{ _('Where your logbooks in OpenHangar stop') }}</div>
+    {% if 'airframe' in last_recorded %}
+    {% set f = last_recorded.airframe %}
+    <div>{{ _('Aircraft logbook') }}:
+      {% if f %}{{ f.date.isoformat() }} · {{ f.departure_icao or '' }} → {{ f.arrival_icao or '' }} · {{ _('counters %(flight)s / %(engine)s', flight=f.flight_time_counter_end, engine=f.engine_time_counter_end if f.engine_time_counter_end is not none else '—') }}
+      {% else %}{{ _('no flight with counters recorded yet') }}{% endif %}</div>
+    {% endif %}
+    {% if 'pilot' in last_recorded %}
+    {% set f = last_recorded.pilot %}
+    <div>{{ _('Your pilot logbook') }}:
+      {% if f %}{{ f.date.isoformat() }} · {{ f.aircraft.registration if f.aircraft else (f.other_aircraft_registration or '') }} · {{ f.departure_icao or '' }} → {{ f.arrival_icao or '' }}{% if f.departure_time %} · {{ f.departure_time.strftime('%H:%M') }}–{{ f.arrival_time.strftime('%H:%M') if f.arrival_time else '' }}{% endif %}
+      {% else %}{{ _('no flight recorded yet') }}{% endif %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
   {% set airframe = groups.airframe %}
   {% set pilot = groups.pilot %}
   {% set linked = airframe.new | selectattr('partner') | list %}

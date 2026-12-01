@@ -193,5 +193,14 @@
   {% set _detail_arr   = entry.arrival_icao or '' %}
   {% include 'partials/_entry_detail_map.html' %}
 
+  {% if entry.logbook_photo_update %}
+  <div class="text-muted small mt-2" id="flight-logbook-photos">
+    <i class="bi bi-camera me-1"></i>{{ _('Added from photos of the paper logbook') }}
+    {% if entry.logbook_photo_update.created_by_user_id == session.get('user_id') %}
+    · <a href="{{ url_for('logbook_photos.detail', update_id=entry.logbook_photo_update.id) }}">{{ _('See the photos') }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

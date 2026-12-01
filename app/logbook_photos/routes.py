@@ -27,6 +27,7 @@ from flask import (
 from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
 from flask_babel import gettext as _
 from models import (  # pyright: ignore[reportMissingImports]
+    Flight,
     LogbookPhoto,
     LogbookPhotoUpdate,
     LogbookPhotoUpdateStatus,
@@ -204,6 +205,32 @@ def _snippets(update: LogbookPhotoUpdate) -> list[str]:
     ]
 
 
+def _last_recorded(update: LogbookPhotoUpdate) -> dict[str, Any]:
+    """Where OpenHangar's logbooks stop, for the books photographed: the
+    aircraft's last flight with counters, the pilot's last flight."""
+    books = {p.book for p in _photos(update)}
+    last: dict[str, Any] = {}
+    if "airframe" in books and update.aircraft_id is not None:
+        last["airframe"] = (
+            Flight.query.filter(
+                Flight.aircraft_id == update.aircraft_id,
+                Flight.flight_time_counter_end.isnot(None),
+            )
+            .order_by(Flight.date.desc(), Flight.id.desc())
+            .first()
+        )
+    if "pilot" in books:
+        uid = update.created_by_user_id
+        last["pilot"] = (
+            Flight.query.filter(
+                db.or_(Flight.pic_user_id == uid, Flight.second_crew_user_id == uid)
+            )
+            .order_by(Flight.date.desc(), Flight.id.desc())
+            .first()
+        )
+    return last
+
+
 def _review_page(
     update: LogbookPhotoUpdate,
     groups: dict[str, dict[str, list[review.Row]]] | None,
@@ -218,6 +245,7 @@ def _review_page(
             update=update,
             groups=groups,
             book_errors=result.get("errors") or {},
+            last_recorded=_last_recorded(update) if groups is not None else {},
             form=form or {},
             errors=errors or {},
             labels=review.labels(),
@@ -265,6 +293,7 @@ def save(update_id: int) -> ResponseReturnValue:
         flash(_("Some values need a correction: nothing was saved."), "warning")
         return _review_page(update, groups, request.form, outcome.errors, 400)
     for flight in outcome.created:
+        flight.logbook_photo_update_id = update.id  # the pages stay with it
         db.session.add(flight)
     review.apply(changes, session["user_id"])
     update.status = LogbookPhotoUpdateStatus.SAVED
