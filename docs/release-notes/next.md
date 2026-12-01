@@ -43,6 +43,9 @@
 
 **Maintenance**
 
+- Browser tests keep a trace and a screenshot of every failing test's own
+  browser, to diagnose intermittent failures.
+
 - The logbook reader's column and row placement became sturdier (for the
   airframe logbook too).
 - The logbook reader image (`ghcr.io/e2jk/openhangar-reader`, amd64 and
