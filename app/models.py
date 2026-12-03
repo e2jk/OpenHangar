@@ -3833,7 +3833,7 @@ class NotificationType:
         CREW_CLAIM: {"enabled": True, "threshold_days": None},
         PASSPORT_EXPIRING: {"enabled": False, "threshold_days": 30},
         # Weekly summary (Mondays) — opt-in, on top of the per-event alerts.
-        AIRWORTHINESS_DIGEST: {"enabled": False, "threshold_days": None},
+        AIRWORTHINESS_DIGEST: {"enabled": True, "threshold_days": None},
     }
 
     # Capability flags required — user sees this type in their prefs if they have >= 1

@@ -105,9 +105,9 @@ def _rendered_details(app, call):
 
 
 class TestDigestType:
-    def test_registered_off_by_default_for_owners_and_maintenance(self):
+    def test_registered_on_by_default_for_owners_and_maintenance(self):
         assert NT.AIRWORTHINESS_DIGEST in NT.ALL
-        assert NT.SYSTEM_DEFAULTS[NT.AIRWORTHINESS_DIGEST]["enabled"] is False
+        assert NT.SYSTEM_DEFAULTS[NT.AIRWORTHINESS_DIGEST]["enabled"] is True
         assert NT.REQUIRED_CAPS[NT.AIRWORTHINESS_DIGEST] == ["is_owner", "is_maint"]
         assert NT.AIRWORTHINESS_DIGEST not in NT.HAS_THRESHOLD
 
@@ -323,10 +323,10 @@ class TestDigestDelivery:
         assert "One item pending review" in mail["text_body"]
         assert "OO-DGM" in mail["html_body"]
 
-    def test_off_by_default(self, app):
+    def test_on_by_default(self, app):
         tid = self._hangar_with_item(app)
-        _add_member(app, tid, "owner@nodigest.com", Role.OWNER, opt_in=False)
-        assert self._send(app) == []
+        _add_member(app, tid, "owner@default.com", Role.OWNER, opt_in=False)
+        assert len(self._send(app)) == 1
 
     def test_opted_out_owner_gets_nothing(self, app):
         tid = self._hangar_with_item(app)
