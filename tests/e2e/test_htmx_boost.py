@@ -1147,7 +1147,7 @@ class TestHtmxConsoleErrors:
             # Browser Back → /flights/new (htmx:historyRestore path)
             page.go_back()
             page.wait_for_url("**/flights/new**", timeout=10000)
-            page.wait_for_load_state("networkidle")
+            page.locator("#flight-form").wait_for()
             # Brand link → / (different element from bottom nav, same destination)
             page.locator("a.navbar-brand").click()
             page.wait_for_url(live_server_url + "/", timeout=10000)

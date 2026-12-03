@@ -572,7 +572,7 @@ document.addEventListener('htmx:pushedIntoHistory', function (e) {
 });
 
 /* ── HTMX body-swap pre-flight cleanup ──────────────────────────────────── */
-document.addEventListener('htmx:beforeSwap', function () {
+function _ohPrepareBodySwap() {
   /* HTMX's settle step calls setAttribute() to temporarily copy all attributes
    * from matching old elements (by ID) to new elements. With style-src-attr
    * 'none' CSP, this triggers violations for any element that has an inline
@@ -595,7 +595,9 @@ document.addEventListener('htmx:beforeSwap', function () {
    * If the user navigates while a tooltip is visible it would persist into
    * the next page (orphaned, no anchor, no dismiss handler). Remove them. */
   document.querySelectorAll('.tooltip').forEach(function (el) { el.remove(); });
-});
+}
+document.addEventListener('htmx:beforeSwap', _ohPrepareBodySwap);
+document.addEventListener('htmx:historyCacheMissLoad', _ohPrepareBodySwap);
 
 /* ── HTMX history: strip stale init markers before snapshot ─────────────── */
 document.addEventListener('htmx:beforeHistorySave', function () {
