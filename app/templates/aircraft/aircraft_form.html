@@ -93,6 +93,24 @@
         </div>
       </div>
 
+      {% if aircraft %}
+      <fieldset class="mb-4">
+        <legend class="h6">{{ _('Meter replacement') }}</legend>
+        <div class="row g-3">
+          {% for field, label in [('engine_meter_offset', _('Engine meter adjustment')), ('flight_meter_offset', _('Flight meter adjustment'))] %}
+          <div class="col-sm-6">
+            <label for="{{ field }}" class="form-label">{{ label }} <span class="text-muted small">(h)</span></label>
+            {% set saved = aircraft|attr(field) %}
+            <input type="number" class="form-control" id="{{ field }}" name="{{ field }}"
+                   value="{{ request.form.get(field, saved if saved is not none else '') }}"
+                   step="0.1" min="-9999999.9" max="9999999.9" aria-describedby="meter-replacement-help">
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-text" id="meter-replacement-help">{{ _('After logging a reading from the replacement meter, enter the lifetime hours at replacement minus the new meter’s starting reading. This adjustment changes the current total without editing logbook entries.') }}</div>
+      </fieldset>
+      {% endif %}
+
       <div class="row g-3 mb-4">
         <div class="col-sm-4">
           <label for="fuel_flow" class="form-label">
