@@ -606,7 +606,7 @@ Backups, SMTP settings, and usage profile are managed from the **Configuration**
 
 Every user picks which email notifications they receive — maintenance, airworthiness, reservation, pilot-currency, and crew-confirmation alerts — from **Configuration → Notifications**.  Administrators can additionally set fleet-wide defaults.
 
-Owners and maintenance people can also switch on the **Weekly airworthiness digest** (off by default): every Monday, one email listing what is still open on the airworthiness side across the hangar's aircraft — items pending review or deferred, ARCs expired or expiring within the ARC warning period, and open questions with no update for 30 days. No email is sent in a week with nothing to report.
+Owners and maintenance people also receive the **Weekly airworthiness digest** (on by default, switch it off there): every Monday, one email listing what is still open on the airworthiness side across the hangar's aircraft — items pending review or deferred, ARCs expired or expiring within the ARC warning period, and open questions with no update for 30 days. No email is sent in a week with nothing to report.
 
 ![Email notification preferences](screenshots/config_notifications.png)
 
