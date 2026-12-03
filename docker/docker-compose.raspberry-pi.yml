@@ -93,7 +93,9 @@ services:
       # Browsers refuse to send a "Secure" session cookie over plain HTTP, so
       # without this line login and the setup wizard loop back with a 400
       # error. Remove it (or set it to true) if you later put OpenHangar
-      # behind HTTPS — see docs/configuration.md#openhangar_session_cookie_secure.
+      # behind HTTPS, e.g. with docker-compose.raspberry-pi.https.yml (see
+      # docs/raspberry-pi.md, "Local HTTPS") — see
+      # docs/configuration.md#openhangar_session_cookie_secure.
       - OPENHANGAR_SESSION_COOKIE_SECURE=false
       # No worker/thread override needed here: the default (1 worker process
       # × 4 threads, see docs/configuration.md#openhangar_web_workers) is
