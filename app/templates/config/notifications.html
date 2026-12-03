@@ -51,6 +51,7 @@
     {% elif t == 'flight_correction' %}{{ _('Flight correction suggestions') }}
     {% elif t == 'passport_expiring' %}{{ _('Passport edition expiring') }}
     {% elif t == 'crew_claim' %}{{ _('Pilot asks to be added to your flight') }}
+    {% elif t == 'airworthiness_digest' %}{{ _('Weekly airworthiness digest') }}
     {% else %}{{ t }}{% endif %}
   {% endmacro %}
 
@@ -79,6 +80,7 @@
     {% elif t == 'flight_correction' %}{{ _('A pilot on your flight suggests a correction, or your own suggestion was not applied.') }}
     {% elif t == 'passport_expiring' %}{{ _('An edition you joined is nearing its end date. Off by default; enable it to receive reminders.') }}
     {% elif t == 'crew_claim' %}{{ _('A pilot found a flight you logged already in the system and asks to add it to their own logbook.') }}
+    {% elif t == 'airworthiness_digest' %}{{ _('Every Monday, one summary of the airworthiness items still open in the hangar: pending or deferred items, ARCs expiring soon and open questions without recent activity. Off by default.') }}
     {% else %}{{ t }}{% endif %}
   {% endmacro %}
 

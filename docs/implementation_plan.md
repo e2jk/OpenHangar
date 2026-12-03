@@ -1295,9 +1295,12 @@ applicable SBs manually for now. Future backlog: add a sync source for this port
       yet in the EASA portal; `source_node_id` = NULL
 - [x] Manual entries participate in the same status workflow as synced documents
 
-**Periodic email notifications:** deferred to Phase 34 — per-aircraft opt-in to a weekly
-digest (new `pending_review` documents; `deferred` items near `next_review_date`; ARC
-expiring within 60 days; `question` items older than 30 days).
+**Periodic email notifications:**
+- [x] Weekly airworthiness digest (`AIRWORTHINESS_DIGEST`, #647) — every Monday, one email
+      per hangar to owners/maintenance who opted in (per-user preference, off by default):
+      `pending_review` and `deferred` counts per aircraft, ARC expired or expiring within
+      the hangar's ARC warning period (60 days by default), `question` items with no
+      update for 30 days; nothing to report means no email
 
 ---
 

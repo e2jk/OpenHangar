@@ -517,6 +517,7 @@ def run_daily_checks(app: Any) -> None:
                 _check_airworthiness_reviews(app)
                 _check_renter_authorizations(app)
                 _check_personal_minimums_recency(app)
+                _check_airworthiness_digest(app)
                 from passports.reminders import check_expiry
 
                 check_expiry()
@@ -1176,6 +1177,192 @@ def _check_personal_minimums_recency(app: Any) -> None:
             },
             target_user_ids=[user.id],
             subject_ref=f"user:{user.id}",
+        )
+
+
+# An open question on the airworthiness tracker counts as stale in the
+# weekly digest once its status row has gone this long without a change.
+STALE_QUESTION_DAYS = 30
+
+
+def _arc_threshold_days(tenant_id: int) -> int:
+    """The hangar's ARC expiry warning period: its own default when an
+    administrator set one, else the system default."""
+    from models import (  # pyright: ignore[reportMissingImports]
+        NotificationType as NT,
+    )
+    from models import TenantNotificationDefault
+
+    row = TenantNotificationDefault.query.filter_by(
+        tenant_id=tenant_id, notification_type=NT.ARC_EXPIRY
+    ).first()
+    if row is not None and row.threshold_days is not None:
+        return int(row.threshold_days)
+    return int(NT.SYSTEM_DEFAULTS[NT.ARC_EXPIRY]["threshold_days"] or 60)
+
+
+def _check_airworthiness_digest(app: Any, today: date | None = None) -> None:
+    """Weekly (Mondays only) summary per hangar of what still needs doing on
+    the airworthiness side: items pending review or deferred, ARCs expiring
+    within the warning period (or already expired), and open questions with
+    no update for STALE_QUESTION_DAYS. One email per hangar to its owners
+    and maintenance people; nothing to report means no email. The send log
+    (subject_ref + sent_date) keeps a second run on the same Monday from
+    sending it again."""
+    from datetime import timedelta
+
+    from documents.routes import (  # pyright: ignore[reportMissingImports]
+        effective_coverage_until,
+    )
+    from flask_babel import (  # pyright: ignore[reportMissingImports]
+        lazy_gettext as _l,
+    )
+    from flask_babel import (
+        lazy_ngettext as _ln,
+    )
+    from models import (  # pyright: ignore[reportMissingImports]
+        Aircraft,
+        AirworthinessDocStatus,
+        AirworthinessDocumentStatus,
+        DocType,
+        Tenant,
+    )
+    from models import NotificationType as NT
+
+    today = today or date.today()
+    if today.weekday() != 0:  # Mondays only
+        return
+    stale_before = today - timedelta(days=STALE_QUESTION_DAYS)
+
+    for tenant in Tenant.query.filter_by(is_active=True).all():
+        arc_threshold = _arc_threshold_days(tenant.id)
+        details: list[tuple[Any, Any]] = []
+        total = 0
+        for ac in (
+            Aircraft.query.filter_by(tenant_id=tenant.id, archived_at=None)
+            .order_by(Aircraft.registration)
+            .all()
+        ):
+            if ac.arc_expiry is not None:
+                # Same coverage rule as _check_arc: a renewal on file counts.
+                covered_until = (
+                    effective_coverage_until(ac.id, DocType.ARC) or ac.arc_expiry
+                )
+                days_left = (covered_until - today).days
+                if days_left < 0:
+                    details.append(
+                        (
+                            ac.registration,
+                            _l(
+                                "ARC expired on %(date)s",
+                                date=covered_until.isoformat(),
+                            ),
+                        )
+                    )
+                    total += 1
+                elif days_left <= arc_threshold:
+                    details.append(
+                        (
+                            ac.registration,
+                            _ln(
+                                "ARC expires on %(date)s (one day remaining)",
+                                "ARC expires on %(date)s (%(days)s days remaining)",
+                                days_left,
+                                date=covered_until.isoformat(),
+                                days=days_left,
+                            ),
+                        )
+                    )
+                    total += 1
+
+            pending = deferred = 0
+            questions = []
+            for row in AirworthinessDocumentStatus.query.filter_by(
+                aircraft_id=ac.id
+            ).all():
+                if row.status == AirworthinessDocStatus.PENDING_REVIEW:
+                    pending += 1
+                elif row.status == AirworthinessDocStatus.DEFERRED:
+                    deferred += 1
+                elif (
+                    row.status == AirworthinessDocStatus.QUESTION
+                    and row.updated_at.date() <= stale_before
+                ):
+                    questions.append(row)
+            if pending:
+                details.append(
+                    (
+                        ac.registration,
+                        _ln(
+                            "One item pending review",
+                            "%(n)s items pending review",
+                            pending,
+                            n=pending,
+                        ),
+                    )
+                )
+            if deferred:
+                details.append(
+                    (
+                        ac.registration,
+                        _ln(
+                            "One deferred item",
+                            "%(n)s deferred items",
+                            deferred,
+                            n=deferred,
+                        ),
+                    )
+                )
+            for row in questions:
+                details.append(
+                    (
+                        ac.registration,
+                        _l(
+                            "Open question on %(ref)s, no update since %(date)s",
+                            ref=row.document.reference,
+                            date=row.updated_at.date().isoformat(),
+                        ),
+                    )
+                )
+            total += pending + deferred + len(questions)
+
+        if not details:  # has_content guard — nothing to report, no email
+            continue
+
+        _dispatch_in_context(
+            NT.AIRWORTHINESS_DIGEST,
+            tenant.id,
+            {
+                "subject_key": _ln(
+                    "Weekly airworthiness digest: one item needs attention",
+                    "Weekly airworthiness digest: %(n)s items need attention",
+                    total,
+                    n=total,
+                ),
+                "subject_args": {},
+                "notification_title_key": _l("Weekly airworthiness digest"),
+                "notification_title_args": {},
+                "notification_message_key": _l(
+                    "These airworthiness items across the hangar's aircraft "
+                    "still need attention: items pending review or deferred, "
+                    "ARCs expiring within %(days)s, and open questions "
+                    "without an update for %(stale)s or more."
+                ),
+                # Same day-count fragments as the renter-authorization digest.
+                "notification_message_args": {
+                    "days": _ln(
+                        "one day", "%(n)s days", arc_threshold, n=arc_threshold
+                    ),
+                    "stale": _ln(
+                        "one day",
+                        "%(n)s days",
+                        STALE_QUESTION_DAYS,
+                        n=STALE_QUESTION_DAYS,
+                    ),
+                },
+                "details": details,
+            },
+            subject_ref=f"tenant:{tenant.id}",
         )
 
 
