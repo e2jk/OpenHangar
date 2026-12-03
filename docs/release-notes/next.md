@@ -16,4 +16,4 @@
 
 **Maintenance**
 
-- Dependency updates: ossf/scorecard-action 2.6.0.
+- Dependency updates: librt 0.17.0, ossf/scorecard-action 2.6.0.
