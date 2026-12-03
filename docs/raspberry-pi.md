@@ -305,28 +305,219 @@ There are two trade-offs to know about:
   hangar or airfield Wi-Fi, anyone on that network could read the
   passwords. In that case, set up HTTPS.
 
-> **Don't use a self-signed certificate.** Every device shows a full-page
-> security warning, and browsers still won't turn on app install or
-> offline mode, so you'd get the warnings without the benefits.
-
 ### Switching to HTTPS
 
-The [self-hosting guide](self-hosting.md) covers the full setup with
-Traefik as a reverse proxy, which gets a free certificate automatically
-from Let's Encrypt and also removes the `:8087` from the URL. Be aware
-that this setup needs:
+There are two ways, depending on whether OpenHangar should be reachable
+from outside your network:
 
-- a **domain name** you control (for example `hangar.example.com`), pointed
-  at your home's public IP address, and
-- **port 443 forwarded** from your router to the Pi.
+- **Only on your network:** follow [Local HTTPS](#local-https) below. It
+  needs no domain name and opens nothing to the internet. You install one
+  certificate on each device, once.
+- **From anywhere, for example to log flights from the airfield:** the
+  [self-hosting guide](self-hosting.md) covers the full setup with Traefik
+  as a reverse proxy, which gets a free certificate automatically from
+  Let's Encrypt. It needs a **domain name** you control (for example
+  `hangar.example.com`) pointed at your home's public IP address, and
+  **port 443 forwarded** from your router to the Pi. That makes your
+  instance reachable from the internet, so keep TOTP two-factor
+  authentication on for every account.
 
-That makes OpenHangar reachable from the internet. It's useful if you want
-to log flights from the airfield, but it also means your instance is
-exposed, so keep TOTP two-factor authentication on for every account.
+Either way, once OpenHangar is served over HTTPS, remove the
+`OPENHANGAR_SESSION_COOKIE_SECURE=false` line from your compose file (the
+Local HTTPS add-on already turns it back to `true` for you).
 
-Once OpenHangar is served over HTTPS, remove the
-`OPENHANGAR_SESSION_COOKIE_SECURE=false` line from your compose file (or
-set it to `true`) and run `docker compose up -d`.
+---
+
+## Local HTTPS
+
+This serves OpenHangar at `https://openhangar.local` on your home or club
+network, with a padlock in the address bar, app install and offline
+logbook reading, and without exposing the Pi to the internet. No domain
+name, port forwarding or internet access needed.
+
+How it works: an add-on compose file starts two more containers next to
+OpenHangar.
+
+- **certs** creates a small *certificate authority* (CA) of your own on
+  the Pi, once, valid for 10 years. It uses it to issue the certificate for
+  your Pi's names and IP address, valid for 397 days, and renews that
+  certificate by itself (see [Renewal](#renewal)).
+- **Traefik**, the same reverse proxy as in the
+  [self-hosting guide](self-hosting.md), serves OpenHangar over HTTPS with
+  that certificate and redirects `http://` to `https://`.
+
+Your devices don't know your CA yet, so you install its certificate on
+each one, once. After that, every certificate it issues (renewals
+included) is trusted automatically.
+
+### Set it up
+
+**1. Download the three add-on files** into the same folder as your
+`docker-compose.yml`:
+
+```bash
+cd ~/openhangar
+mkdir -p traefik certs
+sudo chown 1000:1000 certs
+RAW=https://raw.githubusercontent.com/e2jk/OpenHangar/main
+curl -fsSL $RAW/docker/docker-compose.raspberry-pi.https.yml -o docker-compose.override.yml
+curl -fsSL $RAW/docker/make-local-certs.py -o make-local-certs.py
+curl -fsSL $RAW/docker/traefik/raspberry-pi-https.yml -o traefik/openhangar.yml
+```
+
+Docker Compose reads `docker-compose.override.yml` by itself, together
+with `docker-compose.yml`, so all the [everyday commands](#everyday-commands)
+stay exactly the same. Like `uploads` and `backups`, the `certs` folder
+must belong to user `1000`, the user the containers run as.
+
+**2. Tell it the names your devices use for the Pi.** The certificate is
+only valid for the names and IP addresses listed in `LOCAL_HTTPS_NAMES`.
+The default is `openhangar.local raspberrypi.local`. To add the Pi's IP
+address (useful on devices that can't resolve `.local` names, such as some
+Android phones), find it with `hostname -I` and write the list to a `.env`
+file next to the compose files, which Docker Compose also reads by itself:
+
+```bash
+echo "LOCAL_HTTPS_NAMES=openhangar.local raspberrypi.local 192.168.1.105" > .env
+```
+
+Use your own Pi's name and IP. If you go by the IP address, give the Pi a
+fixed one in your router (often called a *DHCP reservation*), so it
+doesn't change.
+
+**3. Remove the plain-HTTP cookie setting.** Delete the line
+`- OPENHANGAR_SESSION_COOKIE_SECURE=false` from `docker-compose.yml`. The
+add-on already sets it back to `true`, but the line no longer describes
+your setup, and it would be wrong if the add-on were ever removed by
+mistake. (To go back to plain HTTP later, see below.)
+
+**4. Start it:**
+
+```bash
+docker compose up -d
+docker compose ps          # db, web, certs and traefik should show "Up"
+docker compose logs certs  # shows the CA's fingerprint, see below
+```
+
+OpenHangar is no longer reachable on port `8087`: Traefik, on ports 80
+and 443, is now the only way in. That's what lets OpenHangar trust the
+client address and `https://` scheme Traefik passes on (the add-on sets
+`OPENHANGAR_PROXY_HOPS=1`, see
+[Forwarded headers and allowed hosts](#forwarded-headers-and-allowed-hosts)).
+
+**5. Install the CA certificate on every device** (next section), then
+open `https://openhangar.local`.
+
+### Install the certificate on each device
+
+The file to install is `~/openhangar/certs/openhangar-ca.crt`. Copy it to
+your computer, for example with:
+
+```bash
+scp pi@openhangar.local:openhangar/certs/openhangar-ca.crt .
+```
+
+(use your own username and Pi name), then send it to your phones by email,
+AirDrop, a messaging app or a USB cable. It's not secret: it only lets a
+device recognise certificates your Pi issued. Its private key stays on the
+Pi, in `certs/ca/`.
+
+Before trusting it, you can check it's really yours: the SHA-256
+fingerprint a device shows for it must match the one in
+`docker compose logs certs`.
+
+- **iPhone, iPad:** open the file (from Mail, Messages, AirDrop or the
+  Files app); iOS says *Profile Downloaded*. Go to **Settings → General →
+  VPN & Device Management**, tap the downloaded *OpenHangar local CA*
+  profile and **Install**. Then turn on full trust, which iOS doesn't do by
+  itself: **Settings → General → About → Certificate Trust Settings**,
+  switch on *OpenHangar local CA*.
+- **Android:** **Settings → Security & privacy → More security settings
+  → Encryption & credentials → Install a certificate → CA certificate**,
+  then pick the file (the menu names vary a little between phone makers;
+  search Settings for *CA certificate*). Chrome uses it straight away.
+  Firefox for Android only uses it once *Use third-party CA certificates*
+  is on in its settings.
+- **Windows:** double-click the file → **Install Certificate** → *Current
+  User* → *Place all certificates in the following store* → **Trusted Root
+  Certification Authorities**. Edge and Chrome use it after a restart.
+- **macOS:** double-click the file to add it to the *login* keychain, then
+  open it in **Keychain Access**, expand **Trust** and set *When using this
+  certificate* to **Always Trust**. Safari and Chrome use it.
+- **Linux:** in Chrome or Chromium, **Settings → Privacy and security →
+  Security → Manage certificates**, and import it as a trusted authority
+  (under *Local certificates → Custom*, or the *Authorities* tab in older
+  versions).
+- **Firefox (desktop)** keeps its own list on every system: **Settings →
+  Privacy & Security → Certificates → View Certificates → Authorities →
+  Import**, and tick *Trust this CA to identify websites*.
+
+Open `https://openhangar.local`: the padlock shows, and the browser offers
+to install OpenHangar as an app.
+
+### Renewal
+
+Nothing to do. The `certs` container checks once a day and issues a new
+certificate, signed by the same CA, 30 days before the current one
+expires. Traefik picks it up without a restart, and devices don't notice:
+they trust the CA, not a particular certificate. A new certificate is
+also issued at once when you change `LOCAL_HTTPS_NAMES`.
+
+- **See when it expires:** `docker compose logs certs`, or
+  `openssl x509 -in ~/openhangar/certs/server/openhangar.crt -noout -enddate`.
+- **Change the names:** edit `LOCAL_HTTPS_NAMES` in `.env`, then run
+  `docker compose up -d`.
+- **Renew right now:**
+  `docker compose exec certs python /opt/make-local-certs.py --force --touch /traefik`.
+
+The CA itself lasts 10 years (its end date is in the `certs` log). After
+that, delete `certs/openhangar-ca.crt` and `certs/ca/`, run
+`docker compose restart certs`, and install the new CA certificate on
+every device.
+
+**Keep `certs/ca/` safe and private.** Copy the `certs` folder somewhere
+safe along with your backups: if it's lost, the Pi makes a new CA and every
+device has to trust the new one. But whoever has the key in `certs/ca/` can
+make certificates your devices trust for *any* website, so never share it
+or leave copies lying around.
+
+### Going back to plain HTTP
+
+```bash
+cd ~/openhangar
+docker compose down
+mv docker-compose.override.yml docker-compose.override.yml.off
+```
+
+Put `- OPENHANGAR_SESSION_COOKIE_SECURE=false` back in
+`docker-compose.yml`, then `docker compose up -d --remove-orphans`.
+OpenHangar is at `http://openhangar.local:8087` again.
+
+### Why not a self-signed certificate
+
+A self-signed certificate (one made for the site itself, signed by no
+CA) seems simpler, but every device shows a full-page security warning
+each time, and Chrome still refuses to register OpenHangar's service
+worker on a certificate it doesn't trust. So it gives the warnings without
+the benefits: no app install, no offline logbook. Trusting a CA once, as
+above, avoids both.
+
+### Other options
+
+- **Tailscale** (`tailscale serve`): if you use [Tailscale](https://tailscale.com/),
+  `tailscale serve` puts OpenHangar on a `*.ts.net` name with a publicly
+  trusted certificate. No ports to open and nothing to install per device
+  beyond the Tailscale app, and it also gives you access from the
+  airfield. The downside: it depends on a third-party account, and every
+  device needs Tailscale.
+- **Let's Encrypt with a DNS challenge**, for those who own a domain name:
+  point a name such as `hangar.example.com` at the Pi's private address
+  (`192.168.x.x`) and let Traefik prove ownership through your DNS
+  provider (Traefik's `dnsChallenge`) instead of over the internet. Nothing
+  is exposed and no device needs a certificate installed, but it needs an
+  API token from your DNS provider: see the
+  [Traefik documentation](https://doc.traefik.io/traefik/https/acme/#dnschallenge)
+  and the [self-hosting guide](self-hosting.md).
 
 ---
 
@@ -355,6 +546,16 @@ set it to `true`) and run `docker compose up -d`.
   page. See
   [`OPENHANGAR_SESSION_COOKIE_SECURE`](configuration.md#openhangar_session_cookie_secure).
 
+**Local HTTPS: `certs` or `traefik` keeps restarting, or the browser warns**
+- `docker compose logs certs` with *Permission denied*: the `certs` folder
+  belongs to the wrong user. Fix it with
+  `sudo chown -R 1000:1000 ~/openhangar/certs`, then `docker compose up -d`.
+- *bind source path does not exist*: one of the add-on files or folders
+  is missing or misnamed; repeat [step 1](#set-it-up).
+- A certificate warning on one device only: that device doesn't trust the
+  CA yet (on iOS, check *Certificate Trust Settings*), or you're using a
+  name or IP address missing from `LOCAL_HTTPS_NAMES`.
+
 **Start completely fresh** *(deletes all data)*
 
 ```bash
@@ -374,7 +575,8 @@ explains all the optional features:
 - **Aviation map overlay** (OpenAIP API key)
 - **Email notifications** (SMTP)
 - **Automated backups and restore**
-- **HTTPS** for access from outside your network
+- **HTTPS** for access from outside your network (for HTTPS on your own
+  network only, see [Local HTTPS](#local-https))
 - **Multiple organisations** sharing one installation
 
 ---
@@ -394,6 +596,9 @@ setting in place while connecting directly to port 8087. If adding a reverse pro
 first make the application port reachable only through that trusted proxy, then
 configure its actual hop count as described in the
 [configuration reference](configuration.md#openhangar_proxy_hops).
+The [Local HTTPS](#local-https) add-on does both for you: it closes port 8087 and
+sets `OPENHANGAR_PROXY_HOPS=1` for Traefik, which replaces any forwarding headers
+a client sends with its own.
 
 To restrict accepted hostnames, uncomment `OPENHANGAR_TRUSTED_HOSTS` in the compose
 file and include your Pi's actual LAN IP, every hostname your devices use, and

@@ -1,0 +1,176 @@
+# OpenHangar — Raspberry Pi: local-only HTTPS (no internet exposure)
+#
+# An add-on for docker-compose.raspberry-pi.yml. It puts Traefik in front of
+# OpenHangar and serves it over https:// on your home or club network, with a
+# certificate from a certificate authority (CA) of your own, created on the
+# Pi. No domain name, no port forwarding, no Let's Encrypt, no internet
+# access needed.
+#
+# Why HTTPS at home: browsers only offer to install OpenHangar as an app and
+# to read the logbook offline over HTTPS, and on shared Wi-Fi it keeps
+# passwords from travelling in the clear.
+#
+# HOW TO USE (full walkthrough: docs/raspberry-pi.md, "Local HTTPS")
+# ----------
+# 1. In ~/openhangar, next to docker-compose.yml, save:
+#      this file                         as docker-compose.override.yml
+#      docker/make-local-certs.py        as make-local-certs.py
+#      docker/traefik/raspberry-pi-https.yml  as traefik/openhangar.yml
+#    and create the certificate folder:
+#      mkdir -p certs && sudo chown 1000:1000 certs
+#    Docker Compose reads docker-compose.override.yml by itself, so every
+#    everyday command (up, pull, logs, backup) stays the same.
+#
+# 2. Set the names and IP address your devices use for the Pi, in a .env
+#    file next to it (default: openhangar.local raspberrypi.local):
+#      echo "LOCAL_HTTPS_NAMES=openhangar.local raspberrypi.local 192.168.1.105" > .env
+#    then start: docker compose up -d
+#
+# 3. Install ~/openhangar/certs/openhangar-ca.crt on every device, once.
+#
+# 4. Open https://openhangar.local (no :8087 any more).
+#
+# The certs service renews the server certificate by itself (checked daily,
+# renewed 30 days before it expires) with the same CA, so devices never need
+# to trust anything again. The CA lasts 10 years. Keep certs/ca/ private and
+# backed up: its key lets whoever holds it impersonate any website to the
+# devices that trust it, and if it is lost every device has to trust a new CA.
+#
+# Needs Docker Compose 2.24.4 or newer (`docker compose version`); the
+# get.docker.com script installs a recent one.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Local certificate authority: creates and renews the certificate ────────
+  certs:
+    # The OpenHangar image already has Python and the cryptography library.
+    image: ghcr.io/e2jk/openhangar:latest
+    entrypoint: ["python", "/opt/make-local-certs.py"]
+    command: ["--watch", "--touch", "/traefik"]
+    environment:
+      # Every name and IP address your devices use to reach the Pi, separated
+      # by spaces or commas. Change it, then run `docker compose up -d`: a new
+      # certificate is issued at once (same CA, nothing to redo on devices).
+      - LOCAL_HTTPS_NAMES=${LOCAL_HTTPS_NAMES:-openhangar.local raspberrypi.local}  # ← YOUR NAMES
+    volumes:
+      - type: bind
+        source: ./make-local-certs.py
+        target: /opt/make-local-certs.py
+        read_only: true
+        bind:
+          create_host_path: false
+      # The CA's private key lives in certs/ca/: only this container sees it.
+      - type: bind
+        source: ./certs
+        target: /certs
+        bind:
+          create_host_path: false
+      # Only to touch the Traefik configuration after a renewal.
+      - type: bind
+        source: ./traefik
+        target: /traefik
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys; sys.exit(not os.path.exists('/certs/server/openhangar.crt'))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # No network at all: it only reads and writes files.
+    network_mode: none
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 32
+    mem_limit: 96m
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+    restart: unless-stopped
+
+  # ── HTTPS reverse proxy ──────────────────────────────────────────────────────
+  traefik:
+    # Same image as the internet-facing setup (docker/docker-compose.yml).
+    image: traefik:v3.7@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+    command:
+      - "--log.level=WARN"
+      # No access log: it would record the secret tokens of share,
+      # password-reset and invitation links (OpenHangar logs requests itself,
+      # with those redacted).
+      - "--accesslog=false"
+      - "--api.dashboard=false"
+      - "--ping=true"
+      - "--ping.entrypoint=ping"
+      - "--entryPoints.ping.address=:8082"
+      - "--entryPoints.web.address=:80"
+      - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
+      - "--entryPoints.websecure.address=:443"
+      # Routing and certificate come from the files in ./traefik only: no
+      # Docker socket, no ACME. watch=true picks up a renewed certificate.
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
+      # A header spelled X_Forwarded_For reads as X-Forwarded-For to a WSGI
+      # app like OpenHangar: drop such look-alikes so they can't spoof the
+      # headers Traefik sets.
+      - "--global.aliasHeadersStrategy=delete"
+      - "--global.checkNewVersion=false"
+      - "--global.sendAnonymousUsage=false"
+    volumes:
+      - ./traefik:/etc/traefik/dynamic:ro
+      # The server certificate and its key, read-only; never the CA's key.
+      - ./certs/server:/certs:ro
+    ports:
+      - "80:80"     # only redirects to https://
+      - "443:443"
+    depends_on:
+      certs:
+        condition: service_healthy
+      web:
+        condition: service_started
+    # Runs as the same user as the certs service, so it can read the server
+    # key (mode 600). Ports below 1024 are opened to it inside its own
+    # network namespace only, instead of granting it a capability.
+    user: "1000:1000"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "http://localhost:8082/ping", "--spider"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── OpenHangar web application: now reached only through Traefik ──────────
+  web:
+    # No more direct http:// access on port 8087: Traefik is the only way in,
+    # so the forwarding headers it sets can be trusted.
+    ports: !reset []
+    environment:
+      # One trusted proxy (Traefik): the real client IP and the https://
+      # scheme come from its X-Forwarded-* headers.
+      - OPENHANGAR_PROXY_HOPS=1
+      # Served over HTTPS now, so the session cookie is "Secure" again. This
+      # overrides the OPENHANGAR_SESSION_COOKIE_SECURE=false line in
+      # docker-compose.yml, which you can delete.
+      - OPENHANGAR_SESSION_COOKIE_SECURE=true

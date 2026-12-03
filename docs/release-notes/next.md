@@ -17,6 +17,10 @@
   a new flight: the GIF already drawn is extended with the new frames instead
   of being drawn again (about 0.5 s instead of 4 s for 88 flights). Each
   frame now shows the flight's number without the total.
+- Raspberry Pi: an optional add-on serves OpenHangar over HTTPS on your own
+  network, with no domain name and nothing exposed to the internet, so
+  phones can install it as an app and read the logbook offline. Its
+  certificate renews itself; each device needs a one-time certificate install.
 
 **Maintenance**
 

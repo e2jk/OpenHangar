@@ -1,0 +1,74 @@
+# OpenHangar — Raspberry Pi: local-only HTTPS (Traefik dynamic configuration)
+#
+# Used by docker-compose.raspberry-pi.https.yml: save it as
+# ~/openhangar/traefik/openhangar.yml. See docs/raspberry-pi.md, "Local HTTPS".
+#
+# Traefik watches this folder. The certs service touches this file each time
+# it renews the server certificate, and Traefik then reads the new one: no
+# restart needed. Same TLS settings and middlewares as the internet-facing
+# setup (docker/docker-compose.yml + docker/traefik/dynamic.yml), minus
+# Let's Encrypt and HSTS (see the note on the headers below).
+
+http:
+  routers:
+    openhangar:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [websecure]
+      service: openhangar
+      middlewares: [openhangar-compress]
+      tls: {}
+    # Stricter rate limit for the login page. The explicit priority makes it
+    # win over the catch-all above (by default the longer rule wins).
+    openhangar-auth:
+      rule: "Path(`/login`)"
+      priority: 100
+      entryPoints: [websecure]
+      service: openhangar
+      middlewares: [openhangar-auth-ratelimit, openhangar-compress]
+      tls: {}
+
+  services:
+    openhangar:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://web:5000"
+
+  middlewares:
+    # BREACH mitigation: HTML (where the session-bound CSRF token lives) is
+    # not compressed; static assets still are.
+    openhangar-compress:
+      compress:
+        excludedContentTypes: [text/html]
+    openhangar-auth-ratelimit:
+      rateLimit:
+        average: 5
+        burst: 10
+        period: 1m
+    # No HSTS header on purpose: it would lock every browser that visited
+    # into https:// for this name, so going back to the plain-HTTP setup (or
+    # a lost certificate folder) would leave them unable to connect.
+
+tls:
+  options:
+    # Minimum TLS 1.2, Mozilla "intermediate" cipher suites, as in
+    # docker/traefik/dynamic.yml. Named "default" because the routers match
+    # any host name (Traefik applies named options only to a Host() rule).
+    default:
+      minVersion: VersionTLS12
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+  certificates:
+    - certFile: /certs/openhangar.crt
+      keyFile: /certs/openhangar.key
+  stores:
+    default:
+      # Also served when a device connects by IP address (no name to match).
+      defaultCertificate:
+        certFile: /certs/openhangar.crt
+        keyFile: /certs/openhangar.key
