@@ -2,7 +2,7 @@
 
 POST /counter {"photo": {"jpeg_b64": "..."}, "previous": 1234.5 | null,
                "kind": "flight" | "engine"}
-  -> 200 {"value": 1236.1 | null, "text": "12361",
+  -> 200 {"value": 1236.1, "text": "12361",
           "candidates": [{"value": 1236.1, "score": -0.42}, ...]}
   -> 422 {"error": "no-counter" | "bad-photo" | "bad-previous"}
 
@@ -14,67 +14,55 @@ dark or red digit on a light drum). Steps:
    size, evenly spaced on one line, each the nearest shape to the previous
    one and apart from it (a word's letters almost touch, so a line of
    panel text is no row), at least MIN_DIGITS drums long (one may be
-   hidden by the instrument's needle). One more place on the right is
-   tried for a tenths drum not found as a light shape, unless the row
-   already ends with a dark digit on a light drum.
-2. Each drum's digit is cut out (either polarity, darkest colour channel
-   so a red digit is dark) as dark ink on white and the digits are set
-   side by side: the handwriting model reads that far better than the
-   drums as photographed. A row the model reads freely as mostly letters
-   is dropped; the others are read digits only. The free reading, it
-   without a partly rolled first or last drum, and (with `previous`) the
-   plausible values close to one of those are scored by the model, digit
-   by digit.
-3. The last digit is tenths. With `previous`, readings from `previous` to
-   `previous` + MAX_STEP hours rank before any other (a small prior
-   favouring a smaller step), and `value` is null when none is; without
-   it, the best-scoring reading wins. Of several rows, the one with a
-   plausible reading and the best score per digit is kept. No row: 422
-   "no-counter" (a fuel gauge, a blurred photo).
+   hidden by the instrument's needle).
+2. Each drum's digit is cut out as dark ink on white. A row is cut two
+   ways: the whole hours from its dark drums and the tenths from the
+   light drum right of them (found by its brightness: the digit on it is
+   dark or red, the darkest colour channel making red dark); and, as
+   found, every drum's digit plus one more place on the right for a
+   tenths drum not found as a light shape (at least MIN_FOUND drums: a
+   short row of panel text is not read).
+3. Each digit is classified (digits.py: a printed-digit classifier,
+   trained on rendered fonts only). The last digit is tenths. With
+   `previous`, the value is the reading from `previous` to `previous` +
+   MAX_STEP hours whose digits the classifier finds likeliest, less a
+   small prior against a large step; its last digits are compared with
+   the drums read, so a leading drum hidden or not found doesn't matter.
+   Without it, the likeliest digit on each drum. Of several rows, one
+   with its tenths drum found by brightness wins, then the best score per
+   digit. No row: 422 "no-counter" (a fuel gauge, a blurred photo).
 
 `candidates`: distinct values, best first, at most MAX_CANDIDATES (score:
-the model's log-probability). `text`: the model's free reading of the kept
-row. `kind` is accepted for the caller's bookkeeping; both counters are
-read the same way. A reading is a suggestion to confirm, not a value to
-record unseen: on real cockpit photos the tenths drum, often half rolled,
-is the least reliable digit.
+the summed log-probability of the digits). `text`: the likeliest digit on
+each drum of the kept row. `kind` is accepted for the caller's
+bookkeeping; both counters are read the same way. A reading is a
+suggestion to confirm, not a value to record unseen: on real cockpit
+photos the tenths drum, often half rolled, is the least reliable digit.
 """
 
 from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image
 
-DIGITS = "0123456789"
+from .digits import log_probs
+
 MAX_STEP = 24.0  # hours: the most a counter can plausibly have moved
-STEP_PRIOR = 0.1  # log-prob per hour moved since `previous`
+STEP_PRIOR = 0.05  # log-prob per hour moved since `previous`
 MAX_CANDIDATES = 5
 MAX_DRUMS = 8
-NEAR = 2  # edit distance from the free reading for a plausible value to be scored
-MAX_SCORED = 40  # model scorings per row, at most
-MAX_ROWS = 6  # rows of digit shapes the model reads
-MIN_DIGITS = 4  # drums needed to call a row of digit shapes a counter
+MAX_ROWS = 6  # rows of digit shapes read
+MIN_DIGITS = 3  # drums needed to call a row of digit shapes a counter
+MIN_FOUND = 4  # drums found and digits read in a row cut as found, at least
 MIN_GAP = 0.2  # digit heights between two drums' digits, at least
 PITCH_TOLERANCE = 0.2  # drums are evenly spaced; letters of a word are not
 MIN_PITCH, MAX_PITCH = 0.8, 1.6  # drum pitch, in digit heights
 WORK_SIDE = 1600  # px: the photo's longer side while looking for the drums
-MIN_DIGIT_SHARE = 0.5  # of the row's unconstrained reading, for a row of digits
-DIGIT_HEIGHT = 64  # px: each digit's height in the image the model reads
+SOLID_FACE = 0.5  # of a light drum's bounding box its light face fills, at least
+LIGHT_DRUM = 50  # grey levels between the darkest and lightest drum, at least
 
 Box = tuple[int, int, int, int]  # x0, y0, x1, y1
 Row = list[tuple[int, Box]]  # (drum index, digit shape), left to right
-
-
-def _dist(a: str, b: str) -> int:
-    """Levenshtein distance."""
-    prev = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        cur = [i]
-        for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
-        prev = cur
-    return prev[-1]
 
 
 # ── 1. The drums ───────────────────────────────────────────────────────────
@@ -314,28 +302,107 @@ def row_digits(gray: np.ndarray, places: list[Box], pitch: float) -> list[np.nda
     return digits + [extra[0]] if extra[0].shape[0] >= 0.75 * tall else digits
 
 
-def number_image(digits: list[np.ndarray]) -> Image.Image:
-    """The digits side by side, evenly spaced, on white."""
-    size = DIGIT_HEIGHT
-    parts = []
-    for d in digits:
-        width = max(1, round(d.shape[1] * size / d.shape[0]))
-        parts += [
-            cv2.resize(d, (width, size), interpolation=cv2.INTER_AREA),
-            np.full((size, size // 4), 255, np.uint8),
-        ]
-    line = np.hstack(parts[:-1])
-    pad = size // 4
-    return Image.fromarray(
-        cv2.copyMakeBorder(line, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255)
+def tenths_digit(
+    darkest: np.ndarray, place: Box, pitch: float, digit_h: float
+) -> np.ndarray | None:
+    """The digit on a light drum (dark or red) around `place`, as dark ink
+    on white, cropped to it; None if no light drum or no digit-high mark
+    on it is there."""
+    cx, cy = (place[0] + place[2]) / 2, (place[1] + place[3]) / 2
+    x0, x1 = int(max(0, cx - 0.8 * pitch)), int(max(0, cx + 0.8 * pitch))
+    y0, y1 = int(max(0, cy - 1.3 * digit_h)), int(max(0, cy + 1.3 * digit_h))
+    window = np.ascontiguousarray(darkest[y0:y1, x0:x1])
+    if min(window.shape) < 3:
+        return None
+    _t, bright = cv2.threshold(window, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    count, labels, stats, _c = cv2.connectedComponentsWithStats(bright)
+    drums = [
+        i
+        for i in range(1, count)
+        if stats[i, 3] >= 0.8 * digit_h
+        and stats[i, 2] >= 0.3 * pitch
+        # A drum's face, mostly light (a light letter is strokes).
+        and stats[i, cv2.CC_STAT_AREA] >= SOLID_FACE * stats[i, 2] * stats[i, 3]
+    ]
+    if not drums:
+        return None
+    drum_id = max(drums, key=lambda i: stats[i, cv2.CC_STAT_AREA])
+    dx, dy, dw, dh = stats[drum_id, :4]
+    drum = window[dy : dy + dh, dx : dx + dw]
+    # The drum's face with the digit's holes filled in.
+    face = (labels[dy : dy + dh, dx : dx + dw] == drum_id).astype(np.uint8)
+    outline, _h = cv2.findContours(face, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(face, outline, -1, 1, thickness=cv2.FILLED)
+    level, _b = cv2.threshold(
+        drum[face > 0].reshape(-1, 1), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
     )
+    dark = ((drum < level) & (face > 0)).astype(np.uint8)
+    count, labels, stats, _c = cv2.connectedComponentsWithStats(dark)
+    marks = [
+        i
+        for i in range(1, count)
+        if stats[i, 1] > 1  # not cut by the face's edge: a digit rolling in
+        and stats[i, 1] + stats[i, 3] < dh - 1
+        and stats[i, 3] >= 0.35 * digit_h
+        and stats[i, cv2.CC_STAT_AREA] > 20
+    ]
+    if not marks:
+        return None
+    tallest = max(marks, key=lambda i: stats[i, 3])
+    top, bottom = stats[tallest, 1], stats[tallest, 1] + stats[tallest, 3]
+    # The digit: the tallest mark and those beside it (a broken stroke).
+    mask = np.isin(
+        labels,
+        [i for i in marks if stats[i, 1] < bottom and stats[i, 1] + stats[i, 3] > top],
+    )
+    ys, xs = np.nonzero(mask)
+    crop = mask[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    return np.where(crop, 0, 255).astype(np.uint8)
 
 
-def row_images(image: np.ndarray) -> list[Image.Image]:
-    """Each candidate drum row of the photo as a number to read, likeliest
-    first (at most MAX_ROWS). Rows are found on a smaller copy, digits cut
-    from the photo itself, darkest channel: a coloured (red) digit on a
-    white drum is then as dark as a black one."""
+def split_digits(
+    gray: np.ndarray, darkest: np.ndarray, places: list[Box], pitch: float
+) -> list[np.ndarray] | None:
+    """A row's whole hours from its dark drums, then its tenths from the
+    first light drum right of them (else one drum right of the last dark
+    one); None without at least MIN_DIGITS - 1 hours and a tenths digit."""
+    brightness = []
+    for x0, y0, x1, y1 in places:
+        cx = (x0 + x1) / 2
+        cell = gray[
+            y0:y1, int(max(0, cx - 0.4 * pitch)) : int(max(0, cx + 0.4 * pitch))
+        ]
+        brightness.append(float(np.median(cell)) if cell.size else 0.0)
+    lo, hi = min(brightness), max(brightness)
+    light = [hi - lo > LIGHT_DRUM and b > (lo + hi) / 2 for b in brightness]
+    hours = []
+    for place, is_light in zip(places, light, strict=True):
+        cut = None if is_light else digit_ink(darkest, place, pitch)
+        if cut is not None and cut[1]:  # light on a dark drum
+            hours.append((place, cut[0]))
+    if len(hours) < MIN_DIGITS - 1:
+        return None
+    digit_h = float(np.median([d.shape[0] for _p, d in hours]))
+    last = hours[-1][0]
+    after = [
+        p
+        for p, is_light in zip(places, light, strict=True)
+        if is_light and p[0] > last[0]
+    ]
+    step = round(pitch)
+    place = after[0] if after else (last[0] + step, last[1], last[2] + step, last[3])
+    tenths = tenths_digit(darkest, place, pitch, digit_h)
+    if tenths is None:
+        return None
+    return [d for _p, d in hours] + [tenths]
+
+
+def row_crops(image: np.ndarray) -> list[tuple[bool, list[np.ndarray]]]:
+    """Each candidate drum row's digits, likeliest row first (at most
+    MAX_ROWS rows, each cut both ways: True for its tenths found on a light
+    drum). Rows are found on a smaller copy, digits cut from the photo
+    itself, darkest channel: a coloured (red) digit on a white drum is then
+    as dark as a black one."""
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
     darkest = image.min(axis=2) if image.ndim == 3 else image
     small = shrink(gray)
@@ -346,119 +413,70 @@ def row_images(image: np.ndarray) -> list[Image.Image]:
             (round(a * scale), round(b * scale), round(c * scale), round(d * scale))
             for a, b, c, d in drum_places(row)
         ]
-        digits = row_digits(darkest, places, _pitch(row) * scale)
-        if len(digits) >= MIN_DIGITS:
-            out.append(number_image(digits))
+        pitch = _pitch(row) * scale
+        split = split_digits(gray, darkest, places, pitch)
+        if split is not None:
+            out.append((True, split))
+        if row[-1][0] + 1 < MIN_FOUND:
+            continue
+        digits = row_digits(darkest, places, pitch)
+        if len(digits) >= MIN_FOUND:
+            out.append((False, digits))
     return out
 
 
 # ── 2. Readings ────────────────────────────────────────────────────────────
 
 
-def value_of(text: str) -> float:
-    """The counter's value: the last drum is tenths."""
-    return int(text) / 10
-
-
-def plausible(value: float, previous: float | None) -> bool:
-    return previous is None or previous - 1e-6 <= value <= previous + MAX_STEP + 1e-6
-
-
-def candidate_texts(free: str, previous: float | None) -> list[str]:
-    """Texts worth scoring: the free reading, it without a partly rolled
-    first or last drum, and (with `previous`) each plausible value close
-    enough to one of those (leading zeros aside), written with as many
-    drums as were read."""
-    bases = [free]
-    if len(free) > 2:
-        bases += [free[1:], free[:-1]]
-    texts = list(bases)
+def readings(lp: np.ndarray, previous: float | None) -> list[tuple[float, float]]:
+    """(score, value) of a row's likeliest readings, best first, from its
+    digits' log-probabilities (`lp`, one row per drum, the last tenths).
+    With `previous`: each value from `previous` to `previous` + MAX_STEP,
+    its last digits against the drums read (missing leading drums as 0),
+    less STEP_PRIOR per hour moved. Without: the likeliest digit on each
+    drum, then that with one drum's next likeliest digit."""
+    n = len(lp)
     if previous is not None:
         start = round(previous * 10)
-        near = []
+        scored = []
         for tenths in range(start, start + round(MAX_STEP * 10) + 1):
-            digits = str(tenths)
-            d = min(_dist(digits, b.lstrip("0") or "0") for b in bases)
-            if d <= NEAR:
-                near.append((d, tenths, digits.zfill(len(free))))
-        texts += [t for _d, _v, t in sorted(near)]
-    unique = list(dict.fromkeys(t for t in texts if t))
-    return unique[:MAX_SCORED]
-
-
-# ── 3. Ranking ─────────────────────────────────────────────────────────────
-
-
-def rank(
-    scored: list[tuple[float, str]], previous: float | None
-) -> tuple[float | None, list[dict[str, Any]]]:
-    """(value, candidates): plausible readings before the others, each by
-    score; one entry per value (its best score)."""
-
-    def prior(text: str) -> float:
-        """Log-prior of a reading: a counter seldom moves far between two
-        readings (STEP_PRIOR per hour moved)."""
-        if previous is None:
-            return 0.0
-        return -STEP_PRIOR * max(0.0, value_of(text) - previous)
-
-    order = sorted(
-        scored,
-        key=lambda st: (
-            not plausible(value_of(st[1]), previous),
-            -(st[0] + prior(st[1])),
-        ),
-    )
-    seen: set[float] = set()
-    out: list[dict[str, Any]] = []
-    for score, text in order:
-        reading = value_of(text)
-        if reading in seen:
-            continue
-        seen.add(reading)
-        out.append({"value": reading, "score": round(score, 3)})
-        if len(out) == MAX_CANDIDATES:
-            break
-    best: float | None = out[0]["value"] if out else None
-    return (best if best is not None and plausible(best, previous) else None), out
-
-
-def read_row(
-    reader: Any, number: Image.Image, previous: float | None
-) -> dict[str, Any] | None:
-    """{"value", "text", "candidates"} for one row; None if it isn't a
-    number (read freely, it is mostly not digits: a line of text)."""
-    anything = reader.read(number, None, max_len=MAX_DRUMS + 4)
-    if sum(c.isdigit() for c in anything) < MIN_DIGIT_SHARE * max(1, len(anything)):
-        return None
-    read = reader.read(number, DIGITS, max_len=MAX_DRUMS)
-    free = "".join(c for c in read if c.isdigit())[:MAX_DRUMS]
-    if not free:
-        return None
-    hidden = reader.encode(number)
-    # Scored as separate digits ("1 9 7 9 1"), as the model reads drums set
-    # apart: its likeliest reading is digit by digit, not "1979" "1".
-    scored = [
-        (reader.score(hidden, " ".join(t)), t) for t in candidate_texts(free, previous)
-    ]
-    value, candidates = rank(scored, previous)
-    return {"value": value, "text": free, "candidates": candidates}
+            text = str(tenths).zfill(n)[-n:]
+            score = float(sum(lp[i, int(c)] for i, c in enumerate(text)))
+            scored.append((score - STEP_PRIOR * (tenths - start) / 10, tenths / 10))
+        return sorted(scored, reverse=True)[:MAX_CANDIDATES]
+    order = np.argsort(-lp, axis=1)
+    best = order[:, 0]
+    top = float(lp[np.arange(n), best].sum())
+    out = [(top, int("".join(map(str, best))) / 10)]
+    for i in range(n):
+        alt = best.copy()
+        alt[i] = order[i, 1]
+        score = top - float(lp[i, best[i]]) + float(lp[i, alt[i]])
+        out.append((score, int("".join(map(str, alt))) / 10))
+    return sorted(out, reverse=True)[:MAX_CANDIDATES]
 
 
 def read_counter(
-    reader: Any, image: np.ndarray, previous: float | None
+    image: np.ndarray, previous: float | None
 ) -> tuple[int, dict[str, Any]]:
-    """(HTTP status, body) for one counter photo: of the rows read, the one
-    with a plausible value and the best score per digit."""
+    """(HTTP status, body) for one counter photo."""
     best: tuple[tuple[bool, float], dict[str, Any]] | None = None
-    for number in row_images(image):
-        body = read_row(reader, number, previous)
-        if body is None:
-            continue
-        top = body["candidates"][0]["score"] / len(body["text"])
-        key = (body["value"] is not None, top)
+    for split, digits in row_crops(image):
+        lp = log_probs(digits)
+        found = readings(lp, previous)
+        key = (split, found[0][0] / len(digits))
         if best is None or key > best[0]:
-            best = (key, body)
+            best = (
+                key,
+                {
+                    "value": found[0][1],
+                    "text": "".join(str(d) for d in lp.argmax(axis=1)),
+                    "candidates": [
+                        {"value": value, "score": round(score, 3)}
+                        for score, value in found
+                    ],
+                },
+            )
     if best is None:
         return 422, {"error": "no-counter"}
     return 200, best[1]

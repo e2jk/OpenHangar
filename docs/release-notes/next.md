@@ -26,4 +26,7 @@
 
 - Dependency updates: librt 0.17.0, ossf/scorecard-action 2.6.0, ruff 0.17.6.
 - The companion logbook reader can now read a photo of an aircraft hour
-  counter, for the flight form's counter photos (#641).
+  counter, for the flight form's counter photos (#641), with a small
+  printed-digit recogniser of its own (trained on rendered fonts only):
+  about half a second a photo, even before the handwriting model is
+  downloaded.

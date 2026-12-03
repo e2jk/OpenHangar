@@ -9,7 +9,7 @@ POST /counter {"photo": {"jpeg_b64": "..."}, "previous": float|null,
                "kind": "flight"|"engine"}
              -> {"value": float|null, "text": str, "candidates": [...]}
              -> 422 {"error": "no-counter" | "bad-photo" | "bad-previous"}
-             (see counter.py)
+             (see counter.py; it doesn't need the handwriting model)
 
 One reading at a time (it uses every CPU); requests queue behind a lock.
 The model is downloaded at startup into OPENHANGAR_READER_MODEL_DIR
@@ -208,7 +208,7 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
     return 200, out
 
 
-def counter(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
+def counter(payload: dict[str, Any], _reader: Any) -> tuple[int, dict[str, Any]]:
     """(HTTP status, JSON body) for one /counter request."""
     previous = payload.get("previous")
     if previous is not None and (
@@ -228,7 +228,7 @@ def counter(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
         ValueError,
     ):
         return 422, {"error": "bad-photo"}
-    return read_counter(reader, image, None if previous is None else float(previous))
+    return read_counter(image, None if previous is None else float(previous))
 
 
 ROUTES = {"/read": read, "/counter": counter}
@@ -268,7 +268,8 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict):
             self._send(400, {"error": "bad-json"})
             return
-        if State.reader is None:
+        # /counter reads with its own small classifier, not the downloaded model.
+        if State.reader is None and route is not counter:
             self._send(503, {"error": "model-not-ready"})
             return
         with State.lock:
