@@ -59,6 +59,8 @@
     }
     document.addEventListener('htmx:beforeCleanupElement', cleanup);
   }
-  document.addEventListener('DOMContentLoaded', init);
-  document.addEventListener('htmx:afterSettle', init);
+  // Leaflet is loaded only for pages with this map (leaflet_loader.js).
+  var start = window.ohLeaflet.when('#passport-progress, [data-passport-progress]', init);
+  document.addEventListener('DOMContentLoaded', start);
+  document.addEventListener('htmx:afterSettle', start);
 })();

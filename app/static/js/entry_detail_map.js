@@ -44,7 +44,9 @@
       L.circleMarker([coords[coords.length - 1][1], coords[coords.length - 1][0]], { radius: 7, color: '#dc3545', fillColor: '#dc3545', fillOpacity: 1 }).bindTooltip(text(arr)).addTo(map);
     }
   }
-  document.addEventListener('DOMContentLoaded', init);
-  document.addEventListener('htmx:afterSettle', init);
-  document.addEventListener('htmx:historyRestore', init);
+  // Leaflet is loaded only for pages with this map (leaflet_loader.js).
+  var start = window.ohLeaflet.when('#detail-map', init);
+  document.addEventListener('DOMContentLoaded', start);
+  document.addEventListener('htmx:afterSettle', start);
+  document.addEventListener('htmx:historyRestore', start);
 })();

@@ -35,9 +35,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
-  <!-- Leaflet (always loaded in <head> so body inline scripts can call L.map() and HTMX body-swaps to map pages work) -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <!-- Leaflet: loaded only on pages with a map, by this loader (#681) -->
+  <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/leaflet_loader.js') }}"
+          data-js="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"
+          data-css="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}"></script>
   <!-- OpenHangar base styles (all loaded here so HTMX body-swaps don't lose page-specific CSS) -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
@@ -49,7 +50,7 @@
   <!-- HTMX — enables hx-boost SPA-like navigation on bottom nav -->
   {# Keep browser history without storing signed-in HTML in sessionStorage. #}
   <meta name="htmx-config" content='{"allowScriptTags":false,"scrollBehavior":"smooth","historyCacheSize":0,"includeIndicatorStyles":false}'>
-  <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='vendor/htmx/htmx.min.js') }}"></script>
+  <script defer nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='vendor/htmx/htmx.min.js') }}"></script>
 
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}">

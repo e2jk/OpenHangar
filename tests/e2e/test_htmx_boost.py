@@ -236,6 +236,36 @@ class TestMapReInitAfterHtmxNavigation:
                 "the dashboard — #tracks-map is empty"
             ) from exc
 
+    def test_leaflet_loads_only_for_a_page_with_a_map(
+        self, logged_in_page, live_server_url
+    ):
+        """A page without a map doesn't load Leaflet (#681); a boosted
+        navigation to one (the places map, always shown) loads it and draws
+        the map."""
+        page = logged_in_page
+        page.goto(f"{live_server_url}/aircraft/")
+        page.wait_for_load_state("networkidle")
+        assert page.evaluate(
+            "() => typeof window.L === 'undefined'"
+            " && !performance.getEntriesByType('resource')"
+            ".some(r => r.name.includes('/vendor/leaflet/'))"
+        ), "Leaflet was loaded on a page without a map"
+
+        page.evaluate("window.__htmxSentinel = 'alive'")
+        page.evaluate(
+            "() => { var a = document.createElement('a'); a.id = 'to-places';"
+            " a.href = '/places/'; a.textContent = 'Places';"
+            " document.querySelector('main, .container').prepend(a);"
+            " htmx.process(a); }"
+        )
+        page.locator("#to-places").click()
+        page.wait_for_url("**/places/**", timeout=10000)
+        expect(page.locator("#places-map-canvas.leaflet-container")).to_have_count(
+            1, timeout=10000
+        )
+        assert page.evaluate("() => window.__htmxSentinel === 'alive'")
+        assert page.locator("link[data-oh-leaflet]").count() == 1
+
     def test_dashboard_map_reloads_after_browser_back(
         self, logged_in_page, live_server_url
     ):

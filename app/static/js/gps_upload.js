@@ -25,7 +25,14 @@
 
     var _map = null, _layer = null;
 
+    // The map is drawn once a track is there; Leaflet is loaded for it then
+    // (leaflet_loader.js), not with the form.
     function renderMap(geojsonStr) {
+      if (!geojsonStr) return;
+      window.ohLeaflet(function () { drawMap(geojsonStr); });
+    }
+
+    function drawMap(geojsonStr) {
       var mapEl = document.getElementById(pfx + '-map');
       if (!mapEl || !geojsonStr) return;
       var geojson;
