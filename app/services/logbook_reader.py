@@ -327,3 +327,57 @@ def start(update_id: int) -> None:
     threading.Thread(
         target=_run, args=(app, update_id), daemon=True, name="logbook-reader"
     ).start()
+
+
+# A counter photo on the flight form (#641): read while the pilot fills the
+# form, so it must answer quickly or not at all.
+_COUNTER_TIMEOUT = 60
+
+
+def last_counter(aircraft_id: int, kind: str) -> float | None:
+    """The aircraft's last recorded `kind` ("flight" or "engine") counter
+    reading, the reader's best clue to what a new photo shows."""
+    from models import Flight  # pyright: ignore[reportMissingImports]
+
+    column = (
+        Flight.flight_time_counter_end
+        if kind == "flight"
+        else Flight.engine_time_counter_end
+    )
+    row = (
+        Flight.query.with_entities(column)
+        .filter(Flight.aircraft_id == aircraft_id, column.isnot(None))
+        .order_by(Flight.date.desc(), Flight.id.desc())
+        .first()
+    )
+    return float(row[0]) if row else None
+
+
+def read_counter(jpeg: bytes, kind: str, previous: float | None) -> float | None:
+    """What a photo of the aircraft's `kind` hour counter reads, or None (no
+    reader, nothing readable, or no answer in time)."""
+    url = reader_url()
+    if url is None:
+        return None
+    payload = {
+        "photo": {"jpeg_b64": base64.b64encode(jpeg).decode()},
+        "previous": previous,
+        "kind": kind,
+    }
+    request = urllib.request.Request(
+        f"{url}/counter",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=_COUNTER_TIMEOUT) as response:  # nosec B310  # scheme restricted to http(s) in reader_url()
+            body = json.load(response)
+    except (OSError, ValueError):
+        # Unreachable, an error status, a timeout or a bad answer: the pilot
+        # types the value, as without a reader.
+        return None
+    value = body.get("value") if isinstance(body, dict) else None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return round(float(value), 1) if 0 <= value < 10_000_000 else None

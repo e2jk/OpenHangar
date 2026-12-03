@@ -54,6 +54,23 @@
         line.appendChild(button(labels['use_' + phase + '_time'], phase + '_time', data.time));
         box.appendChild(line);
       }
+      if (data.counter) {
+        // Read from a counter photo by the logbook reader (#641): filled in
+        // when the field is empty, offered otherwise; checked like a typed value.
+        var field = form.querySelector('#' + data.counter.field);
+        var value = data.counter.value.toFixed(1);
+        var read = document.createElement('div');
+        if (field && !field.value) {
+          field.value = value;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+          read.textContent = fill(labels.counter_filled, { value: value });
+        } else {
+          read.textContent = fill(labels.counter_read, { value: value });
+          if (field) read.appendChild(button(labels.use_counter, data.counter.field, value));
+        }
+        box.appendChild(read);
+      }
       if (data.airfield) {
         var where = document.createElement('div');
         where.textContent = fill(labels.taken_at, {
@@ -75,6 +92,13 @@
         var body = new FormData();
         body.append('photo', file);
         body.append('offset', String(-new Date().getTimezoneOffset()));
+        // For reading a counter photo: which counter, the aircraft, and the
+        // start value already typed (what an after-flight photo continues).
+        body.append('slot', name);
+        var aircraft = form.querySelector('[name="aircraft_id"]');
+        if (aircraft && aircraft.value) body.append('aircraft_id', aircraft.value);
+        var start = form.querySelector('#' + name.split('_')[0] + '_time_counter_start');
+        if (SLOTS[name] === 'arrival' && start && start.value) body.append('previous', start.value);
         var token = form.querySelector('input[name="csrf_token"]') ||
           document.querySelector('meta[name="csrf-token"]');
         fetch(root.dataset.url, {

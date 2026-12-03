@@ -322,9 +322,52 @@ def photo_hints() -> ResponseReturnValue:
     if offset is not None and not -14 * 60 <= offset <= 14 * 60:
         offset = None
     data = upload.stream.read(MAX_PHOTO_BYTES + 1)
-    response = jsonify(read_hints(data, upload.filename, offset))
+    hints = read_hints(data, upload.filename, offset)
+    counter = _read_counter_photo(data, upload.filename)
+    if counter is not None:
+        hints["counter"] = counter
+    response = jsonify(hints)
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+# A counter photo's slot on the flight form: (counter, the field it fills).
+_COUNTER_PHOTO_FIELDS = {
+    "flight_counter_photo": ("flight", "flight_time_counter_end"),
+    "engine_counter_photo": ("engine", "engine_time_counter_end"),
+    "flight_counter_photo_preflight": ("flight", "flight_time_counter_start"),
+    "engine_counter_photo_preflight": ("engine", "engine_time_counter_start"),
+}
+
+
+def _read_counter_photo(data: bytes, filename: str) -> dict[str, Any] | None:
+    """What a counter photo reads (#641), by the optional logbook reader:
+    {"field", "value"}, or None (not a counter photo, no reader, an aircraft
+    the user can't log for, or nothing read). The aircraft's last recorded
+    reading, or the start value already typed for an after-flight photo,
+    tells the reader what to expect."""
+    import io
+
+    from services import logbook_reader
+    from services.images import PhotoError, clean_photo
+    from werkzeug.datastructures import FileStorage
+
+    slot = _COUNTER_PHOTO_FIELDS.get(request.form.get("slot", ""))
+    aircraft_id = request.form.get("aircraft_id", type=db_id)
+    if slot is None or aircraft_id is None or logbook_reader.reader_url() is None:
+        return None
+    if not user_can_access_aircraft(aircraft_id):
+        return None
+    kind, field = slot
+    previous = request.form.get("previous", type=float)
+    if previous is None or not 0 <= previous < 10_000_000:
+        previous = logbook_reader.last_counter(aircraft_id, kind)
+    try:
+        jpeg = clean_photo(FileStorage(io.BytesIO(data), filename))
+    except PhotoError:
+        return None
+    value = logbook_reader.read_counter(jpeg, kind, previous)
+    return None if value is None else {"field": field, "value": value}
 
 
 def _delete_upload(filename: str | None) -> None:
