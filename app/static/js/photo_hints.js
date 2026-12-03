@@ -55,20 +55,13 @@
         box.appendChild(line);
       }
       if (data.counter) {
-        // Read from a counter photo by the logbook reader (#641): filled in
-        // when the field is empty, offered otherwise; checked like a typed value.
+        // Read from a counter photo by the logbook reader (#641): offered,
+        // never filled in by itself — the reading is often off by a digit.
         var field = form.querySelector('#' + data.counter.field);
         var value = data.counter.value.toFixed(1);
         var read = document.createElement('div');
-        if (field && !field.value) {
-          field.value = value;
-          field.dispatchEvent(new Event('input', { bubbles: true }));
-          field.dispatchEvent(new Event('change', { bubbles: true }));
-          read.textContent = fill(labels.counter_filled, { value: value });
-        } else {
-          read.textContent = fill(labels.counter_read, { value: value });
-          if (field) read.appendChild(button(labels.use_counter, data.counter.field, value));
-        }
+        read.textContent = fill(labels.counter_read, { value: value });
+        if (field) read.appendChild(button(labels.use_counter, data.counter.field, value));
         box.appendChild(read);
       }
       if (data.airfield) {

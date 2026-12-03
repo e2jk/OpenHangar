@@ -116,7 +116,7 @@ msgstr "Élève"
 #: app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
-#: app/templates/flights/flight_form.html:695
+#: app/templates/flights/flight_form.html:694
 msgid "Fuel"
 msgstr "Carburant"
 
@@ -1919,17 +1919,17 @@ msgid "Day landings"
 msgstr "Atterrissages jour"
 
 #: app/flights/shared_flight.py:155 app/logbook_photos/review.py:103
-#: app/templates/flights/flight_form.html:879
+#: app/templates/flights/flight_form.html:878
 #: app/templates/pilots/entry_detail.html:150
 msgid "Night landings"
 msgstr "Atterrissages nuit"
 
-#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:855
+#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:854
 #: app/templates/pilots/import_map.html:146
 msgid "Night time"
 msgstr "Temps de nuit"
 
-#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:863
+#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:862
 msgid "Instrument time"
 msgstr "Temps aux instruments"
 
@@ -2062,8 +2062,8 @@ msgid "Landings"
 msgstr "Atterrissages"
 
 #: app/logbook_photos/review.py:104 app/templates/flights/fleet.html:29
-#: app/templates/flights/flight_form.html:638
-#: app/templates/flights/flight_form.html:669
+#: app/templates/flights/flight_form.html:637
+#: app/templates/flights/flight_form.html:668
 #: app/templates/offline/aircraft_logbook.html:32
 #: app/templates/reservations/checkin.html:34
 #: app/templates/reservations/checkout.html:56
@@ -2071,8 +2071,8 @@ msgid "Flight counter"
 msgstr "Compteur de vol"
 
 #: app/logbook_photos/review.py:105 app/templates/flights/fleet.html:30
-#: app/templates/flights/flight_form.html:651
-#: app/templates/flights/flight_form.html:682
+#: app/templates/flights/flight_form.html:650
+#: app/templates/flights/flight_form.html:681
 #: app/templates/offline/aircraft_logbook.html:33
 #: app/templates/reservations/checkin.html:30
 #: app/templates/reservations/checkout.html:50
@@ -4892,7 +4892,7 @@ msgid "Log a flight"
 msgstr "Saisir un vol"
 
 #: app/templates/aircraft/flight_detail.html:121 app/templates/base.html:241
-#: app/templates/base.html:362 app/templates/flights/flight_form.html:848
+#: app/templates/base.html:362 app/templates/flights/flight_form.html:847
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/new.html:50
 #: app/templates/pilots/logbook.html:16
@@ -4998,7 +4998,7 @@ msgstr "Statut"
 #: app/templates/expenses/expense_form.html:236
 #: app/templates/flights/airframe_import_map.html:160
 #: app/templates/flights/flight_form.html:46
-#: app/templates/flights/flight_form.html:913
+#: app/templates/flights/flight_form.html:912
 #: app/templates/maintenance/amp_declaration_form.html:179
 #: app/templates/maintenance/amp_import_review.html:104
 #: app/templates/maintenance/service_form.html:20
@@ -5470,7 +5470,7 @@ msgstr "Réservations en attente"
 #: app/templates/airworthiness/wishlist_form.html:38
 #: app/templates/config/renter_form.html:83 app/templates/dashboard.html:761
 #: app/templates/flights/airframe_import_review.html:57
-#: app/templates/flights/flight_form.html:902
+#: app/templates/flights/flight_form.html:901
 #: app/templates/maintenance/_amp_export_body.html:285
 #: app/templates/maintenance/hangar_sheet.html:75
 #: app/templates/maintenance/service_form.html:116
@@ -6004,9 +6004,9 @@ msgstr "Réservoirs de carburant"
 #: app/templates/flights/flight_form.html:522
 #: app/templates/flights/flight_form.html:579
 #: app/templates/flights/flight_form.html:595
-#: app/templates/flights/flight_form.html:620
-#: app/templates/flights/flight_form.html:712
-#: app/templates/flights/flight_form.html:902
+#: app/templates/flights/flight_form.html:619
+#: app/templates/flights/flight_form.html:711
+#: app/templates/flights/flight_form.html:901
 #: app/templates/maintenance/amp_declaration_form.html:66
 #: app/templates/maintenance/amp_declaration_form.html:126
 #: app/templates/maintenance/amp_declaration_form.html:170
@@ -6116,7 +6116,7 @@ msgstr "Détermine comment les temps de vol importés via GPS sont arrondis dans
 #: app/templates/config/settings.html:474
 #: app/templates/documents/edit_form.html:100
 #: app/templates/expenses/expense_form.html:233
-#: app/templates/flights/flight_form.html:911
+#: app/templates/flights/flight_form.html:910
 #: app/templates/maintenance/amp_declaration_form.html:176
 #: app/templates/maintenance/trigger_form.html:217
 #: app/templates/pwa/share_target.html:118
@@ -6763,7 +6763,7 @@ msgid "No documents uploaded yet."
 msgstr "Aucun document téléchargé pour l'instant."
 
 #: app/templates/aircraft/detail.html:997
-#: app/templates/flights/flight_form.html:619
+#: app/templates/flights/flight_form.html:618
 msgid "Photos"
 msgstr "Photos"
 
@@ -6946,7 +6946,7 @@ msgid "Instrument"
 msgstr "Instruments"
 
 #: app/templates/aircraft/flight_detail.html:138
-#: app/templates/flights/flight_form.html:886
+#: app/templates/flights/flight_form.html:885
 #: app/templates/pilots/entry_detail.html:112
 #: app/templates/pilots/entry_form.html:257
 #: app/templates/pilots/logbook.html:172
@@ -6958,7 +6958,7 @@ msgid "View full pilot logbook entry"
 msgstr "Voir l'entrée complète du carnet de vol pilote"
 
 #: app/templates/aircraft/flight_detail.html:164
-#: app/templates/flights/flight_form.html:721
+#: app/templates/flights/flight_form.html:720
 msgid "Fuel added before flight"
 msgstr "Carburant ajouté avant le vol"
 
@@ -6968,12 +6968,12 @@ msgid "Log as expense"
 msgstr "Enregistrer comme dépense"
 
 #: app/templates/aircraft/flight_detail.html:178
-#: app/templates/flights/flight_form.html:749
+#: app/templates/flights/flight_form.html:748
 msgid "Fuel added after flight"
 msgstr "Carburant ajouté après le vol"
 
 #: app/templates/aircraft/flight_detail.html:197
-#: app/templates/flights/flight_form.html:779
+#: app/templates/flights/flight_form.html:778
 msgid "Fuel remaining at end of flight"
 msgstr "Carburant restant en fin de vol"
 
@@ -10524,7 +10524,7 @@ msgid "Operating cost breakdown"
 msgstr "Détail des coûts opérationnels"
 
 #: app/templates/expenses/cost_dashboard.html:102
-#: app/templates/flights/flight_form.html:711
+#: app/templates/flights/flight_form.html:710
 msgid "Fuel & oil"
 msgstr "Carburant et huile"
 
@@ -10660,8 +10660,8 @@ msgid "Quantity"
 msgstr "Quantité"
 
 #: app/templates/expenses/expense_form.html:198
-#: app/templates/flights/flight_form.html:727
-#: app/templates/flights/flight_form.html:755
+#: app/templates/flights/flight_form.html:726
+#: app/templates/flights/flight_form.html:754
 #: app/templates/refuels/refuel_form.html:37
 msgid "Unit"
 msgstr "Unité"
@@ -11579,112 +11579,107 @@ msgstr "Utiliser comme aérodrome de départ"
 
 #: app/templates/flights/flight_form.html:614
 #, python-brace-format
-msgid "Filled in from the photo: {value}. Check it against the counter."
-msgstr "Rempli d’après la photo : {value}. Vérifiez-le sur le compteur."
-
-#: app/templates/flights/flight_form.html:615
-#, python-brace-format
 msgid "The photo reads {value}."
 msgstr "La photo indique {value}."
 
-#: app/templates/flights/flight_form.html:616
+#: app/templates/flights/flight_form.html:615
 msgid "Use this value"
 msgstr "Utiliser cette valeur"
 
-#: app/templates/flights/flight_form.html:622
+#: app/templates/flights/flight_form.html:621
 msgid "Saved with this flight, in the place you choose here, unless you upload another photo there."
 msgstr "Enregistrée avec ce vol, à l'emplacement choisi ici, sauf si vous y ajoutez une autre photo."
 
-#: app/templates/flights/flight_form.html:625
+#: app/templates/flights/flight_form.html:624
 msgid "Use the shared photo as"
 msgstr "Utiliser la photo partagée comme"
 
-#: app/templates/flights/flight_form.html:627
+#: app/templates/flights/flight_form.html:626
 msgid "Flight counter, after the flight"
 msgstr "Compteur de vol, après le vol"
 
-#: app/templates/flights/flight_form.html:628
+#: app/templates/flights/flight_form.html:627
 msgid "Engine counter, after the flight"
 msgstr "Compteur moteur, après le vol"
 
-#: app/templates/flights/flight_form.html:629
+#: app/templates/flights/flight_form.html:628
 msgid "Fuel, after the flight"
 msgstr "Carburant, après le vol"
 
-#: app/templates/flights/flight_form.html:630
+#: app/templates/flights/flight_form.html:629
 msgid "Flight counter, before the flight"
 msgstr "Compteur de vol, avant le vol"
 
-#: app/templates/flights/flight_form.html:631
+#: app/templates/flights/flight_form.html:630
 msgid "Engine counter, before the flight"
 msgstr "Compteur moteur, avant le vol"
 
-#: app/templates/flights/flight_form.html:635
+#: app/templates/flights/flight_form.html:634
 msgid "Pre-flight photos — taken before departure (e.g. at block-off), for cross-checking the counter readings below."
 msgstr "Photos avant-vol — prises avant le départ (par exemple au largage des cales), pour vérifier les relevés de compteurs ci-dessous."
 
-#: app/templates/flights/flight_form.html:643
+#: app/templates/flights/flight_form.html:642
 msgid "Flight counter photo (pre-flight)"
 msgstr "Photo du compteur horaire (avant-vol)"
 
-#: app/templates/flights/flight_form.html:656
+#: app/templates/flights/flight_form.html:655
 msgid "Engine counter photo (pre-flight)"
 msgstr "Photo du compteur moteur (avant-vol)"
 
-#: app/templates/flights/flight_form.html:665
+#: app/templates/flights/flight_form.html:664
 msgid "Post-flight photos — taken after shutdown, for the counter/fuel readings above."
 msgstr "Photos post-vol — prises après l'arrêt du moteur, pour les relevés de compteurs/carburant ci-dessus."
 
-#: app/templates/flights/flight_form.html:738
+#: app/templates/flights/flight_form.html:737
 msgid "Oil added before flight"
 msgstr "Huile ajoutée avant le vol"
 
-#: app/templates/flights/flight_form.html:766
+#: app/templates/flights/flight_form.html:765
 msgid "Oil added after flight"
 msgstr "Huile ajoutée après le vol"
 
-#: app/templates/flights/flight_form.html:783
+#: app/templates/flights/flight_form.html:782
 msgid "estimated"
 msgstr "estimé"
 
-#: app/templates/flights/flight_form.html:803
+#: app/templates/flights/flight_form.html:802
 msgid "Fill in each tank, or only the total above."
 msgstr "Remplissez chaque réservoir, ou seulement le total ci-dessus."
 
-#: app/templates/flights/flight_form.html:805
+#: app/templates/flights/flight_form.html:804
 msgid "Tank"
 msgstr "Réservoir"
 
-#: app/templates/flights/flight_form.html:807
+#: app/templates/flights/flight_form.html:806
 msgid "All tanks"
 msgstr "Tous les réservoirs"
 
-#: app/templates/flights/flight_form.html:819
+#: app/templates/flights/flight_form.html:818
 msgid "Quick-fill from tank fraction"
 msgstr "Remplissage rapide par fraction de réservoir"
 
-#: app/templates/flights/flight_form.html:824
+#: app/templates/flights/flight_form.html:823
 msgid "Estimated liters for the selected fraction of the selected tank, rounded to the nearest 5 L."
 msgstr "Litres estimés pour la fraction sélectionnée du réservoir choisi, arrondis au 5 L le plus proche."
 
-#: app/templates/flights/flight_form.html:827
+#: app/templates/flights/flight_form.html:826
 msgid "Define a fuel tank on the aircraft page to get quick fraction-of-tank buttons here."
 msgstr "Définissez un réservoir de carburant sur la page de l'appareil pour obtenir ici des boutons rapides de fraction de réservoir."
 
-#: app/templates/flights/flight_form.html:828
+#: app/templates/flights/flight_form.html:827
 msgid "Aircraft settings"
 msgstr "Paramètres de l'avion"
 
-#: app/templates/flights/flight_form.html:833
+#: app/templates/flights/flight_form.html:832
 #, python-format
 msgid "Estimated consumption: ~%(est)s L based on engine time"
 msgstr "Consommation estimée : ~%(est)s L basée sur le temps moteur"
 
-#: app/templates/flights/flight_form.html:873
+#: app/templates/flights/flight_form.html:872
 msgid "Landings day"
 msgstr "Atterrissages de jour"
 
-#: app/templates/flights/flight_form.html:905
+#: app/templates/flights/flight_form.html:904
 msgid "Remarks, weather…"
 msgstr "Remarques, météo…"
 

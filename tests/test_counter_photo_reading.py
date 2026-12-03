@@ -155,4 +155,4 @@ def test_no_recorded_counter_yet(app: Flask) -> None:
 def test_the_form_has_the_counter_labels(app: Flask, client: FlaskClient) -> None:
     _world(app, client)
     page = client.get("/flights/new").get_data(as_text=True)
-    assert "Check it against the counter." in page and "Use this value" in page
+    assert "The photo reads {value}." in page and "Use this value" in page
