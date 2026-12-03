@@ -18,6 +18,7 @@ var PRECACHE = [
   '/static/vendor/leaflet/leaflet.css',
   '/static/vendor/leaflet/leaflet.js',
   '/static/vendor/htmx/htmx.min.js',
+  '/static/js/leaflet_loader.js',
   '/static/js/ui.js',
   '/static/js/pwa.js',
   '/static/js/offline_identity.js',

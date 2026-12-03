@@ -203,6 +203,11 @@ class TestGPSAjax:
 
         # Wait for the JS to populate the date field with the GPS-parsed value
         pw_expect(page.locator('input[name="date"]')).to_have_value(expected_date)
+        # The track's map: Leaflet is loaded for it only now (#681).
+        prefix = page.locator("[data-gps-upload-init]").get_attribute("data-prefix")
+        pw_expect(page.locator(f"#{prefix}-map.leaflet-container")).to_have_count(
+            1, timeout=10000
+        )
 
 
 # ── GPS parse: form-state preservation ───────────────────────────────────────

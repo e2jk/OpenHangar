@@ -305,6 +305,14 @@ unconditionally (the always-load list, after `wb_config.js`). Each file:
 })();
 ```
 
+**Map scripts (Leaflet) start through the loader.** Leaflet is not on every
+page: `leaflet_loader.js` loads it (JS + CSS) for a page that has a map. A
+script that draws a map registers `window.ohLeaflet.when('<map selector>', init)`
+in place of `init` in its listeners — `init` then runs only on a page with that
+element, once Leaflet is there. For a map drawn later (e.g. after a file is
+chosen), wrap the drawing in `window.ohLeaflet(fn)`. Never call `L.` at the
+top level of a script.
+
 ### Passing Jinja values to JS — data bridges, not inline scripts
 - **Scalar values**: `data-*` attributes on the root element the JS already queries.
   ```html

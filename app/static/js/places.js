@@ -285,7 +285,10 @@
     showRadius();
   }
 
-  function init() { initMap(); initEditor(); initCandidateMap(); initPassportRadius(); }
+  function initMaps() { initMap(); initEditor(); initCandidateMap(); }
+  // Leaflet is loaded only for pages with one of these maps (leaflet_loader.js).
+  var startMaps = window.ohLeaflet.when('#places-map, #place-editor, #airfield-candidate-map', initMaps);
+  function init() { startMaps(); initPassportRadius(); }
   document.addEventListener('DOMContentLoaded', init);
   document.addEventListener('htmx:afterSettle', init);
 })();
