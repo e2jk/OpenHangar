@@ -8,6 +8,8 @@
 - Pages open faster, most of all on phones: the map library (Leaflet) is now
   loaded only on pages that show a map, and the navigation script no longer
   holds up the page while it loads.
+- With the logbook reader set up, a photo of the flight or engine counter on
+  the flight form fills in the counter value, to check like a typed one.
 
 **Maintenance**
 
