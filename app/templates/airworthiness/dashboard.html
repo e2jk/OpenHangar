@@ -141,15 +141,24 @@
             <td class="oh-fs-085">
               {% if doc.expiry_date %}
               {% set days_left = (doc.expiry_date - today).days %}
-              <span class="{{ 'text-danger fw-bold' if days_left <= 0 else ('text-warning fw-bold' if days_left <= 60 else 'text-muted') }}">
-                {{ doc.expiry_date.strftime('%Y-%m-%d') }}
-              </span>
-              {% elif st and st.compliance_date %}
-              <span class="text-muted">{{ st.compliance_date.strftime('%Y-%m-%d') }}</span>
-              {% elif st and st.next_review_date %}
-              <span class="{{ 'text-danger fw-bold' if st.next_review_date < today else 'text-warning' }}">
-                {{ _('Review:') }} {{ st.next_review_date.strftime('%Y-%m-%d') }}
-              </span>
+              <div>
+                <span class="text-muted">{{ _('Expiry date') }}</span>
+                <time datetime="{{ doc.expiry_date.isoformat() }}"
+                      class="{{ 'text-danger fw-bold' if days_left <= 0 else ('text-warning fw-bold' if days_left <= 60 else 'text-muted') }}">{{ doc.expiry_date.isoformat() }}</time>
+              </div>
+              {% endif %}
+              {% if st and st.next_review_date %}
+              <div>
+                <span class="text-muted">{{ _('Next review date') }}</span>
+                <time datetime="{{ st.next_review_date.isoformat() }}"
+                      class="{{ 'text-danger fw-bold' if st.next_review_date < today else 'text-warning' }}">{{ st.next_review_date.isoformat() }}</time>
+              </div>
+              {% endif %}
+              {% if st and st.compliance_date %}
+              <div>
+                <span class="text-muted">{{ _('Compliance date') }}</span>
+                <time datetime="{{ st.compliance_date.isoformat() }}" class="text-muted">{{ st.compliance_date.isoformat() }}</time>
+              </div>
               {% endif %}
             </td>
             <td class="text-end">

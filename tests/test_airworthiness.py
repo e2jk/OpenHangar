@@ -10,7 +10,7 @@ Covers:
   delete_document, update_status, add_stc, delete_stc, trigger_sync
 """
 
-from datetime import UTC
+from datetime import UTC, date
 from unittest.mock import MagicMock, patch
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
@@ -1057,6 +1057,42 @@ class TestAirworthinessDashboard:
         resp = client.get(f"/aircraft/{ac_id}/airworthiness/")
         assert resp.status_code == 200
         assert b"ARC-2024-001" in resp.data
+
+    def test_expiry_review_and_compliance_dates_show_their_basis(
+        self, app, client
+    ) -> None:
+        _, tenant_id = _create_user_and_tenant(app)
+        aircraft_id = _add_aircraft(app, tenant_id)
+        component_id = _add_component(app, aircraft_id)
+        document_id = _add_manual_document(app, component_id)
+        with app.app_context():
+            document = db.session.get(AirworthinessDocument, document_id)
+            document.expiry_date = date(2025, 5, 3)
+            db.session.add(
+                AirworthinessDocumentStatus(
+                    aircraft_id=aircraft_id,
+                    document_id=document_id,
+                    status=AirworthinessDocStatus.COMPLIED,
+                    compliance_date=date(2024, 5, 3),
+                    next_review_date=date(2025, 4, 3),
+                )
+            )
+            db.session.commit()
+
+        _login(app, client)
+        html = client.get(f"/aircraft/{aircraft_id}/airworthiness/").get_data(
+            as_text=True
+        )
+        for label, value in (
+            ("Expiry date", "2025-05-03"),
+            ("Next review date", "2025-04-03"),
+            ("Compliance date", "2024-05-03"),
+        ):
+            assert f'">{label}</span>' in html
+            assert (
+                f'<time datetime="{value}"'
+                in html.split(f'">{label}</span>', 1)[1].split("</div>", 1)[0]
+            )
 
     def test_shows_synced_documents(self, app, client):
         _, tenant_id = _create_user_and_tenant(app)
