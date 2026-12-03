@@ -21,3 +21,5 @@
 **Maintenance**
 
 - Dependency updates: librt 0.17.0, ossf/scorecard-action 2.6.0.
+- The companion logbook reader can now read a photo of an aircraft hour
+  counter, for the flight form's counter photos (#641).
