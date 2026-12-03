@@ -1,6 +1,6 @@
-"""Reading an hour counter (#641): finding the drums on synthetic photos,
-and the reading's interpretation with a fake model (the real model is
-measured on real cockpit photos, privately)."""
+"""Reading an hour counter (#641): finding and reading the drums on
+synthetic photos (the reader is measured on real cockpit photos,
+privately)."""
 
 import base64
 import json
@@ -8,8 +8,8 @@ import json
 import cv2
 import numpy as np
 import pytest
-from openhangar_reader import counter, service
-from openhangar_reader.airframe import _dist
+from openhangar_reader import counter, digits, service
+from PIL import Image, ImageDraw, ImageFont
 from test_service import _call, server  # noqa: F401 - the HTTP fixture
 
 
@@ -75,10 +75,13 @@ def test_the_drum_row_is_found_and_the_text_line_is_not(angle):
     gray = _gray(counter_photo(angle=angle))
     rows = counter.drum_rows(counter.digit_shapes(gray))
     # The drums form a row (the tenths drum's digit may end it); the panel
-    # text's letters almost touch, so they don't.
-    assert len(rows) == 1 and len(rows[0]) in (5, 6)
+    # text's letters almost touch, so at most a few of them do.
+    assert len(rows[0]) in (5, 6)
+    assert all(len(row) < counter.MIN_FOUND for row in rows[1:])
     # Every drum's place, and one more on the right.
     assert len(counter.drum_places(rows[0])) == len(rows[0]) + 1
+    # The text isn't read: only the drums' row, cut both ways.
+    assert len(counter.row_crops(counter_photo(angle=angle))) == 2
 
 
 def test_a_hidden_drum_is_put_back():
@@ -126,26 +129,42 @@ def test_a_small_mark_after_the_drums_is_not_a_digit():
     assert len(counter.row_digits(gray, counter.drum_places(row), 90.0)) == 5
 
 
-def test_digits_are_cut_out_dark_on_white():
+def test_each_row_is_cut_both_ways():
     img = counter_photo(with_text=False)
-    (number,) = counter.row_images(img)
-    pixels = np.asarray(number)
-    assert pixels.ndim == 2 and pixels.shape[0] == counter.DIGIT_HEIGHT * 3 // 2
-    assert pixels[0, 0] == 255 and pixels.min() < 80  # white ground, dark ink
-    # Six digits, the red tenths included: six dark blobs side by side.
-    ink = (pixels < 128).any(axis=0).astype(np.int8)
-    assert int((np.diff(ink) == 1).sum()) == 6
+    (split, whole), (plain, found) = counter.row_crops(img)
+    assert split and not plain
+    # Six digits, the red tenths included, each dark ink on white.
+    assert len(whole) == len(found) == 6
+    for digit in whole + found:
+        assert digit.dtype == np.uint8 and digit.max() == 255 and digit.min() < 80
 
 
 def test_a_large_photo_is_searched_smaller():
     big = cv2.resize(counter_photo(with_text=False), (1800, 2400))
     assert max(counter.shrink(big).shape[:2]) == counter.WORK_SIDE
     assert counter.shrink(counter_photo()).shape == counter_photo().shape
-    assert len(counter.row_images(big)) == 1
+    assert len(counter.row_crops(big)) == 2
 
 
 def test_no_drums_no_rows():
-    assert counter.row_images(np.full((400, 300, 3), 90, np.uint8)) == []
+    assert counter.row_crops(np.full((400, 300, 3), 90, np.uint8)) == []
+
+
+def test_a_row_without_a_light_tenths_drum_is_cut_one_way():
+    img = counter_photo(with_text=False)
+    tx = 150 + 5 * 90
+    img[540:680, tx - 10 : tx + 80] = 15  # the white drum painted over
+    assert [split for split, _d in counter.row_crops(img)] == [False]
+
+
+def test_tenths_digit_needs_a_light_drum_with_a_digit():
+    dark = np.full((300, 300), 20, np.uint8)
+    place = (100, 100, 150, 180)
+    assert counter.tenths_digit(dark, (0, 0, 1, 1), 1.0, 1.0) is None
+    assert counter.tenths_digit(dark, place, 90.0, 80.0) is None
+    blank = dark.copy()
+    blank[90:200, 90:160] = 240  # a light drum, nothing on it
+    assert counter.tenths_digit(blank, place, 90.0, 80.0) is None
 
 
 def test_empty_or_blank_places_give_no_digit():
@@ -165,110 +184,77 @@ def test_a_fragment_is_not_a_digit():
     assert counter._ink(binary, True, 70, 80.0) is None
 
 
-# ── 2. and 3. Readings and ranking ─────────────────────────────────────────
+# ── 2. Readings ────────────────────────────────────────────────────────────
 
 
-def test_value_and_plausibility():
-    assert counter.value_of("015551") == 1555.1
-    assert counter.plausible(1556.0, 1555.1) and counter.plausible(1579.1, 1555.1)
-    assert not counter.plausible(1555.0, 1555.1)
-    assert not counter.plausible(1579.2, 1555.1)
-    assert counter.plausible(3.0, None)
+def test_the_classifier_reads_printed_digits():
+    # A font it wasn't trained on: Pillow's own.
+    font = ImageFont.load_default(size=80)
+    for d in "0123456789":
+        img = Image.new("L", (120, 120), 255)
+        ImageDraw.Draw(img).text((20, 5), d, fill=0, font=font)
+        pixels = np.asarray(img)
+        ys, xs = np.nonzero(pixels < 128)
+        lp = digits.log_probs(
+            [pixels[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]]
+        )
+        assert lp.shape == (1, 10) and int(lp.argmax()) == int(d)
+        assert np.isclose(np.exp(lp).sum(), 1.0)
 
 
-def test_candidates_without_and_with_previous():
-    assert counter.candidate_texts("15561", None) == ["15561", "5561", "1556"]
-    texts = counter.candidate_texts("015561", 1555.1)
-    assert texts[:3] == ["015561", "15561", "01556"]
-    assert "015566" in texts and all(len(t) == 6 for t in texts[3:])
-    # Every plausible one is within NEAR of a base, leading zeros aside.
-    assert all(counter.plausible(counter.value_of(t), 1555.1) for t in texts[3:])
-    assert len(texts) <= counter.MAX_SCORED
-    # A reading with an extra drum on the right (a "1/10" mark).
-    assert "19889" in counter.candidate_texts("198897", 1986.8)
-    assert counter.candidate_texts("7", 5.0) == ["7", "00", "01"][:1] + [
-        t for t in counter.candidate_texts("7", 5.0)[1:]
-    ]
+def _lp(text: str, sure: float = 0.9) -> np.ndarray:
+    """Log-probabilities for drums read as `text`, each `sure`."""
+    p = np.full((len(text), 10), (1 - sure) / 9)
+    for i, c in enumerate(text):
+        p[i, int(c)] = sure
+    return np.log(p)
 
 
-def test_rank_puts_plausible_first_and_dedups():
-    scored = [(-0.5, "15991"), (-1.0, "15561"), (-1.2, "015561"), (-3.0, "15571")]
-    value, cands = counter.rank(scored, 1555.1)
-    assert value == 1556.1
-    assert [c["value"] for c in cands] == [1556.1, 1557.1, 1599.1]
-    assert cands[0]["score"] == -1.0
-    value, cands = counter.rank(scored, None)
-    assert value == 1599.1 and len(cands) == 3
-    value, cands = counter.rank([(-0.1, "99999")], 1555.1)
-    assert value is None and cands == [{"value": 9999.9, "score": -0.1}]
-    many = [(-i, f"1556{i}") for i in range(9)]
-    assert len(counter.rank(many, None)[1]) == counter.MAX_CANDIDATES
+def test_readings_without_previous():
+    found = counter.readings(_lp("015581"), None)
+    assert found[0][1] == 1558.1
+    assert len(found) == counter.MAX_CANDIDATES
+    assert len({v for _s, v in found}) == len(found)
+    assert all(found[0][0] >= s for s, _v in found)
 
 
-class FakeReader:
-    """Reads every row as `digits` (freely: `anything`); scores 0 for the
-    truth, lower the further a text is from it."""
-
-    def __init__(self, truth: str, digits: str, anything: str | None = None):
-        self.truth, self.digits = truth, digits
-        self.anything = digits if anything is None else anything
-
-    def encode(self, image):
-        return "hidden"
-
-    def read(self, image, chars=None, max_len=16):
-        return self.anything if chars is None else self.digits
-
-    def score(self, hidden, text):
-        assert " " in text or len(text) == 1  # scored digit by digit
-        text = text.replace(" ", "")
-        return 0.0 if text == self.truth else -5.0 - _dist(text, self.truth)
+def test_readings_with_previous():
+    # A reading beyond MAX_STEP isn't offered: the nearest plausible one is.
+    found = counter.readings(_lp("015981"), 1555.1)
+    assert found[0][1] == 1558.1
+    assert all(1555.1 <= v <= 1555.1 + counter.MAX_STEP for _s, v in found)
+    assert len(found) == counter.MAX_CANDIDATES
+    # A drum the classifier can't read: the smaller step wins.
+    lp = _lp("015551")
+    lp[4] = np.log(0.1)  # the units
+    assert counter.readings(lp, 1550.1)[0][1] == 1550.1
+    # A leading drum not found: the value's last digits are compared.
+    assert counter.readings(_lp("5561"), 1555.1)[0][1] == 1556.1
 
 
-def test_read_counter_uses_previous():
+def test_read_counter():
     img = counter_photo()
-    # The model misreads one drum; the previous value puts it right.
-    reader = FakeReader(truth="015561", digits="015581")
-    status, body = counter.read_counter(reader, img, 1555.1)
-    assert status == 200 and body["value"] == 1556.1 and body["text"] == "015581"
-    assert body["candidates"][0] == {"value": 1556.1, "score": 0.0}
-    # Without it, the model's own reading.
-    status, body = counter.read_counter(reader, img, None)
-    assert body["value"] == 1558.1
-    # Nothing plausible from the previous value: no value, candidates kept.
-    status, body = counter.read_counter(FakeReader("9", "99999"), img, 1555.1)
-    assert status == 200 and body["value"] is None and body["candidates"]
-
-
-def test_read_counter_refusals():
-    img = counter_photo()
-    # Rows read as text, or as nothing, are not counters.
-    assert counter.read_counter(FakeReader("1", "1", "PRESS"), img, None) == (
-        422,
-        {"error": "no-counter"},
-    )
-    assert counter.read_counter(FakeReader("1", "", ""), img, None)[0] == 422
-    assert counter.read_counter(FakeReader("1", "", "12"), img, None)[0] == 422
+    status, body = counter.read_counter(img, None)
+    assert status == 200 and body["value"] == 1555.1 and body["text"] == "015551"
+    assert len(body["candidates"]) == counter.MAX_CANDIDATES
+    assert all(type(c["score"]) is float for c in body["candidates"])
+    json.dumps(body)
+    # A drum hidden by the needle: the previous value gives the reading.
+    status, body = counter.read_counter(counter_photo(hide=1), 1554.0)
+    assert status == 200 and body["value"] == 1555.1
     blank = np.full((400, 300, 3), 90, np.uint8)
-    assert counter.read_counter(FakeReader("1", "1"), blank, None)[0] == 422
+    assert counter.read_counter(blank, None) == (422, {"error": "no-counter"})
 
 
 def test_the_best_row_wins(monkeypatch):
-    monkeypatch.setattr(counter, "row_images", lambda image: ["a", "b"])
-    bodies = {
-        "a": {
-            "value": None,
-            "text": "11",
-            "candidates": [{"value": 1.1, "score": 0.0}],
-        },
-        "b": {
-            "value": 2.2,
-            "text": "22",
-            "candidates": [{"value": 2.2, "score": -4.0}],
-        },
-    }
-    monkeypatch.setattr(counter, "read_row", lambda r, number, p: bodies[number])
-    assert counter.read_counter(None, None, 2.0) == (200, bodies["b"])
+    rows = [(False, ["sure"]), (False, ["unsure"]), (True, ["unsure"])]
+    monkeypatch.setattr(counter, "row_crops", lambda image: rows)
+    lps = {"sure": _lp("7", 0.99), "unsure": _lp("3", 0.5)}
+    monkeypatch.setattr(counter, "log_probs", lambda d: lps[d[0]])
+    # A row with its tenths found on a light drum first, then the surest.
+    assert counter.read_counter(None, None)[1]["value"] == 0.3
+    monkeypatch.setattr(counter, "row_crops", lambda image: rows[:2])
+    assert counter.read_counter(None, None)[1]["value"] == 0.7
 
 
 # ── /counter ───────────────────────────────────────────────────────────────
@@ -281,14 +267,13 @@ def _jpeg_b64(img: np.ndarray) -> str:
 
 
 def test_counter_payload_checks():
-    reader = FakeReader("015561", "015561")
+    reader = None  # the handwriting model isn't used
     photo = {"jpeg_b64": _jpeg_b64(counter_photo())}
     status, body = service.counter(
         {"photo": photo, "previous": 1555.1, "kind": "flight"}, reader
     )
     assert status == 200 and set(body) == {"value", "text", "candidates"}
-    assert body["value"] == 1556.1 and body["text"] == "015561"
-    assert body["candidates"][0] == {"value": 1556.1, "score": 0.0}
+    assert body["value"] == 1555.1 and body["text"] == "015551"
     assert 1 < len(body["candidates"]) <= counter.MAX_CANDIDATES
     assert service.counter({"photo": photo, "previous": 1555}, reader)[0] == 200
     for previous in ("1555", True, [1], float("nan"), float("inf")):
@@ -308,15 +293,15 @@ def test_counter_over_http(server, monkeypatch):  # noqa: F811 - fixture
             "kind": "flight",
         }
     ).encode()
-    assert _call(server + "/counter", body) == (503, {"error": "model-not-ready"})
     assert _call(server + "/counter", b"not json")[0] == 400
     assert _call(server + "/counter", b"[1, 2]") == (400, {"error": "bad-json"})
     monkeypatch.setattr(service, "MAX_BODY", 10)
     assert _call(server + "/counter", b"x" * 11)[0] == 413
     monkeypatch.setattr(service, "MAX_BODY", 1 << 24)
-    monkeypatch.setattr(service.State, "reader", FakeReader("015561", "015561"))
+    # Read before the handwriting model is there: it isn't needed.
+    assert service.State.reader is None
     status, out = _call(server + "/counter", body)
-    assert status == 200 and out["value"] == 1556.1
+    assert status == 200 and out["value"] == 1555.1
     blank = json.dumps(
         {"photo": {"jpeg_b64": _jpeg_b64(np.full((400, 300, 3), 90, np.uint8))}}
     ).encode()
