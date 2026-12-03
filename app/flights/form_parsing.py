@@ -32,6 +32,10 @@ from models import (  # pyright: ignore[reportMissingImports]
 from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
     parse_duration_value,
 )
+from services.logbook_duration import (  # pyright: ignore[reportMissingImports]
+    round_hours,
+    round_seconds,
+)
 
 # engine_time/flight_time are never taken as free-text user input — always
 # recomputed from counters (preferred) or clock times (departure/arrival for
@@ -49,7 +53,7 @@ def _parse_clock_time(raw: str) -> _time:
     ``time.fromisoformat`` also accepts a UTC-offset suffix (e.g.
     ``"04:23+02:00"``), which would produce a timezone-aware ``time`` that
     can't be compared against the naive ones from plain ``"HH:MM"`` input in
-    ``_hours_between``. These fields are always UTC — reject offsets rather
+    ``_seconds_between``. These fields are always UTC — reject offsets rather
     than silently accept them.
     """
     parsed = _time.fromisoformat(raw)
@@ -58,15 +62,15 @@ def _parse_clock_time(raw: str) -> _time:
     return parsed
 
 
-def _hours_between(start: _time, end: _time) -> float:
-    """Duration in hours between two clock times, assuming ``end`` is on the
+def _seconds_between(start: _time, end: _time) -> float:
+    """Duration in seconds between two clock times, assuming ``end`` is on the
     same day as ``start`` unless it's earlier (then the flight crossed
     midnight)."""
     start_dt = _datetime.combine(_date.min, start)
     end_dt = _datetime.combine(_date.min, end)
     if end_dt < start_dt:
         end_dt += _timedelta(days=1)
-    return (end_dt - start_dt).total_seconds() / 3600.0
+    return (end_dt - start_dt).total_seconds()
 
 
 def flight_is_lenient(fe: Flight | None) -> bool:
@@ -208,12 +212,14 @@ def parse_flight_fields(
     # whichever are present. If both are present they must roughly agree.
     engine_time_from_counters: float | None = None
     if engine_time_counter_start is not None and engine_time_counter_end is not None:
-        engine_time_from_counters = round(
-            max(0.0, engine_time_counter_end - engine_time_counter_start), 1
+        engine_time_from_counters = round_hours(
+            max(0.0, engine_time_counter_end - engine_time_counter_start)
         )
     engine_time_from_clock: float | None = None
     if departure_time is not None and arrival_time is not None:
-        engine_time_from_clock = round(_hours_between(departure_time, arrival_time), 1)
+        engine_time_from_clock = round_seconds(
+            _seconds_between(departure_time, arrival_time)
+        )
 
     if (
         strict
@@ -249,8 +255,8 @@ def parse_flight_fields(
         # Clamped: an end-before-start counter pair already appends an error
         # above, but flight_time is still returned to the caller regardless
         # of errors, so it must never come back negative.
-        flight_time_from_counters = round(
-            max(0.0, flight_time_counter_end - flight_time_counter_start), 1
+        flight_time_from_counters = round_hours(
+            max(0.0, flight_time_counter_end - flight_time_counter_start)
         )
     elif (
         ac
@@ -261,11 +267,13 @@ def parse_flight_fields(
         raw_diff = (engine_time_counter_end - engine_time_counter_start) - float(
             getattr(ac, "flight_counter_offset", 0) or 0
         )
-        flight_time_from_counters = round(max(0.0, raw_diff), 1)
+        flight_time_from_counters = round_hours(max(0.0, raw_diff))
 
     flight_time_from_clock: float | None = None
     if takeoff_time is not None and landing_time is not None:
-        flight_time_from_clock = round(_hours_between(takeoff_time, landing_time), 1)
+        flight_time_from_clock = round_seconds(
+            _seconds_between(takeoff_time, landing_time)
+        )
 
     if (
         strict

@@ -897,10 +897,9 @@ The reference files studied during design:
 - [x] Accept match if the nearest airport is within 5 km; otherwise leave the field blank and prompt the user
 - [x] GPX track name hint: parse `ICAO NAME — ICAO NAME` patterns from the SkyDemon track name as a secondary resolution signal
 
-**Time rounding preference:**
-- [x] Aircraft configuration page gains a **Logbook time precision** toggle: *1/10 h (6-minute increments, EASA standard)* vs. *1 minute* — default is 1/10 h
-- [x] Flight duration = block-off to block-on; rounded up to the nearest applicable increment for the logbook entry; raw GPS duration stored separately
-- [x] Example: 42 min raw → 0.7 h (1/10 h mode) or 42 min (minute mode); 39 min raw → 0.7 h (1/10 h, rounds up from 6.5 increments)
+**Logbook duration rounding:**
+- [x] Round imported flight and block durations to the nearest tenth of an hour, with halfway values rounded up (#683).
+- [x] Keep the raw GPS duration separate from the rounded logbook value.
 
 **Aircraft logbook entries:**
 - [x] Each confirmed segment creates a flight entry linked to the aircraft: departure ICAO, block-off time, arrival ICAO, block-on time, duration (rounded), source = `"gps_import"`
@@ -928,7 +927,7 @@ The reference files studied during design:
 - [x] Standalone ground entry: `ground_movement` file with no adjacent flight → review entry labeled "Ground movement only", creates 0-airborne-time logbook entry when confirmed
 - [x] Flight-segment detection: single segment; two segments separated by ≥ 5 min ground stop
 - [x] ICAO resolution: airport within 5 km matched; airport 10 km away returns no match
-- [x] Time rounding: 42 min → 0.7 h (1/10 h mode); 42 min → 42 min (minute mode); 39 min → 0.7 h (rounds up)
+- [x] Time rounding: 38 min → 0.6 h; 39 min → 0.7 h; 1 h 15 min → 1.3 h
 - [x] PIC cross-population: pilot entries created with correct fields when checked; not created when unchecked
 - [x] Rollback: all aircraft entries, pilot entries, and GeoJSON data deleted together
 - [x] GeoJSON downsampling: track > 500 points is reduced; start and end points preserved

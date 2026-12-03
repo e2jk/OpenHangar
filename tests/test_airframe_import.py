@@ -201,6 +201,15 @@ class TestHelpers:
         )
         assert fields["flight_time"] == 1.5
 
+    def test_hhmm_duration_rounds_half_up(self) -> None:
+        from flights.airframe_import import _build_airframe_fields
+
+        fields, _crew, warnings = _build_airframe_fields(
+            ["1:15"], {"duration": "flight_time"}, {"duration": 0}, date(2023, 8, 24)
+        )
+        assert fields["flight_time"] == 1.3
+        assert not warnings
+
     def test_engine_counters_give_engine_time(self):
         """The log has no engine start/stop times — the engine counters give
         the engine time, stored alongside them. An implausible pair (end

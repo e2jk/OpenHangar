@@ -168,6 +168,23 @@ class TestParsers:
         assert parse_duration_value(timedelta(minutes=42)) == 0.7
         assert parse_duration_value(timedelta(seconds=-1)) is None
 
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("1:15", 1.3),
+            ("1:45", 1.8),
+            ("49:15", 49.3),
+            ("1.25", 1.3),
+            (1.25, 1.3),
+            (time(1, 15), 1.3),
+            (time(1, 14, 59), 1.2),
+            (datetime(1900, 1, 1, 1, 15), 1.3),
+            (timedelta(hours=1, minutes=15), 1.3),
+        ],
+    )
+    def test_parse_duration_rounds_half_up(self, value, expected: float) -> None:
+        assert parse_duration_value(value) == expected
+
     def test_parse_duration_none_on_empty(self):
         assert parse_duration_value("") is None
         assert parse_duration_value(None) is None

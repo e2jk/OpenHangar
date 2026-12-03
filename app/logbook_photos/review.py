@@ -38,6 +38,7 @@ from models import (  # pyright: ignore[reportMissingImports]
 from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
     _assign_pilot_identity,
 )
+from services.logbook_duration import round_hours, round_seconds
 
 
 @dataclass(frozen=True)
@@ -116,8 +117,8 @@ def _hours(value: Any) -> float:
     if isinstance(value, str):
         m = _DURATION.match(value.strip())
         if m:
-            return round(int(m.group(1)) + int(m.group(2)) / 60, 1)
-    return round(float(value), 1)
+            return round_seconds(3600 * int(m.group(1)) + 60 * int(m.group(2)))
+    return round_hours(float(value))
 
 
 def _shown(column: Column, value: Any) -> str | None:
@@ -317,7 +318,7 @@ def _parse(column: Column, text: str) -> Any:
     if column.kind == "duration":
         try:
             hours = _hours(text.replace(",", "."))
-        except ValueError:
+        except (OverflowError, ValueError):
             raise Invalid(_("Enter a duration as H:MM.")) from None
         if not 0 <= hours < 100:
             raise Invalid(_("Enter a duration as H:MM."))

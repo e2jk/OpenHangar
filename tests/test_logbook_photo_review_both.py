@@ -190,6 +190,18 @@ def test_saving_both_books(app, client, both):
         assert recorded.pic_user_id == both["user"]  # they were on it
 
 
+def test_photo_review_rounds_half_tenths_up(app, client, both) -> None:
+    response = client.post(
+        f"/logbook-photos/{both['update']}/save",
+        data={**FORM, "p7_night": "1:15", "p7_se": "1:45"},
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        flight = Flight.query.filter_by(other_aircraft_registration="OO-ABC").one()
+        assert flight.night_time == Decimal("1.3")
+        assert flight.single_pilot_se == Decimal("1.8")
+
+
 def test_a_duration_must_be_hours_and_minutes(app, client, both):
     r = client.post(
         f"/logbook-photos/{both['update']}/save", data={**FORM, "p7_night": "late"}
@@ -204,6 +216,7 @@ def test_a_duration_must_be_hours_and_minutes(app, client, both):
     [
         ("p7_se", "150:00", "H:MM"),
         ("p7_dual", "-1", "H:MM"),
+        ("p7_dual", "Infinity", "H:MM"),
         ("p7_registration", "X" * 20, "too long"),
         ("p7_date", "", "needs a date"),
     ],

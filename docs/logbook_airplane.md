@@ -107,7 +107,6 @@ These are configured on the aircraft detail page.
 | **Regulatory regime** | EASA or FAA — controls which logbook fields are displayed and required | EASA |
 | **Separate flight time counter** | Whether the aircraft has a flight-detection Hobbs meter in addition to the tach timer | Yes |
 | **Flight time offset** | Fixed offset in tenths of an hour subtracted from engine time to derive flight time, used only when *Separate flight time counter* is disabled | 0.3 h |
-| **Flight time precision** | Rounding applied when recording flight time: **1/10 h** (EASA standard, e.g. 1.3 h) or **1 minute** (e.g. 1 h 18 min). Affects GPS-imported entries and the flight time derived from counter differences. | 1/10 h |
 
 ---
 
@@ -319,7 +318,7 @@ entries differ from manual entries in the following ways:
 |-------|------------------------|
 | **Departure / Arrival (ICAO)** | Resolved automatically from the nearest airport in the OurAirports database (within 5 km); editable on the review screen before confirming |
 | **Departure / Arrival time** | Derived from the first and last trackpoints in each detected flight segment (UTC) |
-| **Flight time** | Computed from block-off to block-on; rounded per the aircraft's **Flight time precision** setting |
+| **Flight time** | Computed from block-off to block-on; rounded to the nearest tenth of an hour, with ties rounded up |
 | **Landings** | Counted automatically from the track (speed drop-and-recover events) |
 | **Source** | Shown as *GPS import* on the logbook entry; links back to the import batch for rollback |
 
