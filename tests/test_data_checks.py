@@ -13,6 +13,7 @@ import json
 from datetime import UTC, date, datetime, time
 from types import SimpleNamespace
 
+import pytest
 from models import (  # pyright: ignore[reportMissingImports]
     AppSetting,
     DataCheckDismissal,
@@ -22,6 +23,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     TenantUser,
     db,
 )
+from services import data_check_runner
 from services import data_checks as dc  # pyright: ignore[reportMissingImports]
 
 from tests.test_gps_import import (  # pyright: ignore[reportMissingImports]
@@ -287,13 +289,48 @@ class TestCacheAndCounts:
             assert dc.find(f, "arrival:EDRK") is None
 
 
+@pytest.fixture(autouse=True)
+def _finish_jobs(monkeypatch):
+    """Let request tests observe completed background work without a racing thread."""
+
+    def run_now(app, tenant_id, *, force=False):
+        with app.app_context():
+            return data_check_runner.run(tenant_id, force=force)
+
+    monkeypatch.setattr(data_check_runner, "start", run_now)
+
+
+def _results_page(client, url="/config/data-checks"):
+    response = client.get(url)
+    if b"Data checks are running." in response.data:
+        response = client.get(url)
+    return response
+
+
 class TestDataChecksPage:
+    def test_run_returns_before_scanning_and_can_reload(self, app, client, monkeypatch):
+        uid, tid, aircraft_id = _make_user_and_aircraft(app)
+        _tracked_flight(app, aircraft_id)
+        _login(client, uid)
+        planned = []
+        monkeypatch.setattr(
+            data_check_runner,
+            "start",
+            lambda _app, tenant, *, force=False: not planned.append((tenant, force)),
+        )
+        assert client.post("/config/data-checks/run").status_code == 302
+        assert planned == [(tid, True)]
+        with app.app_context():
+            assert dc.open_count(tid) == 0
+            assert data_check_runner.run(tid, force=True)
+        assert b"EDRK" in client.get("/config/data-checks").data
+
     def test_list_fix_dismiss(self, client, app):
         uid, tid, ac_id = _make_user_and_aircraft(app)
         _login(client, uid)
         fid = _tracked_flight(app, ac_id)
         other = _tracked_flight(app, ac_id, arr="????", day=19)
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "EDBK" in page and "Use the GPS value" in page
         assert "Changes only the arrival airfield." in page
         assert "Change only the arrival airfield from EDBK to EDRK?" in page
@@ -328,7 +365,7 @@ class TestDataChecksPage:
         with app.app_context():
             assert DataCheckDismissal.query.filter_by(flight_id=other).count() == 1
             assert dc.open_count(tid) == 0
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "No differences found" in page
         assert "Data checks to review" not in client.get("/config/").data.decode()
 
@@ -352,7 +389,7 @@ class TestDataChecksPage:
         _tracked_flight(app, other_aircraft_id)
         _login(client, uid)
         url = "/config/data-checks/dismiss-all"
-        assert url in client.get("/config/data-checks").text
+        assert url in _results_page(client).text
         response = client.post(url, follow_redirects=True)
         assert "2 differences dismissed." in response.text
         assert url not in response.text
@@ -386,7 +423,7 @@ class TestDataChecksPage:
             fid = flight.id
         _login(client, uid)
         url = f"/config/data-checks/{fid}/dismiss?kind=pilot_landings"
-        page = client.get("/config/data-checks?kind=pilot_landings").text
+        page = _results_page(client, "/config/data-checks?kind=pilot_landings").text
         assert "Pilot landings differ from airframe log (1)" in page
         assert "Pilot logbook: 3" in page
         assert "Use the GPS value" not in page
@@ -399,7 +436,7 @@ class TestDataChecksPage:
             db.session.commit()
         assert (
             "Pilot logbook: 3"
-            in client.get("/config/data-checks?kind=pilot_landings").text
+            in _results_page(client, "/config/data-checks?kind=pilot_landings").text
         )
         client.post(url, data={"key": "pilot_landings:2:3"})
         with app.app_context():
@@ -434,7 +471,9 @@ class TestDataChecksPage:
             flight.arrival_time = time(11, 50)
             db.session.commit()
         _login(client, uid)
-        page = client.get("/config/data-checks?kind=possible_local_times").text
+        page = _results_page(
+            client, "/config/data-checks?kind=possible_local_times"
+        ).text
         assert "Possible local times (1)" in page
         assert "Both logged times are ahead of the GPS times" in page
         assert "Use the GPS value" not in page
@@ -448,7 +487,7 @@ class TestDataChecksPage:
         scoped_url = f"{url}?kind=overlap"
         bulk_url = f"{url}/dismiss-all"
 
-        page = client.get(scoped_url).text
+        page = _results_page(client, scoped_url).text
         assert "All (2)" in page and "Arrival airfield (1)" in page
         assert 'aria-current="page">Overlapping flight (1)' in page
         assert 'href="/config/data-checks?kind=departure"' not in page
@@ -476,7 +515,7 @@ class TestDataChecksPage:
         _login(client, uid)
         url = "/config/data-checks"
 
-        filtered = client.get(f"{url}?kind=arrival").text
+        filtered = _results_page(client, f"{url}?kind=arrival").text
         assert f'action="{url}/{arrival}/fix?kind=arrival"' in filtered
         response = client.post(
             f"{url}/{arrival}/fix?kind=arrival", data={"key": "arrival:EDRK"}
@@ -494,6 +533,7 @@ class TestDataChecksPage:
         uid, _, aircraft_id = _make_user_and_aircraft(app)
         _tracked_flight(app, aircraft_id)
         _login(client, uid)
+        _results_page(client)
         response = client.post("/config/data-checks/dismiss-all", follow_redirects=True)
         assert "One difference dismissed." in response.text
 
@@ -513,7 +553,7 @@ class TestDataChecksPage:
 
         rv = client.post("/config/data-checks/run", follow_redirects=True)
         page = rv.data.decode()
-        assert "Every flight with a GPS track was checked again." in page
+        assert "Data checks started in the background." in page
         assert "No differences found" in page
 
         _tracked_flight(app, ac_id)
@@ -569,7 +609,7 @@ class TestDataChecksPage:
             db.session.commit()
             uid = u.id
         _login(client, uid)
-        assert "No differences found" in client.get("/config/data-checks").data.decode()
+        assert "No differences found" in _results_page(client).data.decode()
         rv = client.post("/config/data-checks/run", follow_redirects=True)
         assert "No differences found" in rv.data.decode()
         assert client.post("/config/data-checks/dismiss-all").status_code == 404
@@ -629,7 +669,7 @@ class TestPageWording:
                     )
                 )
             db.session.commit()
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "Changes only the departure airfield." in page
         assert "Changes only the date." in page
         assert "Change only the date from 2025-03-18 to 2025-03-19?" in page
@@ -651,6 +691,13 @@ def _countered(fid, day, dep=None, fc=(None, None), ec=(None, None), *, takeoff=
 
 
 class TestCounterGaps:
+    def test_aircraft_query_preserves_ambiguous_same_day_order(self) -> None:
+        flights = [
+            _countered(1, 18, ec=(2, 3)),
+            _countered(2, 18, ec=(0, 1)),
+        ]
+        assert dc._aircraft_counter_gaps(1, flights) == dc.check_counters(flights)
+
     def test_a_start_away_from_the_previous_end(self):
         flights = [
             _countered(3, 20, fc=(101.5, 102.5), ec=(201.0, 202.0)),
@@ -753,7 +800,7 @@ class TestCounterGaps:
                 )
             db.session.commit()
             later = Flight.query.filter_by(date=date(2025, 3, 2)).one().id
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "Engine counter start" in page
         assert "Previous flight ended at 11.0" in page
         assert "Open the flight to check its counters" in page
@@ -775,7 +822,7 @@ class TestCounterGaps:
         client.post(
             f"/config/data-checks/{later}/dismiss", data={"key": "engine_counter:11.0"}
         )
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "Engine counter start" not in page
         assert 'id="counter-gaps-note"' not in client.get(f"/aircraft/{ac_id}").text
         with app.app_context():
@@ -912,7 +959,7 @@ class TestOverlaps:
                 del finding["other_flight_id"]
             cache.value = json.dumps(old_value)
             db.session.commit()
-        page = client.get("/config/data-checks").data.decode()
+        page = _results_page(client).data.decode()
         assert "Overlapping flight" in page
         assert "Another flight of this aircraft is logged 09:00–10:00 that day" in page
         other_url = f"/aircraft/OO-GPS/flights/{earlier}"
@@ -921,14 +968,12 @@ class TestOverlaps:
         assert client.get(other_url).status_code == 200
 
         client.get("/set-language/fr")
-        french_page = client.get("/config/data-checks").text
+        french_page = _results_page(client).text
         assert f'Ouvrez <a href="{other_url}">l’autre vol</a>' in french_page
         client.get("/set-language/en")
         client.post(
             f"/config/data-checks/{later}/dismiss", data={"key": "overlap:09:00–10:00"}
         )
-        assert (
-            "Overlapping flight<" not in client.get("/config/data-checks").data.decode()
-        )
+        assert "Overlapping flight<" not in _results_page(client).data.decode()
         with app.app_context():
             assert dc.find(db.session.get(Flight, later), "overlap:09:00–10:00")

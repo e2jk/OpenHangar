@@ -17,3 +17,5 @@
 - Logbook durations now round to the nearest tenth of an hour, with ties
   rounded up, in manual entries, spreadsheets, GPS imports and logbook-photo
   reviews. The aircraft minute-precision setting has been removed.
+- Data checks refresh in the background and show the last completed results
+  while a new check runs.
