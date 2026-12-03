@@ -8,7 +8,7 @@ Verifies that:
 - Aircraft settings (has_flight_counter, flight_counter_offset) persist
 """
 
-from datetime import date
+from datetime import date, time
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 from models import (
@@ -176,9 +176,114 @@ class TestEngineHoursByIdBulkQuery:
                 no_flights.id: None,
             }
 
+    def test_latest_readings_and_counterless_durations_by_meter(self, app):
+        with app.app_context():
+            tenant = Tenant(name="Meter test")
+            db.session.add(tenant)
+            db.session.flush()
+            ac = Aircraft(
+                tenant_id=tenant.id,
+                registration="OO-MTR",
+                make="Cessna",
+                model="172",
+                engine_meter_offset=499.0,
+                flight_meter_offset=100.0,
+            )
+            db.session.add(ac)
+            db.session.flush()
+            day = date(2026, 6, 2)
+            # Import a morning flight after the afternoon flight. Its clock
+            # time wins over entry ID, and the old high readings stay historical.
+            db.session.add_all(
+                [
+                    Flight(
+                        aircraft_id=ac.id,
+                        date=date(2026, 6, 1),
+                        engine_time_counter_end=9999,
+                        flight_time_counter_end=9999,
+                    ),
+                    Flight(
+                        aircraft_id=ac.id,
+                        date=day,
+                        departure_time=time(14),
+                        flight_time_counter_end=3.0,
+                        engine_time=0.9,
+                    ),
+                    Flight(
+                        aircraft_id=ac.id,
+                        date=day,
+                        departure_time=time(9),
+                        engine_time_counter_end=4.0,
+                        engine_time=1.1,
+                        flight_time=0.6,
+                    ),
+                    Flight(
+                        aircraft_id=ac.id,
+                        date=date(2026, 6, 3),
+                        engine_time=1.2,
+                        flight_time=0.8,
+                    ),
+                ]
+            )
+            db.session.commit()
+
+            assert Aircraft.engine_hours_by_id([ac.id]) == {ac.id: 505.1}
+            assert Aircraft.flight_hours_by_id([ac.id]) == {ac.id: 103.8}
+            assert ac.total_engine_hours == 505.1
+            assert ac.total_flight_hours == 103.8
+
     def test_bulk_totals_empty_fleet(self, app):
         with app.app_context():
             assert Aircraft.engine_hours_by_id([]) == {}
+
+
+def test_edit_aircraft_meter_offsets(app, client) -> None:
+    from decimal import Decimal
+
+    _, tenant_id = _create_user_and_tenant(app)
+    _login(app, client)
+    with app.app_context():
+        ac = Aircraft(tenant_id=tenant_id, registration="OO-MTR", make="X", model="X")
+        db.session.add(ac)
+        db.session.commit()
+        aircraft_id = ac.id
+
+    url = f"/aircraft/{aircraft_id}/edit"
+    fields = {"registration": "OO-MTR", "make": "X", "model": "X"}
+    assert (
+        client.post(
+            url,
+            data={
+                **fields,
+                "engine_meter_offset": "500.5",
+                "flight_meter_offset": "-3",
+            },
+        ).status_code
+        == 302
+    )
+    assert b'value="500.5"' in client.get(url).data
+
+    response = client.post(
+        url,
+        data={
+            **fields,
+            "engine_meter_offset": "99999999",
+            "flight_meter_offset": "bad",
+        },
+    )
+    assert b"Meter offsets must be numbers within the supported range." in response.data
+    with app.app_context():
+        ac = db.session.get(Aircraft, aircraft_id)
+        assert ac.engine_meter_offset == Decimal("500.5")
+        assert ac.flight_meter_offset == Decimal("-3.0")
+
+    assert (
+        client.post(url, data={**fields, "flight_meter_offset": ""}).status_code == 302
+    )
+    with app.app_context():
+        ac = db.session.get(Aircraft, aircraft_id)
+        assert ac.engine_meter_offset == Decimal("500.5")
+        assert ac.flight_meter_offset is None
 
 
 class TestMaintenanceTriggerUsesEngineHours:

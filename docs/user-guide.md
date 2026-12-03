@@ -452,6 +452,14 @@ Minimums are never edited on the day of a flight — the "Log a flight" form sho
   such as a one-time AD) is no longer due once it is marked serviced.
 - Overdue items also appear as alerts on the dashboard.
 
+Current engine and flight hours each start from the latest logged reading and
+include the corresponding duration of later flights with no reading. When
+replacing a meter, log the first reading from the new meter, then open **Edit
+aircraft → Meter replacement**. Enter the aircraft’s lifetime hours at the
+replacement minus the new meter’s starting reading. For example, if a zeroed
+meter replaces one at 1,250 hours, enter an adjustment of 1,250 hours. Future
+flights keep showing the raw readings in the logbook.
+
 ![Maintenance overview](screenshots/maintenance.png)
 
 ### Importing an Aircraft Maintenance Programme (AMP)

@@ -536,6 +536,10 @@ class Aircraft(db.Model):
     year = db.Column(db.Integer, nullable=True)
     has_flight_counter = db.Column(db.Boolean, nullable=False, default=True)
     flight_counter_offset = db.Column(db.Numeric(3, 1), nullable=False, default=0.3)
+    # Cumulative corrections for the installed meters, independent of the
+    # per-flight estimate above. Raw logbook readings are preserved.
+    engine_meter_offset = db.Column(db.Numeric(8, 1), nullable=True)
+    flight_meter_offset = db.Column(db.Numeric(8, 1), nullable=True)
     fuel_flow = db.Column(
         db.Numeric(6, 2), nullable=True
     )  # typical fuel consumption in L/h
@@ -713,66 +717,82 @@ class Aircraft(db.Model):
         return self.photos[0] if self.photos else None
 
     @property
-    def total_engine_hours(self) -> "float | None":
-        """Current engine hours — the highest engine_time_counter_end across all flight entries."""
-        val = db.session.execute(
-            db.select(db.func.max(Flight.engine_time_counter_end)).where(
-                Flight.aircraft_id == self.id
-            )
-        ).scalar()
-        return float(val) if val is not None else None
+    def total_engine_hours(self) -> float | None:
+        return self.engine_hours_by_id([self.id])[self.id]
 
     @property
-    def total_flight_hours(self) -> "float | None":
-        """Current flight hours — the highest flight_time_counter_end across all flight entries."""
-        val = db.session.execute(
-            db.select(db.func.max(Flight.flight_time_counter_end)).where(
-                Flight.aircraft_id == self.id
-            )
-        ).scalar()
-        return float(val) if val is not None else None
+    def total_flight_hours(self) -> float | None:
+        return self.flight_hours_by_id([self.id])[self.id]
 
     @staticmethod
-    def engine_hours_by_id(aircraft_ids: "list[int]") -> "dict[int, float | None]":
-        """Current engine hours for a whole fleet in one aggregate query.
-
-        Returns an entry for every requested id (None when the aircraft has no
-        flight entries or no engine counter values)."""
-        totals: dict[int, float | None] = {aid: None for aid in aircraft_ids}
-        if not aircraft_ids:
-            return totals
-        rows = db.session.execute(
-            db.select(
-                Flight.aircraft_id,
-                db.func.max(Flight.engine_time_counter_end),
-            )
-            .where(Flight.aircraft_id.in_(aircraft_ids))
-            .group_by(Flight.aircraft_id)
-        ).all()
-        for aid, max_end in rows:
-            totals[aid] = float(max_end) if max_end is not None else None
-        return totals
+    def engine_hours_by_id(aircraft_ids: list[int]) -> dict[int, float | None]:
+        return Aircraft._meter_hours_by_id(
+            aircraft_ids,
+            Flight.engine_time_counter_end,
+            Flight.engine_time,
+            Aircraft.engine_meter_offset,
+        )
 
     @staticmethod
-    def flight_hours_by_id(aircraft_ids: "list[int]") -> "dict[int, float | None]":
-        """Current flight hours for a whole fleet in one aggregate query.
+    def flight_hours_by_id(aircraft_ids: list[int]) -> dict[int, float | None]:
+        return Aircraft._meter_hours_by_id(
+            aircraft_ids,
+            Flight.flight_time_counter_end,
+            Flight.flight_time,
+            Aircraft.flight_meter_offset,
+        )
 
-        Mirrors ``engine_hours_by_id``, reading ``flight_time_counter_end``
-        instead — used for maintenance triggers whose ``hours_basis`` is
-        ``HoursBasis.FLIGHT``."""
-        totals: dict[int, float | None] = {aid: None for aid in aircraft_ids}
+    @staticmethod
+    def _meter_hours_by_id(
+        aircraft_ids: list[int], counter: Any, duration: Any, offset: Any
+    ) -> dict[int, float | None]:
+        """Read the latest meter and advance it by subsequent unmetered time.
+
+        Keep missing readings distinct from zero so maintenance can fall back
+        to its other meter. A fleet lookup uses the same query as a single
+        aircraft and returns one row per aircraft with a recorded reading.
+        """
+        totals: dict[int, float | None] = dict.fromkeys(aircraft_ids)
         if not aircraft_ids:
             return totals
-        rows = db.session.execute(
+
+        flights = (
             db.select(
                 Flight.aircraft_id,
-                db.func.max(Flight.flight_time_counter_end),
+                counter.label("reading"),
+                duration.label("duration"),
+                db.func.count(counter)
+                .over(
+                    partition_by=Flight.aircraft_id,
+                    order_by=(
+                        Flight.date.desc(),
+                        Flight.departure_time.desc().nullslast(),
+                        Flight.id.desc(),
+                    ),
+                    rows=(None, 0),
+                )
+                .label("reading_count"),
             )
             .where(Flight.aircraft_id.in_(aircraft_ids))
-            .group_by(Flight.aircraft_id)
-        ).all()
-        for aid, max_end in rows:
-            totals[aid] = float(max_end) if max_end is not None else None
+            .subquery()
+        )
+        # In newest-first order, zero readings means a flight is after the
+        # latest reading. The first non-null reading supplies the baseline.
+        base = db.func.max(flights.c.reading).filter(flights.c.reading_count == 1)
+        later_time = db.func.sum(flights.c.duration).filter(
+            flights.c.reading_count == 0
+        )
+        rows = db.session.execute(
+            db.select(
+                flights.c.aircraft_id,
+                base + db.func.coalesce(later_time, 0) + db.func.coalesce(offset, 0),
+            )
+            .join(Aircraft, Aircraft.id == flights.c.aircraft_id)
+            .group_by(flights.c.aircraft_id, offset)
+            .having(base.is_not(None))
+        )
+        for aircraft_id, total in rows:
+            totals[aircraft_id] = float(total)
         return totals
 
     @property

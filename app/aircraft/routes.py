@@ -4,6 +4,7 @@ import math
 import os
 import uuid as _uuid_mod
 from datetime import UTC
+from decimal import Decimal, InvalidOperation
 from typing import Any, cast
 
 from flask import (  # pyright: ignore[reportMissingImports]
@@ -58,6 +59,7 @@ from models import (
     WeightBalanceEntry,
     WeightBalanceStation,
     db,
+    fits_column,
 )  # pyright: ignore[reportMissingImports]
 from services.gps_archive import (  # pyright: ignore[reportMissingImports]
     GpsArchiveFull,
@@ -656,6 +658,25 @@ def _save_aircraft(ac: Aircraft | None) -> ResponseReturnValue:
             continue
         tanks_data.append((tname, tcap))
 
+    meter_offsets: dict[str, Decimal | None] = {}
+    for field in ("engine_meter_offset", "flight_meter_offset"):
+        if field not in request.form:
+            continue  # older clients and forms leave the saved adjustment alone
+        raw_offset = request.form[field].strip()
+        try:
+            offset = Decimal(raw_offset) if raw_offset else None
+        except InvalidOperation:
+            errors.append(
+                _("Meter offsets must be numbers within the supported range.")
+            )
+            continue
+        if not fits_column(Aircraft.__table__.c[field], offset):
+            errors.append(
+                _("Meter offsets must be numbers within the supported range.")
+            )
+        else:
+            meter_offsets[field] = offset
+
     if errors:
         for msg in errors:
             flash(msg, "danger")
@@ -676,6 +697,8 @@ def _save_aircraft(ac: Aircraft | None) -> ResponseReturnValue:
     ac.year = year
     ac.has_flight_counter = has_flight_counter
     ac.flight_counter_offset = flight_counter_offset
+    for field, offset in meter_offsets.items():
+        setattr(ac, field, offset)
     ac.fuel_flow = fuel_flow
     ac.fuel_type = fuel_type
     ac.refuel_timing = refuel_timing
@@ -818,7 +841,6 @@ def _co_owner_billing_period(period_months_raw: str | None) -> tuple[Any, Any]:
 @login_required
 @require_role(*_OWNER_ROLES)
 def owners_billing(aircraft_id: int) -> ResponseReturnValue:
-    from decimal import Decimal
     from itertools import groupby
 
     from models import (
