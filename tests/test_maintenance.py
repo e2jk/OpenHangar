@@ -578,6 +578,40 @@ class TestTriggerList:
         assert r.status_code == 200
         assert b"Annual check" in r.data
 
+    def test_next_action_prioritizes_overdue_meter_work(self, app, client) -> None:
+        _, tenant_id = _create_user_and_tenant(app)
+        aircraft_id = _add_aircraft(app, tenant_id)
+        _add_flight(app, aircraft_id, date.today(), counter_end=200)
+        _add_calendar_trigger(app, aircraft_id, due_date=date.today())
+        due = _add_hours_trigger(
+            app, aircraft_id, name="Change oil now", due_engine_hours=200
+        )
+        _login(app, client)
+
+        html = client.get(f"/aircraft/{aircraft_id}/maintenance").get_data(as_text=True)
+        summary = html.split('id="maintenance-next-action"', 1)[1].split("</p>", 1)[0]
+        assert f'href="#maintenance-trigger-{due}">Change oil now</a>' in summary
+        assert f'id="maintenance-trigger-{due}"' in html
+
+    def test_next_action_uses_earliest_date_within_status(self, app, client) -> None:
+        _, tenant_id = _create_user_and_tenant(app)
+        aircraft_id = _add_aircraft(app, tenant_id)
+        _add_calendar_trigger(
+            app, aircraft_id, due_date=date.today() + timedelta(days=90)
+        )
+        _add_landings_trigger(app, aircraft_id)
+        due = _add_calendar_trigger(
+            app,
+            aircraft_id,
+            name="ELT battery",
+            due_date=date.today() + timedelta(days=60),
+        )
+        _login(app, client)
+
+        html = client.get(f"/aircraft/{aircraft_id}/maintenance").get_data(as_text=True)
+        summary = html.split('id="maintenance-next-action"', 1)[1].split("</p>", 1)[0]
+        assert f'href="#maintenance-trigger-{due}">ELT battery</a>' in summary
+
     def test_list_empty_state(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
         acid = _add_aircraft(app, tid)
@@ -585,6 +619,7 @@ class TestTriggerList:
         r = client.get(f"/aircraft/{acid}/maintenance")
         assert r.status_code == 200
         assert b"No maintenance items" in r.data
+        assert b'id="maintenance-next-action"' not in r.data
 
     def test_list_404_for_other_tenant(self, app, client):
         _create_user_and_tenant(app)

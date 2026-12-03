@@ -129,7 +129,7 @@ msgid "Insurance"
 msgstr "Assurance"
 
 #: app/models.py:2470 app/pwa/routes.py:91 app/templates/dashboard.html:168
-#: app/templates/maintenance/list.html:94
+#: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Other"
 msgstr "Autre"
@@ -1060,7 +1060,7 @@ msgstr "Aucun type défini"
 
 #: app/documents/routes.py:596 app/documents/routes.py:845
 #: app/documents/routes.py:950 app/flights/routes.py:2637
-#: app/maintenance/routes.py:1012 app/pilots/routes.py:1454
+#: app/maintenance/routes.py:1032 app/pilots/routes.py:1454
 msgid "Please select a file to upload."
 msgstr "Veuillez sélectionner un fichier à télécharger."
 
@@ -1682,14 +1682,14 @@ msgstr "Vol %(label)s supprimé."
 msgid "Unsupported format. Please upload a .csv or .xlsx file."
 msgstr "Format non pris en charge. Veuillez envoyer un fichier .csv ou .xlsx."
 
-#: app/flights/routes.py:2651 app/maintenance/routes.py:1022
+#: app/flights/routes.py:2651 app/maintenance/routes.py:1042
 #: app/pilots/routes.py:1467
 msgid "File too large (maximum 10 MB)."
 msgstr "Fichier trop volumineux (maximum 10 Mo)."
 
 #: app/flights/routes.py:2712 app/flights/routes.py:3089
 #: app/flights/routes.py:3167 app/flights/routes.py:3303
-#: app/maintenance/routes.py:1085 app/pilots/routes.py:1522
+#: app/maintenance/routes.py:1105 app/pilots/routes.py:1522
 #: app/pilots/routes.py:1928 app/pilots/routes.py:1990
 #: app/pilots/routes.py:2109
 msgid "Import session expired. Please upload the file again."
@@ -1697,7 +1697,7 @@ msgstr "Session d'import expirée. Veuillez renvoyer le fichier."
 
 #: app/flights/routes.py:2721 app/flights/routes.py:3094
 #: app/flights/routes.py:3185 app/flights/routes.py:3313
-#: app/maintenance/routes.py:1091 app/pilots/routes.py:1531
+#: app/maintenance/routes.py:1111 app/pilots/routes.py:1531
 #: app/pilots/routes.py:1933 app/pilots/routes.py:2008
 #: app/pilots/routes.py:2119
 msgid "Temporary file not found. Please upload the file again."
@@ -2053,7 +2053,7 @@ msgstr "Passagers"
 #: app/templates/aircraft/flight_detail.html:95
 #: app/templates/flights/airframe_import_review.html:50
 #: app/templates/maintenance/fleet.html:194
-#: app/templates/maintenance/list.html:138
+#: app/templates/maintenance/list.html:145
 #: app/templates/maintenance/trigger_form.html:63
 #: app/templates/pilots/entry_form.html:229
 #: app/templates/pilots/logbook.html:170
@@ -2171,7 +2171,7 @@ msgstr "Photos de carnet supprimées."
 msgid "Trigger type must be 'calendar', 'hours', or 'landings'."
 msgstr "Le type de déclencheur doit être « calendrier », « heures » ou « atterrissages »."
 
-#: app/maintenance/form_parsing.py:102 app/maintenance/routes.py:542
+#: app/maintenance/form_parsing.py:102 app/maintenance/routes.py:562
 msgid "Component selection is invalid."
 msgstr "La sélection du composant n'est pas valide."
 
@@ -2247,76 +2247,76 @@ msgstr "Le nombre d'atterrissages à l'entretien est obligatoire pour les décle
 msgid "Landings at service must be a positive number."
 msgstr "Le nombre d'atterrissages à la maintenance doit être un nombre positif."
 
-#: app/maintenance/routes.py:583
+#: app/maintenance/routes.py:603
 #, python-format
 msgid "Maintenance item '%(name)s' saved."
 msgstr "Tâche de maintenance « %(name)s » enregistrée."
 
-#: app/maintenance/routes.py:602
+#: app/maintenance/routes.py:622
 #, python-format
 msgid "'%(name)s' deleted."
 msgstr "« %(name)s » supprimé."
 
-#: app/maintenance/routes.py:695
+#: app/maintenance/routes.py:715
 msgid "The shared file was saved with the aircraft's maintenance documents."
 msgstr "Le fichier partagé a été enregistré avec les documents de maintenance de l'avion."
 
-#: app/maintenance/routes.py:706
+#: app/maintenance/routes.py:726
 #, python-format
 msgid "'%(name)s' marked as serviced."
 msgstr "« %(name)s » marqué comme effectué."
 
-#: app/maintenance/routes.py:738
+#: app/maintenance/routes.py:758
 #, python-format
 msgid "%(item)s, serviced %(date)s"
 msgstr "%(item)s, effectué le %(date)s"
 
-#: app/maintenance/routes.py:802
+#: app/maintenance/routes.py:822
 msgid "Invalid programme basis selected."
 msgstr "Base du programme sélectionnée invalide."
 
-#: app/maintenance/routes.py:804
+#: app/maintenance/routes.py:824
 msgid "Invalid declaration type selected."
 msgstr "Type de déclaration sélectionné invalide."
 
-#: app/maintenance/routes.py:806
+#: app/maintenance/routes.py:826
 msgid "Invalid certifying party selected."
 msgstr "Partie certificatrice sélectionnée invalide."
 
-#: app/maintenance/routes.py:845
+#: app/maintenance/routes.py:865
 msgid "AMP declaration saved."
 msgstr "Déclaration AMP enregistrée."
 
-#: app/maintenance/routes.py:866
+#: app/maintenance/routes.py:886
 msgid "Revision number is required."
 msgstr "Le numéro de révision est obligatoire."
 
-#: app/maintenance/routes.py:872
+#: app/maintenance/routes.py:892
 msgid "Revision date must be a valid date (YYYY-MM-DD)."
 msgstr "La date de révision doit être une date valide (AAAA-MM-JJ)."
 
-#: app/maintenance/routes.py:912
+#: app/maintenance/routes.py:932
 msgid "Revision added."
 msgstr "Révision ajoutée."
 
-#: app/maintenance/routes.py:938
+#: app/maintenance/routes.py:958
 #, python-format
 msgid "Revision '%(number)s' deleted."
 msgstr "Révision « %(number)s » supprimée."
 
-#: app/maintenance/routes.py:1017
+#: app/maintenance/routes.py:1037
 msgid "Unsupported format. Please upload a .xlsx file."
 msgstr "Format non pris en charge. Veuillez importer un fichier .xlsx."
 
-#: app/maintenance/routes.py:1039
+#: app/maintenance/routes.py:1059
 msgid "This file is not a readable .xlsx workbook."
 msgstr "Ce fichier n’est pas un classeur .xlsx lisible."
 
-#: app/maintenance/routes.py:1043
+#: app/maintenance/routes.py:1063
 msgid "No task rows found in the uploaded file."
 msgstr "Aucune ligne de tâche trouvée dans le fichier importé."
 
-#: app/maintenance/routes.py:1162
+#: app/maintenance/routes.py:1182
 #: app/templates/maintenance/amp_import_review.html:18
 #, python-format
 msgid "one flagged for review"
@@ -2324,30 +2324,30 @@ msgid_plural "%(n)s flagged for review"
 msgstr[0] "un signalé pour vérification"
 msgstr[1] "%(n)s signalés pour vérification"
 
-#: app/maintenance/routes.py:1169
+#: app/maintenance/routes.py:1189
 #, python-format
 msgid "Imported %(count)d maintenance item — %(review_phrase)s."
 msgid_plural "Imported %(count)d maintenance items — %(review_phrase)s."
 msgstr[0] "%(count)d élément de maintenance importé — %(review_phrase)s."
 msgstr[1] "%(count)d éléments de maintenance importés — %(review_phrase)s."
 
-#: app/maintenance/routes.py:1214
+#: app/maintenance/routes.py:1234
 #, python-format
 msgid "Import rolled back: %(count)d item removed."
 msgid_plural "Import rolled back: %(count)d items removed."
 msgstr[0] "Import annulé : %(count)d élément supprimé."
 msgstr[1] "Import annulé : %(count)d éléments supprimés."
 
-#: app/maintenance/routes.py:1414 app/maintenance/routes.py:1431
+#: app/maintenance/routes.py:1434 app/maintenance/routes.py:1451
 msgid "Fill in the AMP declaration profile before exporting the AMP document."
 msgstr "Complétez le profil de déclaration AMP avant d'exporter le document AMP."
 
-#: app/maintenance/routes.py:1492
+#: app/maintenance/routes.py:1512
 #, python-format
 msgid "No saved PDF for revision '%(number)s' — it was never downloaded while current."
 msgstr "Aucun PDF enregistré pour la révision « %(number)s » — elle n'a jamais été téléchargée pendant qu'elle était à jour."
 
-#: app/maintenance/routes.py:1505
+#: app/maintenance/routes.py:1525
 #, python-format
 msgid "The saved PDF for revision '%(number)s' is missing on disk."
 msgstr "Le PDF enregistré pour la révision « %(number)s » est introuvable sur le disque."
@@ -4335,7 +4335,7 @@ msgstr "%(name)s sur %(reg)s est en retard."
 #: app/templates/maintenance/fleet.html:172
 #: app/templates/maintenance/fleet.html:339
 #: app/templates/maintenance/hangar_sheet.html:48
-#: app/templates/maintenance/list.html:110
+#: app/templates/maintenance/list.html:117
 msgid "Item"
 msgstr "Tâche"
 
@@ -4493,7 +4493,7 @@ msgstr[1] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s
 #: app/services/notification_service.py:975
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
-#: app/templates/maintenance/list.html:112
+#: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Échéance"
 
@@ -4907,7 +4907,7 @@ msgstr "gestion d'avions open source"
 #: app/templates/maintenance/fleet.html:176
 #: app/templates/maintenance/fleet.html:281
 #: app/templates/maintenance/fleet.html:341
-#: app/templates/maintenance/list.html:115
+#: app/templates/maintenance/list.html:122
 #: app/templates/passports/detail.html:75 app/templates/passports/print.html:24
 #: app/templates/passports/series.html:19
 #: app/templates/pilots/minimums_history.html:25
@@ -5119,7 +5119,7 @@ msgid "Flights"
 msgstr "Vols"
 
 #: app/templates/dashboard.html:187 app/templates/maintenance/fleet.html:192
-#: app/templates/maintenance/list.html:136
+#: app/templates/maintenance/list.html:143
 msgid "Hours"
 msgstr "Heures"
 
@@ -5277,7 +5277,7 @@ msgstr "CLOUÉ AU SOL"
 #: app/templates/maintenance/fleet.html:313
 #: app/templates/maintenance/fleet.html:395
 #: app/templates/maintenance/hangar_sheet.html:53
-#: app/templates/maintenance/list.html:185
+#: app/templates/maintenance/list.html:192
 msgid "Overdue"
 msgstr "En retard"
 
@@ -5288,7 +5288,7 @@ msgstr "En retard"
 #: app/templates/maintenance/fleet.html:315
 #: app/templates/maintenance/fleet.html:397
 #: app/templates/maintenance/hangar_sheet.html:53
-#: app/templates/maintenance/list.html:187
+#: app/templates/maintenance/list.html:194
 msgid "Due soon"
 msgstr "Bientôt dû"
 
@@ -5299,7 +5299,7 @@ msgstr "Bientôt dû"
 #: app/templates/dashboard.html:485 app/templates/landing.html:186
 #: app/templates/maintenance/amp_import_review.html:89
 #: app/templates/maintenance/fleet.html:246
-#: app/templates/maintenance/list.html:189
+#: app/templates/maintenance/list.html:196
 msgid "OK"
 msgstr "OK"
 
@@ -6098,7 +6098,7 @@ msgstr "Ajouter un composant"
 #: app/templates/maintenance/_amp_export_body.html:47
 #: app/templates/maintenance/fleet.html:173
 #: app/templates/maintenance/fleet.html:337
-#: app/templates/maintenance/list.html:111
+#: app/templates/maintenance/list.html:118
 #: app/templates/maintenance/trigger_form.html:37
 #: app/templates/pilots/entry_form.html:137
 msgid "Type"
@@ -6113,7 +6113,7 @@ msgstr "— sélectionner —"
 #: app/templates/aircraft/component_form.html:32
 #: app/templates/maintenance/_amp_export_body.html:90
 #: app/templates/maintenance/amp_declaration_form.html:79
-#: app/templates/maintenance/list.html:94
+#: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 #: app/templates/reservations/detail.html:75
 #: app/templates/reservations/detail.html:106
@@ -6123,7 +6123,7 @@ msgstr "Moteur"
 #: app/templates/aircraft/component_form.html:36
 #: app/templates/maintenance/_amp_export_body.html:95
 #: app/templates/maintenance/amp_declaration_form.html:84
-#: app/templates/maintenance/list.html:94
+#: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Propeller"
 msgstr "Hélice"
@@ -6131,7 +6131,7 @@ msgstr "Hélice"
 #: app/templates/aircraft/component_form.html:40
 #: app/templates/aircraft/detail.html:314
 #: app/templates/aircraft/detail.html:444
-#: app/templates/maintenance/list.html:94
+#: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Avionics"
 msgstr "Avionique"
@@ -9191,7 +9191,7 @@ msgid "Inactive"
 msgstr "Inactif"
 
 #: app/templates/config/notifications.html:176
-#: app/templates/maintenance/list.html:168
+#: app/templates/maintenance/list.html:175
 #: app/templates/partials/_maintenance_basis.html:9
 msgid "days"
 msgstr "jours"
@@ -12216,7 +12216,7 @@ msgstr "Description de la tâche"
 
 #: app/templates/maintenance/_amp_export_body.html:255
 #: app/templates/maintenance/amp_import_review.html:41
-#: app/templates/maintenance/list.html:113
+#: app/templates/maintenance/list.html:120
 msgid "Interval"
 msgstr "Intervalle"
 
@@ -12369,7 +12369,7 @@ msgstr "Importations AMP précédentes — vous pouvez annuler n'importe quelle 
 #: app/templates/maintenance/amp_import_review.html:87
 #: app/templates/maintenance/fleet.html:240
 #: app/templates/maintenance/fleet.html:391
-#: app/templates/maintenance/list.html:183
+#: app/templates/maintenance/list.html:190
 msgid "Needs review"
 msgstr "À vérifier"
 
@@ -12510,19 +12510,19 @@ msgid "Maintenance Timeline"
 msgstr "Calendrier de maintenance"
 
 #: app/templates/maintenance/fleet.html:175
-#: app/templates/maintenance/list.html:114
+#: app/templates/maintenance/list.html:121
 msgid "Last service"
 msgstr "Dernier entretien"
 
 #: app/templates/maintenance/fleet.html:190
-#: app/templates/maintenance/list.html:134
+#: app/templates/maintenance/list.html:141
 msgid "Calendar"
 msgstr "Calendaire"
 
 #: app/templates/maintenance/fleet.html:206
 #: app/templates/maintenance/fleet.html:371
 #: app/templates/maintenance/hangar_sheet.html:60
-#: app/templates/maintenance/list.html:147 app/templates/share/public.html:45
+#: app/templates/maintenance/list.html:154 app/templates/share/public.html:45
 #: app/templates/share/public.html:70
 msgid "flight"
 msgstr "vol"
@@ -12530,27 +12530,27 @@ msgstr "vol"
 #: app/templates/maintenance/fleet.html:206
 #: app/templates/maintenance/fleet.html:371
 #: app/templates/maintenance/hangar_sheet.html:60
-#: app/templates/maintenance/list.html:147 app/templates/share/public.html:42
+#: app/templates/maintenance/list.html:154 app/templates/share/public.html:42
 #: app/templates/share/public.html:70
 msgid "engine"
 msgstr "moteur"
 
 #: app/templates/maintenance/fleet.html:215
 #: app/templates/maintenance/fleet.html:374
-#: app/templates/maintenance/list.html:150
+#: app/templates/maintenance/list.html:157
 msgid "Estimated from this aircraft's recent utilization rate — not a real due date."
 msgstr "Estimation basée sur le taux d'utilisation récent de cet aéronef — ce n'est pas une véritable date d'échéance."
 
 #: app/templates/maintenance/fleet.html:216
 #: app/templates/maintenance/fleet.html:375
 #: app/templates/maintenance/hangar_sheet.html:62
-#: app/templates/maintenance/list.html:151
+#: app/templates/maintenance/list.html:158
 msgid "(est.)"
 msgstr "(estim.)"
 
 #: app/templates/maintenance/fleet.html:251
 #: app/templates/maintenance/fleet.html:413
-#: app/templates/maintenance/list.html:195
+#: app/templates/maintenance/list.html:202
 #: app/templates/maintenance/service_form.html:3
 #: app/templates/maintenance/service_form.html:12
 msgid "Mark as serviced"
@@ -12625,8 +12625,8 @@ msgstr "Entretien en retard ou bientôt dû"
 
 #: app/templates/maintenance/hangar_sheet.html:64
 #: app/templates/maintenance/list.html:21
-#: app/templates/maintenance/list.html:156
-#: app/templates/maintenance/list.html:170
+#: app/templates/maintenance/list.html:163
+#: app/templates/maintenance/list.html:177
 #: app/templates/partials/_maintenance_basis.html:7
 #: app/templates/partials/_maintenance_basis.html:11
 #: app/templates/share/public.html:72
@@ -12678,24 +12678,28 @@ msgid "You are seeing a limited view: open and active items only. Service histor
 msgstr "Vous avez une vue limitée : éléments ouverts et actifs uniquement. L'historique de service et les notes détaillées sont restreints."
 
 #: app/templates/maintenance/list.html:94
+msgid "Next maintenance action"
+msgstr "Prochaine intervention de maintenance"
+
+#: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Airframe"
 msgstr "Cellule"
 
-#: app/templates/maintenance/list.html:102
+#: app/templates/maintenance/list.html:109
 msgid "Airframe / general"
 msgstr "Cellule / général"
 
-#: app/templates/maintenance/list.html:205
+#: app/templates/maintenance/list.html:212
 #, python-format
 msgid "Delete '%(name)s'?"
 msgstr "Supprimer « %(name)s » ?"
 
-#: app/templates/maintenance/list.html:223
+#: app/templates/maintenance/list.html:230
 msgid "No maintenance items defined yet."
 msgstr "Aucune tâche de maintenance définie pour l'instant."
 
-#: app/templates/maintenance/list.html:227
+#: app/templates/maintenance/list.html:234
 msgid "Add first item"
 msgstr "Ajouter la première tâche"
 

@@ -89,6 +89,13 @@
   </div>
   {% endif %}
 
+  {% if next_action %}
+  <p id="maintenance-next-action" class="mb-3">
+    <strong>{{ _('Next maintenance action') }}</strong> ·
+    <a href="#maintenance-trigger-{{ next_action.id }}">{{ next_action.name }}</a>
+  </p>
+  {% endif %}
+
   {% if trigger_rows %}
   {% set _comp_type_icons = {'airframe': 'bi-airplane', 'engine': 'bi-gear-wide-connected', 'propeller': 'bi-fan', 'avionics': 'bi-display', 'other': 'bi-puzzle'} %}
   {% set _comp_type_labels = {'airframe': _('Airframe'), 'engine': _('Engine'), 'propeller': _('Propeller'), 'avionics': _('Avionics'), 'other': _('Other')} %}
@@ -118,7 +125,7 @@
       </thead>
       <tbody>
         {% for trigger, status in rows %}
-        <tr>
+        <tr id="maintenance-trigger-{{ trigger.id }}">
           <td class="ps-3">
             <div class="fw-semibold oh-text-navy">{{ trigger.name }}</div>
             {% if trigger.category or trigger.action or trigger.reference %}
