@@ -885,7 +885,7 @@ def pilot_tracks_gif() -> ResponseReturnValue:
         cached_gif,
     )
     from utils import (  # pyright: ignore[reportMissingImports]
-        generate_tracks_gif,
+        render_tracks_gif,
         sort_tracks_oldest_first,
     )
 
@@ -919,15 +919,17 @@ def pilot_tracks_gif() -> ResponseReturnValue:
         current_app.config.get("UPLOAD_FOLDER", "/data/uploads"),
         owner,
         f"{'portrait' if portrait else 'landscape'}-{'hires' if hires else 'std'}",
-        {"tracks": track_rows, "openaip_key": openaip_key},
+        track_rows,
+        {"openaip_key": openaip_key},
         refresh=refresh,
-        render=lambda: generate_tracks_gif(
+        render=lambda resume: render_tracks_gif(
             track_rows,
             _openaip_key=openaip_key,
             canvas_w=canvas_w,
             canvas_h=canvas_h,
             high_res=hires,
             camera=camera_for_rows(track_rows, owner, refresh=refresh),
+            resume=resume,
         ),
     )
     orient_sfx = "-portrait" if portrait else ""

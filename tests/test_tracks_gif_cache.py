@@ -32,9 +32,10 @@ class Renderer:
     def __init__(self) -> None:
         self.calls = 0
 
-    def __call__(self) -> bytes:
+    def __call__(self, resume) -> tracks_gif_cache.RenderedGif:
+        assert resume is None  # nothing kept to extend: no state given
         self.calls += 1
-        return b"GIF89a-%d" % self.calls
+        return tracks_gif_cache.RenderedGif(b"GIF89a-%d" % self.calls)
 
 
 def _kept(folder: str, owner: str) -> list[str]:
@@ -50,18 +51,22 @@ def _age(path: str, days: float) -> None:
 def test_the_same_inputs_give_the_kept_gif(tmp_path) -> None:
     render = Renderer()
     args = (str(tmp_path), "aircraft-1", "landscape-std")
-    first = tracks_gif_cache.cached_gif(*args, {"tracks": [1]}, render=render)
-    again = tracks_gif_cache.cached_gif(*args, {"tracks": [1]}, render=render)
+    first = tracks_gif_cache.cached_gif(*args, [1], {}, render=render)
+    again = tracks_gif_cache.cached_gif(*args, [1], {}, render=render)
     assert first == again == b"GIF89a-1" and render.calls == 1
 
 
 def test_other_inputs_replace_only_that_variant(tmp_path) -> None:
     render = Renderer()
     folder = str(tmp_path)
-    tracks_gif_cache.cached_gif(folder, "pilot-3", "landscape-std", [1], render=render)
-    tracks_gif_cache.cached_gif(folder, "pilot-3", "portrait-hires", [1], render=render)
+    tracks_gif_cache.cached_gif(
+        folder, "pilot-3", "landscape-std", [1], {}, render=render
+    )
+    tracks_gif_cache.cached_gif(
+        folder, "pilot-3", "portrait-hires", [1], {}, render=render
+    )
     newer = tracks_gif_cache.cached_gif(
-        folder, "pilot-3", "landscape-std", [1, 2], render=render
+        folder, "pilot-3", "landscape-std", [1, 2], {}, render=render
     )
     assert newer == b"GIF89a-3"
     kept = _kept(folder, "pilot-3")
@@ -71,7 +76,7 @@ def test_other_inputs_replace_only_that_variant(tmp_path) -> None:
 
 def test_an_old_gif_is_drawn_again(tmp_path) -> None:
     render = Renderer()
-    args = (str(tmp_path), "aircraft-1", "landscape-std", [1])
+    args = (str(tmp_path), "aircraft-1", "landscape-std", [1], {})
     tracks_gif_cache.cached_gif(*args, render=render)
     (name,) = _kept(str(tmp_path), "aircraft-1")
     _age(os.path.join(tmp_path, TRACKS_GIF_CACHE_DIRNAME, "aircraft-1", name), 31)
@@ -81,7 +86,7 @@ def test_an_old_gif_is_drawn_again(tmp_path) -> None:
 def test_a_disk_that_cannot_keep_it_still_gets_the_gif(tmp_path) -> None:
     (tmp_path / TRACKS_GIF_CACHE_DIRNAME).write_text("not a folder")
     render = Renderer()
-    args = (str(tmp_path), "aircraft-1", "landscape-std", [1])
+    args = (str(tmp_path), "aircraft-1", "landscape-std", [1], {})
     assert tracks_gif_cache.cached_gif(*args, render=render) == b"GIF89a-1"
     assert tracks_gif_cache.cached_gif(*args, render=render) == b"GIF89a-2"
 
@@ -90,10 +95,10 @@ def test_the_daily_job_deletes_old_gifs(tmp_path, monkeypatch) -> None:
     folder = str(tmp_path)
     render = Renderer()
     tracks_gif_cache.cached_gif(
-        folder, "aircraft-1", "landscape-std", [1], render=render
+        folder, "aircraft-1", "landscape-std", [1], {}, render=render
     )
     tracks_gif_cache.cached_gif(
-        folder, "aircraft-2", "landscape-std", [1], render=render
+        folder, "aircraft-2", "landscape-std", [1], {}, render=render
     )
     (old,) = _kept(folder, "aircraft-1")
     _age(os.path.join(folder, TRACKS_GIF_CACHE_DIRNAME, "aircraft-1", old), 31)
@@ -120,7 +125,9 @@ def test_the_cache_is_never_backed_up() -> None:
     assert TRACKS_GIF_CACHE_DIRNAME in NOT_BACKED_UP_DIRNAMES
 
 
-def _flight_with_a_track(app, *, aircraft_id=None, pic_user_id=None) -> None:
+def _flight_with_a_track(
+    app, *, aircraft_id=None, pic_user_id=None, day=date(2024, 6, 1)
+) -> None:
     with app.app_context():
         track = GpsTrack(
             source_filename="t.gpx",
@@ -139,7 +146,7 @@ def _flight_with_a_track(app, *, aircraft_id=None, pic_user_id=None) -> None:
             Flight(
                 aircraft_id=aircraft_id,
                 pic_user_id=pic_user_id,
-                date=date(2024, 6, 1),
+                date=day,
                 departure_icao="EBNM",
                 arrival_icao="EBAW",
                 gps_track_id=track.id,
@@ -158,13 +165,13 @@ def test_a_second_download_is_not_drawn_again(client, app, monkeypatch, pilot) -
         app, aircraft_id=None if pilot else ac_id, pic_user_id=uid if pilot else None
     )
     calls = []
-    real = utils.generate_tracks_gif
+    real = utils.render_tracks_gif
 
     def counting(*args, **kwargs):
         calls.append(kwargs)
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(utils, "generate_tracks_gif", counting)
+    monkeypatch.setattr(utils, "render_tracks_gif", counting)
     url = (
         "/pilot/tracks/animation.gif"
         if pilot
@@ -188,3 +195,14 @@ def test_a_second_download_is_not_drawn_again(client, app, monkeypatch, pilot) -
     kept = _kept(app.config["UPLOAD_FOLDER"], owner)
     assert sum(path.endswith(".gif") for path in kept) == 2
     assert sum(path.startswith("camera-") for path in kept) == 1
+
+    # A later flight extends the kept GIF: only its frames are drawn.
+    _flight_with_a_track(
+        app,
+        aircraft_id=None if pilot else ac_id,
+        pic_user_id=uid if pilot else None,
+        day=date(2024, 7, 1),
+    )
+    extended = client.get(url)
+    assert extended.data[:3] == b"GIF" and extended.data != first.data
+    assert len(calls) == 4 and calls[-1]["resume"]["tracks"] == 1
