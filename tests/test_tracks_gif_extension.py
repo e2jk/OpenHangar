@@ -193,11 +193,11 @@ class Renders:
         self.resumed: list[dict | None] = []
 
     def __call__(self, rows: list[dict], high_res: bool = False):
-        from utils import render_tracks_gif  # pyright: ignore[reportMissingImports]
+        import utils  # pyright: ignore[reportMissingImports]
 
         def render(resume):
             self.resumed.append(resume)
-            return render_tracks_gif(rows, high_res=high_res, resume=resume)
+            return utils.render_tracks_gif(rows, high_res=high_res, resume=resume)
 
         return render
 
@@ -223,10 +223,10 @@ def _manifest(folder) -> tuple[str, dict]:
 
 
 def _drawn_whole(rows, palette, high_res=False) -> bytes:
-    from utils import render_tracks_gif  # pyright: ignore[reportMissingImports]
+    import utils  # pyright: ignore[reportMissingImports]
 
     resume = {"tracks": 0, "palette": palette, "frames": [], "views": []}
-    rendered = render_tracks_gif(rows, high_res=high_res, resume=resume)
+    rendered = utils.render_tracks_gif(rows, high_res=high_res, resume=resume)
     assert rendered is not None
     return rendered.data
 
@@ -398,11 +398,11 @@ def test_a_kept_gif_that_cannot_be_extended_is_drawn_again(
 
 
 def test_no_route_at_all_is_never_extended(app) -> None:
-    from utils import render_tracks_gif  # pyright: ignore[reportMissingImports]
+    import utils  # pyright: ignore[reportMissingImports]
 
     with app.app_context():
-        assert render_tracks_gif([], resume={"tracks": 1}) is None
-        assert render_tracks_gif([]).state is None  # type: ignore[union-attr]
+        assert utils.render_tracks_gif([], resume={"tracks": 1}) is None
+        assert utils.render_tracks_gif([]).state is None  # type: ignore[union-attr]
 
 
 def test_only_the_new_frames_are_drawn(app, tmp_path, tiles, monkeypatch) -> None:
