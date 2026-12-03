@@ -475,7 +475,7 @@ def _parse_gps_upload(file: Any) -> dict[str, Any] | None:
         "arrival_icao": seg.arrival_icao or seg.hint_arrival_icao or "",
         "departure_time": seg.block_off_utc.time(),
         "arrival_time": seg.block_on_utc.time(),
-        "flight_time_h": round(seg.flight_time_raw_h, 1),
+        "flight_time_h": seg.flight_time_rounded_h,
         "geojson": seg.track_geojson,
         "landing_count": seg.landing_count,
         "ground_only": seg.is_ground_only,

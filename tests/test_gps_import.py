@@ -28,7 +28,6 @@ from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
     merge_and_sort,
     parse_gps_file,
     resolve_icao,
-    round_flight_time,
 )
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
@@ -394,41 +393,6 @@ class TestMergeAndSort:
         assert hours == sorted(hours)
 
 
-# ── round_flight_time ─────────────────────────────────────────────────────────
-
-
-class TestRoundFlightTime:
-    def test_zero(self):
-        assert round_flight_time(0.0, "tenth_hour") == 0.0
-        assert round_flight_time(0.0, "minute") == 0.0
-
-    def test_negative(self):
-        assert round_flight_time(-1.0, "tenth_hour") == 0.0
-
-    def test_tenth_hour_exact(self):
-        assert round_flight_time(1.0, "tenth_hour") == pytest.approx(1.0)
-
-    def test_tenth_hour_rounds_up(self):
-        assert round_flight_time(1.01, "tenth_hour") == pytest.approx(1.1)
-
-    def test_tenth_hour_boundary(self):
-        # 0.1h exactly should not be rounded up
-        assert round_flight_time(0.1, "tenth_hour") == pytest.approx(0.1)
-
-    def test_minute_exact(self):
-        assert round_flight_time(1.0, "minute") == pytest.approx(1.0)
-
-    def test_minute_rounds_up(self):
-        # 1h 1s = 60.0167 minutes → ceil to 61 minutes
-        raw = 1.0 + 1 / 3600
-        result = round_flight_time(raw, "minute")
-        assert result == pytest.approx(61 / 60, rel=1e-3)
-
-    def test_minute_precision(self):
-        # 75 minutes exactly
-        assert round_flight_time(75 / 60, "minute") == pytest.approx(75 / 60, rel=1e-4)
-
-
 # ── downsample_track ──────────────────────────────────────────────────────────
 
 
@@ -542,8 +506,17 @@ def _flight_segment(start_h: int, end_h: int, fast: bool = True) -> list[TrackPo
 class TestDetectSegments:
     def test_single_segment(self):
         pts = [_tp(35.0, h=10, m=i) for i in range(60)]
-        segs = detect_segments(pts, aircraft_precision="tenth_hour")
+        segs = detect_segments(pts)
         assert len(segs) == 1
+
+    @pytest.mark.parametrize(("minutes", "expected"), [(74, 1.2), (75, 1.3)])
+    def test_duration_uses_half_up_nearest_tenth(
+        self, minutes: int, expected: float
+    ) -> None:
+        points = [_tp(35.0, h=10 + m // 60, m=m % 60, s=0) for m in range(minutes + 1)]
+        (segment,) = detect_segments(points)
+        assert segment.flight_time_raw_h == minutes / 60
+        assert segment.flight_time_rounded_h == expected
 
     def test_segment_has_block_times(self):
         pts = [_tp(35.0, h=10, m=i) for i in range(10)]
@@ -645,7 +618,6 @@ def _make_user_and_aircraft(app):
             registration="OO-GPS",
             make="Cessna",
             model="172",
-            logbook_time_precision="tenth_hour",
         )
         db.session.add(ac)
         db.session.commit()
@@ -2836,11 +2808,11 @@ class TestFlightDetail:
         assert b"detail-map" in resp.data
 
 
-# ── Route: _save_aircraft invalid precision ───────────────────────────────────
+# ── Route: retired logbook precision setting ────────────────────────────────
 
 
 class TestSaveAircraftPrecision:
-    def test_invalid_precision_defaults_to_tenth_hour(self, client, app):
+    def test_legacy_minute_preference_is_ignored(self, client, app) -> None:
         uid, _, ac_id = _make_user_and_aircraft(app)
         _login(client, uid)
         resp = client.post(
@@ -2849,11 +2821,15 @@ class TestSaveAircraftPrecision:
                 "registration": "OO-GPS",
                 "make": "Cessna",
                 "model": "172",
-                "logbook_time_precision": "bogus_value",
+                "logbook_time_precision": "minute",
             },
             follow_redirects=True,
         )
         assert resp.status_code == 200
+        assert (
+            b'name="logbook_time_precision"'
+            not in client.get(f"/aircraft/{ac_id}/edit").data
+        )
         with app.app_context():
             ac = db.session.get(Aircraft, ac_id)
             assert ac.logbook_time_precision == "tenth_hour"

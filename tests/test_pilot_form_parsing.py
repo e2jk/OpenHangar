@@ -90,3 +90,18 @@ class TestParseIntOversized:
         values, errors = parse_pilot_fields({"landings_day": "9" * 20})
         assert values["landings_day"] is None
         assert any("Day landings" in e for e in errors)
+
+
+def test_pilot_durations_round_half_up() -> None:
+    values, errors = parse_pilot_fields(
+        {
+            "date": "2026-06-01",
+            "entry_type": "fstd",
+            "departure_time": "23:45",
+            "arrival_time": "01:00",
+            "instrument_time": "1.25",
+        }
+    )
+    assert errors == []
+    assert values["fstd_duration"] == 1.3
+    assert values["instrument_time"] == 1.3

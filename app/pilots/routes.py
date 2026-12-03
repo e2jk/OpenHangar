@@ -3067,9 +3067,7 @@ def _pilot_confirm_segment(
             )
             db.session.add(gps_track)
             db.session.flush()
-            ac_times = segment_times(
-                seg, getattr(ac, "logbook_time_precision", "tenth_hour")
-            )
+            ac_times = segment_times(seg)
             entry = Flight(
                 aircraft_id=ac.id,
                 date=block_off.date(),
@@ -3112,7 +3110,7 @@ def _pilot_confirm_segment(
     if create_pilot_entry:
         from flights.routes import apply_pilot_identity
 
-        times = segment_times(seg, "tenth_hour")
+        times = segment_times(seg)
 
         if entry is None:
             # Other/external aircraft, no existing match — standalone row.

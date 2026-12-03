@@ -125,7 +125,6 @@ def _world(app, email, logged, pilot=False):
             registration="OO-NDT",
             make="Robin",
             model="DR401",
-            logbook_time_precision="tenth_hour",
         )
         db.session.add(ac)
         db.session.flush()

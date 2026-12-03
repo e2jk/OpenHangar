@@ -24,6 +24,7 @@ from typing import Any
 from xml.etree.ElementTree import ParseError as _ETParseError
 
 import defusedxml.ElementTree as ET  # guards against XML bomb / entity expansion
+from services.logbook_duration import round_hours, round_seconds
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ class FlightSegment:
     departure_icao: str | None
     arrival_icao: str | None
     flight_time_raw_h: float  # block_on − block_off in decimal hours
-    flight_time_rounded_h: float  # rounded per aircraft precision setting
+    flight_time_rounded_h: float  # rounded to tenths of an hour
     track_geojson: dict[str, Any]  # GeoJSON Feature
     landing_count: int
     is_ground_only: bool  # True when no airborne portion detected
@@ -907,7 +908,7 @@ def _count_landings(pts: list[TrackPoint]) -> int:
 
 def detect_segments(
     trackpoints: list[TrackPoint],
-    aircraft_precision: str = "tenth_hour",
+    *,
     hint_dep: str | None = None,
     hint_arr: str | None = None,
 ) -> list[FlightSegment]:
@@ -931,8 +932,7 @@ def detect_segments(
         is_ground_only = takeoff_utc is None
         landing_count = _count_landings(pts)
 
-        raw_h = (block_on - block_off).total_seconds() / 3600.0
-        rounded_h = round_flight_time(raw_h, aircraft_precision)
+        block_seconds = (block_on - block_off).total_seconds()
 
         # A recording that starts (or ends) already flying — the camera or
         # logger switched on in flight — has no departure (arrival) airfield
@@ -970,8 +970,8 @@ def detect_segments(
                 block_on_utc=block_on,
                 departure_icao=dep_icao,
                 arrival_icao=arr_icao,
-                flight_time_raw_h=raw_h,
-                flight_time_rounded_h=rounded_h,
+                flight_time_raw_h=block_seconds / 3600,
+                flight_time_rounded_h=round_seconds(block_seconds),
                 track_geojson=geojson,
                 landing_count=landing_count,
                 is_ground_only=is_ground_only,
@@ -1054,7 +1054,7 @@ def _logged_run_end(
 
 
 def _merge_run(
-    run: list[FlightSegment], trackpoints: list[TrackPoint], precision: str
+    run: list[FlightSegment], trackpoints: list[TrackPoint]
 ) -> FlightSegment:
     """One FlightSegment spanning *run*, including the ground stops between
     its legs."""
@@ -1064,9 +1064,9 @@ def _merge_run(
     pts = trackpoints[lo:hi]
     block_off = run[0].block_off_utc
     block_on = run[-1].block_on_utc
-    raw_h = (block_on - block_off).total_seconds() / 3600.0
-    airborne_h = sum(
-        (s.landing_utc - s.takeoff_utc).total_seconds() / 3600.0
+    block_seconds = (block_on - block_off).total_seconds()
+    airborne_seconds = sum(
+        (s.landing_utc - s.takeoff_utc).total_seconds()
         for s in run
         if s.takeoff_utc and s.landing_utc
     )
@@ -1078,14 +1078,14 @@ def _merge_run(
         block_on_utc=block_on,
         departure_icao=run[0].departure_icao,
         arrival_icao=run[-1].arrival_icao,
-        flight_time_raw_h=raw_h,
-        flight_time_rounded_h=round_flight_time(raw_h, precision),
+        flight_time_raw_h=block_seconds / 3600,
+        flight_time_rounded_h=round_seconds(block_seconds),
         track_geojson=build_geojson(downsample_track(pts)),
         landing_count=sum(s.landing_count for s in run),
         is_ground_only=False,
         hint_departure_icao=run[0].hint_departure_icao,
         hint_arrival_icao=run[-1].hint_arrival_icao,
-        airborne_raw_h=airborne_h,
+        airborne_raw_h=airborne_seconds / 3600,
     )
 
 
@@ -1093,7 +1093,6 @@ def merge_segments_logged_as_one(
     segments: list[FlightSegment],
     trackpoints: list[TrackPoint],
     windows: list[LoggedFlightWindow],
-    precision: str = "tenth_hour",
 ) -> list[FlightSegment]:
     """Join consecutive segments that one logbook flight records as a single
     flight — e.g. a landing to check something with the engine running,
@@ -1114,9 +1113,7 @@ def merge_segments_logged_as_one(
     while i < len(segments):
         k = _logged_run_end(segments, times, windows, i)
         out.append(
-            segments[i]
-            if k == i
-            else _merge_run(segments[i : k + 1], trackpoints, precision)
+            segments[i] if k == i else _merge_run(segments[i : k + 1], trackpoints)
         )
         i = k + 1
     return out
@@ -1146,24 +1143,6 @@ def resolve_icao(
     return best_code
 
 
-# ── Time rounding ─────────────────────────────────────────────────────────────
-
-
-def round_flight_time(raw_hours: float, precision: str) -> float:
-    """Round raw_hours up to the nearest precision boundary.
-
-    precision="tenth_hour": round up to nearest 0.1 h (6-min boundary).
-    precision="minute": round up to nearest 1/60 h (1-min boundary).
-    """
-    if raw_hours <= 0:
-        return 0.0
-    if precision == "minute":
-        minutes = math.ceil(raw_hours * 60)
-        return round(minutes / 60, 4)
-    # tenth_hour: ceiling to nearest 0.1
-    return round(math.ceil(raw_hours * 10) / 10, 1)
-
-
 # ── GeoJSON / downsampling ────────────────────────────────────────────────────
 
 
@@ -1180,9 +1159,9 @@ class SegmentTimes:
     landing_time: time | None
 
 
-def segment_times(seg: dict[str, Any], precision: str) -> SegmentTimes:
+def segment_times(seg: dict[str, Any]) -> SegmentTimes:
     """SegmentTimes for a serialised segment dict (as kept between the
-    review and confirm steps), rounded to the aircraft's *precision*."""
+    review and confirm steps), rounded to tenths of an hour."""
     takeoff = (
         datetime.fromisoformat(seg["takeoff_utc"]) if seg.get("takeoff_utc") else None
     )
@@ -1191,14 +1170,12 @@ def segment_times(seg: dict[str, Any], precision: str) -> SegmentTimes:
     )
     airborne: Decimal | None = None
     if seg.get("airborne_raw_h") is not None:
-        airborne = Decimal(str(round_flight_time(seg["airborne_raw_h"], precision)))
+        airborne = Decimal(str(round_hours(max(0, seg["airborne_raw_h"]))))
     elif takeoff is not None and landing is not None:
-        hours = (landing - takeoff).total_seconds() / 3600.0
-        airborne = Decimal(str(round_flight_time(hours, precision)))
+        airborne_seconds = max(0, (landing - takeoff).total_seconds())
+        airborne = Decimal(str(round_seconds(airborne_seconds)))
     return SegmentTimes(
-        block_time=Decimal(
-            str(round_flight_time(seg.get("flight_time_raw_h", 0), precision))
-        ),
+        block_time=Decimal(str(round_hours(max(0, seg.get("flight_time_raw_h", 0))))),
         airborne_time=airborne,
         takeoff_time=takeoff.time().replace(tzinfo=None) if takeoff else None,
         landing_time=landing.time().replace(tzinfo=None) if landing else None,

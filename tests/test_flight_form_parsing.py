@@ -137,7 +137,7 @@ class TestUtcOffsetClockTimeRejected:
     """Regression test for a crash found by fuzz/fuzz_flight_form_parsing.py:
     time.fromisoformat() also accepts a UTC-offset suffix, producing a
     timezone-aware time that can't be compared against the naive time from
-    plain "HH:MM" input in _hours_between() — raising TypeError instead of
+    plain "HH:MM" input in _seconds_between() — raising TypeError instead of
     a validation error."""
 
     def test_departure_time_with_utc_offset_rejected(self):
@@ -352,3 +352,21 @@ class TestFlightIsLenient:
     def test_flight_with_historical_batch_is_lenient(self):
         fe = SimpleNamespace(airframe_import_batch=SimpleNamespace(is_historical=True))
         assert flight_is_lenient(fe) is True
+
+
+def test_clock_derived_durations_round_half_up_across_midnight() -> None:
+    values, errors = parse_flight_fields(
+        {
+            "date": "2026-06-01",
+            "departure_icao": "EBOS",
+            "arrival_icao": "EBBR",
+            "departure_time": "23:30",
+            "arrival_time": "01:15",
+            "takeoff_time": "23:45",
+            "landing_time": "01:00",
+        },
+        None,
+    )
+    assert errors == []
+    assert values["engine_time"] == 1.8
+    assert values["flight_time"] == 1.3

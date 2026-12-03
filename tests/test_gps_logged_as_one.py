@@ -203,14 +203,14 @@ class TestLoggedFlightWindows:
 class TestSegmentTimesOfJoinedSegment:
     def test_summed_airborne_time_used(self):
         seg = {
-            "flight_time_raw_h": 0.9,
+            "flight_time_raw_h": 1.75,
             "takeoff_utc": _at(3).isoformat(),
-            "landing_utc": _at(50).isoformat(),
-            "airborne_raw_h": 0.6,
+            "landing_utc": _at(95).isoformat(),
+            "airborne_raw_h": 1.25,
         }
-        times = segment_times(seg, "tenth_hour")
-        assert times.airborne_time == Decimal("0.6")
-        assert times.block_time == Decimal("0.9")
+        times = segment_times(seg)
+        assert times.airborne_time == Decimal("1.3")
+        assert times.block_time == Decimal("1.8")
         assert times.takeoff_time == time(10, 3)
 
 
@@ -251,7 +251,6 @@ def _world(app, email, pilot_flight):
             registration="OO-ONE",
             make="Robin",
             model="DR401",
-            logbook_time_precision="tenth_hour",
         )
         db.session.add(ac)
         db.session.flush()

@@ -21,6 +21,7 @@ from typing import Any
 import openpyxl  # pyright: ignore[reportMissingImports]
 from flask_babel import gettext as _  # pyright: ignore[reportMissingImports]
 from flask_babel import pgettext  # pyright: ignore[reportMissingImports]
+from services.logbook_duration import round_hours, round_seconds
 from services.spreadsheet_limits import (  # pyright: ignore[reportMissingImports]
     MAX_COLUMNS,
     MAX_SHEETS_SCANNED,
@@ -796,28 +797,28 @@ def parse_time_value(val: Any) -> time | None:
 def parse_duration_value(val: Any) -> float | None:
     """Parse a duration into decimal hours (e.g. time(0,42) → 0.7, '1:24' → 1.4)."""
     if isinstance(val, timedelta):
-        hours = val.total_seconds() / 3600
-        return round(hours, 1) if hours >= 0 else None
-    if isinstance(val, time):
-        return round(val.hour + val.minute / 60, 1)
+        seconds = val.total_seconds()
+        return round_seconds(seconds) if seconds >= 0 else None
     if isinstance(val, datetime):
-        # Excel sometimes returns a dummy date + the time-of-day
-        t = val.time()
-        return round(t.hour + t.minute / 60, 1)
+        # Excel sometimes returns a dummy date + the time-of-day.
+        val = val.time()
+    if isinstance(val, time):
+        seconds = (val.hour * 60 + val.minute) * 60 + val.second
+        return round_seconds(seconds + val.microsecond / 1_000_000)
     if isinstance(val, (int, float)):
         if not math.isfinite(val) or val < 0:
             return None
-        return round(float(val), 1)
+        return round_hours(float(val))
     if isinstance(val, str):
         s = val.strip()
         if not s:
             return None
         m = re.match(r"^(\d+):(\d{2})$", s)
         if m:
-            return round(int(m.group(1)) + int(m.group(2)) / 60, 1)
+            return round_seconds((int(m.group(1)) * 60 + int(m.group(2))) * 60)
         try:
             v = float(s)
-            return round(v, 1) if math.isfinite(v) and v >= 0 else None
+            return round_hours(v) if math.isfinite(v) and v >= 0 else None
         except ValueError:
             return None
     return None
@@ -1461,7 +1462,7 @@ def _kwargs_duration(kwargs: dict[str, Any]) -> float | None:
         kwargs.get(f) for f in ("single_pilot_se", "single_pilot_me", "multi_pilot")
     ]
     vals = [float(p) for p in parts if p is not None]
-    return round(sum(vals), 1) if vals else None
+    return round_hours(sum(vals)) if vals else None
 
 
 def _score_candidate(kwargs: dict[str, Any], existing: Any) -> float:
@@ -1751,7 +1752,7 @@ def _fill_engine_time(entry: Any) -> None:
     parts = [entry.single_pilot_se, entry.single_pilot_me, entry.multi_pilot]
     vals = [float(p) for p in parts if p is not None]
     if vals:
-        entry.engine_time = round(sum(vals), 1)
+        entry.engine_time = round_hours(sum(vals))
 
 
 def _is_airframe_only(existing: Any) -> bool:

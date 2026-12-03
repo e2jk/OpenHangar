@@ -21,6 +21,10 @@ from models import (  # pyright: ignore[reportMissingImports]
     LogbookEntryType,
     fits_column,
 )
+from services.logbook_duration import (  # pyright: ignore[reportMissingImports]
+    round_hours,
+    round_seconds,
+)
 from utils import DB_INT_MAX  # pyright: ignore[reportMissingImports]
 
 
@@ -57,7 +61,7 @@ def _parse_decimal(val: str, field: str) -> tuple[float | None, str | None]:
             return None, _("%(field)s: must be non-negative.", field=field)
         if not fits_column(_HOURS_COLUMN, n):
             return None, _("%(field)s: number too large.", field=field)
-        return n, None
+        return round_hours(n), None
     except ValueError:
         return None, _("%(field)s: must be a number.", field=field)
 
@@ -95,7 +99,7 @@ def _session_hours(start: _time | None, end: _time | None) -> float | None:
     minutes = (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute)
     if minutes < 0:
         minutes += 24 * 60
-    return round(minutes / 60, 1) if minutes else None
+    return round_seconds(minutes * 60) if minutes else None
 
 
 def parse_pilot_fields(f: Mapping[str, str]) -> tuple[dict[str, Any], list[str]]:

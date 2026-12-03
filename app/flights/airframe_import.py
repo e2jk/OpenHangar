@@ -30,6 +30,7 @@ from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
 from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
     is_blank_cell as _is_blank_cell,  # "[empty]" marker — see its definition
 )
+from services.logbook_duration import round_hours
 
 AIRFRAME_TARGET_FIELDS: list[str] = [
     "date",
@@ -501,13 +502,13 @@ def _build_airframe_fields(
     ctr_start = fields.get("flight_counter_start")
     ctr_end = fields.get("flight_counter_end")
     if ctr_start is not None and ctr_end is not None and ctr_end >= ctr_start:
-        fields["flight_time"] = round(ctr_end - ctr_start, 1)
+        fields["flight_time"] = round_hours(ctr_end - ctr_start)
     # Likewise the engine counters give the engine time — the log has no
     # engine start/stop times to take it from.
     eng_start = fields.get("engine_counter_start")
     eng_end = fields.get("engine_counter_end")
     if eng_start is not None and eng_end is not None and eng_end >= eng_start:
-        fields["engine_time"] = round(eng_end - eng_start, 1)
+        fields["engine_time"] = round_hours(eng_end - eng_start)
     unmatched = _apply_fuel_fields(fields, mapping, tanks, usually_before)
     if unmatched is not None:
         col = next(c for c, t in mapping.items() if t == "fuel_remaining_by_tank")

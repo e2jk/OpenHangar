@@ -8,6 +8,10 @@
   phones can install it as an app and read the logbook offline. Its
   certificate renews itself; each device needs a one-time certificate install.
 
+- Logbook durations now round to the nearest tenth of an hour, with ties rounded up. This applies to manual entries, spreadsheets, GPS imports, and logbook-photo reviews. The aircraft minute-precision setting has been removed.
+
+- Logbook durations round to the nearest tenth of an hour, with ties rounded up. The aircraft minute-precision setting has been removed.
+
 **Maintenance**
 
 - The companion logbook reader can now read a photo of an aircraft hour

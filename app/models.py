@@ -568,10 +568,10 @@ class Aircraft(db.Model):
     # by app/documents/routes.py — not directly user-editable.
     insurance_expiry = db.Column(db.Date, nullable=True)
     arc_expiry = db.Column(db.Date, nullable=True)
-    # Phase 30: GPS import time rounding preference
+    # Retained for older databases and downgrades. Durations always use tenths.
     logbook_time_precision = db.Column(
         db.String(16), nullable=False, default="tenth_hour"
-    )  # "tenth_hour" | "minute"
+    )
     # Phase 36: optional engine-overhaul reserve accrual rate, surfaced as a
     # line item on the cost dashboard; null = not configured.
     reserve_hourly_rate = db.Column(db.Numeric(8, 2), nullable=True)

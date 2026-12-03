@@ -556,12 +556,6 @@ def _save_aircraft(ac: Aircraft | None) -> ResponseReturnValue:
     reserve_hourly_rate_raw = request.form.get("reserve_hourly_rate", "").strip()
     oil_warning_lph_raw = request.form.get("oil_warning_lph", "").strip()
     showcase_blurb = request.form.get("showcase_blurb", "").strip() or None
-    logbook_time_precision = request.form.get(
-        "logbook_time_precision", "tenth_hour"
-    ).strip()
-    if logbook_time_precision not in ("tenth_hour", "minute"):
-        logbook_time_precision = "tenth_hour"
-
     from passports.discovery import home_value, positive, resolve_home, store_home
     from passports.management import BuilderError
 
@@ -702,7 +696,6 @@ def _save_aircraft(ac: Aircraft | None) -> ResponseReturnValue:
     ac.fuel_flow = fuel_flow
     ac.fuel_type = fuel_type
     ac.refuel_timing = refuel_timing
-    ac.logbook_time_precision = logbook_time_precision
     ac.reserve_hourly_rate = reserve_hourly_rate
     ac.oil_warning_lph = oil_warning_lph
     ac.showcase_blurb = showcase_blurb
@@ -2358,7 +2351,6 @@ def _analyse_gps_review(
 
     segments = detect_segments(
         merged,
-        aircraft_precision=ac.logbook_time_precision,
         hint_dep=hint_dep,
         hint_arr=hint_arr,
     )
@@ -2371,7 +2363,6 @@ def _analyse_gps_review(
                 Flight.aircraft_id == aircraft_id, Flight.date.in_(seg_dates)
             ).all()
         ),
-        ac.logbook_time_precision,
     )
 
     # Build full dicts (with track_geojson) for template rendering.
@@ -2780,7 +2771,7 @@ def _gps_import_create_segment(
     block_on = _dt.fromisoformat(seg["block_on_utc"])
     dep_time = block_off.time().replace(tzinfo=None)
     arr_time = block_on.time().replace(tzinfo=None)
-    times = segment_times(seg, ac.logbook_time_precision)
+    times = segment_times(seg)
 
     entry = None
     gps_track: GpsTrack | None = None
