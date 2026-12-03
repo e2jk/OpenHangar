@@ -5,6 +5,11 @@ POST /read   {"layout": "airframe-be", "photos": [{"slot": "left"|"right",
               "jpeg_b64": "..."}], "context": {...}}
              -> {"rows": [...]} (see airframe.read_airframe)
              -> 422 {"error": "logbook-not-found" | "unknown-layout" | ...}
+POST /counter {"photo": {"jpeg_b64": "..."}, "previous": float|null,
+               "kind": "flight"|"engine"}
+             -> {"value": float|null, "text": str, "candidates": [...]}
+             -> 422 {"error": "no-counter" | "bad-photo" | "bad-previous"}
+             (see counter.py)
 
 One reading at a time (it uses every CPU); requests queue behind a lock.
 The model is downloaded at startup into OPENHANGAR_READER_MODEL_DIR
@@ -17,6 +22,7 @@ import contextlib
 import io
 import json
 import logging
+import math
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -29,6 +35,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from . import joint
 from .airframe import read_airframe
+from .counter import read_counter
 from .model import Reader, ensure_model
 from .pages import LAYOUTS, cut_cells, orient, straighten, straighten_page
 from .pilot import read_pilot
@@ -201,6 +208,32 @@ def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
     return 200, out
 
 
+def counter(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
+    """(HTTP status, JSON body) for one /counter request."""
+    previous = payload.get("previous")
+    if previous is not None and (
+        isinstance(previous, bool)
+        or not isinstance(previous, int | float)
+        or not math.isfinite(previous)
+    ):
+        return 422, {"error": "bad-previous"}
+    try:
+        image = _photo(payload.get("photo") or {})
+    except (
+        KeyError,
+        TypeError,
+        binascii.Error,
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+    ):
+        return 422, {"error": "bad-photo"}
+    return read_counter(reader, image, None if previous is None else float(previous))
+
+
+ROUTES = {"/read": read, "/counter": counter}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "openhangar-reader"
 
@@ -219,7 +252,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not-found"})
 
     def do_POST(self) -> None:
-        if self.path != "/read":
+        route = ROUTES.get(self.path)
+        if route is None:
             self._send(404, {"error": "not-found"})
             return
         length = int(self.headers.get("Content-Length") or 0)
@@ -231,11 +265,14 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self._send(400, {"error": "bad-json"})
             return
+        if not isinstance(payload, dict):
+            self._send(400, {"error": "bad-json"})
+            return
         if State.reader is None:
             self._send(503, {"error": "model-not-ready"})
             return
         with State.lock:
-            status, body = read(payload, State.reader)
+            status, body = route(payload, State.reader)
         self._send(status, body)
 
     def log_message(self, fmt: str, *args: Any) -> None:
