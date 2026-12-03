@@ -195,10 +195,13 @@ jobs:
             -e OPENHANGAR_ENV=development \
             -e OPENHANGAR_SECRET_KEY="$ZAP_SECRET" \
             openhangar:ci docker-init-db.py
+          # This disposable target must give the scanner application responses.
+          # Rate-limited responses caused misleading SQL injection warnings.
           docker run -d --name "$ZAP_WEB" --network zap-net -p 5001:5000 \
             -e OPENHANGAR_DATABASE_URL="$ZAP_DB_URL" -e OPENHANGAR_DB_HOST="$ZAP_DB" \
             -e OPENHANGAR_ENV=production -e OPENHANGAR_SECRET_KEY="$ZAP_SECRET" \
             -e OPENHANGAR_PROXY_HOPS=0 -e OPENHANGAR_ACCESS_LOG=1 \
+            -e OPENHANGAR_RATELIMIT_ENABLED=false \
             -e OPENHANGAR_WEB_WORKERS=2 \
             openhangar:ci
           for _ in $(seq 120); do
@@ -258,6 +261,8 @@ jobs:
             '{url: $url, minutes: $minutes}' > zap-client-spider.json
 
       - name: OWASP ZAP full (active) scan, signed in
+        # The action uses host networking. Keep the daemon port outside the
+        # runner's ephemeral range so an outgoing connection cannot claim it.
         # The session cookie is added to every request (replacer rule).
         # Logout and the account-security pages are excluded: they would end
         # or renew the very session being scanned with. Only the account page
@@ -307,7 +312,7 @@ jobs:
           allow_issue_writing: 'false'
           artifact_name: zap-authenticated-${{ matrix.user }}
           cmd_options: >-
-            -j -m 10 -d --hook=/zap/wrk/.zap/scan_hook.py
+            -P 18080 -j -m 10 -d --hook=/zap/wrk/.zap/scan_hook.py
             -z "-config replacer.full_list(0).description=session
             -config replacer.full_list(0).enabled=true
             -config replacer.full_list(0).matchtype=REQ_HEADER

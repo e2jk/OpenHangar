@@ -1,10 +1,11 @@
 """Pages showing people's email addresses stay out of the back-button cache.
 
-htmx keeps the last pages visited in the tab's sessionStorage
+By default htmx keeps the last pages visited in the tab's sessionStorage
 (``htmx-history-cache``) so that Back is instant. That copy outlives a
 sign-out: on a shared computer, the next person could read it with the
 browser's developer tools. ``offline_identity.js`` clears it whenever a page
-loads signed out or under another account or login; on top of that, a page
+loads signed out or under another account or login. The app sets the cache
+size to zero, so Back loads the page again. As a second safeguard, a page
 that shows people's contact details is never cached at all: it carries the
 ``hx-history="false"`` marker (``base.html``; the page template sets
 ``no_history_cache``).
@@ -13,7 +14,7 @@ This sweep signs in as a fully populated tenant's admin, opens every GET
 page it can build, and fails for each HTML page that shows another user's
 email address without the marker — so a new page with other people's
 contact details cannot be forgotten. The signed-in user's own address is on
-every page (the account menu); clearing the cache on sign-out covers it.
+every page (the account menu), which is why the cache is disabled globally.
 """
 
 from werkzeug.routing import IntegerConverter
@@ -91,7 +92,7 @@ def test_pages_showing_other_peoples_email_addresses_are_never_cached(
             if MARKER not in html:
                 missing.append(f"{path} shows {shown[0]}")
         elif path == "/":
-            assert MARKER not in html  # other pages keep the instant Back
+            assert '"historyCacheSize":0' in html
             dashboard_checked = True
 
     assert not errors, "server errors during the sweep:\n" + "\n".join(errors)
