@@ -91,7 +91,7 @@ class TestCreate:
         assert lifetime > datetime.timedelta(days=396)
         assert server.signature_hash_algorithm.name == "sha256"
 
-    def test_private_keys_are_owner_only_and_ca_key_outside_server(self, tmp_path):
+    def test_files_are_owner_only_and_ca_key_outside_server(self, tmp_path):
         _run(tmp_path, *_NAMES)
         files = {
             p.relative_to(tmp_path).as_posix(): p.stat().st_mode & 0o777
@@ -99,9 +99,9 @@ class TestCreate:
             if p.is_file()
         }
         assert files == {
-            "openhangar-ca.crt": 0o644,
+            "openhangar-ca.crt": 0o600,
             "ca/openhangar-ca.key": 0o600,
-            "server/openhangar.crt": 0o644,
+            "server/openhangar.crt": 0o600,
             "server/openhangar.key": 0o600,
         }
 

@@ -417,7 +417,9 @@ your computer, for example with:
 scp pi@openhangar.local:openhangar/certs/openhangar-ca.crt .
 ```
 
-(use your own username and Pi name), then send it to your phones by email,
+(use your own username and Pi name; the file belongs to user `1000`, the
+first account on the Pi, so with another account copy it out with `sudo cp`
+first), then send it to your phones by email,
 AirDrop, a messaging app or a USB cable. It's not secret: it only lets a
 device recognise certificates your Pi issued. Its private key stays on the
 Pi, in `certs/ca/`.

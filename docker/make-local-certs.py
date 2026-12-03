@@ -83,14 +83,18 @@ def parse_name(value: str) -> x509.GeneralName:
     return x509.DNSName(name)
 
 
-def _write(path: Path, data: bytes, mode: int) -> None:
-    """Write through a temporary file so a reader never sees half a file."""
+def _write(path: Path, data: bytes) -> None:
+    """Write through a temporary file so a reader never sees half a file.
+
+    Every file is readable by its owner only, certificates included: Traefik
+    runs as the same user, and that user is the one who copies the CA
+    certificate to devices."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "wb") as handle:
         handle.write(data)
-    os.chmod(tmp, mode)
+    os.chmod(tmp, 0o600)
     os.replace(tmp, path)
 
 
@@ -166,8 +170,8 @@ def load_or_create_ca(
     )
     # The key first: a CA certificate without its key would block every
     # later run until someone sorts it out by hand.
-    _write(key_path, _key_pem(key), 0o600)
-    _write(cert_path, cert.public_bytes(serialization.Encoding.PEM), 0o644)
+    _write(key_path, _key_pem(key))
+    _write(cert_path, cert.public_bytes(serialization.Encoding.PEM))
     return cert, key, True
 
 
@@ -224,8 +228,8 @@ def issue_server_cert(
         )
         .sign(ca_key, hashes.SHA256())
     )
-    _write(folder / SERVER_KEY, _key_pem(key), 0o600)
-    _write(folder / SERVER_CERT, cert.public_bytes(serialization.Encoding.PEM), 0o644)
+    _write(folder / SERVER_KEY, _key_pem(key))
+    _write(folder / SERVER_CERT, cert.public_bytes(serialization.Encoding.PEM))
     return cert
 
 
