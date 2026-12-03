@@ -1868,15 +1868,20 @@ def _data_check_kind(categories: dict[str, str]) -> str | None:
 def data_checks() -> ResponseReturnValue:
     """Differences between logged flights and their GPS tracks
     (services.data_checks), to correct the logbook or dismiss."""
-    from services.data_checks import (  # pyright: ignore[reportMissingImports]
-        open_findings,
-        refresh_open_count,
-    )
+    from services.data_check_runner import start, status
+    from services.data_checks import cached_open_findings
 
     categories = _data_check_categories()
     kind = _data_check_kind(categories)
     tid = _data_checks_tenant_id()
-    groups = open_findings(tid) if tid is not None else []
+    groups: list[tuple[Any, list[Any]]] = []
+    scan_status = None
+    if tid is not None:
+        groups, stale = cached_open_findings(tid)
+        scan_status = status(tid)
+        if (stale or scan_status is None) and scan_status not in ("running", "failed"):
+            start(current_app._get_current_object(), tid)  # type: ignore[attr-defined]
+            scan_status = "running"
     counts = Counter(finding.kind for _aircraft, group in groups for finding in group)
     if kind is not None:
         groups = [
@@ -1884,9 +1889,6 @@ def data_checks() -> ResponseReturnValue:
             for aircraft, group in groups
             if (matching := [finding for finding in group if finding.kind == kind])
         ]
-    if tid is not None:
-        refresh_open_count(tid)
-        db.session.commit()
     return render_template(
         "config/data_checks.html",
         groups=groups,
@@ -1894,24 +1896,24 @@ def data_checks() -> ResponseReturnValue:
         counts=counts,
         kind=kind,
         open_total=counts.total(),
+        scan_status=scan_status,
+        can_run=tid is not None,
     )
 
 
 @config_bp.route("/data-checks/run", methods=["POST"])
 @login_required
 def data_checks_run() -> ResponseReturnValue:
-    """The Data tools section's "Run data checks": check every flight with a
-    GPS track again, ignoring the cached results, then show the Data checks
-    page — its "no differences found" when everything is in order."""
-    from services.data_checks import (  # pyright: ignore[reportMissingImports]
-        refresh_open_count,
-    )
+    """Start a full scan and return the last completed results."""
+    from services.data_check_runner import start
 
     tid = _data_checks_tenant_id()
     if tid is not None:
-        refresh_open_count(tid, force=True)
-        db.session.commit()
-    flash(_("Every flight with a GPS track was checked again."), "success")
+        started = start(current_app._get_current_object(), tid, force=True)  # type: ignore[attr-defined]
+        if started:
+            flash(_("Data checks started in the background."), "info")
+        else:
+            flash(_("Data checks are already running."), "info")
     return redirect(url_for("config.data_checks"))
 
 
@@ -1930,10 +1932,10 @@ def _data_check_flight(flight_id: int) -> tuple[Any, int]:
 @login_required
 def data_check_fix(flight_id: int) -> ResponseReturnValue:
     """Correct the logbook with the GPS value of one finding."""
+    from services.data_check_runner import start
     from services.data_checks import (  # pyright: ignore[reportMissingImports]
         apply_suggestion,
         find,
-        refresh_open_count,
     )
 
     kind = _data_check_kind(_data_check_categories())
@@ -1959,9 +1961,8 @@ def data_check_fix(flight_id: int) -> ResponseReturnValue:
             ),
             "success",
         )
-    db.session.flush()
-    refresh_open_count(tid)
     db.session.commit()
+    start(current_app._get_current_object(), tid)  # type: ignore[attr-defined]
     return redirect(url_for("config.data_checks", kind=kind))
 
 
@@ -1972,7 +1973,7 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
     from services.data_checks import (  # pyright: ignore[reportMissingImports]
         dismiss_findings,
         find,
-        refresh_open_count,
+        refresh_cached_open_count,
     )
 
     kind = _data_check_kind(_data_check_categories())
@@ -1982,7 +1983,7 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
     if finding is not None and dismiss_findings([finding], session["user_id"]):
         activity("data_check.dismissed", flight_id=flight.id, key=key)
     flash(_("Difference dismissed."), "info")
-    refresh_open_count(tid)
+    refresh_cached_open_count(tid)
     db.session.commit()
     return redirect(url_for("config.data_checks", kind=kind))
 
@@ -1992,18 +1993,19 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
 def data_checks_dismiss_all() -> ResponseReturnValue:
     """Dismiss all open findings in the current hangar without editing flights."""
     from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        cached_open_findings,
         dismiss_findings,
-        open_findings,
-        refresh_open_count,
+        refresh_cached_open_count,
     )
 
     kind = _data_check_kind(_data_check_categories())
     tid = _data_checks_tenant_id()
     if tid is None:
         abort(404)
+    groups, _stale = cached_open_findings(tid)
     findings = [
         finding
-        for _aircraft, group in open_findings(tid)
+        for _aircraft, group in groups
         for finding in group
         if kind is None or finding.kind == kind
     ]
@@ -2021,6 +2023,6 @@ def data_checks_dismiss_all() -> ResponseReturnValue:
         )
     else:
         flash(_("There are no open differences to dismiss."), "info")
-    refresh_open_count(tid)
+    refresh_cached_open_count(tid)
     db.session.commit()
     return redirect(url_for("config.data_checks", kind=kind))

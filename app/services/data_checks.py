@@ -15,8 +15,8 @@ open the flight, or dismiss it (flights not logged, a counter replaced).
 And overlaps (check_overlaps): two flights of one aircraft logged at times
 that overlap — one of them has the wrong date or times.
 
-Cost: a check reads the track's points, which is the heavy part on a large
-fleet. Findings are therefore cached per aircraft with a fingerprint of its
+A check only reads the first and last track points. Findings are cached
+per aircraft with a fingerprint of its
 tracked flights (how many, the latest change to any of them, the newest
 track); an aircraft is only checked again when that changes — a new flight,
 an edit, a new or combined track.
@@ -37,7 +37,19 @@ from models import (  # pyright: ignore[reportMissingImports]
     DataCheckDismissal,
     Flight,
     GpsTrack,
+    Tenant,
     db,
+)
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Float,
+    Interval,
+    case,
+    func,
+    literal,
+    true,
+    tuple_,
 )
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -117,12 +129,16 @@ def _track_ends(geojson: Any) -> tuple[tuple[float, float], tuple[float, float]]
     coords = geometry.get("coordinates") if isinstance(geometry, dict) else None
     if not isinstance(coords, list) or not coords:
         return None
+    return _endpoint_coordinates(coords[0], coords[-1])
+
+
+def _endpoint_coordinates(
+    first: Any, last: Any
+) -> tuple[tuple[float, float], tuple[float, float]] | None:
     try:
-        first = (float(coords[0][1]), float(coords[0][0]))
-        last = (float(coords[-1][1]), float(coords[-1][0]))
+        return (float(first[1]), float(first[0])), (float(last[1]), float(last[0]))
     except (TypeError, ValueError, IndexError):
         return None
-    return first, last
 
 
 def _utc(value: datetime) -> datetime:
@@ -159,6 +175,22 @@ def check_flight(
     flight: Any, track: Any, airports: dict[str, tuple[float, float]]
 ) -> list[Finding]:
     """The differences between *flight* and its GPS *track*."""
+    return _check_flight(
+        flight,
+        track.block_off_utc,
+        track.block_on_utc,
+        _track_ends(track.geojson),
+        airports,
+    )
+
+
+def _check_flight(
+    flight: Any,
+    block_off: datetime | None,
+    block_on: datetime | None,
+    ends: tuple[tuple[float, float], tuple[float, float]] | None,
+    airports: dict[str, tuple[float, float]],
+) -> list[Finding]:
     from aircraft.gps_import import resolve_icao  # pyright: ignore[reportMissingImports]
 
     def finding(
@@ -176,7 +208,6 @@ def check_flight(
         )
 
     found: list[Finding] = []
-    ends = _track_ends(track.geojson)
     if ends is not None:
         for kind, logged_icao, (lat, lon) in (
             (DEPARTURE, flight.departure_icao, ends[0]),
@@ -204,10 +235,10 @@ def check_flight(
                 )
             )
 
-    if track.block_off_utc is not None and flight.date is not None:
-        off = _utc(track.block_off_utc)
+    if block_off is not None and flight.date is not None:
+        off = _utc(block_off)
         window = _logged_window(flight)
-        on = _utc(track.block_on_utc) if track.block_on_utc is not None else None
+        on = _utc(block_on) if block_on is not None else None
         if (
             window is not None
             and on is not None
@@ -255,11 +286,11 @@ _COUNTERS = (
 )
 
 
-def _departure_time(flight: Flight) -> time | None:
+def _departure_time(flight: Any) -> time | None:
     return cast("time | None", flight.departure_time or flight.takeoff_time)
 
 
-def _counter_differences(previous: Flight, following: Flight) -> list[float]:
+def _counter_differences(previous: Any, following: Any) -> list[float]:
     return [
         abs(float(start) - float(end))
         for _, start_name, end_name in _COUNTERS
@@ -268,20 +299,20 @@ def _counter_differences(previous: Flight, following: Flight) -> list[float]:
     ]
 
 
-def _continuous(first: Flight, second: Flight) -> bool:
+def _continuous(first: Any, second: Any) -> bool:
     differences = _counter_differences(first, second)
     return bool(differences) and max(differences) <= _COUNTER_TOLERANCE
 
 
-def _counter_order(day: list[Flight]) -> list[Flight]:
+def _counter_order(day: list[Any]) -> list[Any]:
     """Reorder a day only when the available counters support one sequence."""
     timed = [flight.id for flight in day if flight.departure_time is not None]
     if len(timed) == len(day) or all(_continuous(a, b) for a, b in pairwise(day)):
         return day
 
-    candidates: dict[tuple[int, ...], list[Flight]] = {}
+    candidates: dict[tuple[int, ...], list[Any]] = {}
 
-    def consider(candidate: list[Flight]) -> None:
+    def consider(candidate: list[Any]) -> None:
         if [f.id for f in candidate if f.departure_time is not None] != timed:
             return
         if all(_continuous(a, b) for a, b in pairwise(candidate)):
@@ -305,7 +336,7 @@ def _counter_order(day: list[Flight]) -> list[Flight]:
     return next(iter(candidates.values())) if len(candidates) == 1 else day
 
 
-def check_counters(flights: list[Flight]) -> list[Finding]:
+def check_counters(flights: list[Any]) -> list[Finding]:
     """Report gaps between successive flights, with conservative same-day ordering.
 
     Preserve known departure times and use takeoff times or counter sequences
@@ -351,6 +382,60 @@ def check_counters(flights: list[Flight]) -> list[Finding]:
     return found
 
 
+def _aircraft_counter_gaps(aircraft_id: int, flights: list[Any]) -> list[Finding]:
+    """Use SQL ordering except where an untimed flight can move within a day."""
+    untimed_days = {f.date for f in flights if f.departure_time is None}
+    if sum(f.date in untimed_days for f in flights) > len(untimed_days):
+        return check_counters(flights)
+
+    windows = (
+        db.select(
+            Flight.id,
+            Flight.date,
+            *(
+                column
+                for kind, start, end in _COUNTERS
+                for column in (
+                    getattr(Flight, start).cast(Float).label(f"{kind}_start"),
+                    func.lag(getattr(Flight, end).cast(Float))
+                    .over(
+                        order_by=(
+                            Flight.date,
+                            Flight.departure_time.asc().nullslast(),
+                            Flight.id,
+                        )
+                    )
+                    .label(f"{kind}_previous"),
+                )
+            ),
+        )
+        .where(Flight.aircraft_id == aircraft_id)
+        .subquery()
+    )
+    findings: list[Finding] = []
+    for kind, _, _ in _COUNTERS:
+        start = windows.c[f"{kind}_start"]
+        previous = windows.c[f"{kind}_previous"]
+        rows = db.session.execute(
+            db.select(windows.c.id, windows.c.date, start, previous)
+            .where(func.abs(start - previous) > _COUNTER_TOLERANCE)
+            .order_by(windows.c.date, windows.c.id)
+        )
+        findings.extend(
+            Finding(
+                flight_id=flight_id,
+                aircraft_id=aircraft_id,
+                flight_date=day.isoformat(),
+                kind=kind,
+                logged=f"{logged:.1f}",
+                gps=f"{expected:.1f}",
+                suggestion="",
+            )
+            for flight_id, day, logged, expected in rows
+        )
+    return findings
+
+
 def check_overlaps(flights: list[Any]) -> list[Finding]:
     """Flights of one aircraft logged at overlapping times (by more than
     _OVERLAP_MARGIN): listed on the later-starting one, with the window of
@@ -379,7 +464,82 @@ def check_overlaps(flights: list[Any]) -> list[Finding]:
     return found
 
 
-def check_pilot_landings(flight: Flight) -> Finding | None:
+def _aircraft_overlaps(aircraft_id: int, flights: list[Any]) -> list[Finding]:
+    """Find the earliest prior intersecting interval, including nested flights."""
+    if db.engine.dialect.name != "postgresql":
+        return check_overlaps(flights)
+
+    departure = func.coalesce(Flight.departure_time, Flight.takeoff_time)
+    arrival = func.coalesce(Flight.arrival_time, Flight.landing_time)
+    end_date = case((arrival < departure, Flight.date.op("+")(1)), else_=Flight.date)
+    windows = (
+        db.select(
+            Flight.id,
+            Flight.date,
+            Flight.date.op("+", return_type=DateTime())(departure).label("off"),
+            end_date.op("+", return_type=DateTime())(arrival).label("on"),
+        )
+        .where(
+            Flight.aircraft_id == aircraft_id,
+            departure.is_not(None),
+            arrival.is_not(None),
+        )
+        .cte("flight_windows")
+    )
+    window_order = (windows.c.off, windows.c.on, windows.c.id)
+    candidates = db.select(
+        windows,
+        func.max(windows.c.on)
+        .over(order_by=window_order, rows=(None, -1))
+        .label("last_prior_arrival"),
+    ).subquery("candidates")
+    previous = windows.alias("previous")
+    margin = literal(_OVERLAP_MARGIN, type_=Interval())
+    first_overlap = (
+        db.select(previous.c.id, previous.c.off, previous.c.on)
+        .where(
+            tuple_(previous.c.off, previous.c.on, previous.c.id)
+            < tuple_(candidates.c.off, candidates.c.on, candidates.c.id),
+            previous.c.on > candidates.c.off + margin,
+        )
+        .order_by(previous.c.off, previous.c.on, previous.c.id)
+        .limit(1)
+        .correlate(candidates)
+        .lateral()
+    )
+    rows = db.session.execute(
+        db.select(
+            candidates.c.id,
+            candidates.c.date,
+            candidates.c.off,
+            candidates.c.on,
+            first_overlap.c.id,
+            first_overlap.c.off,
+            first_overlap.c.on,
+        )
+        .select_from(candidates.join(first_overlap, true()))
+        .where(
+            candidates.c.on > candidates.c.off + margin,
+            candidates.c.last_prior_arrival > candidates.c.off + margin,
+        )
+        .order_by(candidates.c.off, candidates.c.on, candidates.c.id)
+    )
+    return [
+        Finding(
+            flight_id=flight_id,
+            aircraft_id=aircraft_id,
+            flight_date=day.isoformat(),
+            kind=OVERLAP,
+            logged=f"{off:%H:%M}–{on:%H:%M}",
+            gps=f"{previous_off:%H:%M}–{previous_on:%H:%M}",
+            suggestion="",
+            other_flight_id=previous_id,
+        )
+        for flight_id, day, off, on, previous_id, previous_off, previous_on in rows
+    ]
+
+
+def check_pilot_landings(flight: Any) -> Finding | None:
     """Flag an airframe total that disagrees with recorded pilot landings."""
     if flight.landing_count is None:
         return None
@@ -424,23 +584,82 @@ def _fingerprint(aircraft_id: int) -> str:
     return f"6|{count}|{stamp}|{newest_track or ''}"
 
 
+_FLIGHT_CHECK_COLUMNS = (
+    Flight.id,
+    Flight.aircraft_id,
+    Flight.date,
+    Flight.departure_icao,
+    Flight.arrival_icao,
+    Flight.departure_time,
+    Flight.arrival_time,
+    Flight.takeoff_time,
+    Flight.landing_time,
+    Flight.flight_time_counter_start,
+    Flight.flight_time_counter_end,
+    Flight.engine_time_counter_start,
+    Flight.engine_time_counter_end,
+    Flight.landing_count,
+    Flight.landings_day,
+    Flight.landings_night,
+)
+
+
+def _flight_check_rows(aircraft_id: int) -> list[Any]:
+    return list(
+        db.session.execute(
+            db.select(*_FLIGHT_CHECK_COLUMNS).where(Flight.aircraft_id == aircraft_id)
+        )
+    )
+
+
+def _gps_endpoint_columns(postgresql: bool) -> tuple[Any, Any]:
+    geojson = GpsTrack.geojson
+    geometry = func.coalesce(geojson.op("->", return_type=JSON())("geometry"), geojson)
+    coords = geometry.op("->", return_type=JSON())("coordinates")
+    json_type = func.json_typeof if postgresql else func.json_type
+    # Keep malformed coordinate values away from PostgreSQL's array-length
+    # function. The operator returns JSON null for an explicit null geometry,
+    # so COALESCE only falls back for the legacy bare-geometry shape.
+    array = case((json_type(coords) == "array", coords))
+    point_at = array.op("->", return_type=JSON())
+    return point_at(0), point_at((func.json_array_length(array) - 1).self_group())
+
+
 def _check_aircraft(aircraft_id: int) -> list[Finding]:
     from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
 
     airports = _load_airports()
-    rows = (
-        db.session.query(Flight, GpsTrack)
-        .join(GpsTrack, Flight.gps_track_id == GpsTrack.id)
-        .filter(Flight.aircraft_id == aircraft_id)
-        .order_by(Flight.date.desc(), Flight.id.desc())
-        .all()
+    first, last = _gps_endpoint_columns(db.engine.dialect.name == "postgresql")
+    every = list(
+        db.session.execute(
+            db.select(
+                *_FLIGHT_CHECK_COLUMNS,
+                GpsTrack.id.label("track_id"),
+                GpsTrack.block_off_utc,
+                GpsTrack.block_on_utc,
+                first.label("first_point"),
+                last.label("last_point"),
+            )
+            .outerjoin(GpsTrack, Flight.gps_track_id == GpsTrack.id)
+            .where(Flight.aircraft_id == aircraft_id)
+        )
     )
-    gps = [f for flight, track in rows for f in check_flight(flight, track, airports)]
-    every = Flight.query.filter_by(aircraft_id=aircraft_id).all()
+    gps = [
+        finding
+        for row in every
+        if row.track_id is not None
+        for finding in _check_flight(
+            row,
+            row.block_off_utc,
+            row.block_on_utc,
+            _endpoint_coordinates(row.first_point, row.last_point),
+            airports,
+        )
+    ]
     return sorted(
         gps
-        + check_counters(every)
-        + check_overlaps(every)
+        + _aircraft_counter_gaps(aircraft_id, every)
+        + _aircraft_overlaps(aircraft_id, every)
         + [
             finding
             for flight in every
@@ -449,6 +668,18 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
         key=lambda f: (f.flight_date, f.flight_id),
         reverse=True,
     )
+
+
+def _cached_aircraft(
+    setting: AppSetting | None,
+) -> tuple[str, list[Finding]] | None:
+    if setting is not None and setting.value:
+        try:
+            cached = json.loads(setting.value)
+            return cached["fingerprint"], [Finding(**f) for f in cached["findings"]]
+        except (ValueError, TypeError, KeyError):
+            pass  # unreadable cache: check again in the next run
+    return None
 
 
 def aircraft_findings(aircraft_id: int, force: bool = False) -> list[Finding]:
@@ -460,13 +691,9 @@ def aircraft_findings(aircraft_id: int, force: bool = False) -> list[Finding]:
     key = f"{_CACHE_PREFIX}{aircraft_id}"
     fingerprint = _fingerprint(aircraft_id)
     setting = db.session.get(AppSetting, key)
-    if setting is not None and setting.value and not force:
-        try:
-            cached = json.loads(setting.value)
-            if cached.get("fingerprint") == fingerprint:
-                return [Finding(**f) for f in cached["findings"]]
-        except (ValueError, TypeError, KeyError):
-            pass  # unreadable cache: check again
+    cached = _cached_aircraft(setting) if not force else None
+    if cached is not None and cached[0] == fingerprint:
+        return cached[1]
     findings = _check_aircraft(aircraft_id)
     value = json.dumps(
         {"fingerprint": fingerprint, "findings": [asdict(f) for f in findings]}
@@ -507,6 +734,42 @@ def open_findings(
     return result
 
 
+def cached_open_findings(
+    tenant_id: int,
+) -> tuple[list[tuple[Any, list[Finding]]], bool]:
+    """Return the last completed findings and whether a refresh is needed.
+
+    A page or dismissal can read this without analysing flight tracks. Drop
+    cached references to a flight that has been deleted or moved meanwhile.
+    """
+    groups: list[tuple[Any, list[Finding]]] = []
+    stale = False
+    aircraft = Aircraft.query.filter_by(tenant_id=tenant_id).order_by(
+        Aircraft.registration
+    )
+    for ac in aircraft:
+        cached = _cached_aircraft(db.session.get(AppSetting, f"{_CACHE_PREFIX}{ac.id}"))
+        if cached is None:
+            stale = True
+            continue
+        fingerprint, findings = cached
+        stale = stale or fingerprint != _fingerprint(ac.id)
+        if not findings:
+            continue
+        active = set(
+            db.session.scalars(db.select(Flight.id).where(Flight.aircraft_id == ac.id))
+        )
+        dismissed = _dismissed(sorted(active & {f.flight_id for f in findings}))
+        visible = [
+            f
+            for f in findings
+            if f.flight_id in active and (f.flight_id, f.key) not in dismissed
+        ]
+        if visible:
+            groups.append((ac, visible))
+    return groups, stale
+
+
 def dismiss_findings(findings: list[Finding], user_id: int) -> int:
     """Save dismissals once, even if the same findings are submitted concurrently."""
     table = DataCheckDismissal.__table__
@@ -531,7 +794,7 @@ def dismiss_findings(findings: list[Finding], user_id: int) -> int:
 def open_counter_gaps(aircraft_id: int) -> list[Finding]:
     """The aircraft's counter gaps (check_counters) not dismissed, for its
     own page — counters only, so no GPS track is read and nothing cached."""
-    gaps = check_counters(Flight.query.filter_by(aircraft_id=aircraft_id).all())
+    gaps = _aircraft_counter_gaps(aircraft_id, _flight_check_rows(aircraft_id))
     dismissed = _dismissed(sorted({f.flight_id for f in gaps}))
     return [f for f in gaps if (f.flight_id, f.key) not in dismissed]
 
@@ -540,7 +803,17 @@ def refresh_open_count(tenant_id: int, force: bool = False) -> int:
     """Re-count the tenant's open findings (checking aircraft whose flights
     changed — or all of them when *force*) and store it for the navbar
     bell. Caller commits."""
-    count = sum(len(f) for _ac, f in open_findings(tenant_id, force=force))
+    return _store_open_count(tenant_id, open_findings(tenant_id, force=force))
+
+
+def refresh_cached_open_count(tenant_id: int) -> int:
+    """Update the navbar from the last scan after dismissing findings."""
+    groups, _stale = cached_open_findings(tenant_id)
+    return _store_open_count(tenant_id, groups)
+
+
+def _store_open_count(tenant_id: int, groups: list[tuple[Any, list[Finding]]]) -> int:
+    count = sum(len(f) for _ac, f in groups)
     key = f"{_COUNT_PREFIX}{tenant_id}"
     setting = db.session.get(AppSetting, key)
     if setting is None:
@@ -562,12 +835,11 @@ def open_count(tenant_id: int | None) -> int:
 
 
 def refresh_all_open_counts() -> None:
-    """Daily: refresh every tenant's count (see refresh_open_count)."""
-    from models import Tenant  # pyright: ignore[reportMissingImports]
+    """Refresh each hangar from the daily scheduler under the manual-run lock."""
+    from services.data_check_runner import run
 
-    for tenant in Tenant.query.all():
-        refresh_open_count(tenant.id)
-    db.session.commit()
+    for (tenant_id,) in db.session.query(Tenant.id).all():
+        run(tenant_id)
 
 
 def find(flight: Any, key: str) -> Finding | None:
@@ -579,10 +851,11 @@ def find(flight: Any, key: str) -> Finding | None:
         finding = check_pilot_landings(flight)
         return finding if finding is not None and finding.key == key else None
     if key.startswith((f"{FLIGHT_COUNTER}:", f"{ENGINE_COUNTER}:", f"{OVERLAP}:")):
-        siblings = Flight.query.filter_by(aircraft_id=flight.aircraft_id).all()
+        siblings = _flight_check_rows(flight.aircraft_id)
         found = [
             f
-            for f in check_counters(siblings) + check_overlaps(siblings)
+            for f in _aircraft_counter_gaps(flight.aircraft_id, siblings)
+            + _aircraft_overlaps(flight.aircraft_id, siblings)
             if f.flight_id == flight.id
         ]
     elif flight.gps_track is not None:
