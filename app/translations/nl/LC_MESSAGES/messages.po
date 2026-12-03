@@ -1042,7 +1042,7 @@ msgstr "Er zijn geen openstaande verschillen om te negeren."
 msgid "Licence"
 msgstr "Bewijs"
 
-#: app/documents/routes.py:86 app/services/notification_service.py:793
+#: app/documents/routes.py:86 app/services/notification_service.py:794
 msgid "Medical certificate"
 msgstr "Medisch certificaat"
 
@@ -1357,12 +1357,12 @@ msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
 #: app/reservations/routes.py:858 app/reservations/routes.py:972
-#: app/reservations/routes.py:1293 app/services/notification_service.py:575
-#: app/services/notification_service.py:605
-#: app/services/notification_service.py:681
-#: app/services/notification_service.py:748
-#: app/services/notification_service.py:906
-#: app/services/notification_service.py:973 app/snags/routes.py:267
+#: app/reservations/routes.py:1293 app/services/notification_service.py:576
+#: app/services/notification_service.py:606
+#: app/services/notification_service.py:682
+#: app/services/notification_service.py:749
+#: app/services/notification_service.py:907
+#: app/services/notification_service.py:974 app/snags/routes.py:267
 #: app/snags/routes.py:317 app/templates/aircraft/wb_list.html:30
 #: app/templates/auth/setup.html:365 app/templates/base.html:223
 #: app/templates/base.html:347 app/templates/config/renter_form.html:33
@@ -4307,29 +4307,29 @@ msgid "Upload a valid JPEG, PNG or WebP photo (up to 20 megapixels)."
 msgstr "Upload een geldige JPEG-, PNG- of WebP-foto (maximaal 20 megapixels)."
 
 #: app/services/notification_service.py:367
-#: app/services/notification_service.py:1269
+#: app/services/notification_service.py:1456
 #: app/templates/email/notif/welcome.html:1 app/users/routes.py:271
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Hallo %(name)s,"
 
-#: app/services/notification_service.py:557
+#: app/services/notification_service.py:558
 #, python-format
 msgid "Maintenance overdue: %(name)s on %(reg)s"
 msgstr "Onderhoud achterstallig: %(name)s op %(reg)s"
 
-#: app/services/notification_service.py:564
+#: app/services/notification_service.py:565
 #, python-format
 msgid "Maintenance overdue: %(name)s"
 msgstr "Onderhoud achterstallig: %(name)s"
 
-#: app/services/notification_service.py:568
+#: app/services/notification_service.py:569
 #, python-format
 msgid "%(name)s on %(reg)s is overdue."
 msgstr "%(name)s op %(reg)s is achterstallig."
 
-#: app/services/notification_service.py:576
-#: app/services/notification_service.py:606
+#: app/services/notification_service.py:577
+#: app/services/notification_service.py:607
 #: app/templates/airworthiness/equipment_board.html:105
 #: app/templates/airworthiness/wishlist_form.html:21
 #: app/templates/maintenance/fleet.html:172
@@ -4339,44 +4339,44 @@ msgstr "%(name)s op %(reg)s is achterstallig."
 msgid "Item"
 msgstr "Item"
 
-#: app/services/notification_service.py:587
+#: app/services/notification_service.py:588
 #, python-format
 msgid "Maintenance due soon: %(name)s on %(reg)s"
 msgstr "Onderhoud binnenkort verplicht: %(name)s op %(reg)s"
 
-#: app/services/notification_service.py:594
+#: app/services/notification_service.py:595
 #, python-format
 msgid "Maintenance due soon: %(name)s"
 msgstr "Onderhoud binnenkort verplicht: %(name)s"
 
-#: app/services/notification_service.py:598
+#: app/services/notification_service.py:599
 #, python-format
 msgid "%(name)s on %(reg)s is coming due."
 msgstr "%(name)s op %(reg)s vervalt binnenkort."
 
-#: app/services/notification_service.py:660
+#: app/services/notification_service.py:661
 #, python-format
 msgid "Insurance expiring in one day: %(reg)s"
 msgid_plural "Insurance expiring in %(days)s days: %(reg)s"
 msgstr[0] "Verzekering verloopt over één dag: %(reg)s"
 msgstr[1] "Verzekering verloopt over %(days)s dagen: %(reg)s"
 
-#: app/services/notification_service.py:668
+#: app/services/notification_service.py:669
 #, python-format
 msgid "Insurance expiring soon: %(reg)s"
 msgstr "Verzekering verloopt binnenkort: %(reg)s"
 
-#: app/services/notification_service.py:672
+#: app/services/notification_service.py:673
 #, python-format
 msgid "The insurance for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The insurance for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "De verzekering voor %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "De verzekering voor %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:682
-#: app/services/notification_service.py:749
-#: app/services/notification_service.py:835
-#: app/services/notification_service.py:908
+#: app/services/notification_service.py:683
+#: app/services/notification_service.py:750
+#: app/services/notification_service.py:836
+#: app/services/notification_service.py:909
 #: app/templates/aircraft/detail.html:1189
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
@@ -4387,133 +4387,135 @@ msgstr[1] "De verzekering voor %(reg)s verloopt op %(date)s (%(days)s dagen rest
 msgid "Expires"
 msgstr "Verloopt"
 
-#: app/services/notification_service.py:683
-#: app/services/notification_service.py:750
-#: app/services/notification_service.py:836
+#: app/services/notification_service.py:684
+#: app/services/notification_service.py:751
+#: app/services/notification_service.py:837
 msgid "Days left"
 msgstr "Dagen resterend"
 
-#: app/services/notification_service.py:729
+#: app/services/notification_service.py:730
 #, python-format
 msgid "ARC expiring in one day: %(reg)s"
 msgid_plural "ARC expiring in %(days)s days: %(reg)s"
 msgstr[0] "ARC verloopt over één dag: %(reg)s"
 msgstr[1] "ARC verloopt over %(days)s dagen: %(reg)s"
 
-#: app/services/notification_service.py:736
+#: app/services/notification_service.py:737
 #, python-format
 msgid "ARC expiring soon: %(reg)s"
 msgstr "ARC verloopt binnenkort: %(reg)s"
 
-#: app/services/notification_service.py:739
+#: app/services/notification_service.py:740
 #, python-format
 msgid "The ARC for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The ARC for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "De ARC voor %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "De ARC voor %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:794
-#: app/services/notification_service.py:1036
+#: app/services/notification_service.py:795
+#: app/services/notification_service.py:1037
 msgid "medical certificate"
 msgstr "medische keuring"
 
-#: app/services/notification_service.py:802
-#: app/services/notification_service.py:803 app/templates/dashboard.html:308
+#: app/services/notification_service.py:803
+#: app/services/notification_service.py:804 app/templates/dashboard.html:308
 msgid "SEP endorsement"
 msgstr "SEP-bevoegdverklaring"
 
-#: app/services/notification_service.py:816
+#: app/services/notification_service.py:817
 #, python-format
 msgid "%(label)s expiring in one day"
 msgid_plural "%(label)s expiring in %(days)s days"
 msgstr[0] "%(label)s verloopt over één dag"
 msgstr[1] "%(label)s verloopt over %(days)s dagen"
 
-#: app/services/notification_service.py:823
+#: app/services/notification_service.py:824
 #, python-format
 msgid "%(label)s expiring soon"
 msgstr "%(label)s verloopt binnenkort"
 
-#: app/services/notification_service.py:826
+#: app/services/notification_service.py:827
 #, python-format
 msgid "Your %(label_lower)s expires on %(date)s (one day remaining)."
 msgid_plural "Your %(label_lower)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "Uw %(label_lower)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "Uw %(label_lower)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:884
+#: app/services/notification_service.py:885
 #, python-format
 msgid "Document expiring in one day: %(title)s"
 msgid_plural "Document expiring in %(days)s days: %(title)s"
 msgstr[0] "Document verloopt over één dag: %(title)s"
 msgstr[1] "Document verloopt over %(days)s dagen: %(title)s"
 
-#: app/services/notification_service.py:892
+#: app/services/notification_service.py:893
 #, python-format
 msgid "Document expiring soon: %(title)s"
 msgstr "Document verloopt binnenkort: %(title)s"
 
-#: app/services/notification_service.py:896
+#: app/services/notification_service.py:897
 #, python-format
 msgid "'%(title)s' on %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "'%(title)s' on %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "'%(title)s' op %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "'%(title)s' op %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:907
-#: app/services/notification_service.py:974
+#: app/services/notification_service.py:908
+#: app/services/notification_service.py:975
 #: app/templates/documents/list.html:140
 msgid "Document"
 msgstr "Document"
 
-#: app/services/notification_service.py:944
-#: app/services/notification_service.py:1041
+#: app/services/notification_service.py:945
+#: app/services/notification_service.py:1042
 msgid "unknown"
 msgstr "onbekend"
 
-#: app/services/notification_service.py:950
+#: app/services/notification_service.py:951
 #, python-format
 msgid "Airworthiness review due in one day: %(ref)s on %(reg)s"
 msgid_plural "Airworthiness review due in %(days)s days: %(ref)s on %(reg)s"
 msgstr[0] "Luchtwaardigheidscontrole over één dag: %(ref)s op %(reg)s"
 msgstr[1] "Luchtwaardigheidscontrole over %(days)s dagen: %(ref)s op %(reg)s"
 
-#: app/services/notification_service.py:959
+#: app/services/notification_service.py:960
 #, python-format
 msgid "Airworthiness review due: %(ref)s"
 msgstr "Luchtwaardigheidscontrole vereist: %(ref)s"
 
-#: app/services/notification_service.py:963
+#: app/services/notification_service.py:964
 #, python-format
 msgid "Document %(ref)s on %(reg)s requires review by %(date)s (one day)."
 msgid_plural "Document %(ref)s on %(reg)s requires review by %(date)s (%(days)s days)."
 msgstr[0] "Document %(ref)s op %(reg)s moet worden beoordeeld voor %(date)s (één dag)."
 msgstr[1] "Document %(ref)s op %(reg)s moet worden beoordeeld voor %(date)s (%(days)s dagen)."
 
-#: app/services/notification_service.py:975
+#: app/services/notification_service.py:976
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
 #: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Vervaldag"
 
-#: app/services/notification_service.py:1035
+#: app/services/notification_service.py:1036
 msgid "authorization"
 msgstr "machtiging"
 
-#: app/services/notification_service.py:1047
+#: app/services/notification_service.py:1048
 #, python-format
 msgid "%(label)s expires %(date)s"
 msgstr "%(label)s verloopt op %(date)s"
 
-#: app/services/notification_service.py:1059
+#: app/services/notification_service.py:1060
 #, python-format
 msgid "One renter authorization"
 msgid_plural "%(n)s renter authorizations"
 msgstr[0] "Eén huurautorisatie"
 msgstr[1] "%(n)s huurautorisaties"
 
-#: app/services/notification_service.py:1065 app/templates/dashboard.html:296
+#: app/services/notification_service.py:1066
+#: app/services/notification_service.py:1354
+#: app/services/notification_service.py:1357 app/templates/dashboard.html:296
 #: app/templates/dashboard.html:314 app/templates/pilots/profile.html:145
 #, python-format
 msgid "one day"
@@ -4521,58 +4523,106 @@ msgid_plural "%(n)s days"
 msgstr[0] "één dag"
 msgstr[1] "%(n)s dagen"
 
-#: app/services/notification_service.py:1075
+#: app/services/notification_service.py:1076
 #, python-format
 msgid "One renter authorization expiring soon"
 msgid_plural "%(n)s renter authorizations expiring soon"
 msgstr[0] "Eén huurautorisatie verloopt binnenkort"
 msgstr[1] "%(n)s huurautorisaties verlopen binnenkort"
 
-#: app/services/notification_service.py:1081
+#: app/services/notification_service.py:1082
 msgid "Renter authorizations expiring soon"
 msgstr "Huurautorisaties verlopen binnenkort"
 
-#: app/services/notification_service.py:1084
+#: app/services/notification_service.py:1085
 #, python-format
 msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s of geldigheidsdata van medische keuring verlopen binnen %(days)s."
 
-#: app/services/notification_service.py:1142
+#: app/services/notification_service.py:1143
 #: app/templates/pilots/logbook.html:95
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "nog geen overeenkomstige vlucht geregistreerd (comfortzone: %(threshold)s dagen)."
 
-#: app/services/notification_service.py:1147
+#: app/services/notification_service.py:1148
 #: app/templates/pilots/logbook.html:97
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s dagen sinds uw laatste overeenkomstige vlucht (comfortzone: %(threshold)s dagen)."
 
-#: app/services/notification_service.py:1158
+#: app/services/notification_service.py:1159
 #, python-format
 msgid "Personal minimums: one recency threshold exceeded"
 msgid_plural "Personal minimums: %(n)s recency thresholds exceeded"
 msgstr[0] "Persoonlijke minima: één recency-drempel overschreden"
 msgstr[1] "Persoonlijke minima: %(n)s recency-drempels overschreden"
 
-#: app/services/notification_service.py:1164
+#: app/services/notification_service.py:1165
 #: app/templates/config/notifications.html:47
 msgid "Personal minimums recency reminder"
 msgstr "Herinnering recency — persoonlijke minima"
 
-#: app/services/notification_service.py:1167
+#: app/services/notification_service.py:1168
 #, python-format
 msgid "You have exceeded one recency threshold in your personal minimums."
 msgid_plural "You have exceeded %(n)s recency thresholds in your personal minimums."
 msgstr[0] "U heeft één recency-drempel in uw persoonlijke minima overschreden."
 msgstr[1] "U heeft %(n)s recency-drempels in uw persoonlijke minima overschreden."
 
+#: app/services/notification_service.py:1257
+#, python-format
+msgid "ARC expired on %(date)s"
+msgstr "ARC verlopen op %(date)s"
+
 #: app/services/notification_service.py:1268
+#, python-format
+msgid "ARC expires on %(date)s (one day remaining)"
+msgid_plural "ARC expires on %(date)s (%(days)s days remaining)"
+msgstr[0] "ARC verloopt op %(date)s (één dag resterend)"
+msgstr[1] "ARC verloopt op %(date)s (%(days)s dagen resterend)"
+
+#: app/services/notification_service.py:1297
+#, python-format
+msgid "One item pending review"
+msgid_plural "%(n)s items pending review"
+msgstr[0] "Eén item ter beoordeling"
+msgstr[1] "%(n)s items ter beoordeling"
+
+#: app/services/notification_service.py:1309
+#, python-format
+msgid "One deferred item"
+msgid_plural "%(n)s deferred items"
+msgstr[0] "Eén uitgesteld item"
+msgstr[1] "%(n)s uitgestelde items"
+
+#: app/services/notification_service.py:1321
+#, python-format
+msgid "Open question on %(ref)s, no update since %(date)s"
+msgstr "Open vraag over %(ref)s, niet bijgewerkt sinds %(date)s"
+
+#: app/services/notification_service.py:1337
+#, python-format
+msgid "Weekly airworthiness digest: one item needs attention"
+msgid_plural "Weekly airworthiness digest: %(n)s items need attention"
+msgstr[0] "Wekelijks luchtwaardigheidsoverzicht: één item vraagt aandacht"
+msgstr[1] "Wekelijks luchtwaardigheidsoverzicht: %(n)s items vragen aandacht"
+
+#: app/services/notification_service.py:1343
+#: app/templates/config/notifications.html:54
+msgid "Weekly airworthiness digest"
+msgstr "Wekelijks luchtwaardigheidsoverzicht"
+
+#: app/services/notification_service.py:1346
+#, python-format
+msgid "These airworthiness items across the hangar's aircraft still need attention: items pending review or deferred, ARCs expiring within %(days)s, and open questions without an update for %(stale)s or more."
+msgstr "Deze luchtwaardigheidsitems van de vliegtuigen in de hangar vragen nog aandacht: items ter beoordeling of uitgesteld, ARC's die binnen %(days)s verlopen, en open vragen die al %(stale)s of langer niet zijn bijgewerkt."
+
+#: app/services/notification_service.py:1455
 msgid "Welcome to your OpenHangar instance"
 msgstr "Welkom bij uw OpenHangar-instantie"
 
-#: app/services/notification_service.py:1271
+#: app/services/notification_service.py:1458
 msgid ""
 "Welcome to OpenHangar! Your instance is set up and email delivery is working.\n"
 "\n"
@@ -9035,176 +9085,180 @@ msgstr "Voorgestelde vluchtcorrecties"
 msgid "Pilot asks to be added to your flight"
 msgstr "Piloot vraagt om aan uw vlucht toegevoegd te worden"
 
-#: app/templates/config/notifications.html:58
+#: app/templates/config/notifications.html:59
 msgid "An aircraft is grounded due to a newly reported snag."
 msgstr "Een vliegtuig is aan de grond gezet vanwege een gemeld defect."
 
-#: app/templates/config/notifications.html:59
+#: app/templates/config/notifications.html:60
 msgid "Any new snag is logged (grounding or non-grounding)."
 msgstr "Elk nieuw defect wordt geregistreerd (vliegverbod of niet)."
 
-#: app/templates/config/notifications.html:60
+#: app/templates/config/notifications.html:61
 msgid "Your booking request has been approved."
 msgstr "Uw reserveringsaanvraag is goedgekeurd."
 
-#: app/templates/config/notifications.html:61
+#: app/templates/config/notifications.html:62
 msgid "A reservation you made has been cancelled."
 msgstr "Een reservering die u heeft gemaakt is geannuleerd."
 
-#: app/templates/config/notifications.html:62
+#: app/templates/config/notifications.html:63
 msgid "A pilot submitted a new booking request requiring approval."
 msgstr "Een piloot heeft een reserveringsaanvraag ingediend die goedkeuring vereist."
 
-#: app/templates/config/notifications.html:63
+#: app/templates/config/notifications.html:64
 msgid "A calendar or hours-based maintenance item is approaching its due date."
 msgstr "Een kalender- of uren-onderhoudspunt nadert zijn vervaldatum."
 
-#: app/templates/config/notifications.html:64
+#: app/templates/config/notifications.html:65
 msgid "A calendar or hours-based maintenance item is past its due date."
 msgstr "Een kalender- of uren-onderhoudspunt heeft zijn vervaldatum overschreden."
 
-#: app/templates/config/notifications.html:65
+#: app/templates/config/notifications.html:66
 msgid "Aircraft insurance is expiring within the warning period."
 msgstr "De vliegtuigverzekering verloopt binnen de ingestelde termijn."
 
-#: app/templates/config/notifications.html:66
+#: app/templates/config/notifications.html:67
 msgid "The Airworthiness Review Certificate (ARC) is expiring within the warning period."
 msgstr "Het certificaat van beoordeling van luchtwaardigheid (ARC) verloopt binnen de ingestelde termijn."
 
-#: app/templates/config/notifications.html:67
+#: app/templates/config/notifications.html:68
 msgid "Your medical certificate is expiring within the warning period."
 msgstr "Uw medische keuring verloopt binnen de ingestelde termijn."
 
-#: app/templates/config/notifications.html:68
+#: app/templates/config/notifications.html:69
 msgid "Your SEP rating is expiring within the warning period."
 msgstr "Uw SEP-bevoegdheid verloopt binnen de ingestelde termijn."
 
-#: app/templates/config/notifications.html:69
+#: app/templates/config/notifications.html:70
 msgid "An aircraft document (with an expiry date) is coming due."
 msgstr "Een vliegtuigdocument (met vervaldatum) nadert zijn vervaldatum."
 
-#: app/templates/config/notifications.html:70
+#: app/templates/config/notifications.html:71
 msgid "A user accepted an invitation and joined the hangar."
 msgstr "Een gebruiker heeft een uitnodiging geaccepteerd en is toegetreden tot de hangar."
 
-#: app/templates/config/notifications.html:71
+#: app/templates/config/notifications.html:72
 msgid "An airworthiness document is due for review."
 msgstr "Een luchtwaardigsheidsdocument moet worden herzien."
 
-#: app/templates/config/notifications.html:72
+#: app/templates/config/notifications.html:73
 msgid "A new Airworthiness Directive appeared in the EASA daily sync."
 msgstr "Een nieuwe luchtwaardigheidsrichtlijn is verschenen in de dagelijkse EASA-synchronisatie."
 
-#: app/templates/config/notifications.html:73
+#: app/templates/config/notifications.html:74
 msgid "A renter authorization or verified medical date is approaching expiry."
 msgstr "Een huurautorisatie of geverifieerde medische datum nadert de vervaldatum."
 
-#: app/templates/config/notifications.html:74
+#: app/templates/config/notifications.html:75
 msgid "A grounding snag was opened on an aircraft you hold a confirmed reservation for."
 msgstr "Er werd een vliegverbod-defect geopend op een toestel waarvoor u een bevestigde reservering heeft."
 
-#: app/templates/config/notifications.html:75
+#: app/templates/config/notifications.html:76
 msgid "You have exceeded a comfort-zone recency threshold in your personal minimums (e.g. days since your last flight)."
 msgstr "U heeft een recency-drempel van uw comfortzone in uw persoonlijke minima overschreden (bv. dagen sinds uw laatste vlucht)."
 
-#: app/templates/config/notifications.html:76
+#: app/templates/config/notifications.html:77
 msgid "Another pilot logged a flight with you on board and asks you to confirm it in your pilot logbook."
 msgstr "Een andere piloot heeft een vlucht gelogd met u aan boord en vraagt u die in uw pilotenlogboek te bevestigen."
 
-#: app/templates/config/notifications.html:77
+#: app/templates/config/notifications.html:78
 msgid "A pilot you named on a flight confirmed or declined it."
 msgstr "Een piloot die u op een vlucht vermeldde, heeft die bevestigd of geweigerd."
 
-#: app/templates/config/notifications.html:78
+#: app/templates/config/notifications.html:79
 msgid "The pilot who logged a flight you are on changed its shared details."
 msgstr "De piloot die een vlucht logde waarop u meevloog, heeft de gedeelde gegevens gewijzigd."
 
-#: app/templates/config/notifications.html:79
+#: app/templates/config/notifications.html:80
 msgid "A pilot on your flight suggests a correction, or your own suggestion was not applied."
 msgstr "Een piloot op uw vlucht stelt een correctie voor, of uw eigen voorstel is niet toegepast."
 
-#: app/templates/config/notifications.html:80
+#: app/templates/config/notifications.html:81
 msgid "An edition you joined is nearing its end date. Off by default; enable it to receive reminders."
 msgstr "Een editie waaraan je deelneemt nadert de einddatum. Standaard uitgeschakeld; schakel dit in om herinneringen te ontvangen."
 
-#: app/templates/config/notifications.html:81
+#: app/templates/config/notifications.html:82
 msgid "A pilot found a flight you logged already in the system and asks to add it to their own logbook."
 msgstr "Een piloot vond een vlucht die u al gelogd had en vraagt die aan het eigen logboek toe te voegen."
 
-#: app/templates/config/notifications.html:90
+#: app/templates/config/notifications.html:83
+msgid "Every Monday, one summary of the airworthiness items still open in the hangar: pending or deferred items, ARCs expiring soon and open questions without recent activity. Off by default."
+msgstr "Elke maandag één overzicht van de luchtwaardigheidsitems die in de hangar nog openstaan: items ter beoordeling of uitgesteld, binnenkort verlopende ARC's en open vragen zonder recente activiteit. Standaard uitgeschakeld."
+
+#: app/templates/config/notifications.html:92
 msgid "Your preferences"
 msgstr "Uw voorkeuren"
 
-#: app/templates/config/notifications.html:91
+#: app/templates/config/notifications.html:93
 msgid "You only see notification types relevant to your role. Changes apply to your account only."
 msgstr "U ziet alleen meldingstypen die relevant zijn voor uw rol. Wijzigingen zijn alleen van toepassing op uw account."
 
-#: app/templates/config/notifications.html:98
-#: app/templates/config/notifications.html:158
+#: app/templates/config/notifications.html:100
+#: app/templates/config/notifications.html:160
 msgid "Event"
 msgstr "Gebeurtenis"
 
-#: app/templates/config/notifications.html:99
+#: app/templates/config/notifications.html:101
 #: app/templates/config/settings.html:596
 #: app/templates/config/settings.html:609
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
-#: app/templates/config/notifications.html:100
+#: app/templates/config/notifications.html:102
 msgid "Alert (days ahead)"
 msgstr "Melding (dagen vooraf)"
 
-#: app/templates/config/notifications.html:135
+#: app/templates/config/notifications.html:137
 msgid "No notification types are available for your current role."
 msgstr "Er zijn geen meldingstypen beschikbaar voor uw huidige rol."
 
-#: app/templates/config/notifications.html:141
+#: app/templates/config/notifications.html:143
 msgid "Save preferences"
 msgstr "Voorkeuren opslaan"
 
-#: app/templates/config/notifications.html:151
+#: app/templates/config/notifications.html:153
 msgid "Tenant defaults"
 msgstr "Standaardinstellingen groep"
 
-#: app/templates/config/notifications.html:152
+#: app/templates/config/notifications.html:154
 msgid "These are the defaults that apply to all users who have not set their own preference. System defaults are shown where no tenant default is configured."
 msgstr "Dit zijn de standaardwaarden voor gebruikers zonder persoonlijke voorkeur. Systeemstandaarden worden weergegeven als er geen groepsstandaard is geconfigureerd."
 
-#: app/templates/config/notifications.html:159
+#: app/templates/config/notifications.html:161
 msgid "Default"
 msgstr "Standaard"
 
-#: app/templates/config/notifications.html:160
+#: app/templates/config/notifications.html:162
 msgid "Threshold"
 msgstr "Drempelwaarde"
 
-#: app/templates/config/notifications.html:170
+#: app/templates/config/notifications.html:172
 #: app/templates/config/tenant_list.html:47
 #: app/templates/passports/group_members.html:16
 #: app/templates/places/index.html:20
 msgid "Active"
 msgstr "Actief"
 
-#: app/templates/config/notifications.html:172
+#: app/templates/config/notifications.html:174
 #: app/templates/config/tenant_list.html:49
 msgid "Inactive"
 msgstr "Inactief"
 
-#: app/templates/config/notifications.html:176
+#: app/templates/config/notifications.html:178
 #: app/templates/maintenance/list.html:175
 #: app/templates/partials/_maintenance_basis.html:9
 msgid "days"
 msgstr "dagen"
 
-#: app/templates/config/notifications.html:188
+#: app/templates/config/notifications.html:190
 msgid "Email subject prefix"
 msgstr "Voorvoegsel e-mailonderwerp"
 
-#: app/templates/config/notifications.html:192
+#: app/templates/config/notifications.html:194
 msgid "not set"
 msgstr "niet ingesteld"
 
-#: app/templates/config/notifications.html:194
+#: app/templates/config/notifications.html:196
 msgid "Edit in Configuration"
 msgstr "Bewerken in configuratie"
 

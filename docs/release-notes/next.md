@@ -5,6 +5,9 @@
   owners carry lifetime hours forward after a meter replacement.
 - The airworthiness tracker labels expiry, next review and compliance dates and shows them together when recorded.
 - Each aircraft’s maintenance page highlights the next scheduled action, with overdue work first.
+- A new weekly airworthiness digest email (off by default, under Configuration →
+  Notifications) gives owners and maintenance people every Monday one summary of
+  pending or deferred items, ARCs expiring soon and open questions left unanswered.
 - Pages open faster, most of all on phones: the map library (Leaflet) is now
   loaded only on pages that show a map, and the navigation script no longer
   holds up the page while it loads.
