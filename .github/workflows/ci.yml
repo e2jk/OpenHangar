@@ -786,7 +786,17 @@ jobs:
       # registry write access, unlike the read-only --cache-from every run
       # uses (works unauthenticated against this public package).
       - name: Log in to GitHub Container Registry
+        id: registry-login
         if: env.PUBLISH_NOW == 'true'
+        continue-on-error: true
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Retry GitHub Container Registry login
+        if: steps.registry-login.outcome == 'failure'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io

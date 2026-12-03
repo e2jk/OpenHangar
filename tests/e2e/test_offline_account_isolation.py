@@ -779,8 +779,7 @@ def test_saved_page_shows_instantly_while_the_server_is_busy(
 
 
 def _boosted_visit(page, path):
-    """Leave the current page through an htmx-boosted link, as a click in the
-    app does: htmx saves the page being left into its back-button cache."""
+    """Leave the current page through an htmx-boosted link."""
     page.evaluate(
         """path => { const a = document.createElement('a'); a.href = path;
              a.id = 'oh-test-boosted-link'; a.textContent = path;
@@ -792,11 +791,10 @@ def _boosted_visit(page, path):
     page.wait_for_load_state("load")
 
 
-def test_back_button_cache_does_not_outlive_the_account(
+def test_back_navigation_does_not_store_signed_in_pages(
     isolated_offline_server, traced_browser
 ):
-    """htmx's back-button copy of visited pages (sessionStorage) is dropped on
-    a signed-out page, and another account starts the tab without it."""
+    """Back still works, and signed-in HTML stays out of sessionStorage."""
     _, origin, _, _, _, _ = isolated_offline_server
     browser = traced_browser
     history = "() => sessionStorage.getItem('htmx-history-cache') || ''"
@@ -804,8 +802,16 @@ def test_back_button_cache_does_not_outlive_the_account(
         context = browser.new_context(service_workers="allow")
         page = context.new_page()
         login(page, origin, "Alpha")  # ends on /pilot/logbook
+        logbook_entry = page.get_by_text("ALPHA-PRIVATE", exact=False).first
         _boosted_visit(page, "/pilot/minimums")
-        assert "ALPHA-PRIVATE" in page.evaluate(history)  # the cache is in use
+        logbook_entry.wait_for(state="detached")
+        assert page.evaluate(history) == ""
+        page.go_back()
+        page.wait_for_url("**/pilot/logbook")
+        logbook_entry.wait_for(state="attached")
+
+        # Simulate a tab carrying a cache from an older app version.
+        page.evaluate("sessionStorage.setItem('htmx-history-cache', '[]')")
 
         page.goto(origin + "/logout", wait_until="load")
         assert page.evaluate(history) == ""
@@ -821,8 +827,7 @@ def test_back_button_cache_does_not_outlive_the_account(
 
         login(page, origin, "Bravo")
         _boosted_visit(page, "/pilot/minimums")
-        cached = page.evaluate(history)
-        assert "BRAVO-PRIVATE" in cached and "ALPHA-PRIVATE" not in cached
+        assert page.evaluate(history) == ""
         context.close()
     finally:
         browser.close()

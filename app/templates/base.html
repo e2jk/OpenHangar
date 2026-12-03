@@ -47,7 +47,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}">
   <!-- HTMX — enables hx-boost SPA-like navigation on bottom nav -->
-  <meta name="htmx-config" content='{"allowScriptTags":false,"scrollBehavior":"smooth","historyCacheSize":10,"includeIndicatorStyles":false}'>
+  {# Keep browser history without storing signed-in HTML in sessionStorage. #}
+  <meta name="htmx-config" content='{"allowScriptTags":false,"scrollBehavior":"smooth","historyCacheSize":0,"includeIndicatorStyles":false}'>
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='vendor/htmx/htmx.min.js') }}"></script>
 
   {% block head %}{% endblock %}
