@@ -28,6 +28,7 @@ from services.track_camera import (
     regional_pauses,
     track_bounds,
 )
+from services.tracks_gif_cache import RenderedGif
 from werkzeug.routing import (  # pyright: ignore[reportMissingImports]
     BaseConverter,
     IntegerConverter,
@@ -633,8 +634,36 @@ def generate_tracks_gif(
     camera: list[CameraFrame] | None = None,
 ) -> bytes:
     """Render an animated GIF of the flight tracks, oldest-first (see
-    _render_tracks_gif). One render runs at a time in this worker: the
-    others wait their turn rather than all holding their frames at once."""
+    _render_tracks_gif)."""
+    rendered = render_tracks_gif(
+        track_rows,
+        _font_path=_font_path,
+        _openaip_key=_openaip_key,
+        canvas_w=canvas_w,
+        canvas_h=canvas_h,
+        high_res=high_res,
+        camera=camera,
+    )
+    assert rendered is not None  # without resume, the whole GIF is drawn
+    return rendered.data
+
+
+def render_tracks_gif(
+    track_rows: list[dict[str, Any]],
+    _font_path: str = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    _openaip_key: str | None = None,
+    canvas_w: int = _GIF_W,
+    canvas_h: int = _GIF_H,
+    high_res: bool = False,
+    *,
+    camera: list[CameraFrame] | None = None,
+    resume: dict[str, Any] | None = None,
+) -> RenderedGif | None:
+    """The tracks GIF and what extending it later needs, or — given the
+    *resume* state of one drawn from the first tracks — only its new frames
+    (see _render_tracks_gif). One render runs at a time in this worker:
+    the others wait their turn rather than all holding their frames at
+    once."""
     with _GIF_RENDER_LOCK:
         return _render_tracks_gif(
             track_rows,
@@ -644,6 +673,7 @@ def generate_tracks_gif(
             canvas_h=canvas_h,
             high_res=high_res,
             camera=camera,
+            resume=resume,
         )
 
 
@@ -656,7 +686,8 @@ def _render_tracks_gif(
     high_res: bool = False,
     *,
     camera: list[CameraFrame] | None = None,
-) -> bytes:
+    resume: dict[str, Any] | None = None,
+) -> RenderedGif | None:
     """Render an animated GIF of the flight tracks, oldest-first.
 
     track_rows must already be sorted oldest-first; use sort_tracks_oldest_first().
@@ -671,6 +702,14 @@ def _render_tracks_gif(
     Memory stays bounded however long the history: at most _GIF_MAX_FRAMES
     animated frames are kept, prioritizing geographic jumps in longer
     histories. Each frame is reduced to the shared palette as it is drawn.
+
+    Its state — the palette, the frames (track indices) and every track's
+    camera view — lets it be extended when tracks are added after these
+    (services.tracks_gif_cache), as long as every frame is kept. Given that
+    *resume* state with "tracks", the number of tracks it was drawn from,
+    only the frames after those and the final frame are drawn, in a GIF of
+    their own (with "tracks" 0, the whole GIF in that palette); None when the GIF can't be extended that way (a frame
+    budget exceeded, a camera view that changed).
     """
     from PIL import Image, ImageDraw, ImageFont  # pyright: ignore[reportMissingImports]
 
@@ -695,11 +734,29 @@ def _render_tracks_gif(
         camera = camera_plan([track_bounds(coords) for coords in per_track_coords])
 
     if len(all_coords) < 2:
+        if resume is not None:
+            return None
         # Fallback: single blank frame
         img = Image.new("RGB", (canvas_w, canvas_h), _BG_COLOUR)
         buf = io.BytesIO()
         img.save(buf, format="GIF")
-        return buf.getvalue()
+        return RenderedGif(buf.getvalue())
+
+    frame_indices = kept_frames(camera, _GIF_MAX_FRAMES)
+    pauses = regional_pauses(camera, frame_indices)
+    views = [list(frame.view) if frame.view else None for frame in camera]
+    every_frame = len(frame_indices) == sum(1 for view in views if view)
+    start = 0
+    if resume is not None:
+        start = resume["tracks"]
+        old_frames = [i for i in frame_indices if i < start]
+        if (
+            not every_frame
+            or (start and not old_frames)
+            or old_frames != resume["frames"]
+            or views[:start] != resume["views"]
+        ):
+            return None
 
     font: Any  # PIL font type varies across Pillow versions
     font_sm: Any
@@ -783,14 +840,20 @@ def _render_tracks_gif(
         _OVERVIEW_HISTORY_COLOUR,
         _OVERVIEW_TRACK_OUTLINE,
     )
-    # Reserve the route colours. Otherwise the adaptive palette can merge a
-    # thin off-white line with pale map tiles and omit the earlier-track tint.
-    background_colours = _q_colors - len(route_colours)
-    palette_src = final_img.quantize(
-        colors=background_colours, dither=Image.Dither.NONE
-    )
-    palette = (palette_src.getpalette() or [])[: background_colours * 3]
-    palette.extend(channel for colour in route_colours for channel in colour)
+    # An extension keeps the palette of the GIF it extends.
+    if resume is not None:
+        palette = list(resume["palette"])
+        palette_src = Image.new("P", (1, 1))
+    else:
+        # Reserve the route colours. Otherwise the adaptive palette can merge
+        # a thin off-white line with pale map tiles and omit the
+        # earlier-track tint.
+        background_colours = _q_colors - len(route_colours)
+        palette_src = final_img.quantize(
+            colors=background_colours, dither=Image.Dither.NONE
+        )
+        palette = (palette_src.getpalette() or [])[: background_colours * 3]
+        palette.extend(channel for colour in route_colours for channel in colour)
     palette_src.putpalette(palette)
 
     quantized: list[Any] = []
@@ -804,9 +867,11 @@ def _render_tracks_gif(
     history_view = None
     next_history_track = 0
 
-    frame_indices = kept_frames(camera, _GIF_MAX_FRAMES)
-    pauses = regional_pauses(camera, frame_indices)
+    # Extending starts like a change of view: from the map, with every
+    # earlier track in view drawn on it.
     for frame_idx in frame_indices:
+        if frame_idx < start:
+            continue
         view = camera[frame_idx].view
         assert view is not None  # kept_frames only returns indices with a view
         proj_result = _build_gif_projection(
@@ -863,7 +928,7 @@ def _render_tracks_gif(
         draw_shadow_text(draw, label, font)
         draw.text(
             (_txt_margin, canvas_h - _font_sz_sm - _txt_margin),
-            f"{frame_idx + 1} / {len(track_rows)}",
+            str(frame_idx + 1),
             fill=(80, 80, 100),
             font=font_sm,
         )
@@ -885,7 +950,16 @@ def _render_tracks_gif(
         duration=durations,
         optimize=True,
     )
-    return buf.getvalue()
+    state = (
+        {"palette": palette, "frames": frame_indices, "views": views}
+        if every_frame
+        else None
+    )
+    if resume is None:
+        return RenderedGif(buf.getvalue(), state)
+    previous = max((i for i in frame_indices if i < start), default=None)
+    delay = None if previous is None else _GIF_STEP_MS + pauses.get(previous, 0)
+    return RenderedGif(buf.getvalue(), state, delay)
 
 
 def generate_single_track_image(

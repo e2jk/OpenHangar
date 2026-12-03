@@ -13,6 +13,10 @@
   holds up the page while it loads.
 - With the logbook reader set up, a photo of the flight or engine counter on
   the flight form fills in the counter value, to check like a typed one.
+- The tracks animation of an aircraft or a pilot downloads much faster after
+  a new flight: the GIF already drawn is extended with the new frames instead
+  of being drawn again (about 0.5 s instead of 4 s for 88 flights). Each
+  frame now shows the flight's number without the total.
 
 **Maintenance**
 
