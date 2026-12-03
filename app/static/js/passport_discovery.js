@@ -61,7 +61,10 @@
     limit.addEventListener('input', function () { slider.value = limit.value; });
     mode.addEventListener('change', setSliderRange);
     setSliderRange();
-    if (typeof L === 'undefined') return;
+    // The form works at once; the map waits for Leaflet (leaflet_loader.js)
+    // and is skipped if the page was left in the meantime.
+    window.ohLeaflet(function () { if (root.isConnected) drawMap(); });
+    function drawMap() {
     var data = JSON.parse(root.dataset.map);
     var map = L.map('passport-discovery-map', { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([50.5, 5], 5);
     window.ohAddBaseLayers(map, null);
@@ -98,9 +101,8 @@
       }
     }
     document.addEventListener('htmx:beforeCleanupElement', cleanup);
+    }
   }
-  // Leaflet is loaded only for pages with this map (leaflet_loader.js).
-  var start = window.ohLeaflet.when('#passport-discovery', init);
-  document.addEventListener('DOMContentLoaded', start);
-  document.addEventListener('htmx:afterSettle', start);
+  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('htmx:afterSettle', init);
 })();
