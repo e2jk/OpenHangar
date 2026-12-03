@@ -418,10 +418,30 @@ def list_triggers(aircraft_id: int) -> ResponseReturnValue:
     projected_dates = _projected_due_dates(
         ac.id, triggers, current_hobbs, current_flight_hours
     )
+    priority = {"overdue": 0, "due_soon": 1, "ok": 2}
+    next_action = min(
+        (
+            (trigger, status)
+            for trigger, status in trigger_rows
+            if trigger.due_date is not None
+            or trigger.due_engine_hours is not None
+            or trigger.due_landings is not None
+        ),
+        key=lambda row: (
+            priority[row[1]],
+            min(
+                row[0].due_date or _date.max,
+                projected_dates.get(row[0].id) or _date.max,
+            ),
+            row[0].id,
+        ),
+        default=None,
+    )
     return render_template(
         "maintenance/list.html",
         aircraft=ac,
         trigger_rows=trigger_rows,
+        next_action=next_action[0] if next_action else None,
         component_groups=component_groups,
         current_hobbs=current_hobbs,
         current_landings=current_landings,

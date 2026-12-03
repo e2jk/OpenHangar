@@ -5,3 +5,5 @@
   owners carry lifetime hours forward after a meter replacement.
 
 - The airworthiness tracker labels expiry, next review and compliance dates and shows them together when recorded.
+
+- Each aircraft’s maintenance page highlights the next scheduled action, with overdue work first.
