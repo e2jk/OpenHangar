@@ -12,7 +12,7 @@
   loaded only on pages that show a map, and the navigation script no longer
   holds up the page while it loads.
 - With the logbook reader set up, a photo of the flight or engine counter on
-  the flight form fills in the counter value, to check like a typed one.
+  the flight form offers the value it reads, to check against the counter.
 - The tracks animation of an aircraft or a pilot downloads much faster after
   a new flight: the GIF already drawn is extended with the new frames instead
   of being drawn again (about 0.5 s instead of 4 s for 88 flights). Each
@@ -24,6 +24,6 @@
 
 **Maintenance**
 
-- Dependency updates: librt 0.17.0, ossf/scorecard-action 2.6.0.
+- Dependency updates: librt 0.17.0, ossf/scorecard-action 2.6.0, ruff 0.17.6.
 - The companion logbook reader can now read a photo of an aircraft hour
   counter, for the flight form's counter photos (#641).
