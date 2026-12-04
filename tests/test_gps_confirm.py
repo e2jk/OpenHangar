@@ -216,3 +216,15 @@ def test_logbook_import_of_a_deleted_match_uses_the_chosen_aircraft(app):
         entry, matched = _pilot_confirm_segment(state, 0, form, uid, "pic")
         assert matched is None
         assert entry.aircraft_id == ac_id and entry.pic_user_id == uid
+
+
+def test_logbook_import_without_a_chosen_aircraft_goes_to_another_aircraft(app):
+    from pilots.routes import _pilot_confirm_segment  # pyright: ignore
+
+    uid, _tid, _ac_id = _make_user_and_aircraft(app)
+    state = {"segments": [_seg()], "files": _files()}
+    form = {"resolution": "managed_aircraft", "aircraft_id": ""}
+    with app.test_request_context():
+        entry, matched = _pilot_confirm_segment(state, 0, form, uid, "pic")
+        assert matched is None
+        assert entry.aircraft_id is None and entry.pic_user_id == uid

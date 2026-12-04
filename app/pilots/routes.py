@@ -2996,6 +2996,25 @@ def _int_or_none(raw: Any) -> int | None:
         return None
 
 
+def _segment_aircraft(seg: dict[str, Any], form: Any, uid: int) -> Aircraft | None:
+    """The aircraft managed here that a segment with no (remaining) match
+    becomes a new flight of, when the review card chose one; None for
+    another aircraft, or when the segment links to its matched flight."""
+    matched_id = seg.get("matched_flight_id")
+    if matched_id and db.session.get(Flight, matched_id) is not None:
+        return None
+    if form.get("resolution", "other_aircraft") != "managed_aircraft":
+        return None
+    aircraft_id = _int_or_none(form.get("aircraft_id"))
+    tenant_id = _pilot_tenant_id(uid)
+    if not (aircraft_id and tenant_id):
+        return None
+    found: Aircraft | None = Aircraft.query.filter_by(
+        id=aircraft_id, tenant_id=tenant_id
+    ).first()
+    return found
+
+
 def _pilot_confirm_segment(
     state: dict[str, Any],
     seg_idx: int,
@@ -3016,17 +3035,7 @@ def _pilot_confirm_segment(
 
     seg = state["segments"][seg_idx]
     apply_review_choice(seg, form)
-    aircraft: Aircraft | None = None
-    matched_id = seg.get("matched_flight_id")
-    unmatched = not (matched_id and db.session.get(Flight, matched_id))
-    if unmatched and form.get("resolution", "other_aircraft") == "managed_aircraft":
-        aircraft_id = _int_or_none(form.get("aircraft_id"))
-        tenant_id = _pilot_tenant_id(uid)
-        if aircraft_id and tenant_id:
-            aircraft = Aircraft.query.filter_by(
-                id=aircraft_id, tenant_id=tenant_id
-            ).first()
-
+    aircraft = _segment_aircraft(seg, form, uid)
     entry, linked = import_segment(
         seg,
         state.get("files", []),
