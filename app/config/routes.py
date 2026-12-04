@@ -9,14 +9,16 @@ import logging
 import os
 import re
 import secrets
+import shutil
 import subprocess  # nosec B404
+import tempfile
 import threading
 import urllib.error
 import urllib.request
 import zipfile
 from collections import Counter
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, BinaryIO
 
 from flask import (
     Blueprint,
@@ -205,15 +207,17 @@ def _run_backup_locked() -> BackupRecord:
     zip_tmp = os.path.join(backup_folder, f".{filename}.zip.partial")
     out_tmp = zip_tmp
     try:
-        sql_bytes = _pg_dump(database_url)
-        with (
-            _private_new_file(zip_tmp) as raw,
-            zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED) as zf,
-        ):
-            zf.writestr("openhangar.sql", sql_bytes)
-            del sql_bytes
-            zf.writestr("metadata.json", json.dumps(metadata, indent=2))
-            _add_uploads_to_zip(zf, upload_folder)
+        with tempfile.TemporaryFile(dir=backup_folder) as dump:
+            _pg_dump(database_url, dump)
+            dump.seek(0)
+            with (
+                _private_new_file(zip_tmp) as raw,
+                zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED) as zf,
+            ):
+                with zf.open("openhangar.sql", "w", force_zip64=True) as sql:
+                    shutil.copyfileobj(dump, sql, length=1024 * 1024)
+                zf.writestr("metadata.json", json.dumps(metadata, indent=2))
+                _add_uploads_to_zip(zf, upload_folder)
 
         digest = hashlib.sha256()
         if encryption_key_raw:
@@ -293,8 +297,8 @@ def _private_new_file(path: str, *, text: bool = False, replace: bool = False) -
     return os.fdopen(os.open(path, flags, 0o600), "w" if text else "wb")
 
 
-def _pg_dump(database_url: str) -> bytes:
-    """Run pg_dump against *database_url* and return the SQL as bytes."""
+def _pg_dump(database_url: str, output: BinaryIO) -> None:
+    """Write pg_dump output directly to a private file."""
     env = os.environ.copy()
     if database_url.startswith("postgresql"):
         libpq_url, password_env = libpq_target(database_url)
@@ -312,14 +316,14 @@ def _pg_dump(database_url: str) -> bytes:
 
     result = subprocess.run(  # nosec B603  # fixed list, no shell, DB URL from server config
         cmd,
-        capture_output=True,
+        stdout=output,
+        stderr=subprocess.PIPE,
         env=env,
         timeout=120,
         check=False,  # returncode checked explicitly below
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.decode(errors="replace"))
-    return result.stdout
 
 
 # ── views ─────────────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import shutil
 import tempfile
 import zipfile
 from datetime import UTC, datetime
+from typing import Any, BinaryIO
 from unittest.mock import MagicMock, patch
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
@@ -184,6 +185,11 @@ class TestCryptoHelpers:
             assert c1[:12] != c2[:12]  # nonces differ
 
 
+def _mock_pg_dump(command: list[str], *, stdout: BinaryIO, **options: Any) -> MagicMock:
+    stdout.write(_make_valid_dump())
+    return MagicMock(returncode=0)
+
+
 # ── Unit tests: _pg_dump ───────────────────────────────────────────────────────
 
 
@@ -192,7 +198,7 @@ class TestPgDump:
         from config.routes import _pg_dump  # pyright: ignore[reportMissingImports]
 
         with pytest.raises(RuntimeError, match="Unsupported"):
-            _pg_dump("sqlite:///test.db")
+            _pg_dump("sqlite:///test.db", io.BytesIO())
 
     def test_raises_on_pg_dump_failure(self):
         from config.routes import _pg_dump  # pyright: ignore[reportMissingImports]
@@ -204,17 +210,15 @@ class TestPgDump:
             patch("config.routes.subprocess.run", return_value=fake_result),
             pytest.raises(RuntimeError, match="connection refused"),
         ):
-            _pg_dump("postgresql://user:pw@localhost/db")
+            _pg_dump("postgresql://user:pw@localhost/db", io.BytesIO())
 
-    def test_returns_stdout_on_success(self):
+    def test_writes_dump_to_supplied_output(self):
         from config.routes import _pg_dump  # pyright: ignore[reportMissingImports]
 
-        fake_result = MagicMock()
-        fake_result.returncode = 0
-        fake_result.stdout = b"SELECT 1;"
-        with patch("config.routes.subprocess.run", return_value=fake_result):
-            result = _pg_dump("postgresql://user:pw@localhost/db")
-        assert result == b"SELECT 1;"
+        output = io.BytesIO()
+        with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
+            _pg_dump("postgresql://user:pw@localhost/db", output)
+        assert output.getvalue() == _make_valid_dump()
 
     def test_password_goes_in_the_environment_not_the_command_line(self):
         from config.routes import _pg_dump  # pyright: ignore[reportMissingImports]
@@ -223,7 +227,9 @@ class TestPgDump:
         fake_result.returncode = 0
         fake_result.stdout = b""
         with patch("config.routes.subprocess.run", return_value=fake_result) as run:
-            _pg_dump("postgresql+psycopg://user:s3cr%40t@db:5432/openhangar")
+            _pg_dump(
+                "postgresql+psycopg://user:s3cr%40t@db:5432/openhangar", io.BytesIO()
+            )
         cmd, env = run.call_args.args[0], run.call_args.kwargs["env"]
         assert not any("s3cr" in part for part in cmd)
         assert cmd[-1] == "postgresql://user@db:5432/openhangar"
@@ -238,33 +244,21 @@ def test_backup_files_are_readable_by_their_owner_only(app):
 
     from config.routes import run_backup  # pyright: ignore[reportMissingImports]
 
-    fake = MagicMock()
-    fake.returncode = 0
-    fake.stdout = _make_valid_dump()
     with app.app_context():
         app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-        with patch("config.routes.subprocess.run", return_value=fake):
+        with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
             record = run_backup()
         for path in (record.path, record.path.replace(".zip.enc", ".meta")):
             assert stat.S_IMODE(os.stat(path).st_mode) == 0o600, path
 
 
 class TestRunBackup:
-    def _mock_pg_dump(self, sql=None):
-        sql = sql or _make_valid_dump()
-        fake = MagicMock()
-        fake.returncode = 0
-        fake.stdout = sql
-        return fake
-
     def test_creates_record_on_success(self, app):
         from config.routes import run_backup  # pyright: ignore[reportMissingImports]
 
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-            with patch(
-                "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-            ):
+            with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
                 record = run_backup()
             assert record.status == "ok"
             assert record.sha256 is not None
@@ -277,9 +271,7 @@ class TestRunBackup:
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
             backup_folder = app.config["BACKUP_FOLDER"]
-            with patch(
-                "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-            ):
+            with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
                 record = run_backup()
             assert record.path.startswith(backup_folder)
             assert record.filename.startswith("openhangar_backup_")
@@ -299,9 +291,7 @@ class TestRunBackup:
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
             with (
                 patch.dict(os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": "mykey"}),
-                patch(
-                    "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-                ),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             ):
                 record = run_backup()
             with open(record.path, "rb") as fh:
@@ -324,9 +314,7 @@ class TestRunBackup:
             }
             with (
                 patch.dict(os.environ, env, clear=True),
-                patch(
-                    "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-                ),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             ):
                 record = run_backup()
             with open(record.path, "rb") as fh:
@@ -339,9 +327,7 @@ class TestRunBackup:
 
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-            with patch(
-                "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-            ):
+            with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
                 record = run_backup()
             with open(record.path, "rb") as fh:
                 actual = hashlib.sha256(fh.read()).hexdigest()
@@ -352,9 +338,7 @@ class TestRunBackup:
 
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-            with patch(
-                "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-            ):
+            with patch("config.routes.subprocess.run", side_effect=_mock_pg_dump):
                 record = run_backup()
             record_id = record.id
         with app.app_context():
@@ -378,9 +362,7 @@ class TestRunBackup:
             }
             with (
                 patch.dict(os.environ, env, clear=True),
-                patch(
-                    "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-                ),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             ):
                 record = run_backup()
             with open(record.path, "rb") as fh:
@@ -403,9 +385,7 @@ class TestRunBackup:
             }
             with (
                 patch.dict(os.environ, env, clear=True),
-                patch(
-                    "config.routes.subprocess.run", return_value=self._mock_pg_dump()
-                ),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             ):
                 record = run_backup()
             assert record.status == "ok"
@@ -574,12 +554,6 @@ class TestListBackups:
 
 
 class TestTriggerBackup:
-    def _mock_pg_dump(self):
-        fake = MagicMock()
-        fake.returncode = 0
-        fake.stdout = _make_valid_dump()
-        return fake
-
     def test_signed_out_is_sent_to_login(self, client):
         resp = client.post("/config/run")
         assert resp.status_code == 302
@@ -593,7 +567,7 @@ class TestTriggerBackup:
     def test_success_redirects_with_flash(self, app, client):
         _login(app, client)
         with (
-            patch("config.routes.subprocess.run", return_value=self._mock_pg_dump()),
+            patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             patch.dict(os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": "key"}),
         ):
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
@@ -667,9 +641,6 @@ class TestBackupMetadata:
         # Returns a plain dict so callers don't touch a detached ORM object.
         from config.routes import run_backup  # pyright: ignore[reportMissingImports]
 
-        fake = MagicMock()
-        fake.returncode = 0
-        fake.stdout = _make_valid_dump()
         env = {
             k: v
             for k, v in os.environ.items()
@@ -679,7 +650,7 @@ class TestBackupMetadata:
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
             with (
-                patch("config.routes.subprocess.run", return_value=fake),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
                 patch.dict(os.environ, env, clear=True),
             ):
                 record = run_backup()
@@ -720,9 +691,6 @@ class TestBackupMetadata:
     def test_development_version_when_env_unset(self, app):
         from config.routes import run_backup  # pyright: ignore[reportMissingImports]
 
-        fake = MagicMock()
-        fake.returncode = 0
-        fake.stdout = _make_valid_dump()
         env = {
             k: v
             for k, v in os.environ.items()
@@ -731,7 +699,7 @@ class TestBackupMetadata:
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
             with (
-                patch("config.routes.subprocess.run", return_value=fake),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
                 patch.dict(os.environ, env, clear=True),
             ):
                 record = run_backup()
@@ -1363,11 +1331,8 @@ class TestRestoreDecryption:
         passphrase = "restore-test-key"
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-            fake = MagicMock()
-            fake.returncode = 0
-            fake.stdout = _make_valid_dump()
             with (
-                patch("config.routes.subprocess.run", return_value=fake),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
                 patch.dict(
                     os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": passphrase}
                 ),
@@ -1408,11 +1373,8 @@ class TestRestoreDecryption:
 
         with app.app_context():
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
-            fake = MagicMock()
-            fake.returncode = 0
-            fake.stdout = _make_valid_dump()
             with (
-                patch("config.routes.subprocess.run", return_value=fake),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
                 patch.dict(
                     os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": "correct-key"}
                 ),
@@ -1568,7 +1530,7 @@ class TestBackupSafety:
         app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
         with patch(
             "config.routes.subprocess.run",
-            return_value=TestRunBackup()._mock_pg_dump(),
+            side_effect=_mock_pg_dump,
         ):
             return run_backup()
 

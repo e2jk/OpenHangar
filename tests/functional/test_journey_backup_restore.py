@@ -36,6 +36,7 @@ import shutil
 import tempfile
 import zipfile
 from io import BytesIO
+from typing import Any, BinaryIO
 from unittest.mock import MagicMock, patch
 
 from config.routes import _derive_key  # pyright: ignore[reportMissingImports]
@@ -55,11 +56,9 @@ _FAKE_POSTGRES_URL = "postgresql://u:p@h/db"
 _FAKE_SQL_DUMP = b"-- PostgreSQL database dump\nSELECT 1;\n"
 
 
-def _mock_pg_dump() -> MagicMock:
-    result = MagicMock()
-    result.returncode = 0
-    result.stdout = _FAKE_SQL_DUMP
-    return result
+def _mock_pg_dump(command: list[str], *, stdout: BinaryIO, **options: Any) -> MagicMock:
+    stdout.write(_FAKE_SQL_DUMP)
+    return MagicMock(returncode=0)
 
 
 def test_backup_restore_document_round_trip(owner_env, app):
@@ -105,7 +104,7 @@ def test_backup_restore_document_round_trip(owner_env, app):
                 patch.dict(
                     os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": _ENCRYPTION_KEY}
                 ),
-                patch("config.routes.subprocess.run", return_value=_mock_pg_dump()),
+                patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
             ):
                 resp = submit(client, "/config/run", {})
                 assert b"Backup completed" in resp.data

@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import zipfile
 from io import BytesIO
-from typing import Any
+from typing import Any, BinaryIO
 
 # pg_dump always opens a plain-text dump with this comment line.
 _SQL_DUMP_MARKER = b"-- PostgreSQL database dump"
@@ -42,8 +42,21 @@ def parse_backup_archive(
     (``verify_backup_record``'s stricter original behaviour, since a
     freshly-created backup should always have one).
     """
+    return _read_archive(
+        BytesIO(zip_bytes), require_metadata=require_metadata, read_sql=True
+    )
+
+
+def validate_backup_zip(source: BinaryIO) -> None:
+    """Check a freshly created ZIP without loading its SQL dump into memory."""
+    _read_archive(source, require_metadata=True, read_sql=False)
+
+
+def _read_archive(
+    source: BinaryIO, *, require_metadata: bool, read_sql: bool
+) -> tuple[dict[str, Any], bytes, list[str]]:
     try:
-        with zipfile.ZipFile(BytesIO(zip_bytes)) as zf:
+        with zipfile.ZipFile(source) as zf:
             bad_entry = zf.testzip()
             if bad_entry is not None:
                 raise BackupArchiveError(f"CRC check failed for {bad_entry!r}")
@@ -52,8 +65,14 @@ def parse_backup_archive(
 
             if "openhangar.sql" not in names:
                 raise BackupArchiveError("openhangar.sql is missing from the archive")
-            sql_bytes = zf.read("openhangar.sql")
-            if _SQL_DUMP_MARKER not in sql_bytes[:2048]:
+            sql_bytes = b""
+            if read_sql:
+                sql_bytes = zf.read("openhangar.sql")
+                sample = sql_bytes[:2048]
+            else:
+                with zf.open("openhangar.sql") as sql:
+                    sample = sql.read(2048)
+            if _SQL_DUMP_MARKER not in sample:
                 raise BackupArchiveError(
                     "openhangar.sql does not look like a pg_dump SQL dump"
                 )

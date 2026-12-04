@@ -15,13 +15,14 @@ documented manual quarterly procedure; see docs/backup_restore.md.
 
 import logging
 import os
+from io import BytesIO
 
 from init import _env_or_file  # pyright: ignore[reportMissingImports]
 from models import BackupRecord  # pyright: ignore[reportMissingImports]
 
 from services.backup_format import (  # pyright: ignore[reportMissingImports]
     BackupArchiveError,
-    parse_backup_archive,
+    validate_backup_zip,
 )
 
 log = logging.getLogger("openhangar.backup")
@@ -31,9 +32,7 @@ class BackupVerificationError(Exception):
     """Raised when a backup archive fails integrity verification."""
 
 
-def _decrypt_if_needed(payload: bytes, filename: str) -> bytes:
-    if not filename.endswith(".enc"):
-        return payload
+def _decrypt_legacy_archive(payload: bytes) -> bytes:
     key_raw = _env_or_file("BACKUP_ENCRYPTION_KEY")
     if not key_raw:
         raise BackupVerificationError(
@@ -60,13 +59,12 @@ def verify_backup_record(record: BackupRecord) -> None:
     if not record.path or not os.path.exists(record.path):
         raise BackupVerificationError(f"archive file missing: {record.path!r}")
 
-    with open(record.path, "rb") as fh:
-        payload = fh.read()
-
-    zip_bytes = _decrypt_if_needed(payload, os.path.basename(record.path))
-
     try:
-        parse_backup_archive(zip_bytes, require_metadata=True)
+        with open(record.path, "rb") as fh:
+            if record.path.endswith(".enc"):
+                validate_backup_zip(BytesIO(_decrypt_legacy_archive(fh.read())))
+            else:
+                validate_backup_zip(fh)
     except BackupArchiveError as exc:
         raise BackupVerificationError(str(exc)) from exc
 
