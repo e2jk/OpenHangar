@@ -1,0 +1,13 @@
+<div id="manual-backup-status" aria-live="polite"
+     {% if backup_job_status == 'running' %}
+     hx-get="{{ url_for('config.backup_status') }}"
+     hx-trigger="every 3s" hx-swap="outerHTML"
+     {% endif %}>
+  {% if backup_job_status == 'running' %}
+  <p class="alert alert-info">{{ _('Backup is running.') }}</p>
+  {% elif backup_job_status == 'completed' %}
+  <p class="alert alert-success">{{ _('Backup completed.') }}</p>
+  {% elif backup_job_status == 'failed' %}
+  <p class="alert alert-danger">{{ _('Backup failed. The server log has the details.') }}</p>
+  {% endif %}
+</div>

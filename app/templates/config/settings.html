@@ -256,6 +256,7 @@
     {{ _('Encrypted backups of the database and uploaded documents, stored on the host volume.') }}
     <a href="{{ repo_url }}/blob/main/docs/backup_restore.md" target="_blank" rel="noopener" class="ms-1 oh-fs-085">{{ _('Backup &amp; restore documentation') }}</a>
   </p>
+  {% include "config/backup_status.html" %}
   {% if backup_recipients %}
   <p class="text-success"><i class="bi bi-shield-lock-fill me-1"></i>{{ _('Age backup recipients configured') }}</p>
   {% else %}

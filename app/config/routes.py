@@ -128,7 +128,7 @@ _BACKUP_THREAD_LOCK = threading.Lock()
 _BACKUP_ADVISORY_LOCK_ID = 7283910461
 
 
-def run_backup() -> BackupRecord:
+def run_backup(*, dump_timeout: float | None = 120) -> BackupRecord:
     """
     Produce an encrypted ZIP backup of the PostgreSQL database and uploaded
     documents.
@@ -162,7 +162,7 @@ def run_backup() -> BackupRecord:
         with advisory_lock_scope(db, _BACKUP_ADVISORY_LOCK_ID) as acquired:
             if not acquired:
                 raise BackupInProgressError(busy)
-            return _run_backup_locked()
+            return _run_backup_locked(dump_timeout=dump_timeout)
     finally:
         _BACKUP_THREAD_LOCK.release()
 
@@ -177,7 +177,7 @@ def _backup_recipient_config() -> tuple[str, bool]:
     return (setting.value if setting and setting.value else ""), False
 
 
-def _run_backup_locked() -> BackupRecord:
+def _run_backup_locked(*, dump_timeout: float | None) -> BackupRecord:
     from services.backup_age import encrypt, parse_recipients
     from services.backup_format import validate_backup_zip
 
@@ -225,7 +225,7 @@ def _run_backup_locked() -> BackupRecord:
     out_tmp = zip_tmp
     try:
         with tempfile.TemporaryFile(dir=backup_folder) as dump:
-            _pg_dump(database_url, dump)
+            _pg_dump(database_url, dump, timeout=dump_timeout)
             dump.seek(0)
             with (
                 _private_new_file(zip_tmp) as raw,
@@ -329,7 +329,9 @@ def _private_new_file(path: str, *, text: bool = False, replace: bool = False) -
     return os.fdopen(os.open(path, flags, 0o600), "w" if text else "wb")
 
 
-def _pg_dump(database_url: str, output: BinaryIO) -> None:
+def _pg_dump(
+    database_url: str, output: BinaryIO, *, timeout: float | None = 120
+) -> None:
     """Write pg_dump output directly to a private file."""
     env = os.environ.copy()
     if database_url.startswith("postgresql"):
@@ -351,7 +353,7 @@ def _pg_dump(database_url: str, output: BinaryIO) -> None:
         stdout=output,
         stderr=subprocess.PIPE,
         env=env,
-        timeout=120,
+        timeout=timeout,
         check=False,  # returncode checked explicitly below
     )
     if result.returncode != 0:
@@ -587,9 +589,15 @@ def index() -> ResponseReturnValue:
     }
     _flask_env = os.environ.get("OPENHANGAR_ENV", "production")
     env_label = _env_labels.get(_flask_env, _flask_env)
+    from services.backup_runner import status as manual_backup_status
+
     backup_recipients, backup_recipients_from_env = _backup_recipient_config()
+    backup_viewer = db.session.get(User, session["user_id"])
     return render_template(
         "config/settings.html",
+        backup_job_status=manual_backup_status()
+        if backup_viewer and backup_viewer.is_instance_admin
+        else None,
         backup_recipients=backup_recipients,
         backup_recipients_from_env=backup_recipients_from_env,
         records=records,
@@ -787,14 +795,22 @@ def set_backup_recipients() -> ResponseReturnValue:
 @config_bp.route("/run", methods=["POST"])
 @require_instance_admin
 def run_backup_now() -> ResponseReturnValue:
-    # A backup holds the whole instance (every hangar's data and files).
-    try:
-        record = run_backup()
-        flash(_("Backup completed: %(filename)s", filename=record.filename), "success")
-    except RuntimeError:
-        log.exception("Manual backup failed")
-        flash(_("Backup failed. The server log has the details."), "danger")
-    return redirect(url_for("config.index"))
+    from services.backup_runner import start
+
+    app = current_app._get_current_object()  # type: ignore[attr-defined]
+    if start(app):
+        flash(_("Backup started in the background."), "info")
+    else:
+        flash(_("A backup is already running or could not be started."), "warning")
+    return redirect(url_for("config.index", _anchor="backup-section"))
+
+
+@config_bp.route("/backups/status")
+@require_instance_admin
+def backup_status() -> ResponseReturnValue:
+    from services.backup_runner import status
+
+    return render_template("config/backup_status.html", backup_job_status=status())
 
 
 @config_bp.route("/profile", methods=["POST"])

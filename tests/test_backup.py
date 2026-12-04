@@ -616,7 +616,22 @@ class TestListBackups:
 # ── View tests: run_backup_now ────────────────────────────────────────────────
 
 
+class InlineBackupThread:
+    """Run the background target inline for request/restore integration tests."""
+
+    def __init__(self, *, target: Any, args: tuple[Any, ...], **options: Any) -> None:
+        self.target = target
+        self.args = args
+
+    def start(self) -> None:
+        self.target(*self.args)
+
+
 class TestTriggerBackup:
+    @pytest.fixture(autouse=True)
+    def inline_worker(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr("services.backup_runner.Thread", InlineBackupThread)
+
     def test_signed_out_is_sent_to_login(self, client):
         resp = client.post("/config/run")
         assert resp.status_code == 302
@@ -626,6 +641,18 @@ class TestTriggerBackup:
         with patch.dict(os.environ, {"OPENHANGAR_ENV": "demo"}):
             resp = client.post("/config/run")
         assert resp.status_code == 403
+
+    def test_status_polls_until_complete(self, app: Any, client: Any) -> None:
+        _login(app, client)
+        with patch("services.backup_runner.status", return_value="running"):
+            assert b"every 3s" in client.get("/config/backups/status").data
+        with patch("services.backup_runner.status", return_value="completed"):
+            response = client.get("/config/backups/status")
+            assert b"Backup completed" in response.data
+            assert b"every 3s" not in response.data
+        with patch("services.backup_runner.start", return_value=False):
+            response = client.post("/config/run", follow_redirects=True)
+            assert b"A backup is already running" in response.data
 
     def test_success_redirects_with_flash(self, app, client):
         _login(app, client)

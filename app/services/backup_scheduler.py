@@ -289,7 +289,7 @@ def run_scheduled_backup(app: "object") -> None:
                 )
 
                 try:
-                    record = run_backup()
+                    record = run_backup(dump_timeout=None)
                 except RuntimeError:
                     log.exception("Scheduled backup failed — retention pruning skipped")
                     return
