@@ -46,6 +46,7 @@ from cryptography.hazmat.primitives.ciphers.aead import (
 from models import BackupRecord, Document, db  # pyright: ignore[reportMissingImports]
 
 from tests.functional.conftest import submit
+from tests.test_backup import InlineBackupThread
 
 _ENCRYPTION_KEY = "j9-test-backup-key"
 _FAKE_POSTGRES_URL = "postgresql://u:p@h/db"
@@ -105,6 +106,7 @@ def test_backup_restore_document_round_trip(owner_env, app):
                     os.environ, {"OPENHANGAR_BACKUP_ENCRYPTION_KEY": _ENCRYPTION_KEY}
                 ),
                 patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
+                patch("services.backup_runner.Thread", InlineBackupThread),
             ):
                 resp = submit(client, "/config/run", {})
                 assert b"Backup completed" in resp.data
