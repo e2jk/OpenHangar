@@ -65,7 +65,7 @@ def test_every_member_records_a_visit_today_by_default(
 @pytest.mark.parametrize(
     ("data", "message"),
     [
-        ({"visit_date": (date.today() + timedelta(days=1)).isoformat()}, "future"),
+        ({"visit_date": "tomorrow"}, "future"),
         ({"visit_date": "not a date"}, "valid visit date"),
         ({"visit_date": "1850-01-01"}, "valid visit date"),
         ({"note": "x" * 501}, "under 500"),
@@ -80,6 +80,8 @@ def test_invalid_visits_are_refused_with_a_message(
     message: str,
 ) -> None:
     signin(client, people)
+    if data.get("visit_date") == "tomorrow":  # when the test runs, not collected
+        data = {"visit_date": (date.today() + timedelta(days=1)).isoformat()}
     response = client.post(f"/places/{place['place']}/visits", data=data)
     assert response.status_code == 302
     with client.session_transaction() as sess:
