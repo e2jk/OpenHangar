@@ -8,7 +8,7 @@ a count without its touch-and-goes would flag correctly logged flights. The
 data checks skip a track without a count.
 
 Revision ID: 1a9d8c5983eb
-Revises: 74b784c96355
+Revises: 63f26d153396
 Create Date: 2026-12-04 00:00:00.000000
 """
 
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "1a9d8c5983eb"
-down_revision = "74b784c96355"
+down_revision = "63f26d153396"
 branch_labels = None
 depends_on = None
 
