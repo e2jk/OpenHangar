@@ -911,20 +911,30 @@ def _airborne_periods(pts: list[TrackPoint]) -> list[tuple[int, int]]:
 #   airfields, less theirs). Away from any listed field, the altitude the
 #   same recording had on the ground within the neighbouring
 #   _TOUCH_GO_CELL_DEG grid cells (≈ 2–4 km), when it stood there;
-# - on the runway: at most _TOUCH_GO_HEIGHT_M above it (GPS noise; a low
-#   pass flies higher), for at least _TOUCH_GO_MIN_POINTS points in a row
-#   (not one noisy fix). Ground speed doesn't tell: on real training
-#   flights a touch-and-go rolls at 50-60 kt, little below the circuit's;
+# - on the runway: at most _TOUCH_GO_HEIGHT_M above it (GPS noise — on
+#   real recordings a takeoff roll itself reads up to ~10 m off; a low
+#   pass flies higher), and level there — within _TOUCH_GO_LEVEL_M of its
+#   lowest point for at least _TOUCH_GO_ROLL_S: the wheels run along the
+#   runway, where a go-around or a low approach turns back up at the
+#   bottom of a V, and one noisy fix lasts no time at all. Ground speed
+#   doesn't tell: on real training flights a touch-and-go rolls at
+#   50-60 kt, little below the circuit's;
 # - between two flights: at least _TOUCH_GO_CLIMB_M (≈ 200 ft) above the
 #   field before and after it. A bounce, which never climbs that high in
-#   between, is one landing.
-# Measured on 29 real training flights logged with 2-11 landings: 18 the
-# same as logged, the others mostly logbook entries or tracks that
-# disagree (a partial recording, circuits logged as one landing).
+#   between, is one landing. Neither the circuit's loop nor its spacing
+#   in time is needed on top of that: a climb back to circuit height
+#   already separates two landings, and a touch-and-go at another field
+#   on a cross-country flight has no loop around it.
+# Measured on 29 real training flights logged with 2-11 landings: 19 the
+# same as logged; the others are mostly tracks that disagree with the
+# logbook (a partial recording, circuits logged as one landing) or a low
+# approach that still levels off just above the runway — GPS altitude
+# can't tell those from a touch-and-go.
 _TOUCH_GO_FIELD_KM = 3.0
 _TOUCH_GO_CELL_DEG = 0.02
-_TOUCH_GO_HEIGHT_M = 10.0
-_TOUCH_GO_MIN_POINTS = 2
+_TOUCH_GO_HEIGHT_M = 15.0
+_TOUCH_GO_ROLL_S = 4.0
+_TOUCH_GO_LEVEL_M = 5.0
 _TOUCH_GO_CLIMB_M = 60.0
 
 
@@ -1014,21 +1024,44 @@ def _touch_and_goes(pts: list[TrackPoint], periods: list[tuple[int, int]]) -> in
     count = 0
     for first, last in periods:
         climbed = False  # high above a field since the takeoff or last touchdown
-        touchdown = 0  # points in a row on the runway
+        rolled = 0.0  # longest level stretch on the runway since then, seconds
+        low: list[TrackPoint] = []  # the points in a row on the runway
         for p in pts[first : last + 1]:
             h = height(p)
             if h is None:
                 continue
+            if h <= _TOUCH_GO_HEIGHT_M and climbed:
+                low.append(p)
+                continue
+            rolled = max(rolled, _level_seconds(low))
+            low = []
             if h >= _TOUCH_GO_CLIMB_M:
-                if touchdown >= _TOUCH_GO_MIN_POINTS:
+                if rolled >= _TOUCH_GO_ROLL_S:
                     count += 1
-                touchdown = 0
+                rolled = 0.0
                 climbed = True
-            elif h <= _TOUCH_GO_HEIGHT_M and climbed:
-                touchdown += 1
         # A touchdown still open at the period's end is its final landing
         # roll — a full-stop landing, counted by _count_landings.
     return count
+
+
+def _level_seconds(points: list[TrackPoint]) -> float:
+    """The longest time *points* (in a row) stay within _TOUCH_GO_LEVEL_M
+    of their lowest altitude: a wheel run along the runway is level, the
+    bottom of a go-around isn't."""
+    if not points:
+        return 0.0
+    floor = min(p.alt_m for p in points)
+    best = 0.0
+    start: TrackPoint | None = None
+    for p in points:
+        if p.alt_m - floor > _TOUCH_GO_LEVEL_M:
+            start = None
+            continue
+        if start is None:
+            start = p
+        best = max(best, (p.utc_dt - start.utc_dt).total_seconds())
+    return best
 
 
 def _count_landings(pts: list[TrackPoint]) -> int:
