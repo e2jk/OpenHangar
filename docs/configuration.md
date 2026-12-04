@@ -39,6 +39,7 @@ than by the application — those are documented inline in
 | [`OPENHANGAR_DB_HOST`](#openhangar_db_host) | No | `db` | [Database](#database) |
 | [`OPENHANGAR_UPLOAD_FOLDER`](#openhangar_upload_folder) | No | `/data/uploads` | [Storage](#storage) |
 | [`OPENHANGAR_BACKUP_FOLDER`](#openhangar_backup_folder) | No | `/data/backups` | [Storage](#storage) |
+| [`OPENHANGAR_BACKUP_RECIPIENT`](#openhangar_backup_recipient) | No | *(from backup settings)* | [Storage](#storage) |
 | [`OPENHANGAR_BACKUP_ENCRYPTION_KEY`](#openhangar_backup_encryption_key) | No | *(unencrypted)* | [Storage](#storage) |
 | [`OPENHANGAR_BACKUP_TIME`](#openhangar_backup_time) | No | *(disabled)* | [Storage](#storage) |
 | [`OPENHANGAR_BACKUP_RETENTION`](#openhangar_backup_retention) | No | `simple` | [Storage](#storage) |
@@ -453,9 +454,17 @@ Host path inside the container where encrypted backup archives are written.
 - **Default**: `/data/backups`
 - Mount a host directory so backups survive container restarts.
 
+### `OPENHANGAR_BACKUP_RECIPIENT`
+
+One or more native age X25519 public keys (`age1…`), separated by commas,
+spaces or newlines. Backups are written as `.zip.age`. Any corresponding
+private key can decrypt them. The environment value, or a value supplied
+via `OPENHANGAR_BACKUP_RECIPIENT_FILE`, takes precedence over the public
+keys saved in Configuration → Backup. Keep the private keys off the server.
+
 ### `OPENHANGAR_BACKUP_ENCRYPTION_KEY`
 
-Passphrase used to AES-256-GCM encrypt backup ZIP archives.
+Legacy AES-256-GCM passphrase used during the migration window when no age recipient is configured. See [#764](https://github.com/e2jk/OpenHangar/issues/764) for retirement.
 
 - **Default**: unset — backups are stored unencrypted
 - Whitespace-only values are rejected at startup, and so is any value

@@ -155,6 +155,9 @@ RUN echo "apk-cache-bust: ${APK_CACHE_BUST}" && \
     apk upgrade --no-cache && \
     apk add --no-cache postgresql18-client libpq tzdata bash pango font-dejavu
 
+# Age is in community. Scope that repository to this pinned installation.
+RUN apk add --no-cache --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community age=1.3.2-r1
+
 WORKDIR /app
 
 # The non-root runtime user (owns /data only, below). uid/gid are

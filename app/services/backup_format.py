@@ -27,7 +27,7 @@ class BackupArchiveError(Exception):
 
 
 def parse_backup_archive(
-    zip_bytes: bytes, *, require_metadata: bool = False
+    zip_bytes: bytes | BinaryIO, *, require_metadata: bool = False
 ) -> tuple[dict[str, Any], bytes, list[str]]:
     """Parse a decrypted backup zip's contents.
 
@@ -43,7 +43,9 @@ def parse_backup_archive(
     freshly-created backup should always have one).
     """
     return _read_archive(
-        BytesIO(zip_bytes), require_metadata=require_metadata, read_sql=True
+        BytesIO(zip_bytes) if isinstance(zip_bytes, bytes) else zip_bytes,
+        require_metadata=require_metadata,
+        read_sql=True,
     )
 
 

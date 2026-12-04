@@ -13,6 +13,7 @@ up a scratch database and replay the SQL. That heavier check stays a
 documented manual quarterly procedure; see docs/backup_restore.md.
 """
 
+import hashlib
 import logging
 import os
 from io import BytesIO
@@ -61,7 +62,15 @@ def verify_backup_record(record: BackupRecord) -> None:
 
     try:
         with open(record.path, "rb") as fh:
-            if record.path.endswith(".enc"):
+            if record.path.endswith(".age"):
+                # The plaintext ZIP was validated before encryption. Verify
+                # the completed ciphertext against its recorded digest.
+                if (
+                    not record.sha256
+                    or hashlib.file_digest(fh, "sha256").hexdigest() != record.sha256
+                ):
+                    raise BackupVerificationError("age backup checksum does not match")
+            elif record.path.endswith(".enc"):
                 validate_backup_zip(BytesIO(_decrypt_legacy_archive(fh.read())))
             else:
                 validate_backup_zip(fh)

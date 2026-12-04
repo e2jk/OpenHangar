@@ -3,7 +3,7 @@ import secrets
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from functools import cache
-from typing import Any
+from typing import Any, BinaryIO
 from urllib.parse import urlparse
 
 import click  # pyright: ignore[reportMissingImports]
@@ -1936,14 +1936,19 @@ def create_app() -> Flask:
 
     @app.cli.command("restore-backup")
     @click.argument("archive_path")
-    def restore_backup_command(archive_path: str) -> None:
+    @click.option(
+        "--identity-stdin", is_flag=True, help="Read an age private key from stdin."
+    )
+    def restore_backup_command(archive_path: str, identity_stdin: bool) -> None:
         """Restore a backup archive into the current empty database."""
         import io
         import sys
+        import tempfile
         import zipfile
 
         from flask import current_app  # pyright: ignore[reportMissingImports]
         from models import User  # pyright: ignore[reportMissingImports]
+        from services.backup_age import AGE_MAGIC, BackupAgeError, decrypt
         from services.backup_format import (  # pyright: ignore[reportMissingImports]
             BackupArchiveError,
             parse_backup_archive,
@@ -1957,44 +1962,73 @@ def create_app() -> Flask:
             )
             sys.exit(1)
 
-        # ── decrypt + extract ─────────────────────────────────────────────────
+        zip_source: BinaryIO
+        # Detect age by its header rather than trusting the filename.
         with open(archive_path, "rb") as fh:
-            payload = fh.read()
-
-        # Use only OPENHANGAR_RESTORE_ENCRYPTION_KEY for decryption — never fall
-        # back to OPENHANGAR_BACKUP_ENCRYPTION_KEY, which may be set to a
-        # different key (e.g. the dev backup key) and would silently fail with a
-        # wrong-key decryption error instead of prompting for the correct key.
-        encryption_key_raw = os.environ.get("OPENHANGAR_RESTORE_ENCRYPTION_KEY", "")
-        if encryption_key_raw:
-            from config.routes import (
-                _derive_key,  # pyright: ignore[reportMissingImports]
-            )
-            from cryptography.hazmat.primitives.ciphers.aead import (
-                AESGCM,  # pyright: ignore[reportMissingImports]
-            )
-
-            key = _derive_key(encryption_key_raw)
-            nonce, ct = payload[:12], payload[12:]
-            try:
-                zip_bytes = AESGCM(key).decrypt(nonce, ct, None)
-            except Exception as exc:  # noqa: BLE001 -- wrong key surfaces as various crypto/zip errors
-                print(f"ERROR: Decryption failed — wrong key? ({exc})", file=sys.stderr)
-                sys.exit(1)
-        else:
-            if str(archive_path).endswith(".enc"):
-                print(
-                    "ERROR: Archive is encrypted (.enc) but no decryption key is available.\n"
-                    "       Set OPENHANGAR_RESTORE_ENCRYPTION_KEY (recommended for cross-\n"
-                    "       environment restores) or use the restore script's --key-file\n"
-                    "       option or interactive prompt.",
-                    file=sys.stderr,
+            is_age = fh.read(len(AGE_MAGIC)) == AGE_MAGIC
+            fh.seek(0)
+            if is_age:
+                if identity_stdin:
+                    identity = sys.stdin.read(4097)
+                else:
+                    identity = click.prompt("Age private key", hide_input=True)
+                if len(identity) > 4096:
+                    raise click.ClickException("The age private key is too long.")
+                zip_source = click.get_current_context().with_resource(
+                    tempfile.TemporaryFile()  # noqa: SIM115 -- owned by the Click context
                 )
-                sys.exit(1)
-            zip_bytes = payload
+                try:
+                    decrypt(fh, zip_source, identity)
+                except BackupAgeError as exc:
+                    raise click.ClickException(
+                        "Age decryption failed. Check the private key and archive."
+                    ) from exc
+                finally:
+                    del identity
+                zip_source.seek(0)
+            else:
+                payload = fh.read()
+
+        if not is_age:
+            # Use only OPENHANGAR_RESTORE_ENCRYPTION_KEY for decryption — never fall
+            # back to OPENHANGAR_BACKUP_ENCRYPTION_KEY, which may be set to a
+            # different key (e.g. the dev backup key) and would silently fail with a
+            # wrong-key decryption error instead of prompting for the correct key.
+            encryption_key_raw = os.environ.get("OPENHANGAR_RESTORE_ENCRYPTION_KEY", "")
+            if encryption_key_raw:
+                from config.routes import (
+                    _derive_key,  # pyright: ignore[reportMissingImports]
+                )
+                from cryptography.hazmat.primitives.ciphers.aead import (
+                    AESGCM,  # pyright: ignore[reportMissingImports]
+                )
+
+                key = _derive_key(encryption_key_raw)
+                nonce, ct = payload[:12], payload[12:]
+                try:
+                    zip_bytes = AESGCM(key).decrypt(nonce, ct, None)
+                except Exception as exc:  # noqa: BLE001 -- wrong key surfaces as various crypto/zip errors
+                    print(
+                        f"ERROR: Decryption failed — wrong key? ({exc})",
+                        file=sys.stderr,
+                    )
+                    sys.exit(1)
+            else:
+                if str(archive_path).endswith(".enc"):
+                    print(
+                        "ERROR: Archive is encrypted (.enc) but no decryption key is available.\n"
+                        "       Set OPENHANGAR_RESTORE_ENCRYPTION_KEY (recommended for cross-\n"
+                        "       environment restores) or use the restore script's --key-file\n"
+                        "       option or interactive prompt.",
+                        file=sys.stderr,
+                    )
+                    sys.exit(1)
+                zip_bytes = payload
+
+            zip_source = io.BytesIO(zip_bytes)
 
         try:
-            metadata, sql_bytes, upload_entries = parse_backup_archive(zip_bytes)
+            metadata, sql_bytes, upload_entries = parse_backup_archive(zip_source)
         except BackupArchiveError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             sys.exit(1)
@@ -2106,7 +2140,7 @@ def create_app() -> Flask:
 
         if upload_entries:
             upload_root = os.path.realpath(upload_folder)
-            with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+            with zipfile.ZipFile(zip_source) as zf:
                 for entry in upload_entries:
                     # entry is e.g. "uploads/tenant/OO-REG/photos/01-abc.jpg"
                     rel = entry[len("uploads/") :]

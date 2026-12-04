@@ -1081,3 +1081,19 @@ The proxy must strip incoming untrusted forwarding values and generate its own.
 For direct access without a proxy, set `OPENHANGAR_PROXY_HOPS=0`; configure
 `OPENHANGAR_TRUSTED_HOSTS` with the names/IPs actually used. See the
 [configuration reference](configuration.md#openhangar_proxy_hops) for custom chains.
+
+
+### Public-key backups
+
+On a trusted machine, run `age-keygen -o openhangar-backup.key`. Save two
+secure copies of the private key in separate places. Losing every private
+key for a backup makes it impossible to restore. Put only the printed
+`age1…` public key in `OPENHANGAR_BACKUP_RECIPIENT`, or paste it into
+Configuration → Backup. The instance admin can also generate a key there.
+The generated private key is displayed once.
+
+To restore in OpenHangar, pass your private key file with
+`docker/restore.sh archive.zip.age --key-file=openhangar-backup.key`.
+You can decrypt off-server with
+`age --decrypt -i openhangar-backup.key -o archive.zip archive.zip.age`.
+Keep older private keys when changing backup recipients.

@@ -2,7 +2,7 @@
 # docker/restore.sh — Restore an OpenHangar backup on the Docker host.
 #
 # Usage:
-#   restore.sh <archive.zip.enc> [--upgrade-to=latest|vX.Y.Z|none] [--key-file=PATH]
+#   restore.sh <archive.zip.age|archive.zip.enc> [--upgrade-to=latest|vX.Y.Z|none] [--key-file=PATH]
 #
 # Options:
 #   --upgrade-to=latest   (default) Pull the latest image after restore;
@@ -49,7 +49,7 @@ trap '_cleanup; log "ERROR: restore.sh exited unexpectedly at line ${LINENO}."' 
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 if [ $# -lt 1 ]; then
-  echo "Usage: $(basename "$0") <archive.zip.enc> [--upgrade-to=latest|vX.Y.Z|none] [--key-file=PATH]"
+  echo "Usage: $(basename "$0") <archive.zip.age|archive.zip.enc> [--upgrade-to=latest|vX.Y.Z|none] [--key-file=PATH]"
   exit 1
 fi
 
@@ -148,7 +148,8 @@ ARCHIVE_NAME="$(basename "${ARCHIVE}")"
 CONTAINER_ARCHIVE_PATH="/data/backups/${ARCHIVE_NAME}"
 
 # ── Read backup metadata from sidecar ────────────────────────────────────────
-META_PATH="${ARCHIVE%.zip.enc}.meta"
+META_STEM="${ARCHIVE%.zip.enc}"
+META_PATH="${META_STEM%.zip.age}.meta"
 BACKUP_VERSION="unknown"
 BACKUP_ALEMBIC="unknown"
 if [ -f "${META_PATH}" ]; then
@@ -285,7 +286,14 @@ fi
 
 # ── Restore via Flask CLI (decrypt + validate + psql + uploads) ───────────────
 log "Applying backup ${ARCHIVE_NAME}..."
-if ${_RESTORE_KEY_EXPORTED}; then
+if [[ "${ARCHIVE_NAME}" == *.age ]]; then
+  if [ -n "${KEY_FILE}" ]; then
+    [ -f "${KEY_FILE}" ] || { log "ERROR: Key file not found: ${KEY_FILE}"; exit 1; }
+    docker exec -i "${CONTAINER}" flask restore-backup --identity-stdin "${CONTAINER_ARCHIVE_PATH}" < "${KEY_FILE}"
+  else
+    docker exec -it "${CONTAINER}" flask restore-backup "${CONTAINER_ARCHIVE_PATH}"
+  fi
+elif ${_RESTORE_KEY_EXPORTED}; then
   # Pass the key by name only; docker exec reads the value from this process's
   # environment — the value is never part of the command-line arguments.
   docker exec -e OPENHANGAR_RESTORE_ENCRYPTION_KEY "${CONTAINER}" flask restore-backup "${CONTAINER_ARCHIVE_PATH}"
