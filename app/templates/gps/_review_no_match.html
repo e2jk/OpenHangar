@@ -1,0 +1,49 @@
+{#- The logbook import's choice for a segment with no (sure) match: a
+    new flight on an aircraft managed here, or another aircraft (pilot
+    logbook entry only). Expects i, has_match, is_ambiguous, tenant_aircraft. -#}
+      {% if not has_match or is_ambiguous %}
+      <div class="mb-3{% if has_match and is_ambiguous %} d-none{% endif %}" id="no-match-widget-{{ i }}">
+        <p class="form-label form-label-sm fw-semibold mb-1">
+          {% if has_match %}{{ _('If no match selected:') }}{% else %}{{ _('No existing flight found — how do you want to create an entry?') }}{% endif %}
+        </p>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="resolution"
+                 id="res_managed_{{ i }}" value="managed_aircraft" checked>
+          <label class="form-check-label" for="res_managed_{{ i }}">
+            {{ _('Create a new flight in an aircraft managed here') }}
+          </label>
+        </div>
+        {% if tenant_aircraft %}
+        <div class="ms-4 mt-1 mb-2" id="res-ac-picker-{{ i }}">
+          <select class="form-select form-select-sm w-auto" name="aircraft_id">
+            <option value="">— {{ _('Select aircraft') }} —</option>
+            {% for ac in tenant_aircraft %}
+            <option value="{{ ac.id }}">{{ ac.registration }} — {{ ac.make }} {{ ac.model }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="resolution"
+                 id="res_other_{{ i }}" value="other_aircraft">
+          <label class="form-check-label" for="res_other_{{ i }}">
+            {{ _('External / other aircraft — pilot logbook entry only') }}
+          </label>
+        </div>
+        <div class="ms-4 mt-1 d-none" id="res-other-fields-{{ i }}">
+          <div class="row g-2">
+            <div class="col-sm-5">
+              <input type="text" class="form-control form-control-sm text-uppercase"
+                     name="other_reg" maxlength="10"
+                     placeholder="{{ _('Registration (e.g. OO-ABC)') }}">
+            </div>
+            <div class="col-sm-7">
+              <input type="text" class="form-control form-control-sm"
+                     name="other_make_model" maxlength="80"
+                     placeholder="{{ _('Make & model (e.g. Cessna 172)') }}">
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
