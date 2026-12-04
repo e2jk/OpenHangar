@@ -35,6 +35,7 @@
       <tr>
         <th>{{ _('Reference') }}</th>
         <th>{{ _('Title') }}</th>
+        <th>{{ _('Component serial number') }}</th>
         <th>{{ _('Status') }}</th>
         <th>{{ _('Notes') }}</th>
       </tr>
@@ -44,12 +45,13 @@
       <tr>
         <td class="fw-medium">{{ item.reference }}</td>
         <td>{{ item.title or '' }}</td>
+        <td>{{ item.component_serial_number or '—' }}</td>
         <td>{{ labels.get(item.status, item.status) }}</td>
         <td>{{ item.notes or '' }}</td>
       </tr>
       {% endfor %}
       {% if not items %}
-      <tr><td colspan="4" class="text-muted">{{ _('No AD/SB items recorded yet.') }}</td></tr>
+      <tr><td colspan="5" class="text-muted">{{ _('No AD/SB items recorded yet.') }}</td></tr>
       {% endif %}
     </tbody>
   </table>
@@ -58,7 +60,7 @@
   {% if checklist_items %}
   <ul>
     {% for item in checklist_items %}
-    <li>&#9744; {{ item.reference }}{% if item.title %} — {{ item.title }}{% endif %}</li>
+    <li>&#9744; {{ item.reference }}{% if item.title %} — {{ item.title }}{% endif %}{% if item.component_serial_number %} ({{ item.component_serial_number }}){% endif %}</li>
     {% endfor %}
   </ul>
   {% else %}

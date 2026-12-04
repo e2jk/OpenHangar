@@ -31,6 +31,19 @@
         </div>
 
         <div class="mb-3">
+          <label for="component_id" class="form-label fw-medium">{{ _('Component serial number') }}</label>
+          <select class="form-select" id="component_id" name="component_id">
+            <option value="">{{ _('Whole aircraft') }}</option>
+            {% if item and item.component_serial_number %}
+            <option value="keep" selected>{{ _('Keep recorded serial number') }} — {{ item.component_serial_number }}</option>
+            {% endif %}
+            {% for component in components %}
+            <option value="{{ component.id }}">{{ component.make }} {{ component.model }} — {{ component.serial_number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
           <label class="form-label fw-medium">{{ _('Status') }}</label>
           {% set labels = {
               'recurring':          _('Recurring'),
