@@ -1,0 +1,108 @@
+"""Record integrity: each aircraft's logbook chain on the Data checks page,
+with dismissed counter gaps still listed as acknowledged (#664)."""
+
+from datetime import date
+
+import pytest
+from models import Aircraft, Flight, db  # pyright: ignore[reportMissingImports]
+from services import data_check_runner
+from services import record_integrity as ri  # pyright: ignore[reportMissingImports]
+
+from tests.test_gps_import import (  # pyright: ignore[reportMissingImports]
+    _login,
+    _make_user_and_aircraft,
+)
+
+
+@pytest.fixture(autouse=True)
+def _finish_jobs(monkeypatch):
+    def run_now(app, tenant_id, *, force=False):
+        with app.app_context():
+            return data_check_runner.run(tenant_id, force=force)
+
+    monkeypatch.setattr(data_check_runner, "start", run_now)
+
+
+def _log(ac_id, day, flight=(None, None), engine=(None, None)):
+    db.session.add(
+        Flight(
+            aircraft_id=ac_id,
+            date=date(2025, 3, day),
+            departure_icao="EBAW",
+            arrival_icao="EBAW",
+            flight_time_counter_start=flight[0],
+            flight_time_counter_end=flight[1],
+            engine_time_counter_start=engine[0],
+            engine_time_counter_end=engine[1],
+        )
+    )
+
+
+def _page(client, url="/config/data-checks"):
+    response = client.get(url)
+    if "Data checks are running." in response.text:
+        response = client.get(url)
+    return response.text
+
+
+class TestRecordIntegrity:
+    def test_summary_lists_gaps_and_keeps_dismissed_ones(self, client, app):
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        with app.app_context():
+            _log(ac_id, 1, flight=(10.0, 11.0), engine=(100.0, 101.2))
+            _log(ac_id, 2, flight=(12.5, 13.0), engine=(101.2, 102.0))
+            _log(ac_id, 3, flight=(12.8, 13.5), engine=(102.0, 103.0))
+            _log(ac_id, 4)  # no counters at all
+            db.session.add(
+                Aircraft(tenant_id=tid, registration="OO-NIL", make="X", model="Y")
+            )
+            db.session.commit()
+            later = Flight.query.filter_by(date=date(2025, 3, 2)).one().id
+
+        page = _page(client)
+        assert 'id="record-integrity"' in page
+        assert "4 flights logged" in page and "from 2025-03-01 to 2025-03-04" in page
+        assert "one flight has no counter reading" in page
+        assert "1.5 h counted with no flight logged" in page
+        assert "went back 0.2 h between flights" in page
+        assert "+1.5 h" in page and "-0.2 h" in page
+        assert "OO-NIL" not in page  # nothing logged: no summary
+        assert "Acknowledged" not in page
+
+        client.post(
+            f"/config/data-checks/{later}/dismiss", data={"key": "flight_counter:11.0"}
+        )
+        page = _page(client)
+        assert "Acknowledged" in page  # still disclosed in the summary
+        assert "+1.5 h" in page
+        # A type filter shows only that type's findings, not the summary.
+        assert 'id="record-integrity"' not in _page(
+            client, "/config/data-checks?kind=flight_counter"
+        )
+
+    def test_continuous_log(self, client, app):
+        uid, _tid, ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        with app.app_context():
+            _log(ac_id, 1, engine=(100.0, 101.0))
+            _log(ac_id, 2, engine=(101.0, 102.0))
+            db.session.commit()
+        page = _page(client)
+        assert "No counter gaps" in page and "2 flights logged" in page
+        assert "no counter reading" not in page
+
+    def test_totals_per_counter(self):
+        gaps = [
+            ri.CounterGap(1, "2025-03-01", "engine_counter", 10.0, 12.0, False),
+            ri.CounterGap(2, "2025-03-02", "engine_counter", 13.0, 12.5, True),
+            ri.CounterGap(3, "2025-03-03", "flight_counter", 5.0, 5.3, False),
+        ]
+        record = ri.AircraftRecord(None, 3, None, None, 0, gaps)
+        assert record.kinds == ["flight_counter", "engine_counter"]
+        assert (
+            record.unlogged("engine_counter"),
+            record.backwards("engine_counter"),
+        ) == (2.0, 0.5)
+        assert record.backwards("flight_counter") == 0
+        assert record.acknowledged == 1

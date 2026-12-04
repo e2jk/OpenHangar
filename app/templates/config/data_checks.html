@@ -101,5 +101,9 @@
     {% endfor %}
   </div>
   {% endfor %}
+
+  {% if records %}
+  {% include 'partials/_record_integrity.html' %}
+  {% endif %}
 </div>
 {% endblock %}
