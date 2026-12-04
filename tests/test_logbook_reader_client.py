@@ -133,7 +133,7 @@ class TestContext:
                         engine_time_counter_end=1979.1,
                         takeoff_time=time(10, 5),
                         landing_time=time(11, 0),
-                        pic_name="Peeters",
+                        pic_name="Janssens",
                     ),
                     Flight(
                         aircraft_id=ac,

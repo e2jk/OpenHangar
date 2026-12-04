@@ -71,7 +71,7 @@ def page(app, client):
             arrival_icao="EGHF",
             takeoff_time=time(9, 0),
             landing_time=time(10, 12),
-            pic_name="Peeters",
+            pic_name="Janssens",
             passenger_count=0,
             landing_count=1,
             flight_time_counter_start=Decimal("1557.8"),
@@ -85,7 +85,7 @@ def page(app, client):
             arrival_icao="EBAW",
             takeoff_time=time(16, 30),
             landing_time=time(17, 42),
-            pic_name="Peeters",
+            pic_name="Janssens",
             landing_count=1,
             flight_time_counter_start=Decimal("1559.0"),
             flight_time_counter_end=Decimal("1560.2"),
@@ -207,7 +207,7 @@ class TestReviewPage:
             flight = db.session.get(Flight, page["enrich"])
             flight.pic_name = None
             flight.pic_user_id = page["user"]
-            db.session.get(User, page["user"]).name = "Wim Peeters"
+            db.session.get(User, page["user"]).name = "Wim Janssens"
             db.session.commit()
             groups = review.build(
                 json.loads(
@@ -365,10 +365,10 @@ class TestHelpers:
         assert review._shown(col["from"], "zzzz") is None
         assert review._shown(col["pilot"], "  ") is None
         assert review._shown(col["pax"], "") is None
-        assert review._shown(col["pilot"], "Wim Peeters") == "JANSSENS"
+        assert review._shown(col["pilot"], "Wim Janssens") == "JANSSENS"
         assert review._shown(pcol["se"], Decimal("1.1")) == "1:06"
         assert review._shown(pcol["se"], "") is None
-        assert review._shown(pcol["registration"], "oo-lkn") == "OOLKN"
+        assert review._shown(pcol["registration"], "oo-qxa") == "OOQXA"
         assert review.normalise([{"row": 1}]) == {
             "airframe": [{"row": 1}],
             "links": [],

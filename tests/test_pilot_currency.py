@@ -634,11 +634,11 @@ class TestRecentAircraft:
         ]
         rows = recent_aircraft(entries, TODAY)
         assert [r["registration"] for r in rows] == ["OO-QXA", "OO-ABC"]
-        lkn = rows[0]
-        assert lkn["icao"] == "DR40" and lkn["class"] == "sep_land"
-        assert lkn["flights"] == 2
-        assert lkn["landings_90"] == 1  # the 120-day-old landings aren't recent
-        assert lkn["last_flown"] == TODAY - timedelta(days=5)
+        qxa = rows[0]
+        assert qxa["icao"] == "DR40" and qxa["class"] == "sep_land"
+        assert qxa["flights"] == 2
+        assert qxa["landings_90"] == 1  # the 120-day-old landings aren't recent
+        assert qxa["last_flown"] == TODAY - timedelta(days=5)
         assert recent_aircraft([]) == []
 
 
