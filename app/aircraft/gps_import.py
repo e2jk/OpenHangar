@@ -900,144 +900,10 @@ def _airborne_periods(pts: list[TrackPoint]) -> list[tuple[int, int]]:
     return periods
 
 
-# Touch-and-goes: a touchdown that doesn't slow below _FLIGHT_SPEED_KT for
-# _SUSTAIN_S stays inside one airborne period. It is told apart from a low
-# pass or a go-around by its height above the field, measured
-# conservatively — a touch-and-go missed only leaves the count as it was,
-# one invented would flag a correctly logged flight:
-# - the field: the nearest airfield of the catalogue within
-#   _TOUCH_GO_FIELD_KM, at its published elevation, corrected by this
-#   recording's own GPS altitude offset (its altitude on the ground near
-#   airfields, less theirs). Away from any listed field, the altitude the
-#   same recording had on the ground within the neighbouring
-#   _TOUCH_GO_CELL_DEG grid cells (≈ 2–4 km), when it stood there;
-# - on the runway: at most _TOUCH_GO_HEIGHT_M above it (GPS noise; a low
-#   pass flies higher), for at least _TOUCH_GO_MIN_POINTS points in a row
-#   (not one noisy fix). Ground speed doesn't tell: on real training
-#   flights a touch-and-go rolls at 50-60 kt, little below the circuit's;
-# - between two flights: at least _TOUCH_GO_CLIMB_M (≈ 200 ft) above the
-#   field before and after it. A bounce, which never climbs that high in
-#   between, is one landing.
-# Measured on 29 real training flights logged with 2-11 landings: 18 the
-# same as logged, the others mostly logbook entries or tracks that
-# disagree (a partial recording, circuits logged as one landing).
-_TOUCH_GO_FIELD_KM = 3.0
-_TOUCH_GO_CELL_DEG = 0.02
-_TOUCH_GO_HEIGHT_M = 10.0
-_TOUCH_GO_MIN_POINTS = 2
-_TOUCH_GO_CLIMB_M = 60.0
-
-
-@functools.lru_cache(maxsize=1)
-def _airfield_elevations() -> tuple[tuple[float, float, float], ...]:
-    """(latitude, longitude, elevation in metres) of each catalogue airfield
-    an aeroplane lands at (as _load_airports) with a published elevation."""
-    data_path = os.path.join(os.path.dirname(__file__), "..", "data", "airports.csv")
-    fields: list[tuple[float, float, float]] = []
-    if os.path.exists(data_path):
-        with open(data_path, newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row.get("type", "") in _NOT_FOR_AEROPLANES:
-                    continue
-                try:
-                    fields.append(
-                        (
-                            float(row["latitude_deg"]),
-                            float(row["longitude_deg"]),
-                            float(row["elevation_ft"]) * 0.3048,
-                        )
-                    )
-                except (ValueError, KeyError, TypeError):
-                    continue
-    return tuple(fields)
-
-
-def _field_elevation(p: TrackPoint) -> float | None:
-    """The elevation of the catalogue airfield nearest *p*, within
-    _TOUCH_GO_FIELD_KM; None when there is none."""
-    box = _TOUCH_GO_FIELD_KM / 111.0  # degrees of latitude, a bound for both
-    near = [
-        (_haversine_km(p.lat, p.lon, lat, lon), elev)
-        for lat, lon, elev in _airfield_elevations()
-        if abs(lat - p.lat) <= box
-        and abs(lon - p.lon) <= box / max(0.1, math.cos(math.radians(p.lat)))
-    ]
-    best = min(near, default=None)
-    return best[1] if best is not None and best[0] <= _TOUCH_GO_FIELD_KM else None
-
-
-def _cell(p: TrackPoint) -> tuple[int, int]:
-    return (
-        math.floor(p.lat / _TOUCH_GO_CELL_DEG),
-        math.floor(p.lon / _TOUCH_GO_CELL_DEG),
-    )
-
-
-def _touch_and_goes(pts: list[TrackPoint], periods: list[tuple[int, int]]) -> int:
-    """Touch-and-goes within the airborne *periods* of *pts* (see above)."""
-    airborne = {k for first, last in periods for k in range(first, last + 1)}
-    on_ground: dict[tuple[int, int], list[float]] = {}
-    offsets: list[float] = []
-    elevations: dict[tuple[int, int], float | None] = {}
-
-    def elevation(p: TrackPoint) -> float | None:
-        key = (round(p.lat * 200), round(p.lon * 200))  # ≈ 500 m cells
-        if key not in elevations:
-            elevations[key] = _field_elevation(p)
-        return elevations[key]
-
-    for k, p in enumerate(pts):
-        if k not in airborne:
-            on_ground.setdefault(_cell(p), []).append(p.alt_m)
-            elev = elevation(p)
-            if elev is not None:
-                offsets.append(p.alt_m - elev)
-    offset = _median(offsets) if offsets else 0.0
-    field_alt: dict[tuple[int, int], float | None] = {}
-
-    def height(p: TrackPoint) -> float | None:
-        elev = elevation(p)
-        if elev is not None:
-            return p.alt_m - offset - elev
-        cell = _cell(p)
-        if cell not in field_alt:
-            near = [
-                alt
-                for dy in (-1, 0, 1)
-                for dx in (-1, 0, 1)
-                for alt in on_ground.get((cell[0] + dy, cell[1] + dx), [])
-            ]
-            field_alt[cell] = _median(near) if near else None
-        alt = field_alt[cell]
-        return None if alt is None else p.alt_m - alt
-
-    count = 0
-    for first, last in periods:
-        climbed = False  # high above a field since the takeoff or last touchdown
-        touchdown = 0  # points in a row on the runway
-        for p in pts[first : last + 1]:
-            h = height(p)
-            if h is None:
-                continue
-            if h >= _TOUCH_GO_CLIMB_M:
-                if touchdown >= _TOUCH_GO_MIN_POINTS:
-                    count += 1
-                touchdown = 0
-                climbed = True
-            elif h <= _TOUCH_GO_HEIGHT_M and climbed:
-                touchdown += 1
-        # A touchdown still open at the period's end is its final landing
-        # roll — a full-stop landing, counted by _count_landings.
-    return count
-
-
 def _count_landings(pts: list[TrackPoint]) -> int:
-    """Full-stop landings — airborne periods (see _airborne_periods) the
-    recording carries on after, i.e. followed by slow points — plus the
-    touch-and-goes within them (_touch_and_goes)."""
-    periods = _airborne_periods(pts)
-    full_stops = sum(1 for _first, last in periods if last + 1 < len(pts))
-    return full_stops + _touch_and_goes(pts, periods)
+    """Full-stop landings: airborne periods (see _airborne_periods) the
+    recording carries on after — i.e. followed by slow points."""
+    return sum(1 for _first, last in _airborne_periods(pts) if last + 1 < len(pts))
 
 
 def detect_segments(
@@ -1107,16 +973,8 @@ def _segments_from_groups(
             None if ended_flying else resolve_icao(pts[-1].lat, pts[-1].lon, airports)
         ) or (hint_arr if idx == len(raw_groups) - 1 else None)
 
-        # The landings the stored track vouches for (GpsTrack.landing_count,
-        # compared with the logbook by the data checks): none when the
-        # recording starts or ends in flight, or ends still rolling fast —
-        # the landings it missed can't be told.
-        complete = not (
-            started_flying
-            or ended_flying
-            or (periods and periods[-1][1] == len(pts) - 1)
-        )
-        geojson = _track_geojson(pts, landing_count if complete else None)
+        downsampled = downsample_track(pts)
+        geojson = build_geojson(downsampled)
 
         segments.append(
             FlightSegment(
@@ -1254,13 +1112,6 @@ def _logged_run_end(
     return best
 
 
-def _summed_landings(run: list[FlightSegment]) -> int | None:
-    """The landings the segments of *run* vouch for together (None when one
-    of them can't tell)."""
-    counts = [s.track_geojson.get("properties", {}).get("landings") for s in run]
-    return None if None in counts else sum(counts)
-
-
 def _merge_run(
     run: list[FlightSegment], trackpoints: list[TrackPoint]
 ) -> FlightSegment:
@@ -1288,7 +1139,7 @@ def _merge_run(
         arrival_icao=run[-1].arrival_icao,
         flight_time_raw_h=block_seconds / 3600,
         flight_time_rounded_h=round_seconds(block_seconds),
-        track_geojson=_track_geojson(pts, _summed_landings(run)),
+        track_geojson=build_geojson(downsample_track(pts)),
         landing_count=sum(s.landing_count for s in run),
         is_ground_only=False,
         hint_departure_icao=run[0].hint_departure_icao,
@@ -1426,18 +1277,6 @@ def build_geojson(trackpoints: list[TrackPoint]) -> dict[str, Any]:
             "speeds_kt": [round(tp.speed_kt, 1) for tp in trackpoints],
         },
     }
-
-
-def _track_geojson(
-    trackpoints: list[TrackPoint], landings: int | None
-) -> dict[str, Any]:
-    """The GeoJSON stored for a segment (build_geojson of its downsampled
-    points), recording the landings it vouches for — None when it can't
-    tell (see _segments_from_groups). Read back by
-    services.gps_link.track_landings."""
-    geojson = build_geojson(downsample_track(trackpoints))
-    geojson["properties"]["landings"] = landings
-    return geojson
 
 
 # ── Near-match scoring against existing Flight rows without GPS block data ───

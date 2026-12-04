@@ -13,12 +13,9 @@ flight or engine counter starts somewhere else than the previous flight's
 ended — a typo, or flights missing from the log. Nothing to apply there:
 open the flight, or dismiss it (flights not logged, a counter replaced).
 And overlaps (check_overlaps): two flights of one aircraft logged at times
-that overlap — one of them has the wrong date or times. And landings
-(check_track_landings): the logged count against the touch-and-goes and
-full-stop landings the track shows.
+that overlap — one of them has the wrong date or times.
 
-A check only reads the first and last track points (and the landing count
-stored with the track). Findings are cached
+A check only reads the first and last track points. Findings are cached
 per aircraft with a fingerprint of its
 tracked flights (how many, the latest change to any of them, the newest
 track); an aircraft is only checked again when that changes — a new flight,
@@ -75,8 +72,6 @@ FLIGHT_COUNTER = "flight_counter"
 ENGINE_COUNTER = "engine_counter"
 OVERLAP = "overlap"
 PILOT_LANDINGS = "pilot_landings"
-# The logged landings against those the GPS track shows.
-GPS_LANDINGS = "gps_landings"
 # A field not in the airfield list, checked against the flight before:
 # its track should start where the previous one ended.
 UNLISTED_FIELD = "unlisted_field"
@@ -114,7 +109,6 @@ def category_labels() -> dict[str, Any]:
         ENGINE_COUNTER: _l("Engine counter start"),
         OVERLAP: _l("Overlapping flight"),
         PILOT_LANDINGS: _l("Pilot landings differ from airframe log"),
-        GPS_LANDINGS: _l("Landings differ from the GPS track"),
         UNLISTED_FIELD: _l("Airfield not in the list"),
     }
 
@@ -125,15 +119,7 @@ _PILOT_CACHE_PREFIX = "data_checks:pilot:"
 # A pilot's own findings: those on what they logged. Counter gaps and
 # overlaps are about the aircraft's log, so they stay with its owners.
 PILOT_KINDS = frozenset(
-    {
-        DEPARTURE,
-        ARRIVAL,
-        DATE,
-        OUTSIDE_TIMES,
-        POSSIBLE_LOCAL_TIMES,
-        PILOT_LANDINGS,
-        GPS_LANDINGS,
-    }
+    {DEPARTURE, ARRIVAL, DATE, OUTSIDE_TIMES, POSSIBLE_LOCAL_TIMES, PILOT_LANDINGS}
 )
 
 
@@ -157,7 +143,7 @@ class Finding:
     def key(self) -> str:
         """Identifies the finding for dismissals: a different GPS value
         (a re-imported or combined track) makes it a new finding."""
-        if self.kind in (PILOT_LANDINGS, GPS_LANDINGS):
+        if self.kind == PILOT_LANDINGS:
             return f"{self.kind}:{self.logged}:{self.gps}"
         return f"{self.kind}:{self.gps}"[:96]
 
@@ -232,8 +218,6 @@ def check_flight(
         track.block_on_utc,
         _track_ends(track.geojson),
         airports,
-        # A segment still under review (the GPS import's hints) has none.
-        getattr(track, "landing_count", None),
     )
 
 
@@ -243,7 +227,6 @@ def _check_flight(
     block_on: datetime | None,
     ends: tuple[tuple[float, float], tuple[float, float]] | None,
     airports: dict[str, tuple[float, float]],
-    track_landings: int | None = None,
 ) -> list[Finding]:
     from aircraft.gps_import import resolve_icao  # pyright: ignore[reportMissingImports]
 
@@ -331,37 +314,7 @@ def _check_flight(
                     "",
                 )
             )
-    landings = check_track_landings(flight, track_landings)
-    if landings is not None:
-        found.append(landings)
     return found
-
-
-def check_track_landings(flight: Any, track_landings: int | None) -> Finding | None:
-    """Flag logged landings that differ from those the GPS track shows
-    (GpsTrack.landing_count, touch-and-goes included). The logged count is
-    the airframe total, else the pilot's day and night landings; nothing
-    is compared when either side is unknown. No GPS value to apply: a
-    touch-and-go somewhere the recording never stood still isn't counted
-    (see services.gps_import), so the track can be the one that's short."""
-    if track_landings is None:
-        return None
-    logged = flight.landing_count
-    if logged is None and (
-        flight.landings_day is not None or flight.landings_night is not None
-    ):
-        logged = (flight.landings_day or 0) + (flight.landings_night or 0)
-    if logged is None or logged == track_landings:
-        return None
-    return Finding(
-        flight_id=flight.id,
-        aircraft_id=flight.aircraft_id,
-        flight_date=flight.date.isoformat() if flight.date else "",
-        kind=GPS_LANDINGS,
-        logged=str(logged),
-        gps=str(track_landings),
-        suggestion="",
-    )
 
 
 _COUNTERS = (
@@ -669,9 +622,8 @@ def _fingerprint(aircraft_id: int) -> str:
     )
     fields = fields_stamp([tenant_id] if tenant_id is not None else [])
     # Version 7 adds the comparison of unlisted fields with the flight
-    # before; 8 the hangar's own airfields (and their stamp); 9 the
-    # comparison of logged landings with the track's.
-    return f"9|{count}|{stamp}|{newest_track or ''}|{fields}"
+    # before; 8 the hangar's own airfields (and their stamp).
+    return f"8|{count}|{stamp}|{newest_track or ''}|{fields}"
 
 
 _FLIGHT_CHECK_COLUMNS = (
@@ -730,7 +682,6 @@ def _tracked_rows(aircraft_id: int) -> list[Any]:
                 GpsTrack.id.label("track_id"),
                 GpsTrack.block_off_utc,
                 GpsTrack.block_on_utc,
-                GpsTrack.landing_count.label("track_landings"),
                 first.label("first_point"),
                 last.label("last_point"),
             )
@@ -815,7 +766,6 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
             row.block_on_utc,
             _endpoint_coordinates(row.first_point, row.last_point),
             airports,
-            row.track_landings,
         )
     ]
     return sorted(
@@ -896,9 +846,8 @@ def _pilot_fingerprint(user_id: int) -> str:
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
     fields = fields_stamp(user_tenant_ids(user_id))
-    # Version 2 adds the pilot's hangars' own airfields; 3 the comparison
-    # of logged landings with the track's.
-    return f"3|{count}|{stamp}|{newest_track or ''}|{fields}"
+    # Version 2 adds the pilot's hangars' own airfields.
+    return f"2|{count}|{stamp}|{newest_track or ''}|{fields}"
 
 
 def _check_pilot(user_id: int) -> list[Finding]:
@@ -915,7 +864,6 @@ def _check_pilot(user_id: int) -> list[Finding]:
                 GpsTrack.id.label("track_id"),
                 GpsTrack.block_off_utc,
                 GpsTrack.block_on_utc,
-                GpsTrack.landing_count.label("track_landings"),
                 first.label("first_point"),
                 last.label("last_point"),
             )
@@ -933,7 +881,6 @@ def _check_pilot(user_id: int) -> list[Finding]:
             row.block_on_utc,
             _endpoint_coordinates(row.first_point, row.last_point),
             airports,
-            row.track_landings,
         )
     ] + [finding for row in rows if (finding := check_pilot_landings(row)) is not None]
     return sorted(found, key=lambda f: (f.flight_date, f.flight_id), reverse=True)

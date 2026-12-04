@@ -249,6 +249,16 @@ airframe rows continue from the row above, and a value that doesn't fit
 before anything is saved. **Discard these photos** removes the update and
 its photos.
 
+#### Logbook archive
+
+**Logbook photos → Logbook archive** keeps a scanned copy of each paper
+logbook, built from the photos of its pages: your own pilot logbook (only
+you see it) and the airframe logbook of each aircraft you can access (with
+the pages every pilot photographed). **Download PDF** puts all of a
+logbook's pages into one PDF, in the order they were taken, the left page
+before the right one. Photos you discard leave the archive. For now, every
+photo is a page: a page photographed again appears twice.
+
 ---
 
 ### Airfield passports

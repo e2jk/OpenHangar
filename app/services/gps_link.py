@@ -11,10 +11,9 @@ The recorded flight is authoritative — it's what the paper logbook says — so
 GPS data never changes its times or date; it only adds the track.
 
 A track is kept as parts in time order (GeoJSON properties "parts": start,
-end, number of points, files, whether it's a taxi part, the import batch
-that added it, and the landings it shows), its coordinates
-those of all parts joined. The track's landing count (GpsTrack.landing_count,
-see track_landings) is its flight parts' summed. link_track() decides, for a flight and a new GPS
+end, number of points, files, whether it's a taxi part, and the import batch
+that added it), its coordinates
+those of all parts joined. link_track() decides, for a flight and a new GPS
 segment:
   - no track yet → the segment's track becomes the flight's;
   - the segment's files are all already linked to the flight's track → no
@@ -291,36 +290,6 @@ def _when(part: dict[str, Any], key: str) -> datetime | None:
         return None
 
 
-def _landings(geojson: Any) -> int | None:
-    """The landings a segment's GeoJSON records (services.gps_import
-    stores them), None when it doesn't tell."""
-    props = geojson.get("properties") if isinstance(geojson, dict) else None
-    count = props.get("landings") if isinstance(props, dict) else None
-    return count if isinstance(count, int) and not isinstance(count, bool) else None
-
-
-def track_landings(geojson: Any) -> int | None:
-    """The landings a stored track shows: its flight parts' summed (a taxi
-    part has none), or the whole track's for one without parts. None when
-    a part can't tell — a track imported before landings were counted, or
-    a recording that started or ended in flight."""
-    props = geojson.get("properties") if isinstance(geojson, dict) else None
-    parts = props.get("parts") if isinstance(props, dict) else None
-    if not isinstance(parts, list) or not parts:
-        return _landings(geojson)
-    total = 0
-    for part in parts:
-        if not isinstance(part, dict):
-            return None
-        if part.get("taxi"):
-            continue
-        count = _landings({"properties": part})
-        if count is None:
-            return None
-        total += count
-    return total
-
-
 def _parts_of(track: Any) -> list[dict[str, Any]]:
     """The track's parts, each with its own coordinates. A track stored
     before parts were recorded (or whose parts no longer add up) is one
@@ -345,7 +314,6 @@ def _parts_of(track: Any) -> list[dict[str, Any]]:
             "end": _iso(track.block_on_utc),
             "files": list(track.source_files or []),
             "taxi": False,
-            "landings": _landings(track.geojson),
             "coords": coords,
         }
     ]
@@ -358,7 +326,6 @@ def _part_metadata(part: dict[str, Any]) -> dict[str, Any]:
         "n": len(part["coords"]),
         "files": part.get("files") or [],
         "taxi": bool(part.get("taxi")),
-        "landings": part.get("landings"),
         # Batch rollback and review undo use separate provenance.
         **({"batch": part["batch"]} if part.get("batch") else {}),
         **({"confirmation": part["confirmation"]} if part.get("confirmation") else {}),
@@ -420,7 +387,6 @@ def link_track(
         "end": _iso(block_on),
         "files": list(files),
         "taxi": taxi,
-        "landings": _landings(geojson),
         "coords": coords,
         **({"batch": batch_id} if batch_id else {}),
         **({"confirmation": confirmation} if confirmation and coords else {}),

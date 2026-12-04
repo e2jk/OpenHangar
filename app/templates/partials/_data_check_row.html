@@ -19,8 +19,6 @@
         {{ _('Previous flight ended at %(value)s', value=f.gps) }}
         {% elif f.kind == 'pilot_landings' %}
         {{ _('Pilot logbook: %(value)s', value=f.gps) }}
-        {% elif f.kind == 'gps_landings' %}
-        {{ _('GPS track: %(value)s', value=f.gps) }}
         {% elif f.kind == 'unlisted_field' and f.gps == f.logged %}
         {{ _('The flight before arrived at %(icao)s, but its track ended %(km)s km from where this one starts', icao=f.gps, km='%.0f'|format(f.distance_km)) }}
         {% elif f.kind == 'unlisted_field' %}
@@ -64,8 +62,6 @@
           {{ _('Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct.', other_flight=other_flight_link) }}
           {% elif f.kind == 'pilot_landings' %}
           {{ _('Open the flight to compare the airframe total with the day and night landings.') }}
-          {% elif f.kind == 'gps_landings' %}
-          {{ _('The GPS track counts touch-and-goes too, but only at fields where it also stood on the ground. Open the flight to check its landings, or dismiss this if the logbook is right.') }}
           {% elif f.kind == 'unlisted_field' and other_flight_url %}
           {% set other_flight_link %}<a href="{{ other_flight_url }}">{{ _('the flight before') }}</a>{% endset %}
           {{ _('This airfield isn\'t in the airfield list, so it was compared with %(other_flight)s. Open both to correct the airfield or the track, or dismiss this if both are right.', other_flight=other_flight_link) }}

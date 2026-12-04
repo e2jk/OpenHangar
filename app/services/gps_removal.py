@@ -286,7 +286,6 @@ def restore(removal: Any, upload_folder: str) -> Any:
         geojson={
             "type": "Feature",
             "geometry": {"type": "LineString", "coordinates": part["coords"]},
-            "properties": {"landings": part.get("landings")},
         },
         files=paths,
         block_off=_when(part, "start"),
