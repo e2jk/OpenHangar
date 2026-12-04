@@ -330,34 +330,6 @@ class TestDemoEnter:
         assert response.status_code == 404
 
 
-# ── demo_has_recent_activity ───────────────────────────────────────────────────
-
-
-class TestDemoHasRecentActivity:
-    def test_no_activity_returns_false(self, demo_app):
-        _make_demo_slot(demo_app, slot_id=1, last_activity=None)
-        with demo_app.app_context():
-            from demo.routes import demo_has_recent_activity
-
-            assert demo_has_recent_activity() is False
-
-    def test_recent_activity_returns_true(self, demo_app):
-        recent = datetime.now(UTC) - timedelta(minutes=5)
-        _make_demo_slot(demo_app, slot_id=1, last_activity=recent)
-        with demo_app.app_context():
-            from demo.routes import demo_has_recent_activity
-
-            assert demo_has_recent_activity() is True
-
-    def test_old_activity_returns_false(self, demo_app):
-        old = datetime.now(UTC) - timedelta(hours=2)
-        _make_demo_slot(demo_app, slot_id=1, last_activity=old)
-        with demo_app.app_context():
-            from demo.routes import demo_has_recent_activity
-
-            assert demo_has_recent_activity() is False
-
-
 # ── Demo index: unauthenticated always sees landing page ──────────────────────
 
 

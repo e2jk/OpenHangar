@@ -10,7 +10,6 @@
    Flight row reuses the pre-refactor PilotLogbookEntry wire names — see
    pilots/form_parsing.py — for aircraft_type/_icao/registration,
    departure_place/arrival_place, and remarks). #}
-{% macro fv(field, attr=none) %}{{ entry[attr or field] if entry and entry[attr or field] is not none else form.get(field, '') }}{% endmacro %}
 {% macro fv_date(attr) %}{{ entry.date.isoformat() if entry and entry.date else form.get('date', '') }}{% endmacro %}
 {% macro fv_time(attr) %}{{ (entry[attr].strftime('%H:%M') if entry[attr] else '') if entry else form.get(attr, '') }}{% endmacro %}
 {% macro fv_num(attr) %}{{ ('%g' % entry[attr] if entry[attr] is not none else '') if entry else form.get(attr, '') }}{% endmacro %}
