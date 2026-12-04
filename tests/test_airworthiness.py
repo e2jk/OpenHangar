@@ -1660,75 +1660,68 @@ class TestDeleteSTC:
 
 
 class TestTriggerSync:
-    def test_post_triggers_sync_and_redirects(self, app, client):
+    def test_post_starts_the_sync_and_redirects(self, app, client):
         _, tenant_id = _create_user_and_tenant(app)
         ac_id = _add_aircraft(app, tenant_id)
         _login(app, client)
 
         with (
             patch.dict("os.environ", {"OPENHANGAR_ENV": "production"}),
-            patch("airworthiness_sync.sync_aircraft", return_value=(0, 0)),
+            patch("airworthiness_sync.start_aircraft_sync") as start,
         ):
-            resp = client.post(
-                f"/aircraft/{ac_id}/airworthiness/sync",
-                follow_redirects=False,
-            )
+            resp = client.post(f"/aircraft/{ac_id}/airworthiness/sync")
+            page = client.get(resp.headers["Location"])
 
         assert resp.status_code == 302
         assert (
             "/aircraft/OO-TST/airworthiness/" in resp.headers["Location"]
         )  # AircraftRefConverter now shows the registration
+        start.assert_called_once()
+        assert start.call_args.args[1] == ac_id
+        assert b"EASA sync started" in page.data
 
-    def test_flash_success_when_docs_added(self, app, client):
+    def test_start_aircraft_sync_runs_in_a_thread(self, app):
+        import airworthiness_sync  # pyright: ignore[reportMissingImports]
+
+        with patch.object(airworthiness_sync.threading, "Thread") as thread:
+            airworthiness_sync.start_aircraft_sync(app, 7)
+        assert thread.call_args.kwargs["args"] == (app, 7)
+        thread.return_value.start.assert_called_once()
+
+    def test_background_sync_syncs_the_aircraft(self, app):
+        import airworthiness_sync  # pyright: ignore[reportMissingImports]
+
         _, tenant_id = _create_user_and_tenant(app)
         ac_id = _add_aircraft(app, tenant_id)
-        _login(app, client)
+        with patch.object(
+            airworthiness_sync, "sync_aircraft", return_value=(2, 1)
+        ) as sync:
+            airworthiness_sync._sync_aircraft_in_background(app, ac_id)
+        assert sync.call_args.args[0].id == ac_id
+
+    def test_background_sync_skips_a_missing_aircraft(self, app):
+        import airworthiness_sync  # pyright: ignore[reportMissingImports]
+
+        with patch.object(airworthiness_sync, "sync_aircraft") as sync:
+            airworthiness_sync._sync_aircraft_in_background(app, 999999)
+        sync.assert_not_called()
+
+    def test_background_sync_waits_for_no_other_sync(self, app):
+        from contextlib import contextmanager
+
+        import airworthiness_sync  # pyright: ignore[reportMissingImports]
+        from services import advisory_lock  # pyright: ignore[reportMissingImports]
+
+        @contextmanager
+        def held(_db, _lock_id):
+            yield False
 
         with (
-            patch.dict("os.environ", {"OPENHANGAR_ENV": "production"}),
-            patch("airworthiness_sync.sync_aircraft", return_value=(3, 0)),
+            patch.object(advisory_lock, "advisory_lock_scope", held),
+            patch.object(airworthiness_sync, "sync_aircraft") as sync,
         ):
-            resp = client.post(
-                f"/aircraft/{ac_id}/airworthiness/sync",
-                follow_redirects=True,
-            )
-
-        assert resp.status_code == 200
-        assert b"3" in resp.data  # "3 new document(s)"
-
-    def test_flash_info_when_no_new_docs(self, app, client):
-        _, tenant_id = _create_user_and_tenant(app)
-        ac_id = _add_aircraft(app, tenant_id)
-        _login(app, client)
-
-        with (
-            patch.dict("os.environ", {"OPENHANGAR_ENV": "production"}),
-            patch("airworthiness_sync.sync_aircraft", return_value=(0, 0)),
-        ):
-            resp = client.post(
-                f"/aircraft/{ac_id}/airworthiness/sync",
-                follow_redirects=True,
-            )
-
-        assert resp.status_code == 200
-        assert b"No new documents" in resp.data
-
-    def test_flash_warning_when_errors(self, app, client):
-        _, tenant_id = _create_user_and_tenant(app)
-        ac_id = _add_aircraft(app, tenant_id)
-        _login(app, client)
-
-        with (
-            patch.dict("os.environ", {"OPENHANGAR_ENV": "production"}),
-            patch("airworthiness_sync.sync_aircraft", return_value=(0, 2)),
-        ):
-            resp = client.post(
-                f"/aircraft/{ac_id}/airworthiness/sync",
-                follow_redirects=True,
-            )
-
-        assert resp.status_code == 200
-        assert b"error" in resp.data.lower() or b"2" in resp.data
+            airworthiness_sync._sync_aircraft_in_background(app, 1)
+        sync.assert_not_called()
 
     def test_403_in_non_production(self, app, client):
         _, tenant_id = _create_user_and_tenant(app)
@@ -1754,11 +1747,12 @@ class TestTriggerSync:
 
         with (
             patch.dict("os.environ", {"OPENHANGAR_ENV": "production"}),
-            patch("airworthiness_sync.sync_aircraft", return_value=(0, 0)),
+            patch("airworthiness_sync.start_aircraft_sync") as start,
         ):
             resp = client.post(f"/aircraft/{ac_id}/airworthiness/sync")
 
         assert resp.status_code == 404
+        start.assert_not_called()
 
 
 # ── Coverage gap tests ─────────────────────────────────────────────────────────

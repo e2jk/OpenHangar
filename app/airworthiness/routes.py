@@ -4,6 +4,7 @@ from datetime import date
 from flask import (  # pyright: ignore[reportMissingImports]
     Blueprint,
     abort,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -12,7 +13,6 @@ from flask import (  # pyright: ignore[reportMissingImports]
 )
 from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
 from flask_babel import gettext as _  # pyright: ignore[reportMissingImports]
-from flask_babel import ngettext
 from models import (  # pyright: ignore[reportMissingImports]
     AdSbItem,
     AdSbStatus,
@@ -227,32 +227,17 @@ def trigger_sync(aircraft_id: int) -> ResponseReturnValue:
         abort(403)
     ac = _get_aircraft_or_404(aircraft_id)
     from airworthiness_sync import (
-        sync_aircraft,  # pyright: ignore[reportMissingImports]
+        start_aircraft_sync,  # pyright: ignore[reportMissingImports]
     )
 
-    added, errors = sync_aircraft(ac)
-    if errors:
-        flash(
-            ngettext(
-                "Sync completed with errors on one node. Check logs.",
-                "Sync completed with errors on %(n)s nodes. Check logs.",
-                errors,
-                n=errors,
-            ),
-            "warning",
-        )
-    if added:
-        flash(
-            ngettext(
-                "One new document discovered.",
-                "%(n)s new documents discovered.",
-                added,
-                n=added,
-            ),
-            "success",
-        )
-    else:
-        flash(_("No new documents found."), "info")
+    start_aircraft_sync(current_app._get_current_object(), ac.id)  # type: ignore[attr-defined]
+    flash(
+        _(
+            "EASA sync started. New documents appear on this page as they are "
+            "found, within a few minutes."
+        ),
+        "info",
+    )
     return redirect(url_for("airworthiness.dashboard", aircraft_id=aircraft_id))
 
 

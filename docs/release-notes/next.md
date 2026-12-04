@@ -7,6 +7,11 @@
   network, with no domain name and nothing exposed to the internet, so
   phones can install it as an app and read the logbook offline. Its
   certificate renews itself; each device needs a one-time certificate install.
+- Pages that notify people (a snag reported, a booking cancelled, a crew
+  invite) no longer wait for the mail server: the e-mails go out in the
+  background, over one connection to it instead of one per recipient. The
+  airworthiness page's EASA sync also runs in the background now, and its
+  new documents appear on the page within a few minutes (#680).
 
 - Logbook durations now round to the nearest tenth of an hour, with ties rounded up. This applies to manual entries, spreadsheets, GPS imports, and logbook-photo reviews. The aircraft minute-precision setting has been removed.
 

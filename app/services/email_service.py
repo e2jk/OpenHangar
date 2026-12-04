@@ -27,6 +27,9 @@ import logging
 import os
 import smtplib
 import ssl
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -196,6 +199,53 @@ def open_smtp_connection(host: str, port: int, *, use_tls: bool) -> smtplib.SMTP
     return conn
 
 
+# The connection an smtp_batch() keeps open for this thread's sends.
+_batch = threading.local()
+
+
+@contextmanager
+def smtp_batch() -> Iterator[None]:
+    """Send this thread's e-mails in the block over one SMTP connection,
+    opened at the first send, instead of one connection per message: a
+    notification to a whole hangar logs in once. A failed send drops the
+    connection, and the next one opens a new one."""
+    if getattr(_batch, "active", False):
+        yield
+        return
+    _batch.active = True
+    try:
+        yield
+    finally:
+        _batch.active = False
+        conn = getattr(_batch, "conn", None)
+        _batch.conn = None
+        if conn is not None:
+            # The mail is sent: a server gone at goodbye changes nothing.
+            with suppress(smtplib.SMTPException, OSError):
+                conn.quit()
+
+
+def _connection(s: dict[str, Any]) -> smtplib.SMTP:
+    """The batch's open connection, else a new logged-in one."""
+    conn: smtplib.SMTP | None = getattr(_batch, "conn", None)
+    if conn is None:
+        conn = open_smtp_connection(s["host"], s["port"], use_tls=s["use_tls"])
+        if s["user"]:
+            conn.login(s["user"], s["password"])
+        if getattr(_batch, "active", False):
+            _batch.conn = conn
+    return conn
+
+
+def _drop_connection(conn: smtplib.SMTP | None) -> None:
+    """Close a connection a send failed on, so nothing reuses it."""
+    if conn is not None and getattr(_batch, "conn", None) is conn:
+        _batch.conn = None
+    if conn is not None:
+        with suppress(OSError):  # already broken: closing is all that's left
+            conn.close()
+
+
 def send_email(
     to: str,
     subject: str,
@@ -252,21 +302,21 @@ def send_email(
     if html_body:
         msg.attach(MIMEText(html_body, "html", "utf-8"))
 
+    conn = None
     try:
-        conn = open_smtp_connection(s["host"], s["port"], use_tls=s["use_tls"])
-
-        if s["user"]:
-            conn.login(s["user"], s["password"])
-
+        conn = _connection(s)
         conn.sendmail(s["from_address"], [to], msg.as_bytes())
-        conn.quit()
+        if not getattr(_batch, "active", False):
+            conn.quit()
         _record_health(success=True)
     except smtplib.SMTPException as exc:
+        _drop_connection(conn)
         _record_health(success=False)
         _safe_to = to.replace("\n", " ").replace("\r", " ")
         log.warning("SMTP error sending to %s: %s", _safe_to, str(exc).splitlines()[0])
         raise EmailSendError(str(exc)) from exc
     except OSError as exc:
+        _drop_connection(conn)
         _record_health(success=False)
         _safe_to = to.replace("\n", " ").replace("\r", " ")
         log.warning(
