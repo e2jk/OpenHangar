@@ -26,7 +26,7 @@ dark or red digit on a light drum). Steps:
    trained on rendered fonts only). The last digit is tenths. With
    `previous`, the value is the reading from `previous` to `previous` +
    MAX_STEP hours whose digits the classifier finds likeliest, less a
-   small prior against a large step; its last digits are compared with
+   prior against a large step; its last digits are compared with
    the drums read, so a leading drum hidden or not found doesn't matter.
    Without it, the likeliest digit on each drum. Of several rows, one
    with its tenths drum found by brightness wins, then the best score per
@@ -48,7 +48,8 @@ import numpy as np
 from .digits import log_probs
 
 MAX_STEP = 24.0  # hours: the most a counter can plausibly have moved
-STEP_PRIOR = 0.05  # log-prob per hour moved since `previous`
+STEP_PRIOR = 0.5  # log-prob per hour moved since `previous`: a flight
+# moves the counter an hour or two, so a doubtful drum reads as the nearer value
 MAX_CANDIDATES = 5
 MAX_DRUMS = 8
 MAX_ROWS = 6  # rows of digit shapes read
