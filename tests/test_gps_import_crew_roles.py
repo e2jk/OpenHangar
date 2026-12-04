@@ -136,9 +136,8 @@ class TestDefaultRole:
     def test_helper_cases(self):
         from aircraft.routes import _default_pilot_role
 
-        assert _default_pilot_role([], other_aircraft=True) == "pic"
         ground = {"matched_flight_id": None, "is_ground_only": True}
-        assert _default_pilot_role([ground], other_aircraft=False) == "none"
+        assert _default_pilot_role([ground]) == "none"
 
 
 def test_joining_a_flight_keeps_the_other_pilots_hours(app):

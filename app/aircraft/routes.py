@@ -66,7 +66,6 @@ from services.gps_archive import (  # pyright: ignore[reportMissingImports]
     GpsArchiveFull,
     archive_gps_file,
     archive_relpath,
-    pilot_archive_parts,
 )
 from services.gps_link import (  # pyright: ignore[reportMissingImports]
     NEARBY_TAXI_WINDOW,
@@ -1885,18 +1884,15 @@ def wb_entry_delete(aircraft_id: int, entry_id: int) -> ResponseReturnValue:
 _GPS_MAX_BYTES = 20 * 1024 * 1024  # 20 MB per file
 
 
-def _gps_archive_dir(ac: Aircraft, other_aircraft: bool) -> str:
+def _gps_archive_dir(ac: Aircraft) -> str:
     """Where this upload's original files are kept (services.gps_archive):
-    with the aircraft's own files, or — for an upload recorded on an
-    aircraft not managed here — in the uploading pilot's own archive."""
+    with the aircraft's own files."""
     from documents.routes import (  # pyright: ignore[reportMissingImports]
         _ensure_tenant_slug,
         _safe_join,
     )
 
     folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    if other_aircraft:
-        return _safe_join(folder, *pilot_archive_parts(int(session["user_id"])))
     tenant = db.session.get(Tenant, ac.tenant_id)
     assert tenant is not None, "every aircraft belongs to a tenant"
     slug = _ensure_tenant_slug(tenant)
@@ -2036,13 +2032,11 @@ def _confirmed_outcomes(
     return outcomes
 
 
-def _default_pilot_role(segments: list[dict[str, Any]], other_aircraft: bool) -> str:
+def _default_pilot_role(segments: list[dict[str, Any]]) -> str:
     """The review page's preselected role: PIC when a segment would create a
     new flight or the user already flies a matched one as PIC, dual when
     as dual, otherwise "Not flying" — matched flights already name their
     crew, e.g. an aircraft's flights from before its current owner."""
-    if other_aircraft:
-        return "pic"
     if any(
         not s.get("matched_flight_id") and not s.get("is_ground_only") for s in segments
     ):
@@ -2178,6 +2172,15 @@ def _segment_for_session(seg_dict: dict[str, Any], tmp_dir: str) -> dict[str, An
     return s
 
 
+def _gps_upload_page(ac: Aircraft) -> str:
+    return render_template(
+        "gps/import_upload.html",
+        ctx="aircraft",
+        aircraft=ac,
+        upload_url=url_for("aircraft.gps_import_upload", aircraft_id=ac.id),
+    )
+
+
 @aircraft_bp.route("/<aircraft_ref:aircraft_id>/gps-import", methods=["GET", "POST"])
 @login_required
 @require_role(*_PILOT_ROLES)
@@ -2185,23 +2188,46 @@ def gps_import_upload(aircraft_id: int) -> ResponseReturnValue:
     ac = _get_aircraft_or_404(aircraft_id)
 
     if request.method == "GET":
-        return render_template("aircraft/gps_import_upload.html", aircraft=ac)
+        return _gps_upload_page(ac)
 
     files = request.files.getlist("gps_files")
     if not files or all(f.filename == "" for f in files):
         flash(_("Please select at least one GPS log file."), "warning")
-        return render_template("aircraft/gps_import_upload.html", aircraft=ac)
+        return _gps_upload_page(ac)
 
     tmp_dir = _gps_tmp_dir()
-    archive_dir = _gps_archive_dir(ac, request.form.get("other_aircraft") == "1")
+    archive_dir = _gps_archive_dir(ac)
+    parsed_meta, skipped_empty = parse_gps_uploads(files, archive_dir, tmp_dir)
+
+    if not parsed_meta:
+        flash(_("No valid GPS files to import."), "warning")
+        return _gps_upload_page(ac)
+
+    _gps_state_save(
+        {
+            "user_id": session["user_id"],
+            "aircraft_id": aircraft_id,
+            "files": parsed_meta,
+            "skipped_empty": skipped_empty,
+        }
+    )
+    return redirect(url_for("aircraft.gps_import_review", aircraft_id=aircraft_id))
+
+
+def parse_gps_uploads(
+    files: list[Any], archive_dir: str, tmp_dir: str
+) -> tuple[list[dict[str, Any]], int]:
+    """Read a GPS import's uploaded files: each one kept unchanged in
+    *archive_dir* (services.gps_archive), then parsed. Flashes what was
+    refused (type, size, archive full, unreadable) and how many files
+    showed no movement. Returns (the files' metadata, how many had no
+    movement). Shared by the aircraft and logbook imports."""
     parsed_meta: list[dict[str, Any]] = []
     errors: list[str] = []
     skipped_empty = 0
-    formats: list[str] = []
-
     for f in files:
         if not f.filename:
-            continue
+            continue  # pragma: no cover – Werkzeug never yields empty-filename FileStorage objects
         if not is_gps_upload_name(f.filename):
             errors.append(
                 _(
@@ -2210,12 +2236,10 @@ def gps_import_upload(aircraft_id: int) -> ResponseReturnValue:
                 )
             )
             continue
-
         data = f.read(_GPS_MAX_BYTES + 1)
         if len(data) > _GPS_MAX_BYTES:
             errors.append(_("%(fn)s: file too large (20 MB limit).", fn=f.filename))
             continue
-
         # Kept whatever the parser makes of it — see services.gps_archive.
         try:
             archive_path = archive_relpath(
@@ -2232,11 +2256,8 @@ def gps_import_upload(aircraft_id: int) -> ResponseReturnValue:
             skipped_empty += 1
             continue
         parsed_meta.append(meta)
-        formats.append(meta["format"])
-
-    if errors:
-        for e in errors:
-            flash(e, "danger")
+    for e in errors:
+        flash(e, "danger")
     if skipped_empty:
         flash(
             ngettext(
@@ -2247,27 +2268,7 @@ def gps_import_upload(aircraft_id: int) -> ResponseReturnValue:
             ),
             "info",
         )
-
-    if not parsed_meta:
-        flash(_("No valid GPS files to import."), "warning")
-        return render_template("aircraft/gps_import_upload.html", aircraft=ac)
-
-    other_aircraft = request.form.get("other_aircraft") == "1"
-    other_ac_make_model = request.form.get("other_ac_make_model", "").strip()
-    other_ac_reg = request.form.get("other_ac_reg", "").strip().upper()
-
-    _gps_state_save(
-        {
-            "user_id": session["user_id"],
-            "aircraft_id": aircraft_id,
-            "files": parsed_meta,
-            "skipped_empty": skipped_empty,
-            "other_aircraft": other_aircraft,
-            "other_ac_make_model": other_ac_make_model,
-            "other_ac_reg": other_ac_reg,
-        }
-    )
-    return redirect(url_for("aircraft.gps_import_review", aircraft_id=aircraft_id))
+    return parsed_meta, skipped_empty
 
 
 def gps_file_meta(
@@ -2568,8 +2569,6 @@ def _analyse_gps_review(
         seg["matched_ambiguous"] = False
         seg["matched_candidates"] = []
         seg["linked_pilot_entries"] = []
-        if state.get("other_aircraft"):
-            continue
         off = _dt.fromisoformat(seg["block_off_utc"])
         on = _dt.fromisoformat(seg["block_on_utc"])
         day_flights = (
@@ -2838,18 +2837,13 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
         segments=full_segs,
         skipped_empty=state.get("skipped_empty", 0),
         openaip_key=openaip_key,
-        other_aircraft=state.get("other_aircraft", False),
-        other_ac_make_model=state.get("other_ac_make_model", ""),
-        other_ac_reg=state.get("other_ac_reg", ""),
         undo_segments=state.get("undo", {}),
         split_revision=len(state.get("cuts", [])),
         confirmed_segments=state.get("confirmed_segments", {}),
         confirmed_outcomes=_confirmed_outcomes(
             state.get("confirmed_segments", {}), full_segs
         ),
-        default_role=_default_pilot_role(
-            full_segs, bool(state.get("other_aircraft", False))
-        ),
+        default_role=_default_pilot_role(full_segs),
     )
 
 
@@ -2930,13 +2924,6 @@ def _gps_confirm_segment(
     segments_data: list[dict[str, Any]] = state["segments"]
     seg = segments_data[seg_idx]
     confirmed = state.get("confirmed_segments", {})
-    other_aircraft: bool = state.get("other_aircraft", False)
-    other_ac_make_model: str = state.get("other_ac_make_model", "")
-    other_ac_reg: str = state.get("other_ac_reg", "")
-
-    if other_aircraft and pilot_role == "none":
-        pilot_role = "pic"
-
     file_metas = state["files"]
 
     dep_icao = (dep_override or seg["departure_icao"] or "").strip().upper()[:4]
@@ -2962,8 +2949,6 @@ def _gps_confirm_segment(
             segments_found=len(segments_data),
             linked_flight_entry_ids=[],
             pilot_role=pilot_role,
-            other_aircraft_make_model=other_ac_make_model or None,
-            other_aircraft_registration=other_ac_reg or None,
         )
         db.session.add(batch)
         db.session.flush()
@@ -2975,8 +2960,6 @@ def _gps_confirm_segment(
         import_segment,
     )
 
-    if other_aircraft:
-        seg = {**seg, "matched_flight_id": None}  # matches are this aircraft's
     entry, linked = import_segment(
         seg,
         file_metas,
@@ -2984,9 +2967,7 @@ def _gps_confirm_segment(
         pilot_role=pilot_role,
         dep_icao=dep_icao,
         arr_icao=arr_icao,
-        aircraft=None if other_aircraft else ac,
-        other_type=other_ac_make_model,
-        other_registration=other_ac_reg,
+        aircraft=ac,
         nature=nature,
         remarks=remarks,
         batch_id=batch.id,
@@ -3292,9 +3273,7 @@ def download_gps_logs(aircraft_id: int) -> ResponseReturnValue:
 
     ac = _get_aircraft_or_404(aircraft_id)
     folder = _upload_folder()
-    files = iter_archive_files(
-        folder, archive_relpath(_gps_archive_dir(ac, False), folder)
-    )
+    files = iter_archive_files(folder, archive_relpath(_gps_archive_dir(ac), folder))
     files += [
         f
         for t in GpsTrack.query.join(Flight, Flight.gps_track_id == GpsTrack.id)

@@ -2323,7 +2323,6 @@ def import_rollback(batch_id: int) -> ResponseReturnValue:
 
 # ── Pilot GPS import (airplane-agnostic batch upload) ────────────────────────
 
-_GPS_MAX_BYTES = 20 * 1024 * 1024
 _BLOCK_TOLERANCE_PILOT = _td(minutes=15)
 
 
@@ -2517,6 +2516,15 @@ def download_gps_logs() -> ResponseReturnValue:
     return response
 
 
+def _gps_upload_page(tenant_aircraft: list[Aircraft]) -> str:
+    return render_template(
+        "gps/import_upload.html",
+        ctx="logbook",
+        tenant_aircraft=tenant_aircraft,
+        upload_url=url_for("pilots.pilot_gps_import_upload"),
+    )
+
+
 @pilots_bp.route("/pilot/gps-import", methods=["GET", "POST"])
 @login_required
 @require_pilot_access
@@ -2531,10 +2539,7 @@ def pilot_gps_import_upload() -> ResponseReturnValue:
     )
 
     if request.method == "GET":
-        return render_template(
-            "pilots/gps_import_upload.html",
-            tenant_aircraft=tenant_aircraft,
-        )
+        return _gps_upload_page(tenant_aircraft)
 
     # ── POST: process uploaded files ──────────────────────────────────────────
     mode = request.form.get("mode", "agnostic")  # "one_aircraft" | "agnostic"
@@ -2542,17 +2547,13 @@ def pilot_gps_import_upload() -> ResponseReturnValue:
 
     if not files or all(f.filename == "" for f in files):
         flash(_("Please select at least one GPS log file."), "warning")
-        return render_template(
-            "pilots/gps_import_upload.html", tenant_aircraft=tenant_aircraft
-        )
+        return _gps_upload_page(tenant_aircraft)
 
-    from aircraft.gps_import import is_gps_upload_name
-    from aircraft.routes import gps_file_meta  # pyright: ignore[reportMissingImports]
+    from aircraft.routes import (  # pyright: ignore[reportMissingImports]
+        parse_gps_uploads,
+    )
     from documents.routes import _safe_join  # pyright: ignore[reportMissingImports]
     from services.gps_archive import (  # pyright: ignore[reportMissingImports]
-        GpsArchiveFull,
-        archive_gps_file,
-        archive_relpath,
         pilot_archive_parts,
     )
 
@@ -2561,68 +2562,17 @@ def pilot_gps_import_upload() -> ResponseReturnValue:
         current_app.config.get("UPLOAD_FOLDER", "/data/uploads"),
         *pilot_archive_parts(uid),
     )
-    parsed_meta: list[dict[str, Any]] = []
-    errors: list[str] = []
-    skipped_empty = 0
+    parsed_meta, skipped_empty = parse_gps_uploads(files, archive_dir, tmp_dir)
 
-    for f in files:
-        if not f.filename:
-            continue  # pragma: no cover – Werkzeug never yields empty-filename FileStorage objects
-        if not is_gps_upload_name(f.filename):
-            errors.append(
-                _(
-                    "%(fn)s: unsupported file type (use .gpx, .kml or .csv — SkyDemon's .gpx.bin exports work too).",
-                    fn=f.filename,
-                )
-            )
-            continue
-        data = f.read(_GPS_MAX_BYTES + 1)
-        if len(data) > _GPS_MAX_BYTES:
-            errors.append(_("%(fn)s: file too large (20 MB limit).", fn=f.filename))
-            continue
-        # Kept whatever the parser makes of it — see services.gps_archive.
-        try:
-            archive_path = archive_relpath(
-                archive_gps_file(data, f.filename, archive_dir),
-                current_app.config.get("UPLOAD_FOLDER", "/data/uploads"),
-            )
-        except GpsArchiveFull as exc:
-            errors.append(str(exc))
-            continue
-        meta = gps_file_meta(data, f.filename, archive_path, tmp_dir)
-        if isinstance(meta, str):
-            errors.append(meta)
-            continue
-        if meta is None:
-            skipped_empty += 1
-            continue
-        parsed_meta.append(meta)
-
-    for e in errors:
-        flash(e, "danger")
-    if skipped_empty:
-        flash(
-            ngettext(
-                "one file skipped — no movement detected.",
-                "%(n)s files skipped — no movement detected.",
-                skipped_empty,
-                n=skipped_empty,
-            ),
-            "info",
-        )
     if not parsed_meta:
         flash(_("No valid GPS files to import."), "warning")
-        return render_template(
-            "pilots/gps_import_upload.html", tenant_aircraft=tenant_aircraft
-        )
+        return _gps_upload_page(tenant_aircraft)
 
     if mode == "one_aircraft":
         aircraft_id = request.form.get("aircraft_id", type=db_id)
         if not aircraft_id:
             flash(_("Please select an aircraft."), "warning")
-            return render_template(
-                "pilots/gps_import_upload.html", tenant_aircraft=tenant_aircraft
-            )
+            return _gps_upload_page(tenant_aircraft)
         # The lists of files and segments outgrow the session cookie with
         # dozens of files: kept in a server-side file (_gps_state_save).
         _gps_state_save(
@@ -2631,9 +2581,6 @@ def pilot_gps_import_upload() -> ResponseReturnValue:
                 "aircraft_id": aircraft_id,
                 "files": parsed_meta,
                 "skipped_empty": skipped_empty,
-                "other_aircraft": False,
-                "other_ac_make_model": "",
-                "other_ac_reg": "",
             }
         )
         return redirect(url_for("aircraft.gps_import_review", aircraft_id=aircraft_id))
@@ -2965,7 +2912,6 @@ def pilot_gps_import_review() -> ResponseReturnValue:
     return render_template(
         "gps/import_review.html",
         ctx="logbook",
-        other_aircraft=False,
         default_role="pic",
         upload_url=url_for("pilots.pilot_gps_import_upload"),
         confirm_all_url=url_for("pilots.pilot_gps_import_confirm_all"),

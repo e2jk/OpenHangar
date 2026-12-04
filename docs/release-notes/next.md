@@ -44,7 +44,9 @@
 
 **Maintenance**
 
-- The aircraft and logbook GPS imports share one review page and one way of
-  importing a segment (towards one GPS import, #644).
+- The aircraft and logbook GPS imports are now one import with two
+  starting points: they share their upload page, review page and the way a
+  segment is imported. The aircraft import's unused "other aircraft" mode
+  is gone (the logbook import covers other aircraft).
 - The fleet reservations test uses current booking dates so it stays valid
   as the calendar advances.

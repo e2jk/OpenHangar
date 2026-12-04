@@ -822,26 +822,6 @@ class TestGroundRuns:
         with app.app_context():
             assert Flight.query.filter_by(aircraft_id=ac_id).count() == 2
 
-    def test_other_aircraft_mode_leaves_ground_runs_alone(self, client, app):
-        uid, _tid, ac_id = _make_user_and_aircraft(app)
-        _login(client, uid)
-        self._logged(app, ac_id, "EBNM", "EBAW", time(10, 30), time(11, 30))
-        gpx = _gpx_bytes(speeds_ms=[0.0, 3.0, 4.0, 3.0, 0.0])
-        client.post(
-            f"/aircraft/{ac_id}/gps-import",
-            data={
-                "gps_files": (io.BytesIO(gpx), "taxi.gpx"),
-                "other_aircraft": "1",
-                "other_ac_make_model": "Piper PA-28",
-                "other_ac_reg": "G-ABCD",
-            },
-            content_type="multipart/form-data",
-        )
-        client.get(f"/aircraft/{ac_id}/gps-import/review")
-        with client.session_transaction() as sess:
-            (seg,) = _session_segments(sess)
-        assert seg["matched_flight_id"] is None
-
 
 def test_unreadable_geometry_and_part_times():
     from services.gps_link import _line_coords, _when  # pyright: ignore[reportMissingImports]
