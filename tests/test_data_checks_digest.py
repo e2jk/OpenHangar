@@ -4,7 +4,7 @@ checks found differences that weren't open at the previous digest."""
 
 from datetime import date, timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
@@ -59,12 +59,13 @@ def _groups(*findings, registration="OO-DCK"):
     return [(SimpleNamespace(registration=registration), list(findings))]
 
 
-def _run(app, groups, today=MONDAY):
-    """Run the digest with these open findings and dispatch() mocked."""
+def _run(app, groups, today=MONDAY, delivered=True):
+    """Run the digest with these open findings and dispatch() mocked,
+    returning `delivered`."""
     with (
         app.app_context(),
         patch.object(data_checks, "cached_open_findings", return_value=(groups, False)),
-        patch.object(ns, "dispatch") as dispatch,
+        patch.object(ns, "dispatch", return_value=delivered) as dispatch,
     ):
         ns._check_data_checks_digest(today=today)
         return dispatch.call_args_list
@@ -210,3 +211,97 @@ def test_owners_and_admins_get_it(app):
     assert mail["subject"].endswith("Data checks: one new difference to review")
     assert "Departure airfield: one new" in mail["text_body"]
     assert "OO-DCK" in mail["html_body"]
+
+
+def _seen(app, tid):
+    with app.app_context():
+        setting = db.session.get(AppSetting, f"data_checks:digested:{tid}")
+        return None if setting is None else setting.value
+
+
+def test_not_remembered_when_not_delivered(app):
+    tid = _make_tenant(app)
+    groups = _groups(_finding(1))
+    assert len(_run(app, groups, delivered=False)) == 1
+    assert _seen(app, tid) is None
+    # Next time it is still new, and sent again; delivered, it is remembered.
+    assert len(_run(app, groups)) == 1
+    assert _seen(app, tid) is not None
+    assert _run(app, groups) == []
+
+
+def test_dispatch_error_is_not_delivered(app):
+    tid = _make_tenant(app)
+    with (
+        app.app_context(),
+        patch.object(
+            data_checks,
+            "cached_open_findings",
+            return_value=(_groups(_finding(1)), False),
+        ),
+        patch.object(ns, "dispatch", side_effect=RuntimeError("boom")),
+    ):
+        ns._check_data_checks_digest(today=MONDAY)
+    assert _seen(app, tid) is None
+
+
+def _run_sending(app, tid, send):
+    with (
+        app.app_context(),
+        patch.object(
+            data_checks,
+            "cached_open_findings",
+            return_value=(_groups(_finding(1)), False),
+        ),
+        patch("services.email_service.send_email", send),
+    ):
+        ns._check_data_checks_digest(today=MONDAY)
+
+
+def test_failed_send_is_retried_then_remembered(app):
+    from services.email_service import (  # pyright: ignore[reportMissingImports]
+        EmailSendError,
+    )
+
+    tid = _make_tenant(app)
+    _add_member(app, tid, "owner@checks-fail.com")
+    failing = MagicMock(side_effect=EmailSendError("refused"))
+    _run_sending(app, tid, failing)
+    assert failing.call_count == 1
+    assert _seen(app, tid) is None
+    # A same-day rerun (the send log has no entry for it) tries again.
+    working = MagicMock()
+    _run_sending(app, tid, working)
+    assert working.call_count == 1
+    assert _seen(app, tid) is not None
+    again = MagicMock()
+    _run_sending(app, tid, again)
+    assert again.call_count == 0
+
+
+def test_email_not_configured_is_not_remembered(app):
+    from services.email_service import (  # pyright: ignore[reportMissingImports]
+        EmailNotConfiguredError,
+    )
+
+    tid = _make_tenant(app)
+    _add_member(app, tid, "owner@checks-nomail.com")
+    _run_sending(app, tid, MagicMock(side_effect=EmailNotConfiguredError()))
+    assert _seen(app, tid) is None
+
+
+def test_unexpected_send_error_is_not_remembered(app):
+    tid = _make_tenant(app)
+    _add_member(app, tid, "owner@checks-oops.com")
+    _run_sending(app, tid, MagicMock(side_effect=ValueError("oops")))
+    assert _seen(app, tid) is None
+
+
+def test_nobody_to_send_it_to_is_remembered(app):
+    """No owner, or all opted out: nothing to deliver, so the findings are
+    remembered instead of piling up for later."""
+    tid = _make_tenant(app)
+    send = MagicMock()
+    _run_sending(app, tid, send)
+    assert send.call_count == 0
+    assert _seen(app, tid) is not None

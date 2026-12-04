@@ -307,13 +307,15 @@ def dispatch(
     email_context: dict[str, Any],
     target_user_ids: list[int] | None = None,
     subject_ref: str | None = None,
-) -> None:
-    """Send a notification (see _dispatch_now). An event-driven one sent
+) -> bool:
+    """Send a notification (see _dispatch_now, whose result it returns). An
+    event-driven one sent
     while answering a request (no subject_ref: a snag reported, a booking
     cancelled) goes out from a background thread, so the page doesn't wait
     for the mail server once per recipient. The caller has committed what
     the e-mail is about. `EMAIL_IN_BACKGROUND` (app config, off when
-    testing) turns that off."""
+    testing) turns that off; True is then returned once the thread is
+    started."""
     from flask import current_app, has_request_context  # pyright: ignore[reportMissingImports]
 
     if (
@@ -333,8 +335,8 @@ def dispatch(
             daemon=True,
             name="notification-email",
         ).start()
-        return
-    _dispatch_now(
+        return True
+    return _dispatch_now(
         notification_type, tenant_id, email_context, target_user_ids, subject_ref
     )
 
@@ -356,10 +358,13 @@ def _dispatch_now(
     email_context: dict[str, Any],
     target_user_ids: list[int] | None = None,
     subject_ref: str | None = None,
-) -> None:
+) -> bool:
     """
     Find all eligible recipients and send notification emails, over one
-    SMTP connection.
+    SMTP connection. Returns False when a send was attempted and failed
+    (e-mail not configured, the mail server refused it, ...), True
+    otherwise -- including when nobody was to receive it (no recipient,
+    all opted out, snoozed or already sent today): nothing was lost.
 
     Must be called within an app context.
     target_user_ids: if set, only notify these users (used for pilot-self events).
@@ -389,6 +394,7 @@ def _dispatch_now(
 
     profile = TenantProfile.query.filter_by(tenant_id=tenant_id).first()
     recipients = _find_recipients(notification_type, tenant_id, target_user_ids)
+    delivered = True
     with smtp_batch():
         for user in recipients:
             pref = get_effective_preference(user.id, tenant_id, notification_type)
@@ -472,11 +478,14 @@ def _dispatch_now(
                 if subject_ref is not None:
                     _record_sent(user.id, tenant_id, notification_type, subject_ref)
             except EmailNotConfiguredError:
-                return  # SMTP not configured — stop trying all recipients
+                return False  # SMTP not configured — stop trying all recipients
             except EmailSendError as exc:
+                delivered = False
                 log.warning("Notification email to %s failed: %s", user.email, exc)
             except Exception:
+                delivered = False
                 log.exception("Unexpected error sending notification to %s", user.email)
+    return delivered
 
 
 # ── Daily expiry checks ────────────────────────────────────────────────────────
@@ -1442,7 +1451,13 @@ def _check_data_checks_digest(today: date | None = None) -> None:
     the daily run) found differences that weren't open at the previous
     digest: how many, per aircraft and kind. Nothing new, no e-mail: a
     finding left open isn't sent again every week. The findings sent are
-    remembered in an AppSetting per hangar."""
+    remembered in an AppSetting per hangar, only once the digest went out
+    (_dispatch_now returned True; nobody to send it to counts too, so the
+    findings don't pile up for a hangar without owners or with the digest
+    turned off). After a failed send (mail server down, e-mail not
+    configured) they stay new, so the next run tries again: a same-day
+    rerun only to those it didn't reach (the per-day send log), the next
+    Monday to everyone, with what was found since."""
     import json
 
     from flask_babel import (  # pyright: ignore[reportMissingImports]
@@ -1465,17 +1480,12 @@ def _check_data_checks_digest(today: date | None = None) -> None:
     labels = category_labels()
     for tenant in Tenant.query.filter_by(is_active=True).all():
         groups, _stale = cached_open_findings(tenant.id)
-        key = f"{_DIGEST_SEEN_PREFIX}{tenant.id}"
-        setting = db.session.get(AppSetting, key)
+        setting = db.session.get(AppSetting, f"{_DIGEST_SEEN_PREFIX}{tenant.id}")
         seen = set(json.loads(setting.value)) if setting and setting.value else set()
         current = {_finding_id(f) for _ac, group in groups for f in group}
         new_ids = current - seen
-        if setting is None:
-            setting = AppSetting(key=key)
-            db.session.add(setting)
-        setting.value = json.dumps(sorted(current))
-        db.session.commit()
         if not new_ids:
+            _remember_digested(tenant.id, current)
             continue
         details: list[tuple[Any, Any]] = []
         for ac, group in groups:
@@ -1497,7 +1507,7 @@ def _check_data_checks_digest(today: date | None = None) -> None:
                     )
                 )
         total = len(new_ids)
-        _dispatch_in_context(
+        delivered = _dispatch_in_context(
             NT.DATA_CHECKS_DIGEST,
             tenant.id,
             {
@@ -1522,6 +1532,23 @@ def _check_data_checks_digest(today: date | None = None) -> None:
             },
             subject_ref=f"tenant:{tenant.id}",
         )
+        if delivered:
+            _remember_digested(tenant.id, current)
+
+
+def _remember_digested(tenant_id: int, finding_ids: set[str]) -> None:
+    """Store the findings open at this digest (see _check_data_checks_digest)."""
+    import json
+
+    from models import AppSetting, db  # pyright: ignore[reportMissingImports]
+
+    key = f"{_DIGEST_SEEN_PREFIX}{tenant_id}"
+    setting = db.session.get(AppSetting, key)
+    if setting is None:
+        setting = AppSetting(key=key)
+        db.session.add(setting)
+    setting.value = json.dumps(sorted(finding_ids))
+    db.session.commit()
 
 
 def _dispatch_in_context(
@@ -1530,10 +1557,11 @@ def _dispatch_in_context(
     email_context: dict[str, Any],
     target_user_ids: list[int] | None = None,
     subject_ref: str | None = None,
-) -> None:
-    """Call dispatch() safely, logging any errors."""
+) -> bool:
+    """Call dispatch() safely, logging any errors. Returns dispatch()'s
+    result: False when it failed."""
     try:
-        dispatch(
+        return dispatch(
             notification_type,
             tenant_id,
             email_context,
@@ -1546,6 +1574,7 @@ def _dispatch_in_context(
             tenant_id,
             type(exc).__name__,
         )
+        return False
 
 
 # ── Welcome email ──────────────────────────────────────────────────────────────
