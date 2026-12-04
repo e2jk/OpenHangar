@@ -1101,7 +1101,12 @@ def _my_data_check(flight_id: int) -> tuple[Any, Any]:
     key = request.form.get("key", "")
     if key.split(":", 1)[0] not in PILOT_KINDS:
         abort(404)
-    return flight, find(flight, key)
+    from services.airfields import (  # pyright: ignore[reportMissingImports]
+        airfields_for_user,
+    )
+
+    # Checked as the pilot's own list is: with all their hangars' fields.
+    return flight, find(flight, key, airfields_for_user(uid))
 
 
 @pilots_bp.post("/pilot/logbook/data-checks/<int:flight_id>/fix")

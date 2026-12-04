@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{% if field %}{{ _('Edit airfield') }}{% else %}{{ _('Add an airfield') }}{% endif %} — OpenHangar{% endblock %}
+
+
+{% block content %}
+{%- set v = values or {
+  'code': field.code if field else '',
+  'name': field.name if field else '',
+  'latitude': field.latitude if field else '',
+  'longitude': field.longitude if field else '',
+} -%}
+<div class="container py-4">
+
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title">
+        {% if field %}{{ _('Edit airfield') }}{% else %}{{ _('Add an airfield') }}{% endif %}
+      </h1>
+      <p class="page-sub">{{ _('A field that is not in the airfield list. A code from the list cannot be used: a listed field cannot be moved.') }}</p>
+    </div>
+  </div>
+
+  <div class="ac-form-card">
+    <form method="post">
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+          <label for="code" class="form-label fw-semibold">{{ _('Code') }} <span class="text-danger">*</span></label>
+          <input type="text" class="form-control text-uppercase font-monospace" id="code" name="code"
+                 value="{{ v.code }}" maxlength="8" required autocomplete="off">
+          <div class="form-text">{{ _('As written in the logbooks: 2 to 8 letters or digits.') }}</div>
+        </div>
+        <div class="col-sm-8">
+          <label for="name" class="form-label fw-semibold">{{ _('Name') }} <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name" value="{{ v.name }}" maxlength="128" required>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <label for="latitude" class="form-label fw-semibold">{{ _('Latitude') }} <span class="text-danger">*</span></label>
+          <input type="text" inputmode="decimal" class="form-control" id="latitude" name="latitude"
+                 value="{{ v.latitude }}" placeholder="50.80123" required>
+        </div>
+        <div class="col-sm-6">
+          <label for="longitude" class="form-label fw-semibold">{{ _('Longitude') }} <span class="text-danger">*</span></label>
+          <input type="text" inputmode="decimal" class="form-control" id="longitude" name="longitude"
+                 value="{{ v.longitude }}" placeholder="5.20456" required>
+        </div>
+        <div class="col-12 form-text mt-1">{{ _('Decimal degrees, the middle of the runway: negative for south and west.') }}</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-ac-primary">
+          <i class="bi bi-floppy me-1"></i>{{ _('Save') }}
+        </button>
+        <a href="{{ url_for('config.airfields_list') }}" class="btn btn-ac-ghost">{{ _('Cancel') }}</a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

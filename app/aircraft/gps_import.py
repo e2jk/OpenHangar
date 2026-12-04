@@ -911,21 +911,29 @@ def detect_segments(
     *,
     hint_dep: str | None = None,
     hint_arr: str | None = None,
+    airports: dict[str, tuple[float, float]] | None = None,
 ) -> list[FlightSegment]:
     """Build FlightSegment objects from merged trackpoints.
 
     hint_dep / hint_arr are optional ICAO codes from GPX/KML track names or
     Garmin filename patterns, used as fallback when GPS-proximity lookup fails.
+    *airports* names each end: the airfield list by default; pass
+    services.airfields.airfields_for(tenant_id) to name a hangar's own
+    fields too.
     """
     return _segments_from_groups(
-        _split_into_raw_groups(trackpoints), hint_dep, hint_arr
+        _split_into_raw_groups(trackpoints), hint_dep, hint_arr, airports
     )
 
 
 def _segments_from_groups(
-    raw_groups: list[list[TrackPoint]], hint_dep: str | None, hint_arr: str | None
+    raw_groups: list[list[TrackPoint]],
+    hint_dep: str | None,
+    hint_arr: str | None,
+    airports: dict[str, tuple[float, float]] | None = None,
 ) -> list[FlightSegment]:
-    airports = _load_airports()
+    if airports is None:
+        airports = _load_airports()
     segments: list[FlightSegment] = []
 
     for idx, pts in enumerate(raw_groups):
@@ -995,9 +1003,12 @@ class InvalidReviewCut(ValueError):
 
 
 def split_review_segment(
-    segment: FlightSegment, cut: datetime
+    segment: FlightSegment,
+    cut: datetime,
+    airports: dict[str, tuple[float, float]] | None = None,
 ) -> tuple[FlightSegment, FlightSegment]:
-    """Build two review segments from the original points around a UTC cut."""
+    """Build two review segments from the original points around a UTC cut
+    (*airports* as for detect_segments)."""
     points = segment.trackpoints
     index = bisect.bisect_left(points, cut, key=lambda point: point.utc_dt)
     if index < 2 or len(points) - index < 2:
@@ -1006,19 +1017,25 @@ def split_review_segment(
         [points[:index], points[index:]],
         segment.hint_departure_icao,
         segment.hint_arrival_icao,
+        airports,
     )
     return first, second
 
 
 def apply_review_cuts(
-    segments: list[FlightSegment], cuts: list[str]
+    segments: list[FlightSegment],
+    cuts: list[str],
+    airports: dict[str, tuple[float, float]] | None = None,
 ) -> list[FlightSegment]:
-    """Apply confirmed cuts after automatic logbook-based merging."""
+    """Apply confirmed cuts after automatic logbook-based merging
+    (*airports* as for detect_segments)."""
     for value in cuts:
         cut = datetime.fromisoformat(value)
         for index, segment in enumerate(segments):
             if segment.block_off_utc < cut < segment.block_on_utc:
-                segments[index : index + 1] = split_review_segment(segment, cut)
+                segments[index : index + 1] = split_review_segment(
+                    segment, cut, airports
+                )
                 break
         else:
             raise InvalidReviewCut("The cut is outside the GPS segment.")
@@ -1169,7 +1186,10 @@ def resolve_icao(
     lon: float,
     airports: dict[str, tuple[float, float]] | None = None,
 ) -> str | None:
-    """Return the nearest ICAO code within 5 km, or None if none is close enough."""
+    """Return the nearest ICAO code within 5 km, or None if none is close enough.
+
+    *airports*: the airfield list by default (pass
+    services.airfields.airfields_for to include a hangar's own fields)."""
     if airports is None:
         airports = _load_airports()
 

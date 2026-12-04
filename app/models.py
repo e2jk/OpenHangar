@@ -1041,8 +1041,9 @@ class GpsTrack(db.Model):
     device_id = db.Column(db.String(64), nullable=True, index=True)
     block_off_utc = db.Column(db.DateTime(timezone=True), nullable=True)
     block_on_utc = db.Column(db.DateTime(timezone=True), nullable=True)
-    departure_icao = db.Column(db.String(4), nullable=True)
-    arrival_icao = db.Column(db.String(4), nullable=True)
+    # Up to 8: a hangar's own airfield code (HangarAirfield) is named too.
+    departure_icao = db.Column(db.String(8), nullable=True)
+    arrival_icao = db.Column(db.String(8), nullable=True)
     geojson = db.Column(db.JSON, nullable=True)
     created_at = db.Column(
         db.DateTime(timezone=True),
@@ -3425,6 +3426,57 @@ class DataCheckDismissal(db.Model):
         nullable=False,
         default=lambda: datetime.now(UTC),
     )
+
+
+class HangarAirfield(db.Model):
+    """An airfield a hangar adds itself (#760): a private strip, a microlight
+    field — one not in the bundled airfield list (app/data/airports.csv),
+    whose codes it can't take, so a listed field can't be moved.
+    services.airfields merges these with the list: data checks and GPS
+    airfield naming then treat it like a listed one."""
+
+    __tablename__ = "hangar_airfields"
+    __table_args__ = (
+        db.UniqueConstraint("tenant_id", "code"),
+        db.CheckConstraint(
+            "latitude >= -90 AND latitude <= 90",
+            name="ck_hangar_airfields_latitude",
+        ),
+        db.CheckConstraint(
+            "longitude >= -180 AND longitude <= 180",
+            name="ck_hangar_airfields_longitude",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(
+        db.Integer, db.ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    code = db.Column(db.String(8), nullable=False)
+    name = db.Column(db.String(128), nullable=False)
+    latitude = db.Column(db.Float, nullable=False)
+    longitude = db.Column(db.Float, nullable=False)
+    created_by_user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+    )
+    # Data checks are cached per aircraft (services.data_checks): a field
+    # added, moved or removed must change the cache's fingerprint.
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )
+
+    created_by = db.relationship("User", foreign_keys=[created_by_user_id])
 
 
 class AppSetting(db.Model):
