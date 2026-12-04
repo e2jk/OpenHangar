@@ -60,6 +60,7 @@
     {{ _('The logbook is never changed on its own: each difference below is only corrected when you choose to use the GPS value. That changes only the one field named on its line — the departure airfield, the arrival airfield or the date; times, counters and everything else stay as logged — and adds a note to the flight with what the paper logbook says, so the paper logbook can stay as written. Dismiss the ones that are right as logged — they are not listed again unless the GPS track changes. Checks run in the background when you open this page or run a check, and automatically each day.') }}
     {{ _('A counter gap is a flight whose flight or engine counter doesn\'t start where the previous flight\'s ended: a typo, or flights missing from the log.') }}
     {{ _('Overlapping flights are two flights of one aircraft logged at times that overlap: one of them has the wrong date or times.') }}
+    {{ _('An airfield not in the airfield list (a private strip) can\'t be measured against it: a flight from there is compared with the flight before it instead, whose track should end where this one starts.') }}
   </p>
 
   {% if not groups and scan_status not in ('running', 'failed') %}
