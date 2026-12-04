@@ -53,6 +53,9 @@ class TestHoldsNonDemoData:
         from models import db, holds_non_demo_data  # pyright: ignore[reportMissingImports]
 
         monkeypatch.setenv("OPENHANGAR_ENV", "demo")
+        # One slot already holds every kind of demo account and tenant
+        # (the default 20 only repeat them, at ~1.4 s each).
+        monkeypatch.setenv("OPENHANGAR_DEMO_SLOT_COUNT", "1")
         with app.app_context():
             seed()
             assert holds_non_demo_data(db) is False

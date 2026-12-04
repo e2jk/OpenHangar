@@ -34,7 +34,12 @@ class TestOverview:
         assert len(got) <= 6 and all(len(p) == 2 for p in got)  # no altitude
 
     def test_long_wiggly_track_is_capped(self):
-        line = [[4.0 + i * 0.001, 51.0 + (0.01 if i % 2 else 0.0)] for i in range(2000)]
+        # A zigzag keeps every point at the first tolerance, so twice the cap
+        # forces the tolerance up (simplifying it costs O(n²): 2000 took 2.5 s).
+        line = [
+            [4.0 + i * 0.001, 51.0 + (0.01 if i % 2 else 0.0)]
+            for i in range(2 * MAX_POINTS)
+        ]
         assert 2 <= len(overview_coords(_feature(line))) <= MAX_POINTS
 
     def test_shapes_it_reads(self):
