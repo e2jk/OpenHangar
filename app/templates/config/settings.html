@@ -256,6 +256,25 @@
     {{ _('Encrypted backups of the database and uploaded documents, stored on the host volume.') }}
     <a href="{{ repo_url }}/blob/main/docs/backup_restore.md" target="_blank" rel="noopener" class="ms-1 oh-fs-085">{{ _('Backup &amp; restore documentation') }}</a>
   </p>
+  {% if backup_recipients %}
+  <p class="text-success"><i class="bi bi-shield-lock-fill me-1"></i>{{ _('Age backup recipients configured') }}</p>
+  {% else %}
+  <div class="alert alert-warning" role="status">{{ _('Set an age public key before legacy backup support ends.') }}</div>
+  {% endif %}
+  {% if not backup_recipients_from_env %}
+  <form method="post" action="{{ url_for('config.set_backup_recipients') }}" hx-boost="false" class="mb-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="backup-recipients" class="form-label">{{ _('Age public keys') }}</label>
+    <textarea id="backup-recipients" name="recipients" class="form-control mb-2" rows="2" required>{{ backup_recipients }}</textarea>
+    <button class="btn btn-ac-ghost btn-sm" type="submit">{{ _('Save backup public keys') }}</button>
+  </form>
+  {% if not backup_recipients %}
+  <form method="post" action="{{ url_for('config.set_backup_recipients') }}" hx-boost="false" class="mb-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-ac-primary btn-sm" type="submit" name="generate" value="1">{{ _('Create backup key') }}</button>
+  </form>
+  {% endif %}
+  {% endif %}
   <div class="d-flex flex-wrap gap-3 mb-3 oh-fs-085">
     <span class="text-muted">
       <i class="bi bi-folder2-open me-1"></i>{{ backup_folder }}
@@ -264,7 +283,9 @@
         {{ ngettext('%(size)s across one file', '%(size)s across %(n)s files', backup_file_count, size=oh_filesize(backup_total_size_bytes), n=backup_file_count) }}
       {% endif %}
     </span>
-    {% if backup_encryption_key_set %}
+    {% if backup_recipients %}
+    {# The age status is shown above. #}
+    {% elif backup_encryption_key_set %}
       <span class="text-success"><i class="bi bi-shield-lock-fill me-1"></i>{{ _('Encryption key set') }}</span>
     {% else %}
       <span class="text-warning"><i class="bi bi-shield-exclamation me-1"></i>{{ _('Encryption key not set — backups are unencrypted') }}</span>

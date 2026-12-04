@@ -167,12 +167,26 @@ def run_backup() -> BackupRecord:
         _BACKUP_THREAD_LOCK.release()
 
 
+def _backup_recipient_config() -> tuple[str, bool]:
+    from services.backup_age import RECIPIENT_SETTING
+
+    environment = _env_or_file("BACKUP_RECIPIENT")
+    if environment:
+        return environment, True
+    setting = db.session.get(AppSetting, RECIPIENT_SETTING)
+    return (setting.value if setting and setting.value else ""), False
+
+
 def _run_backup_locked() -> BackupRecord:
-    from flask import current_app  # pyright: ignore[reportMissingImports]
+    from services.backup_age import encrypt, parse_recipients
+    from services.backup_format import validate_backup_zip
 
     backup_folder = current_app.config.get("BACKUP_FOLDER", "/data/backups")
     upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    encryption_key_raw = _env_or_file("BACKUP_ENCRYPTION_KEY")
+    recipient_config, _ = _backup_recipient_config()
+    encryption_key_raw = (
+        "" if recipient_config else _env_or_file("BACKUP_ENCRYPTION_KEY")
+    )
     database_url = current_app.config.get("SQLALCHEMY_DATABASE_URI", "")
 
     os.makedirs(backup_folder, exist_ok=True)
@@ -182,7 +196,10 @@ def _run_backup_locked() -> BackupRecord:
     # a name, even when started in the same second.
     ts = now.strftime("%Y%m%dT%H%M%SZ")
     app_version = os.environ.get("OPENHANGAR_VERSION", "development")
-    filename = f"openhangar_backup_{ts}_{secrets.token_hex(3)}_{app_version}.zip.enc"
+    archive_ext = ".zip.age" if recipient_config else ".zip.enc"
+    filename = (
+        f"openhangar_backup_{ts}_{secrets.token_hex(3)}_{app_version}{archive_ext}"
+    )
     path = os.path.join(backup_folder, filename)
     alembic_head = _get_alembic_head()
     metadata = {
@@ -220,7 +237,22 @@ def _run_backup_locked() -> BackupRecord:
                 _add_uploads_to_zip(zf, upload_folder)
 
         digest = hashlib.sha256()
-        if encryption_key_raw:
+        if recipient_config:
+            recipients = parse_recipients(recipient_config)
+            out_tmp = os.path.join(backup_folder, f".{filename}.partial")
+            with open(zip_tmp, "rb") as source, _private_new_file(out_tmp) as target:
+                validate_backup_zip(source)
+                source.seek(0)
+                encrypt(source, target, recipients)
+            with open(out_tmp, "rb") as encrypted:
+                for chunk in iter(lambda: encrypted.read(1024 * 1024), b""):
+                    digest.update(chunk)
+                os.fsync(encrypted.fileno())
+            size = os.path.getsize(out_tmp)
+        elif encryption_key_raw:
+            log.warning(
+                "Backup used deprecated AES-GCM because no age recipient is configured"
+            )
             key = _derive_key(encryption_key_raw)
             with open(zip_tmp, "rb") as fh:
                 nonce, ciphertext = _encrypt_parts(fh.read(), key)
@@ -245,7 +277,7 @@ def _run_backup_locked() -> BackupRecord:
 
         os.replace(out_tmp, path)  # complete archive, under its final name
 
-        meta_path = path.replace(".zip.enc", ".meta")
+        meta_path = path.removesuffix(archive_ext) + ".meta"
         with _private_new_file(meta_path, text=True, replace=True) as fh:
             json.dump(metadata, fh, indent=2)
 
@@ -555,8 +587,11 @@ def index() -> ResponseReturnValue:
     }
     _flask_env = os.environ.get("OPENHANGAR_ENV", "production")
     env_label = _env_labels.get(_flask_env, _flask_env)
+    backup_recipients, backup_recipients_from_env = _backup_recipient_config()
     return render_template(
         "config/settings.html",
+        backup_recipients=backup_recipients,
+        backup_recipients_from_env=backup_recipients_from_env,
         records=records,
         backup_extra=backup_extra,
         backup_encryption_key_set=bool(_env_or_file("BACKUP_ENCRYPTION_KEY")),
@@ -703,6 +738,50 @@ def update_map_tiles() -> ResponseReturnValue:
             db.session.commit()
         flash(_("OpenAIP API key removed."), "success")
     return redirect(url_for("config.index"))
+
+
+@config_bp.route("/backups/recipients", methods=["POST"])
+@require_instance_admin
+def set_backup_recipients() -> ResponseReturnValue:
+    from services.backup_age import (
+        RECIPIENT_SETTING,
+        BackupAgeError,
+        generate_key,
+        validate_recipients,
+    )
+
+    current, from_env = _backup_recipient_config()
+    if from_env:
+        abort(409)
+    generated = request.form.get("generate") == "1"
+    try:
+        if generated:
+            if current:
+                abort(409)
+            public, identity = generate_key()
+            recipients = [public]
+        else:
+            identity = ""
+            recipients = validate_recipients(request.form.get("recipients", ""))
+    except BackupAgeError:
+        flash(
+            _("Could not set the age backup key. Check the public key and try again."),
+            "danger",
+        )
+        return redirect(url_for("config.index", _anchor="backup-section"))
+    setting = db.session.get(AppSetting, RECIPIENT_SETTING)
+    if setting is None:
+        setting = AppSetting(key=RECIPIENT_SETTING)
+        db.session.add(setting)
+    setting.value = "\n".join(recipients)
+    db.session.commit()
+    if generated:
+        return (
+            render_template("config/backup_key.html", identity=identity),
+            {"Cache-Control": "no-store"},
+        )
+    flash(_("Backup public keys saved."), "success")
+    return redirect(url_for("config.index", _anchor="backup-section"))
 
 
 @config_bp.route("/run", methods=["POST"])

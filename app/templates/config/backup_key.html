@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block content %}
+<h1>{{ _('Save your backup private key') }}</h1>
+<p>{{ _('This key is shown only once. Keep two secure copies. If you lose it, you cannot restore backups encrypted for this key.') }}</p>
+<label for="backup-private-key" class="form-label">{{ _('Backup private key') }}</label>
+<textarea id="backup-private-key" class="form-control mb-3" rows="2" readonly autocomplete="off" spellcheck="false">{{ identity }}</textarea>
+<a href="{{ url_for('config.index', _anchor='backup-section') }}" class="btn btn-ac-primary">{{ _('Back to backup settings') }}</a>
+{% endblock %}

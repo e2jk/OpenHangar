@@ -274,6 +274,7 @@ services:
       - OPENHANGAR_TRUSTED_HOSTS=${OPENHANGAR_HOSTNAME},localhost,127.0.0.1
       - OPENHANGAR_SECRET_KEY=${OPENHANGAR_SECRET_KEY}
       - OPENHANGAR_BACKUP_ENCRYPTION_KEY=${OPENHANGAR_BACKUP_ENCRYPTION_KEY}
+      - OPENHANGAR_BACKUP_RECIPIENT=${OPENHANGAR_BACKUP_RECIPIENT:-}
       # Optional: secrets from files instead of the two plain env vars
       # above — see the `secrets:` block at the top of this file and
       # docs/configuration.md#secrets-from-files. Remove the matching

@@ -10,6 +10,7 @@ import shutil
 import tempfile
 import zipfile
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, BinaryIO
 from unittest.mock import MagicMock, patch
 
@@ -17,6 +18,7 @@ import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pytest  # pyright: ignore[reportMissingImports]
 from init import create_app  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
+    AppSetting,
     BackupRecord,
     Role,
     Tenant,
@@ -250,6 +252,67 @@ def test_backup_files_are_readable_by_their_owner_only(app):
             record = run_backup()
         for path in (record.path, record.path.replace(".zip.enc", ".meta")):
             assert stat.S_IMODE(os.stat(path).st_mode) == 0o600, path
+
+
+def test_age_backup_uses_environment_recipient_and_verifies_ciphertext(
+    app: Any,
+) -> None:
+    from config.routes import run_backup
+    from services.backup_age import AGE_MAGIC, RECIPIENT_SETTING
+    from services.backup_verification import (
+        BackupVerificationError,
+        verify_backup_record,
+    )
+
+    public = "age1" + "q" * 58
+
+    def encrypt(source: BinaryIO, target: BinaryIO, recipients: list[str]) -> None:
+        assert recipients == [public]
+        assert source.read(4) == b"PK\x03\x04"
+        target.write(AGE_MAGIC + b"ciphertext")
+
+    with (
+        app.app_context(),
+        patch.dict(os.environ, {"OPENHANGAR_BACKUP_RECIPIENT": public}),
+        patch("config.routes.subprocess.run", side_effect=_mock_pg_dump),
+        patch("services.backup_age.encrypt", side_effect=encrypt),
+    ):
+        db.session.add(
+            AppSetting(key=RECIPIENT_SETTING, value="ignored while env is set")
+        )
+        db.session.commit()
+        app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://u:p@h/db"
+        record = run_backup()
+        path = Path(record.path)
+        assert path.name.endswith(".zip.age")
+        assert path.with_name(path.name.removesuffix(".zip.age") + ".meta").exists()
+        verify_backup_record(record)
+        path.write_bytes(b"corrupt")
+        with pytest.raises(BackupVerificationError, match="checksum"):
+            verify_backup_record(record)
+
+
+def test_backup_key_is_shown_once(app: Any, client: Any) -> None:
+    from services.backup_age import RECIPIENT_SETTING, BackupAgeError
+
+    public, identity = "age1" + "q" * 58, "AGE-SECRET-KEY-1" + "Q" * 58
+    _login(app, client)
+    url = "/config/backups/recipients"
+    with patch("services.backup_age.generate_key", return_value=(public, identity)):
+        response = client.post(url, data={"generate": "1"})
+    assert response.status_code == 200
+    assert response.cache_control.no_store
+    assert identity.encode() in response.data
+    assert identity.encode() not in client.get("/config/").data
+    assert client.post(url, data={"generate": "1"}).status_code == 409
+    with app.app_context():
+        assert db.session.get(AppSetting, RECIPIENT_SETTING).value == public
+    with patch("services.backup_age.validate_recipients", return_value=[public]):
+        assert client.post(url, data={"recipients": public}).status_code == 302
+    with patch("services.backup_age.validate_recipients", side_effect=BackupAgeError):
+        assert client.post(url, data={"recipients": "wrong"}).status_code == 302
+    with patch.dict(os.environ, {"OPENHANGAR_BACKUP_RECIPIENT": public}):
+        assert client.post(url, data={"recipients": public}).status_code == 409
 
 
 class TestRunBackup:
@@ -1011,6 +1074,43 @@ class TestRestoreBackup:
             result = runner.invoke(args=["restore-backup", archive])
         assert result.exit_code == 0
         assert "Restore complete" in result.output
+
+    @pytest.mark.parametrize("use_stdin", [True, False])
+    def test_restores_age_without_passing_key_in_argv(
+        self, app: Any, tmp_path: Path, use_stdin: bool
+    ) -> None:
+        from services.backup_age import AGE_MAGIC, BackupAgeError
+
+        clear_zip = Path(self._make_archive(app.config["BACKUP_FOLDER"])).read_bytes()
+        archive = tmp_path / "age-backup-without-extension"
+        archive.write_bytes(AGE_MAGIC + b"ciphertext")
+        args = ["restore-backup", str(archive)]
+        if use_stdin:
+            args.append("--identity-stdin")
+
+        def decrypt(source: BinaryIO, target: BinaryIO, identity: str) -> None:
+            assert source.read().startswith(AGE_MAGIC)
+            if identity.strip() != "test identity":
+                raise BackupAgeError("wrong")
+            target.write(clear_zip)
+
+        runner = app.test_cli_runner()
+        with (
+            patch.dict(
+                app.config, {"SQLALCHEMY_DATABASE_URI": "postgresql://u:p@h/db"}
+            ),
+            patch("init._drop_and_restore_schema"),
+            patch("services.backup_age.decrypt", side_effect=decrypt),
+        ):
+            result = runner.invoke(args=args, input="test identity\n")
+            assert result.exit_code == 0, result.output
+            assert "Restore complete" in result.output
+            wrong = runner.invoke(args=args, input="wrong identity\n")
+            assert wrong.exit_code == 1
+            assert "Age decryption failed" in wrong.output
+            if use_stdin:
+                long = runner.invoke(args=args, input="a" * 4097)
+                assert "too long" in long.output
 
     def test_restore_reports_psql_failure(self, app):
         backup_dir = app.config["BACKUP_FOLDER"]
