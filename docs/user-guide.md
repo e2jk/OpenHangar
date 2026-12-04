@@ -205,6 +205,10 @@ latest pages, instead of typing them in.
 2. Add photos of the pages: one photo of the open logbook, or the left and
    right pages separately. Add both logbooks at once if you like — they are
    then read together. For the airframe logbook, choose the aircraft.
+   Flown a few pages since the last update? Open **More pages of this
+   logbook** and add up to four spreads, in the order they were written:
+   each is read continuing where the previous one ends, and all are
+   reviewed together.
 3. Save. The photos wait as a **pending update** (**Pilot → Logbook
    photos**) that you can review later, on any device — snap them at the
    airfield, review them at home.

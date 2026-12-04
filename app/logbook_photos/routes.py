@@ -1,7 +1,7 @@
 """Pending logbook updates from photographed paper logbooks (#689, #694).
 
-The upload form (airframe and/or pilot logbook, a left and an optional
-right page each), the list of pending updates and discarding one. With the
+The upload form (airframe and/or pilot logbook, one or more spreads of a
+left and an optional right page each, #725), the list of pending updates and discarding one. With the
 logbook reader enabled, the airframe photos are read in the background and
 the proposed rows shown (#695); the full review screen (#696) comes next.
 """
@@ -52,6 +52,14 @@ logbook_photos_bp = Blueprint("logbook_photos", __name__)
 _MAX_SIDE = 4096
 BOOKS = ("airframe", "pilot")
 SLOTS = ("left", "right")
+# Spreads of each logbook one update can hold (#725), read in order.
+SPREADS = 4
+
+
+def _field(book: str, slot: str, spread: int) -> str:
+    """A photo's form field: "airframe_left" for the first spread,
+    "airframe_left_2" for the second, and so on."""
+    return f"{book}_{slot}" if spread == 1 else f"{book}_{slot}_{spread}"
 
 
 def _folder() -> Path:
@@ -131,6 +139,12 @@ def pending() -> ResponseReturnValue:
     return render_template("logbook_photos/pending.html", updates=updates)
 
 
+def _new_page(aircraft: list[Any]) -> str:
+    return render_template(
+        "logbook_photos/new.html", aircraft=aircraft, spreads=range(2, SPREADS + 1)
+    )
+
+
 @logbook_photos_bp.route("/logbook-photos/new", methods=["GET", "POST"])
 @login_required
 @require_pilot_access
@@ -138,50 +152,63 @@ def new() -> ResponseReturnValue:
     membership = current_membership()  # present: see pending()
     aircraft = accessible_aircraft(membership.tenant_id).all()
     if request.method == "GET":
-        return render_template("logbook_photos/new.html", aircraft=aircraft)
+        return _new_page(aircraft)
 
     aircraft_id = request.form.get("aircraft_id", type=db_id)
-    files = {
-        (book, slot): request.files.get(f"{book}_{slot}")
-        for book in BOOKS
-        for slot in SLOTS
-    }
-    chosen = {key: f for key, f in files.items() if f is not None and f.filename}
+    chosen: dict[tuple[str, int, str], Any] = {}
+    for book in BOOKS:
+        spread = 0  # spreads left empty are skipped: the next one moves up
+        for n in range(1, SPREADS + 1):
+            files = {slot: request.files.get(_field(book, slot, n)) for slot in SLOTS}
+            picked = {
+                slot: f for slot, f in files.items() if f is not None and f.filename
+            }
+            if picked:
+                spread += 1
+                for slot, upload in picked.items():
+                    chosen[(book, spread, slot)] = upload
     if not chosen:
         flash(_("Add at least one photo of a logbook page."), "warning")
-        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
-    if any(book == "airframe" for book, _slot in chosen) and (
+        return _new_page(aircraft), 400
+    if any(book == "airframe" for book, _n, _slot in chosen) and (
         aircraft_id is None or not user_can_access_aircraft(aircraft_id)
     ):
         flash(_("Choose the aircraft whose logbook you photographed."), "warning")
-        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
+        return _new_page(aircraft), 400
 
-    stored: list[tuple[str, str, str]] = []
+    stored: list[tuple[str, int, str, str]] = []
     try:
-        for (book, slot), upload in chosen.items():
+        for (book, spread, slot), upload in chosen.items():
             data = images.clean_photo(upload, max_side=_MAX_SIDE)
-            # A lone photo of a logbook holds the whole spread: keep it as "left".
-            alone = sum(1 for b, _s in chosen if b == book) == 1
+            # A lone photo of a spread holds the whole spread: keep it as "left".
+            alone = sum(1 for b, n, _s in chosen if (b, n) == (book, spread)) == 1
             stored.append(
-                (book, "left" if alone else slot, images.store(_folder(), data))
+                (
+                    book,
+                    spread,
+                    "left" if alone else slot,
+                    images.store(_folder(), data),
+                )
             )
     except images.PhotoError as exc:
-        for _book, _slot, name in stored:
+        for *_key, name in stored:
             (_folder() / name).unlink(missing_ok=True)
         flash(str(exc), "warning")
-        return render_template("logbook_photos/new.html", aircraft=aircraft), 400
+        return _new_page(aircraft), 400
 
     update = LogbookPhotoUpdate(
         tenant_id=membership.tenant_id,
         created_by_user_id=session["user_id"],
         aircraft_id=aircraft_id
-        if any(b == "airframe" for b, _s, _n in stored)
+        if any(b == "airframe" for b, *_rest in stored)
         else None,
     )
     db.session.add(update)
     db.session.flush()
-    for b, s, n in stored:
-        db.session.add(LogbookPhoto(update_id=update.id, book=b, slot=s, filename=n))
+    for b, n, s, name in stored:
+        db.session.add(
+            LogbookPhoto(update_id=update.id, book=b, spread=n, slot=s, filename=name)
+        )
     db.session.commit()
     _start_reading(update)
     flash(_("Photos saved. Review them when you're ready, on any device."), "success")

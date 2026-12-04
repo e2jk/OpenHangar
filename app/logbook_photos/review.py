@@ -39,6 +39,7 @@ from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
     _assign_pilot_identity,
 )
 from services.logbook_duration import round_hours, round_seconds
+from services.logbook_reader import SPREAD_ROWS  # pyright: ignore[reportMissingImports]
 
 
 @dataclass(frozen=True)
@@ -187,6 +188,20 @@ class Row:
     flight: Any = None
     starts: dict[str, float | None] = field(default_factory=dict)
     partner: "Row | None" = None  # the linked pilot row of an airframe row
+    spread: int | None = None  # of several spreads read in order (#725)
+
+    @property
+    def label(self) -> str:
+        """The row as found on paper: "Row 3", or "Spread 2, row 3"."""
+        if self.spread is None:
+            return str(_("Row %(n)s", n=self.number))
+        return str(
+            _(
+                "Spread %(spread)s, row %(n)s",
+                spread=self.spread,
+                n=self.number - (self.spread - 1) * SPREAD_ROWS,
+            )
+        )
 
     @property
     def key(self) -> str:
@@ -251,6 +266,7 @@ def _row(book: str, raw: dict[str, Any], aircraft_id: int | None) -> Row:
             "flight": (fields.get("flight_start") or {}).get("value"),
             "engine": (fields.get("engine_start") or {}).get("value"),
         },
+        spread=int(raw["spread"]) if raw.get("spread") else None,
     )
 
 

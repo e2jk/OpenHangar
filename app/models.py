@@ -5459,7 +5459,7 @@ class LogbookPhotoUpdate(db.Model):
 
 class LogbookPhoto(db.Model):
     """One photo of an update: a logbook ("airframe"/"pilot") and a slot
-    ("left"/"right"). A lone "left" photo holds the whole spread."""
+    ("left"/"right") of a spread. A lone "left" photo holds the whole spread."""
 
     __tablename__ = "logbook_photos"
 
@@ -5472,4 +5472,7 @@ class LogbookPhoto(db.Model):
     )
     book = db.Column(db.String(8), nullable=False)  # "airframe" | "pilot"
     slot = db.Column(db.String(8), nullable=False)  # "left" | "right"
+    # Which spread of the logbook, in reading order (#725): each continues
+    # where the previous one ends.
+    spread = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     filename = db.Column(db.String(64), nullable=False)

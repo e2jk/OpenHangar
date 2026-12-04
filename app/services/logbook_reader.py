@@ -247,10 +247,102 @@ def _keep_snippets(rows: list[dict[str, Any]], folder: Path) -> None:
         )
 
 
+# Rows of a later spread are numbered after this (spread 2: 1001, ...), so
+# a row number stays unique across the spreads of an update (#725).
+SPREAD_ROWS = 1000
+
+
+def _value(row: dict[str, Any], name: str) -> Any:
+    return ((row.get("fields") or {}).get(name) or {}).get("value")
+
+
+def _duplicate(row: dict[str, Any]) -> bool:
+    """A row matched to a row of an earlier spread (pages photographed
+    twice, overlapping): already proposed once."""
+    flight_id = row.get("flight_id")
+    return (
+        row.get("status") == "recorded" and isinstance(flight_id, int) and flight_id < 0
+    )
+
+
+def _chain(book: str, rows: list[dict[str, Any]], context: dict[str, Any]) -> None:
+    """The new rows of one spread, as recorded flights the next spread
+    continues from (counters, dates, airfields). Their ids are negative:
+    a later row matching one is a duplicate, not a recorded flight."""
+    recent = context.setdefault("recent", [])
+    for row in rows:
+        if row.get("status") != "new" or not _value(row, "date"):
+            continue
+        if book == "airframe":
+            if _value(row, "flight_end") is None:
+                continue
+            recent.append(
+                {
+                    "id": -row["row"],
+                    "date": _value(row, "date"),
+                    "from": _value(row, "from"),
+                    "to": _value(row, "to"),
+                    "flight_end": _value(row, "flight_end"),
+                    "engine_end": _value(row, "engine_end"),
+                    "takeoff": _value(row, "takeoff"),
+                    "landing": _value(row, "landing"),
+                }
+            )
+        else:
+            recent.append(
+                {
+                    "id": -row["row"],
+                    "date": _value(row, "date"),
+                    "from": _value(row, "from"),
+                    "to": _value(row, "to"),
+                    "departure": _value(row, "departure"),
+                    "arrival": _value(row, "arrival"),
+                    "total": _value(row, "se"),
+                    "registration": _value(row, "registration"),
+                    "type": None,
+                }
+            )
+
+
+def _aircraft_flights(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """An earlier spread's new airframe rows, as flights a later pilot page
+    can be linked to (their row given negative, to tell it apart from a row
+    of the airframe page read alongside)."""
+    return [
+        {
+            "id": f"airframe:{row['row']}",
+            "airframe_row": -row["row"],
+            "date": _value(row, "date"),
+            "from": _value(row, "from"),
+            "to": _value(row, "to"),
+            "takeoff": _value(row, "takeoff"),
+            "landing": _value(row, "landing"),
+        }
+        for row in rows
+        if row.get("status") == "new" and _value(row, "date")
+    ]
+
+
+def _renumber(body: dict[str, Any], spread: int) -> None:
+    """One spread's rows (and their links) numbered after the earlier
+    spreads' rows, and marked with their spread (1, 2, ...)."""
+    offset = (spread - 1) * SPREAD_ROWS
+    for book in ("airframe", "pilot"):
+        got = body.get(book)
+        for row in got.get("rows") or [] if isinstance(got, dict) else []:
+            row["row"] = int(row.get("row", 0)) + offset
+            row["spread"] = spread
+            linked = row.get("airframe_row")
+            if isinstance(linked, int):
+                row["airframe_row"] = -linked if linked < 0 else linked + offset
+    body["links"] = [[a + offset, p + offset] for a, p in body.get("links") or []]
+
+
 def read_update(update_id: int) -> None:
     """Send the update's photos (both logbooks in one reading, so each
-    corrects the other) to the reader and store the result. Runs inside an
-    app context."""
+    corrects the other) to the reader and store the result. Several
+    spreads are read one after the other, each continuing where the
+    previous one ended (#725). Runs inside an app context."""
     from models import (  # pyright: ignore[reportMissingImports]
         LogbookPhoto,
         LogbookPhotoUpdate,
@@ -265,13 +357,13 @@ def read_update(update_id: int) -> None:
         Path(current_app.config.get("UPLOAD_FOLDER", "/data/uploads"))
         / "logbook-photos"
     )
-    photos: dict[str, list[dict[str, str]]] = {}
+    spreads: dict[int, dict[str, list[dict[str, str]]]] = {}
     for p in (
         LogbookPhoto.query.filter_by(update_id=update.id)
-        .order_by(LogbookPhoto.id)
+        .order_by(LogbookPhoto.spread, LogbookPhoto.id)
         .all()
     ):
-        photos.setdefault(p.book, []).append(
+        spreads.setdefault(p.spread, {}).setdefault(p.book, []).append(
             {
                 "slot": p.slot,
                 "jpeg_b64": base64.b64encode(
@@ -279,34 +371,58 @@ def read_update(update_id: int) -> None:
                 ).decode(),
             }
         )
-    books: dict[str, Any] = {}
     context: dict[str, Any] = {}
     today = date.today()
-    if photos.get("airframe") and update.aircraft_id is not None:
-        books["airframe"] = {"layout": "airframe-be", "photos": photos["airframe"]}
+    wanted = {book for photos in spreads.values() for book in photos}
+    if "airframe" in wanted and update.aircraft_id is not None:
         context["airframe"] = build_context(update.aircraft_id, today)
-    if photos.get("pilot"):
-        books["pilot"] = {"layout": "pilot-easa", "photos": photos["pilot"]}
+    if "pilot" in wanted:
         context["pilot"] = build_pilot_context(
             update.created_by_user_id, update.tenant_id, today
         )
-    if not books:
+    if not context:
         return
-    try:
-        status, body = _post(url, {"books": books, "context": context})
-    except (OSError, ValueError) as exc:
-        log.warning("logbook reader unreachable: %s", exc)
-        status, body = 0, {"error": UNREACHABLE}
-    result: dict[str, Any] = {"links": body.get("links") or [], "errors": {}}
-    for book in books:
-        got = body.get(book) if status == 200 else None
-        if isinstance(got, dict) and isinstance(got.get("rows"), list):
-            _keep_snippets(got["rows"], folder)
-            result[book] = got["rows"]
-        else:
-            error = (got or {}).get("error") if isinstance(got, dict) else None
-            result["errors"][book] = str(error or body.get("error") or UNREACHABLE)[:32]
-    if any(book in result for book in books):
+    result: dict[str, Any] = {"links": [], "errors": {}}
+    for index, number in enumerate(sorted(spreads)):
+        photos = spreads[number]
+        # A book that failed on an earlier spread isn't read further: the
+        # next spread could not continue from it.
+        books = {
+            book: {"layout": layout, "photos": photos[book]}
+            for book, layout in (("airframe", "airframe-be"), ("pilot", "pilot-easa"))
+            if photos.get(book) and book in context and book not in result["errors"]
+        }
+        if not books:
+            continue
+        try:
+            status, body = _post(
+                url, {"books": books, "context": {b: context[b] for b in books}}
+            )
+        except (OSError, ValueError) as exc:
+            log.warning("logbook reader unreachable: %s", exc)
+            status, body = 0, {"error": UNREACHABLE}
+        if status == 200:
+            if len(spreads) > 1:
+                _renumber(body, index + 1)
+            result["links"] += body.get("links") or []
+        for book in books:
+            got = body.get(book) if status == 200 else None
+            if isinstance(got, dict) and isinstance(got.get("rows"), list):
+                rows = [r for r in got["rows"] if not _duplicate(r)]
+                _keep_snippets(rows, folder)
+                result.setdefault(book, []).extend(rows)
+                _chain(book, rows, context[book])
+                if book == "airframe" and "pilot" in context:
+                    context["pilot"]["aircraft_flights"] = [
+                        *context["pilot"].get("aircraft_flights", []),
+                        *_aircraft_flights(rows),
+                    ]
+            else:
+                error = (got or {}).get("error") if isinstance(got, dict) else None
+                result["errors"][book] = str(error or body.get("error") or UNREACHABLE)[
+                    :32
+                ]
+    if any(book in result for book in ("airframe", "pilot")):
         update.reading_status = ReadingStatus.DONE
         update.reading_error = None
         update.reading_result = json.dumps(result)
