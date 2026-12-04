@@ -319,6 +319,19 @@ def _parts_of(track: Any) -> list[dict[str, Any]]:
     ]
 
 
+def _part_metadata(part: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "start": part.get("start"),
+        "end": part.get("end"),
+        "n": len(part["coords"]),
+        "files": part.get("files") or [],
+        "taxi": bool(part.get("taxi")),
+        # Batch rollback and review undo use separate provenance.
+        **({"batch": part["batch"]} if part.get("batch") else {}),
+        **({"confirmation": part["confirmation"]} if part.get("confirmation") else {}),
+    }
+
+
 def _store(flight: Any, track: Any, parts: list[dict[str, Any]]) -> None:
     """Write *parts* (in time order) back to *track*, and the GPS block
     times its flight parts span to the track and the flight."""
@@ -328,19 +341,7 @@ def _store(flight: Any, track: Any, parts: list[dict[str, Any]]) -> None:
         "type": "Feature",
         "geometry": {"type": "LineString", "coordinates": coords},
         "properties": {
-            "parts": [
-                {
-                    "start": p.get("start"),
-                    "end": p.get("end"),
-                    "n": len(p["coords"]),
-                    "files": p.get("files") or [],
-                    "taxi": bool(p.get("taxi")),
-                    # The import batch that added it (services.gps_removal:
-                    # "Undo import" removes only its own parts).
-                    **({"batch": p["batch"]} if p.get("batch") else {}),
-                }
-                for p in parts
-            ]
+            "parts": [_part_metadata(part) for part in parts],
         },
     }
     files: list[str] = []
@@ -373,19 +374,22 @@ def link_track(
     arrival_icao: str | None = None,
     taxi: bool = False,
     batch_id: int | None = None,
+    confirmation: str | None = None,
 ) -> Any:
     """Give *flight* the track of a GPS segment (see the module docstring)
     and return the track it now has. *taxi*: a ground movement before or
     after the flight, shown with it but never changing its times.
     *batch_id*: the GPS import batch it comes from, recorded on its part.
     Caller commits."""
+    coords = _line_coords(geojson) or []
     new_part = {
         "start": _iso(block_off),
         "end": _iso(block_on),
         "files": list(files),
         "taxi": taxi,
-        "coords": _line_coords(geojson) or [],
+        "coords": coords,
         **({"batch": batch_id} if batch_id else {}),
+        **({"confirmation": confirmation} if confirmation and coords else {}),
     }
     track = (
         db.session.get(GpsTrack, flight.gps_track_id) if flight.gps_track_id else None
@@ -427,3 +431,30 @@ def link_track(
         track.arrival_icao = arrival_icao or track.arrival_icao
     _store(flight, track, [*kept, new_part])
     return track
+
+
+def mark_new_review_track(track: Any, confirmation: str) -> None:
+    """Record provenance without changing the initially imported track."""
+    (part,) = _parts_of(track)
+    if part["coords"]:
+        geojson = track.geojson
+        track.geojson = {
+            **geojson,
+            "properties": {
+                **(geojson.get("properties") or {}),
+                "parts": [_part_metadata({**part, "confirmation": confirmation})],
+            },
+        }
+
+
+def review_part_index(track: Any, confirmation: str) -> int | None:
+    if track is None:
+        return None
+    return next(
+        (
+            i
+            for i, part in enumerate(_parts_of(track))
+            if part.get("confirmation") == confirmation
+        ),
+        None,
+    )

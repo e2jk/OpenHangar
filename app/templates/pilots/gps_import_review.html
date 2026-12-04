@@ -130,6 +130,8 @@
       {% elif _outcome[0] == 'linked' %}{{ _('Linked to flight %(info)s.', info=_outcome[1]) }}
       {% else %}{{ _('Imported as a new flight: %(info)s.', info=_outcome[1]) }}{% endif %}
     </div>
+    {% set undo_url = url_for('pilots.pilot_gps_import_undo') %}
+    {% include "partials/gps_review_undo.html" %}
     {% elif already_confirmed %}
     {# Skipped: nothing to show — the badge says so. #}
     {% elif seg.get('matched_ground_role') == 'taxi' %}

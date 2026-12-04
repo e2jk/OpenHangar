@@ -36,6 +36,7 @@ from services.gps_removal import (  # pyright: ignore[reportMissingImports]
     remove_part,
     remove_whole_track,
     restore,
+    unlink_review_part,
 )
 
 from tests.auth_helpers import set_membership_flags
@@ -245,6 +246,34 @@ class TestRemovePart:
                 assert _exists(app, B)
             assert B in first.gps_track.source_files
             assert second.gps_track.source_files == [B]
+
+    def test_review_unlink_preserves_older_parts_and_archive(self, app: Flask) -> None:
+        _, _, _, flight_id = _world(app)
+        with app.app_context():
+            flight = db.session.get(Flight, flight_id)
+            before = listed_parts(flight.gps_track)
+            link_track(
+                flight,
+                geojson=_line((9, 9)),
+                files=[B],
+                block_off=_t(11, 30),
+                block_on=_t(12),
+                confirmation="duplicate",
+            )
+            assert not unlink_review_part(flight, "duplicate")
+            link_track(
+                flight,
+                geojson=_line((9, 9)),
+                files=[B],
+                block_off=_t(12, 30),
+                block_on=_t(12, 40),
+                confirmation="confirmed",
+            )
+            assert len(listed_parts(flight.gps_track)) == len(before) + 1
+            assert unlink_review_part(flight, "confirmed")
+            assert listed_parts(flight.gps_track) == before
+            assert _exists(app, B)
+            assert not unlink_review_part(flight, "confirmed")
 
     def test_missing_file_and_no_track(self, app):
         _uid, tid, _ac, fid = _world(app)

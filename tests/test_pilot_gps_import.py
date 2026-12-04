@@ -4,6 +4,7 @@ import contextlib
 import decimal
 import io
 import os
+import re
 import tempfile
 from datetime import UTC, date, datetime, time
 from textwrap import dedent
@@ -312,6 +313,37 @@ class TestPilotGpsReview:
         )
         assert split.status_code == 200
         assert b'id="gps-cut-1"' in split.data
+
+    def test_undo_keeps_the_pilot_entry(self, client: FlaskClient, app: Flask) -> None:
+        uid, _, _ = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = "/pilot/gps-import"
+        assert client.post(f"{path}/undo").status_code == 404
+        gpx = _gpx_bytes(speeds_ms=[0, 20, 20, 20, 20, 0])
+        assert (
+            client.post(
+                path, data={"gps_files": (io.BytesIO(gpx), "undo-test.gpx")}
+            ).status_code
+            == 302
+        )
+        assert client.get(f"{path}/review").status_code == 200
+        assert (
+            client.post(
+                f"{path}/split", data={"cut": "2024-06-01T10:03", "segment": 0}
+            ).status_code
+            == 302
+        )
+        confirm = {"seg_idx": 0, "split_revision": 1, "other_reg": "OO-UNDO"}
+        page = client.post(f"{path}/confirm-one", data=confirm, follow_redirects=True)
+        marker = re.search(rb'name="confirmation" value="([0-9a-f]+)"', page.data)
+        assert marker is not None
+        undo = {**confirm, "confirmation": marker.group(1).decode()}
+        page = client.post(f"{path}/undo", data=undo, follow_redirects=True)
+        assert b"GPS link undone." in page.data
+        with app.app_context():
+            flight = Flight.query.filter_by(other_aircraft_registration="OO-UNDO").one()
+            assert flight.pic_user_id == uid
+            assert flight.gps_track_id is None
 
     def test_no_session_redirects_to_upload(self, client, app):
         uid, _, _ = _make_user_and_aircraft(app)

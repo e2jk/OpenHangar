@@ -76,7 +76,9 @@ from services.gps_link import (  # pyright: ignore[reportMissingImports]
     continuation_candidates,
     ground_run_target,
     link_track,
+    mark_new_review_track,
     nearby_flights,
+    review_part_index,
 )
 from services.gps_removal import (  # pyright: ignore[reportMissingImports]
     TRASH_DAYS,
@@ -2131,7 +2133,7 @@ def _load_segment_geojson(seg: dict[str, Any]) -> Any:
 # then silently drop the cookie and the next step reports the session as
 # expired). They live in a server-side JSON file instead; the signed
 # session only keeps its path.
-_GPS_STATE_SPILL_KEYS = ("files", "segments", "cuts")
+_GPS_STATE_SPILL_KEYS = ("files", "segments", "cuts", "undo")
 
 
 def _gps_state_load(key: str = "gps_import") -> dict[str, Any] | None:
@@ -2620,6 +2622,80 @@ def _analyse_gps_review(
     return full_segs
 
 
+def _gps_review_choice(segment: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: segment.get(key, default)
+        for key, default in (
+            ("matched_flight_id", None),
+            ("matched_ground_role", ""),
+            ("matched_ground_when", ""),
+        )
+    }
+
+
+def _remember_review_link(
+    state: dict[str, Any],
+    index: int,
+    flight: Flight | None,
+    confirmation: str,
+    original_choice: dict[str, Any],
+) -> None:
+    if (
+        flight is not None
+        and flight.gps_track_id is not None
+        and review_part_index(
+            db.session.get(GpsTrack, flight.gps_track_id), confirmation
+        )
+        is not None
+    ):
+        state.setdefault("undo", {})[str(index)] = {
+            "flight_id": flight.id,
+            "confirmation": confirmation,
+            "choice": original_choice,
+        }
+
+
+def _undo_gps_review_link(
+    state: dict[str, Any], review_url: str, key: str = "gps_import"
+) -> ResponseReturnValue:
+    from services.gps_removal import unlink_review_part
+
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
+    index = request.form.get("seg_idx", type=int)
+    link = state.get("undo", {}).get(str(index))
+    if index is None or link is None:
+        abort(404)
+    if request.form.get("confirmation") != link["confirmation"]:
+        abort(409)
+    flight = db.session.get(Flight, link["flight_id"])
+    if flight is None or not unlink_review_part(flight, link["confirmation"]):
+        abort(409)
+    if batch_id := state.get("batch_id"):
+        batch = db.session.get(AircraftGpsImportBatch, batch_id)
+        if batch is not None:
+            batch.segments_imported = max(0, (batch.segments_imported or 0) - 1)
+    db.session.commit()
+    state["segments"][index].update(link["choice"])
+    del state["confirmed_segments"][str(index)]
+    del state["undo"][str(index)]
+    _gps_state_save(state, key)
+    flash(_("GPS link undone. The flight is still in the logbook."), "success")
+    return redirect(review_url)
+
+
+@aircraft_bp.route("/<aircraft_ref:aircraft_id>/gps-import/undo", methods=["POST"])
+@login_required
+@require_role(*_PILOT_ROLES)
+def gps_import_undo(aircraft_id: int) -> ResponseReturnValue:
+    _get_aircraft_or_404(aircraft_id)
+    state = _gps_state_load()
+    if not state or state.get("aircraft_id") != aircraft_id:
+        abort(404)
+    return _undo_gps_review_link(
+        state, url_for("aircraft.gps_import_review", aircraft_id=aircraft_id)
+    )
+
+
 def _require_current_gps_review(state: dict[str, Any], submitted: str) -> None:
     """Reject a form opened before a split changed the segment indices."""
     if submitted != str(len(state.get("cuts", []))):
@@ -2763,6 +2839,7 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
         other_aircraft=state.get("other_aircraft", False),
         other_ac_make_model=state.get("other_ac_make_model", ""),
         other_ac_reg=state.get("other_ac_reg", ""),
+        undo_segments=state.get("undo", {}),
         split_revision=len(state.get("cuts", [])),
         confirmed_segments=state.get("confirmed_segments", {}),
         confirmed_outcomes=_confirmed_outcomes(
@@ -2826,6 +2903,7 @@ def _gps_import_create_segment(
     other_ac_make_model: str,
     other_ac_reg: str,
     batch_device_id: str | None,
+    confirmation: str | None = None,
 ) -> tuple[Any, list[int]]:
     """Create Flight + optionally PilotLogbookEntry for one GPS segment.
 
@@ -2873,6 +2951,7 @@ def _gps_import_create_segment(
                     arrival_icao=arr_icao,
                     taxi=taxi,
                     batch_id=batch.id,
+                    confirmation=confirmation,
                 )
                 linked_ids.append(existing.id)
                 # The logbook names the crew: the user's role is only added
@@ -2925,6 +3004,8 @@ def _gps_import_create_segment(
             )
             db.session.add(entry)
             db.session.flush()
+            if confirmation:
+                mark_new_review_track(gps_track, confirmation)
 
     if create_pilot_entries:
         from flights.routes import apply_pilot_identity
@@ -2961,6 +3042,8 @@ def _gps_import_create_segment(
             )
             db.session.add(entry)
             db.session.flush()
+            if confirmation:
+                mark_new_review_track(gps_track, confirmation)
 
         # The pilot's figures come from the block time (see
         # flights.routes.pilot_time) — recorded as engine_time unless the
@@ -3017,6 +3100,7 @@ def _gps_confirm_segment(
     arr_override: str | None,
     nature: str | None,
     remarks: str | None,
+    confirmation: str | None = None,
 ) -> tuple[Any, str]:
     """Import one GPS segment of the review (onto its matched flight, or as
     a new one) and record it as confirmed in *state*. Shared by the
@@ -3090,6 +3174,7 @@ def _gps_confirm_segment(
         other_ac_make_model=other_ac_make_model,
         other_ac_reg=other_ac_reg,
         batch_device_id=batch_device_id,
+        confirmation=confirmation,
     )
 
     batch.linked_flight_entry_ids = linked_ids
@@ -3178,6 +3263,8 @@ def gps_import_confirm_one(aircraft_id: int) -> ResponseReturnValue:
         return redirect(url_for("aircraft.gps_import_review", aircraft_id=aircraft_id))
 
     seg = segments_data[seg_idx]
+    original_choice = _gps_review_choice(seg)
+    confirmation = _uuid_mod.uuid4().hex
 
     if seg.get("ground_candidates"):
         # A ground run near (but not within the taxi window of) flights
@@ -3208,6 +3295,7 @@ def gps_import_confirm_one(aircraft_id: int) -> ResponseReturnValue:
         arr_override=request.form.get("arr_icao"),
         nature=(request.form.get("nature") or "").strip()[:100] or None,
         remarks=(request.form.get("remarks") or "").strip() or None,
+        confirmation=confirmation,
     )
     fixes = request.form.getlist("data_check_fix")
     if fixes and _entry is not None and seg.get("matched_flight_id") == _entry.id:
@@ -3223,6 +3311,8 @@ def gps_import_confirm_one(aircraft_id: int) -> ResponseReturnValue:
             if finding is not None:
                 apply_suggestion(_entry, finding)
         db.session.commit()
+    _remember_review_link(state, seg_idx, _entry, confirmation, original_choice)
+    _gps_state_save(state)
     confirmed = state["confirmed_segments"]
 
     all_confirmed = len(confirmed) == len(segments_data)
@@ -3278,6 +3368,8 @@ def gps_import_confirm_all(aircraft_id: int) -> ResponseReturnValue:
         return redirect(url_for("aircraft.gps_import_upload", aircraft_id=aircraft_id))
 
     _require_current_gps_review(state, request.form.get("split_revision", "0"))
+    if state.pop("undo", None):
+        _gps_state_save(state)
     segments_data: list[dict[str, Any]] = state.get("segments", [])
     accepted = 0
     # Flights first, then the ground runs that go with them.
