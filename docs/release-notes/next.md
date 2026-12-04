@@ -17,6 +17,11 @@
 - Logbook durations now round to the nearest tenth of an hour, with ties
   rounded up, in manual entries, spreadsheets, GPS imports and logbook-photo
   reviews. The aircraft minute-precision setting has been removed.
+- A weekly data checks digest (on by default; Configuration → Notifications
+  turns it off) tells owners and admins on Mondays how many new differences
+  the daily data checks found between logged flights and their GPS tracks
+  or counters, per aircraft and kind. Differences already reported aren't
+  sent again.
 - Data checks refresh in the background and show the last completed results
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or

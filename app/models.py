@@ -3777,6 +3777,7 @@ class NotificationType:
     CREW_CLAIM = "crew_claim"
     PASSPORT_EXPIRING = "passport_expiring"
     AIRWORTHINESS_DIGEST = "airworthiness_digest"
+    DATA_CHECKS_DIGEST = "data_checks_digest"
 
     ALL: ClassVar[list[str]] = [
         GROUNDING_SNAG_OPENED,
@@ -3804,6 +3805,7 @@ class NotificationType:
         CREW_CLAIM,
         PASSPORT_EXPIRING,
         AIRWORTHINESS_DIGEST,
+        DATA_CHECKS_DIGEST,
     ]
 
     # System defaults — coded constants; DB only stores per-user or per-tenant overrides
@@ -3834,6 +3836,8 @@ class NotificationType:
         PASSPORT_EXPIRING: {"enabled": False, "threshold_days": 30},
         # Weekly summary (Mondays) — opt-in, on top of the per-event alerts.
         AIRWORTHINESS_DIGEST: {"enabled": True, "threshold_days": None},
+        # Weekly (Mondays), only when the data checks found something new.
+        DATA_CHECKS_DIGEST: {"enabled": True, "threshold_days": None},
     }
 
     # Capability flags required — user sees this type in their prefs if they have >= 1
@@ -3865,6 +3869,7 @@ class NotificationType:
         CREW_CLAIM: ["is_pilot"],
         PASSPORT_EXPIRING: ["is_passport"],
         AIRWORTHINESS_DIGEST: ["is_owner", "is_maint"],
+        DATA_CHECKS_DIGEST: ["is_owner"],
     }
 
     # Types that have a configurable days-ahead threshold

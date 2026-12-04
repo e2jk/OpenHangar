@@ -1839,19 +1839,9 @@ def _data_checks_tenant_id() -> int | None:
 
 
 def _data_check_categories() -> dict[str, str]:
-    from services import data_checks as checks
+    from services.data_checks import category_labels
 
-    return {
-        checks.DEPARTURE: _("Departure airfield"),
-        checks.ARRIVAL: _("Arrival airfield"),
-        checks.DATE: _("Date"),
-        checks.OUTSIDE_TIMES: _("GPS track outside the logged times"),
-        checks.POSSIBLE_LOCAL_TIMES: _("Possible local times"),
-        checks.FLIGHT_COUNTER: _("Flight counter start"),
-        checks.ENGINE_COUNTER: _("Engine counter start"),
-        checks.OVERLAP: _("Overlapping flight"),
-        checks.PILOT_LANDINGS: _("Pilot landings differ from airframe log"),
-    }
+    return {kind: str(label) for kind, label in category_labels().items()}
 
 
 def _data_check_kind(categories: dict[str, str]) -> str | None:

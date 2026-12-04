@@ -574,6 +574,7 @@ def run_daily_checks(app: Any) -> None:
                 _check_renter_authorizations(app)
                 _check_personal_minimums_recency(app)
                 _check_airworthiness_digest(app)
+                _check_data_checks_digest()
                 from passports.reminders import check_expiry
 
                 check_expiry()
@@ -1416,6 +1417,107 @@ def _check_airworthiness_digest(app: Any, today: date | None = None) -> None:
                         n=STALE_QUESTION_DAYS,
                     ),
                 },
+                "details": details,
+            },
+            subject_ref=f"tenant:{tenant.id}",
+        )
+
+
+_DIGEST_SEEN_PREFIX = "data_checks:digested:"
+
+
+def _finding_id(finding: Any) -> str:
+    """A short id for an open finding: its flight and key (a finding whose
+    GPS value changes is a new one, as for a dismissal)."""
+    import hashlib
+
+    return hashlib.sha256(f"{finding.flight_id}:{finding.key}".encode()).hexdigest()[
+        :16
+    ]
+
+
+def _check_data_checks_digest(today: date | None = None) -> None:
+    """Weekly (Mondays only) e-mail per hangar to its owners and admins
+    when the data checks (services.data_checks, refreshed just before by
+    the daily run) found differences that weren't open at the previous
+    digest: how many, per aircraft and kind. Nothing new, no e-mail: a
+    finding left open isn't sent again every week. The findings sent are
+    remembered in an AppSetting per hangar."""
+    import json
+
+    from flask_babel import (  # pyright: ignore[reportMissingImports]
+        lazy_gettext as _l,
+    )
+    from flask_babel import (
+        lazy_ngettext as _ln,
+    )
+    from models import AppSetting, Tenant, db  # pyright: ignore[reportMissingImports]
+    from models import NotificationType as NT
+
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        cached_open_findings,
+        category_labels,
+    )
+
+    today = today or date.today()
+    if today.weekday() != 0:  # Mondays only
+        return
+    labels = category_labels()
+    for tenant in Tenant.query.filter_by(is_active=True).all():
+        groups, _stale = cached_open_findings(tenant.id)
+        key = f"{_DIGEST_SEEN_PREFIX}{tenant.id}"
+        setting = db.session.get(AppSetting, key)
+        seen = set(json.loads(setting.value)) if setting and setting.value else set()
+        current = {_finding_id(f) for _ac, group in groups for f in group}
+        new_ids = current - seen
+        if setting is None:
+            setting = AppSetting(key=key)
+            db.session.add(setting)
+        setting.value = json.dumps(sorted(current))
+        db.session.commit()
+        if not new_ids:
+            continue
+        details: list[tuple[Any, Any]] = []
+        for ac, group in groups:
+            counts: dict[str, int] = {}
+            for f in group:
+                if _finding_id(f) in new_ids:
+                    counts[f.kind] = counts.get(f.kind, 0) + 1
+            for kind, n in counts.items():
+                details.append(
+                    (
+                        ac.registration,
+                        _ln(
+                            "%(kind)s: one new",
+                            "%(kind)s: %(n)s new",
+                            n,
+                            kind=labels.get(kind, kind),
+                            n=n,
+                        ),
+                    )
+                )
+        total = len(new_ids)
+        _dispatch_in_context(
+            NT.DATA_CHECKS_DIGEST,
+            tenant.id,
+            {
+                "subject_key": _ln(
+                    "Data checks: one new difference to review",
+                    "Data checks: %(n)s new differences to review",
+                    total,
+                    n=total,
+                ),
+                "subject_args": {},
+                "notification_title_key": _l("Weekly data checks digest"),
+                "notification_title_args": {},
+                "notification_message_key": _l(
+                    "Since the last digest, the daily data checks found new "
+                    "differences between logged flights and their GPS tracks "
+                    "or counters. Review them under Configuration → Data "
+                    "checks: use the GPS value, correct the logbook, or "
+                    "dismiss them."
+                ),
+                "notification_message_args": {},
                 "details": details,
             },
             subject_ref=f"tenant:{tenant.id}",

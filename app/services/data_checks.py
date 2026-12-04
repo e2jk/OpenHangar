@@ -82,6 +82,25 @@ _COUNTER_TOLERANCE = 0.05
 # departure).
 _OVERLAP_MARGIN = timedelta(minutes=5)
 
+
+def category_labels() -> dict[str, Any]:
+    """Each kind of finding's name, translated when shown (lazy): for the
+    Data checks page and the weekly digest e-mail."""
+    from flask_babel import lazy_gettext as _l  # pyright: ignore[reportMissingImports]
+
+    return {
+        DEPARTURE: _l("Departure airfield"),
+        ARRIVAL: _l("Arrival airfield"),
+        DATE: _l("Date"),
+        OUTSIDE_TIMES: _l("GPS track outside the logged times"),
+        POSSIBLE_LOCAL_TIMES: _l("Possible local times"),
+        FLIGHT_COUNTER: _l("Flight counter start"),
+        ENGINE_COUNTER: _l("Engine counter start"),
+        OVERLAP: _l("Overlapping flight"),
+        PILOT_LANDINGS: _l("Pilot landings differ from airframe log"),
+    }
+
+
 _CACHE_PREFIX = "data_checks:aircraft:"
 _COUNT_PREFIX = "data_checks:open:"
 
