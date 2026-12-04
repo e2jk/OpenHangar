@@ -23,6 +23,8 @@
 - AD and SB items can be linked to an installed component. The item keeps
   the recorded serial number if that component is later replaced or removed.
 
+- The flight tracks animation can be saved as WebM video at up to 1280 × 720 in compatible browsers.
+
 **Maintenance**
 
 - Backups stream the database dump into the archive, reducing memory use.
