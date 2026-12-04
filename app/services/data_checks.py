@@ -65,6 +65,9 @@ FLIGHT_COUNTER = "flight_counter"
 ENGINE_COUNTER = "engine_counter"
 OVERLAP = "overlap"
 PILOT_LANDINGS = "pilot_landings"
+# A field not in the airfield list, checked against the flight before:
+# its track should start where the previous one ended.
+UNLISTED_FIELD = "unlisted_field"
 
 # A GPS end within this distance of the logged airfield agrees with it
 # (same radius services.gps_import uses to name the nearest airfield).
@@ -99,6 +102,7 @@ def category_labels() -> dict[str, Any]:
         ENGINE_COUNTER: _l("Engine counter start"),
         OVERLAP: _l("Overlapping flight"),
         PILOT_LANDINGS: _l("Pilot landings differ from airframe log"),
+        UNLISTED_FIELD: _l("Airfield not in the list"),
     }
 
 
@@ -606,8 +610,8 @@ def _fingerprint(aircraft_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    # Version 6 adds the pilot landing comparison.
-    return f"6|{count}|{stamp}|{newest_track or ''}"
+    # Version 7 adds the comparison of unlisted fields with the flight before.
+    return f"7|{count}|{stamp}|{newest_track or ''}"
 
 
 _FLIGHT_CHECK_COLUMNS = (
@@ -656,12 +660,10 @@ def _gps_endpoint_columns(postgresql: bool) -> tuple[Any, Any]:
     return point_at(0), point_at(last_index)
 
 
-def _check_aircraft(aircraft_id: int) -> list[Finding]:
-    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
-
-    airports = _load_airports()
+def _tracked_rows(aircraft_id: int) -> list[Any]:
+    """The aircraft's flights, with their track's times and end points."""
     first, last = _gps_endpoint_columns(db.engine.dialect.name == "postgresql")
-    every = list(
+    return list(
         db.session.execute(
             db.select(
                 *_FLIGHT_CHECK_COLUMNS,
@@ -675,6 +677,63 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
             .where(Flight.aircraft_id == aircraft_id)
         )
     )
+
+
+def check_unlisted_fields(
+    rows: list[Any], airports: dict[str, tuple[float, float]]
+) -> list[Finding]:
+    """A flight from a field not in the airfield list (a private strip)
+    can't be measured against it, but the aircraft is still where the
+    previous flight's track ended. Of two successive tracked flights, one
+    side of the hand-over not in the list: logged as the same field but
+    the tracks more than _SAME_FIELD_KM apart, or logged as two fields at
+    the same place, is a finding on the later flight."""
+    tracked = sorted(
+        (
+            (r, ends)
+            for r in rows
+            if r.track_id is not None
+            and (ends := _endpoint_coordinates(r.first_point, r.last_point))
+        ),
+        key=lambda pair: (
+            pair[0].date or date.min,
+            pair[0].departure_time is None,
+            pair[0].departure_time or time.min,
+            pair[0].id,
+        ),
+    )
+    found: list[Finding] = []
+    for (before, before_ends), (after, after_ends) in pairwise(tracked):
+        arrived = (before.arrival_icao or "").strip().upper()
+        departs = (after.departure_icao or "").strip().upper()
+        if arrived in _UNKNOWN_ICAO or departs in _UNKNOWN_ICAO:
+            continue
+        if arrived in airports and departs in airports:
+            continue  # both measured against the list already
+        km = _haversine_km(*before_ends[1], *after_ends[0])
+        if (arrived == departs) == (km <= _SAME_FIELD_KM):
+            continue
+        found.append(
+            Finding(
+                flight_id=after.id,
+                aircraft_id=after.aircraft_id,
+                flight_date=after.date.isoformat() if after.date else "",
+                kind=UNLISTED_FIELD,
+                logged=departs,
+                gps=arrived,
+                suggestion="",
+                distance_km=round(km, 1),
+                other_flight_id=before.id,
+            )
+        )
+    return found
+
+
+def _check_aircraft(aircraft_id: int) -> list[Finding]:
+    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
+
+    airports = _load_airports()
+    every = _tracked_rows(aircraft_id)
     gps = [
         finding
         for row in every
@@ -691,6 +750,7 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
         gps
         + _aircraft_counter_gaps(aircraft_id, every)
         + _aircraft_overlaps(aircraft_id, every)
+        + check_unlisted_fields(every, airports)
         + [
             finding
             for flight in every
@@ -961,7 +1021,15 @@ def find(flight: Any, key: str) -> Finding | None:
     if key.startswith(f"{PILOT_LANDINGS}:"):
         finding = check_pilot_landings(flight)
         return finding if finding is not None and finding.key == key else None
-    if key.startswith((f"{FLIGHT_COUNTER}:", f"{ENGINE_COUNTER}:", f"{OVERLAP}:")):
+    if key.startswith(f"{UNLISTED_FIELD}:"):
+        found = [
+            f
+            for f in check_unlisted_fields(
+                _tracked_rows(flight.aircraft_id), _load_airports()
+            )
+            if f.flight_id == flight.id
+        ]
+    elif key.startswith((f"{FLIGHT_COUNTER}:", f"{ENGINE_COUNTER}:", f"{OVERLAP}:")):
         siblings = _flight_check_rows(flight.aircraft_id)
         found = [
             f
