@@ -1027,11 +1027,13 @@ def create_app() -> Flask:
 
     app.register_blueprint(reservations_bp)
 
+    from logbook_photos.archive import logbook_archive_bp
     from logbook_photos.routes import logbook_photos_bp
     from squawk.routes import squawk_bp
 
     app.register_blueprint(squawk_bp)
     app.register_blueprint(logbook_photos_bp)
+    app.register_blueprint(logbook_archive_bp)
 
     from hangar.routes import hangar_bp
 

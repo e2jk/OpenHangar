@@ -1,0 +1,272 @@
+"""The logbook archive (#690): the photographed pages of each paper logbook,
+downloaded as one PDF in page order. Synthetic images only."""
+
+import re
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
+from models import (  # pyright: ignore[reportMissingImports]
+    Aircraft,
+    LogbookPhoto,
+    LogbookPhotoUpdate,
+    Role,
+    Tenant,
+    TenantUser,
+    User,
+    db,
+)
+from PIL import Image
+from services import logbook_archive  # pyright: ignore[reportMissingImports]
+
+_T0 = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def _world(app, role=Role.ADMIN, email="arch@example.com", registration="OO-AR"):
+    with app.app_context():
+        tenant = Tenant(name="Archive Hangar")
+        db.session.add(tenant)
+        db.session.flush()
+        user = User(email=email, password_hash=_pw_hash.hash("pw"), is_active=True)
+        db.session.add(user)
+        db.session.flush()
+        db.session.add(TenantUser(user_id=user.id, tenant_id=tenant.id, role=role))
+        ac = Aircraft(
+            tenant_id=tenant.id, registration=registration, make="Robin", model="DR400"
+        )
+        db.session.add(ac)
+        db.session.commit()
+        return user.id, tenant.id, ac.id
+
+
+def _login(client, user_id):
+    with client.session_transaction() as sess:
+        sess["user_id"] = user_id
+
+
+def _folder(app) -> Path:
+    folder = Path(app.config["UPLOAD_FOLDER"]) / "logbook-photos"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _page(app, size, name) -> str:
+    """A synthetic page photo on disk; its size identifies it in the PDF."""
+    filename = f"archive-{name}.jpg"
+    Image.new("RGB", size, "white").save(_folder(app) / filename, "JPEG")
+    return filename
+
+
+def _update(app, uid, tid, ac, minutes, photos):
+    """An update taken `minutes` after _T0 with (book, slot, filename) photos."""
+    with app.app_context():
+        update = LogbookPhotoUpdate(
+            tenant_id=tid,
+            created_by_user_id=uid,
+            aircraft_id=ac,
+            created_at=_T0 + timedelta(minutes=minutes),
+        )
+        db.session.add(update)
+        db.session.flush()
+        for book, slot, filename in photos:
+            db.session.add(
+                LogbookPhoto(
+                    update_id=update.id, book=book, slot=slot, filename=filename
+                )
+            )
+        db.session.commit()
+
+
+def _media_boxes(pdf: bytes) -> list[tuple[int, int]]:
+    """Page sizes in points, in page order (Pillow writes one image per page)."""
+    boxes = re.findall(rb"/MediaBox \[ ?0 0 ([\d.]+) ([\d.]+) ?\]", pdf)
+    return [(round(float(w)), round(float(h))) for w, h in boxes]
+
+
+def _points(size):
+    return tuple(round(v * 72 / logbook_archive.PDF_RESOLUTION) for v in size)
+
+
+class TestPilotLogbookPdf:
+    def test_pages_in_the_order_they_were_taken_left_before_right(self, app, client):
+        uid, tid, ac = _world(app)
+        later_right = _page(app, (300, 100), "p-later-right")
+        later_left = _page(app, (100, 300), "p-later-left")
+        first = _page(app, (200, 100), "p-first")
+        airframe = _page(app, (500, 100), "p-airframe")
+        # Inserted out of order: the newer update first, its right page first.
+        _update(
+            app,
+            uid,
+            tid,
+            None,
+            10,
+            [("pilot", "right", later_right), ("pilot", "left", later_left)],
+        )
+        _update(
+            app,
+            uid,
+            tid,
+            ac,
+            0,
+            [("pilot", "left", first), ("airframe", "left", airframe)],
+        )
+        _login(client, uid)
+        r = client.get("/logbook-photos/archive/pilot.pdf")
+        assert r.status_code == 200
+        assert r.mimetype == "application/pdf"
+        assert "attachment" in r.headers["Content-Disposition"]
+        assert _media_boxes(r.data) == [
+            _points((200, 100)),
+            _points((100, 300)),
+            _points((300, 100)),
+        ]
+
+    def test_another_pilots_pages_are_not_included(self, app, client):
+        uid, tid, _ac = _world(app)
+        with app.app_context():
+            other = User(email="other@example.com", password_hash="x", is_active=True)
+            db.session.add(other)
+            db.session.flush()
+            db.session.add(TenantUser(user_id=other.id, tenant_id=tid, role=Role.PILOT))
+            db.session.commit()
+            other_id = other.id
+        _update(
+            app, other_id, tid, None, 0, [("pilot", "left", _page(app, (50, 50), "o"))]
+        )
+        _login(client, uid)
+        r = client.get("/logbook-photos/archive/pilot.pdf")
+        assert r.status_code == 302
+        assert r.headers["Location"].endswith("/logbook-photos/archive/")
+
+    def test_missing_and_damaged_files_are_left_out(self, app, client):
+        uid, tid, _ac = _world(app)
+        broken = "archive-broken.jpg"
+        (_folder(app) / broken).write_bytes(b"not an image")
+        good = _page(app, (120, 80), "good")
+        _update(
+            app,
+            uid,
+            tid,
+            None,
+            0,
+            [("pilot", "left", "archive-gone.jpg"), ("pilot", "right", broken)],
+        )
+        _update(app, uid, tid, None, 5, [("pilot", "left", good)])
+        _login(client, uid)
+        r = client.get("/logbook-photos/archive/pilot.pdf")
+        assert _media_boxes(r.data) == [_points((120, 80))]
+
+    def test_large_photos_are_scaled_down(self, app):
+        uid, tid, _ac = _world(app)
+        big = _page(app, (logbook_archive.PDF_MAX_SIDE * 2, 100), "big")
+        _update(app, uid, tid, None, 0, [("pilot", "left", big)])
+        with app.app_context():
+            pages = logbook_archive.pilot_pages(tid, uid)
+            pdf = logbook_archive.build_pdf(_folder(app), pages)
+        assert _media_boxes(pdf) == [_points((logbook_archive.PDF_MAX_SIDE, 50))]
+
+    def test_without_pilot_access_is_forbidden(self, app, client):
+        uid, _tid, _ac = _world(app, role=Role.VIEWER)
+        _login(client, uid)
+        assert client.get("/logbook-photos/archive/pilot.pdf").status_code == 403
+        assert client.get("/logbook-photos/archive/").status_code == 403
+
+
+class TestAirframeLogbookPdf:
+    def test_every_photographers_pages_of_that_aircraft(self, app, client):
+        uid, tid, ac = _world(app, registration="OO-A/R")
+        with app.app_context():
+            other = Aircraft(tenant_id=tid, registration="OO-XX", make="P", model="J3")
+            db.session.add(other)
+            db.session.commit()
+            other_ac = other.id
+        _update(
+            app, uid, tid, ac, 0, [("airframe", "left", _page(app, (60, 40), "a1"))]
+        )
+        _update(
+            app,
+            uid,
+            tid,
+            other_ac,
+            1,
+            [("airframe", "left", _page(app, (90, 40), "a2"))],
+        )
+        _update(app, uid, tid, ac, 2, [("pilot", "left", _page(app, (70, 40), "a3"))])
+        _login(client, uid)
+        r = client.get(f"/logbook-photos/archive/aircraft/{ac}.pdf")
+        assert r.status_code == 200
+        assert (
+            'filename="airframe-logbook-OO-AR.pdf"' in r.headers["Content-Disposition"]
+        )
+        assert _media_boxes(r.data) == [_points((60, 40))]
+
+    def test_an_aircraft_without_pages_redirects_with_a_message(self, app, client):
+        uid, _tid, ac = _world(app)
+        _login(client, uid)
+        r = client.get(
+            f"/logbook-photos/archive/aircraft/{ac}.pdf", follow_redirects=True
+        )
+        assert "No photographed page of this logbook" in r.get_data(as_text=True)
+
+    def test_an_aircraft_of_another_hangar_is_not_found(self, app, client):
+        uid, _tid, _ac = _world(app)
+        _other_uid, _other_tid, other_ac = _world(
+            app, email="b@example.com", registration="OO-BB"
+        )
+        _login(client, uid)
+        r = client.get(f"/logbook-photos/archive/aircraft/{other_ac}.pdf")
+        assert r.status_code == 404
+        assert (
+            client.get("/logbook-photos/archive/aircraft/999999.pdf").status_code == 404
+        )
+
+    def test_an_aircraft_the_pilot_may_not_access_is_not_found(self, app, client):
+        uid, tid, ac = _world(app, role=Role.PILOT)
+        _update(app, uid, tid, ac, 0, [("airframe", "left", _page(app, (60, 40), "n"))])
+        _login(client, uid)
+        assert (
+            client.get(f"/logbook-photos/archive/aircraft/{ac}.pdf").status_code == 404
+        )
+
+
+class TestArchivePage:
+    def test_lists_the_logbooks_with_pages_and_their_downloads(self, app, client):
+        uid, tid, ac = _world(app)
+        with app.app_context():
+            empty = Aircraft(tenant_id=tid, registration="OO-EM", make="P", model="J3")
+            db.session.add(empty)
+            db.session.commit()
+        _update(
+            app,
+            uid,
+            tid,
+            ac,
+            0,
+            [
+                ("airframe", "left", _page(app, (60, 40), "l1")),
+                ("pilot", "left", _page(app, (60, 40), "l2")),
+                ("pilot", "right", _page(app, (60, 40), "l3")),
+            ],
+        )
+        _login(client, uid)
+        html = client.get("/logbook-photos/archive/").get_data(as_text=True)
+        assert "My pilot logbook" in html and "2 pages" in html
+        assert "OO-AR" in html and "one page" in html
+        assert "OO-EM" not in html
+        assert (
+            f'hx-boost="false" href="/logbook-photos/archive/aircraft/{ac}.pdf"' in html
+        )
+        assert 'hx-boost="false" href="/logbook-photos/archive/pilot.pdf"' in html
+
+    def test_empty_archive_says_so(self, app, client):
+        uid, _tid, _ac = _world(app)
+        _login(client, uid)
+        html = client.get("/logbook-photos/archive/").get_data(as_text=True)
+        assert "No logbook page photographed yet" in html
+
+    def test_pending_photos_page_links_to_the_archive(self, app, client):
+        uid, _tid, _ac = _world(app)
+        _login(client, uid)
+        html = client.get("/logbook-photos/").get_data(as_text=True)
+        assert 'href="/logbook-photos/archive/"' in html
