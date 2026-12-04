@@ -89,29 +89,6 @@ def _add_photo(
         return p.id
 
 
-# ── Model: cover_photo property ───────────────────────────────────────────────
-
-
-class TestCoverPhotoProperty:
-    def test_cover_photo_returns_first_photo(self, app):
-        _uid, tid = _make_user_tenant(app, "cp@x.com", "cp-hangar")
-        ac_id = _add_aircraft(app, tid, "OO-CP")
-        p1_id = _add_photo(app, ac_id, "cp-hangar", "OO-CP", order=1)
-        _add_photo(app, ac_id, "cp-hangar", "OO-CP", order=2)
-
-        with app.app_context():
-            ac = db.session.get(Aircraft, ac_id)
-            assert ac.cover_photo is not None
-            assert ac.cover_photo.id == p1_id
-
-    def test_cover_photo_none_when_no_photos(self, app):
-        _uid, tid = _make_user_tenant(app, "cpn@x.com", "cpn-hangar")
-        ac_id = _add_aircraft(app, tid, "OO-CN")
-        with app.app_context():
-            ac = db.session.get(Aircraft, ac_id)
-            assert ac.cover_photo is None
-
-
 # ── Upload ────────────────────────────────────────────────────────────────────
 
 
@@ -623,25 +600,6 @@ class TestTrashPhotoFile:
         )
         with app.app_context():
             _trash_photo_file("t-hangar/OO-TE/photos/01-abc.jpg")
-
-
-# ── _photo_folder helper ──────────────────────────────────────────────────────
-
-
-class TestPhotoFolderHelper:
-    def test_returns_correct_path(self, app):
-        from aircraft.routes import (
-            _photo_folder,  # pyright: ignore[reportMissingImports]
-        )
-
-        original = app.config.get("UPLOAD_FOLDER")
-        try:
-            app.config["UPLOAD_FOLDER"] = "/uploads"
-            with app.test_request_context():
-                result = _photo_folder(app, "my-hangar", "OO-AB")
-            assert result == "/uploads/my-hangar/OO-AB/photos"
-        finally:
-            app.config["UPLOAD_FOLDER"] = original
 
 
 @pytest.mark.parametrize("variant", ["img", "thumb"])

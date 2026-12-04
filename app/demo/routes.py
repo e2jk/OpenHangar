@@ -143,9 +143,3 @@ def next_wipe() -> ResponseReturnValue:
     from flask import jsonify
 
     return jsonify({"next_wipe": os.environ.get("OPENHANGAR_DEMO_NEXT_WIPE_UTC")}), 200
-
-
-def demo_has_recent_activity(window_minutes: int = 20) -> bool:
-    """Return True if any slot had activity within *window_minutes*."""
-    cutoff = datetime.now(UTC) - timedelta(minutes=window_minutes)
-    return int(DemoSlot.query.filter(DemoSlot.last_activity_at >= cutoff).count()) > 0

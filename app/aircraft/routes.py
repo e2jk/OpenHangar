@@ -3514,11 +3514,6 @@ def flight_tracks_gif(aircraft_id: int) -> ResponseReturnValue:
 _PHOTO_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
-def _photo_folder(app: Any, tenant_slug: str, safe_reg: str) -> str:
-    folder = app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    return os.path.join(folder, tenant_slug, safe_reg, "photos")
-
-
 _PHOTO_THUMB_MAX_SIZE = (
     800  # px, long edge — see thumb_path_for()/_generate_photo_thumbnail
 )

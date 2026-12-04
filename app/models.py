@@ -713,10 +713,6 @@ class Aircraft(db.Model):
     )
 
     @property
-    def cover_photo(self) -> "AircraftPhoto | None":
-        return self.photos[0] if self.photos else None
-
-    @property
     def total_engine_hours(self) -> float | None:
         return self.engine_hours_by_id([self.id])[self.id]
 
