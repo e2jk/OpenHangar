@@ -622,7 +622,12 @@ def _gps_endpoint_columns(postgresql: bool) -> tuple[Any, Any]:
     # so COALESCE only falls back for the legacy bare-geometry shape.
     array = case((json_type(coords) == "array", coords))
     point_at = array.op("->", return_type=JSON())
-    return point_at(0), point_at((func.json_array_length(array) - 1).self_group())
+    # SQLite before 3.47 rejects a negative integer operand. Its JSON path
+    # syntax returns NULL for an empty array on both older and newer versions.
+    last_index = (
+        (func.json_array_length(array) - 1).self_group() if postgresql else "$[#-1]"
+    )
+    return point_at(0), point_at(last_index)
 
 
 def _check_aircraft(aircraft_id: int) -> list[Finding]:
