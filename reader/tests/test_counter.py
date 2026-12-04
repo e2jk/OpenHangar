@@ -157,6 +157,15 @@ def test_a_row_without_a_light_tenths_drum_is_cut_one_way():
     assert [split for split, _d in counter.row_crops(img)] == [False]
 
 
+def test_a_mark_beside_the_tenths_digit_is_left_out():
+    img = np.full((300, 300), 20, np.uint8)
+    img[90:210, 90:170] = 240  # the light drum
+    img[110:190, 110:140] = 30  # the digit, a bar
+    img[150:190, 148:160] = 30  # a mark beside it, low down
+    digit = counter.tenths_digit(img, (100, 100, 150, 180), 90.0, 80.0)
+    assert digit is not None and digit.shape == (80, 30)
+
+
 def test_tenths_digit_needs_a_light_drum_with_a_digit():
     dark = np.full((300, 300), 20, np.uint8)
     place = (100, 100, 150, 180)

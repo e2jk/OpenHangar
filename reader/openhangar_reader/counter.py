@@ -336,7 +336,7 @@ def tenths_digit(
     level, _b = cv2.threshold(
         drum[face > 0].reshape(-1, 1), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
     )
-    dark = ((drum < level) & (face > 0)).astype(np.uint8)
+    dark = ((drum <= level) & (face > 0)).astype(np.uint8)
     count, labels, stats, _c = cv2.connectedComponentsWithStats(dark)
     marks = [
         i
@@ -350,10 +350,18 @@ def tenths_digit(
         return None
     tallest = max(marks, key=lambda i: stats[i, 3])
     top, bottom = stats[tallest, 1], stats[tallest, 1] + stats[tallest, 3]
-    # The digit: the tallest mark and those beside it (a broken stroke).
+    left, right = stats[tallest, 0], stats[tallest, 0] + stats[tallest, 2]
+    # The digit: the tallest mark and the parts of a broken stroke over or
+    # under it (centred within its width: not a mark beside it).
     mask = np.isin(
         labels,
-        [i for i in marks if stats[i, 1] < bottom and stats[i, 1] + stats[i, 3] > top],
+        [
+            i
+            for i in marks
+            if stats[i, 1] < bottom
+            and stats[i, 1] + stats[i, 3] > top
+            and left <= stats[i, 0] + stats[i, 2] / 2 <= right
+        ],
     )
     ys, xs = np.nonzero(mask)
     crop = mask[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
