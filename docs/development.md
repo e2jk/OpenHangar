@@ -667,27 +667,32 @@ keep it fast (no external calls).
 
 ```
 app/                    Flask application package
-  aircraft/             Aircraft blueprint (routes, models)
-  config/               Configuration page blueprint
-  documents/            Document management blueprint
-  expenses/             Expense tracking blueprint
-  flights/              Flight logging blueprint
-  maintenance/          Maintenance triggers blueprint
-  pilots/               Pilot logbook blueprint
-  share/                Shared-link blueprint
-  snags/                Snag tracking blueprint
+  <feature>/            One blueprint per feature area (routes.py + __init__.py):
+                        aircraft, airworthiness, auth, config, documents,
+                        expenses, explore, flights, hangar, logbook_photos,
+                        maintenance, notifications, offline, passports,
+                        pilots, places, pwa, refuels, reports, reservations,
+                        share, snags, squawk, users, demo
+  services/             Shared logic used by several blueprints (GPS import
+                        review and confirm, data checks, airfields,
+                        notifications, backups, logbook reader client, …)
+  data/                 Bundled reference data (airfield list, …)
+  migrations/           Alembic migration scripts
   templates/            Jinja2 templates (base.html + per-blueprint)
-  static/               CSS, JS, images
+  static/               CSS, JS, images (vendor/ is installed, not committed)
   translations/         .po files (fr, nl); .mo generated at build time
   init.py               App factory, Babel setup, global routes
-  models.py             SQLAlchemy models
+  models.py             SQLAlchemy models (all of them)
 
-docker/                 Dockerfile, entrypoint, requirements
+reader/                 Optional logbook-reader container (own Dockerfile,
+                        requirements and tests: `cd reader && pytest`)
+docker/                 Dockerfile, compose files (reference, Raspberry Pi,
+                        Pi local HTTPS), entrypoint, host upgrade/restore scripts
 docs/                   Documentation (you are here)
-migrations/             Alembic migration scripts
-tests/                  pytest test suite
+tests/                  pytest test suite (tests/e2e: Playwright)
+scripts/                i18n, migration and translation checks, ship.sh, …
 babel.cfg               pybabel extraction config
-requirements/dev.txt    Test-only dependencies
+requirements/           Hash-pinned runtime, CI and dev dependencies
 ```
 
 ---
