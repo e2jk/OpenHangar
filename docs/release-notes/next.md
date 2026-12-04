@@ -19,3 +19,5 @@
   reviews. The aircraft minute-precision setting has been removed.
 - Data checks refresh in the background and show the last completed results
   while a new check runs.
+- When reimporting a removed GPS file, you can choose which aircraft or
+  pilot logbook to review it in.

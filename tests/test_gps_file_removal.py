@@ -14,6 +14,7 @@ from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 from models import (  # pyright: ignore[reportMissingImports]
+    Aircraft,
     AircraftGpsImportBatch,
     Flight,
     GpsFileRemoval,
@@ -666,6 +667,79 @@ class TestImportAgain:
             assert A not in db.session.get(Flight, fid).gps_track.source_files
         review = client.get(rv.headers["Location"]).data.decode()
         assert "seg-card-0" in review
+
+    def test_can_choose_another_aircraft_with_original_archive(self, client, app):
+        kept = "t/OO-GPS/gps_logs/a.gpx"
+        uid, ac_id, _fid, removal_id = self._removed(app, kept)
+        with app.app_context():
+            source = db.session.get(Aircraft, ac_id)
+            destination = Aircraft(
+                tenant_id=source.tenant_id, registration="OO-NEW", make="X", model="X"
+            )
+            db.session.add(destination)
+            db.session.commit()
+            destination_id = destination.id
+
+        _login(client, uid)
+        page = client.get("/flights/removed-gps-files").text
+        assert f'<option value="{destination_id}">OO-NEW</option>' in page
+        response = client.post(
+            f"/flights/removed-gps-files/{removal_id}/reimport",
+            data={"destination": str(destination_id)},
+        )
+        assert response.location.endswith("/aircraft/OO-NEW/gps-import/review")
+        assert _exists(app, kept)
+        assert not _exists(app, "t/OO-NEW/gps_logs/a.gpx")
+        assert "seg-card-0" in client.get(response.location).text
+
+    def test_can_choose_my_logbook_from_an_aircraft_archive(self, client, app):
+        kept = "t/OO-GPS/gps_logs/a.gpx"
+        uid, _ac_id, _fid, removal_id = self._removed(app, kept)
+        _login(client, uid)
+        response = client.post(
+            f"/flights/removed-gps-files/{removal_id}/reimport",
+            data={"destination": "pilot"},
+        )
+        assert response.location.endswith("/pilot/gps-import/review")
+        assert _exists(app, kept)
+
+    @pytest.mark.parametrize("destination", ["999999", "x", "9999999999999999"])
+    def test_invalid_choice_leaves_file_in_trash(self, client, app, destination):
+        kept = "t/OO-GPS/gps_logs/invalid-destination.gpx"
+        uid, _ac_id, _fid, removal_id = self._removed(app, kept)
+        _login(client, uid)
+        response = client.post(
+            f"/flights/removed-gps-files/{removal_id}/reimport",
+            data={"destination": destination},
+        )
+        assert response.status_code == 404
+        assert not _exists(app, kept)
+        with app.app_context():
+            assert db.session.get(GpsFileRemoval, removal_id).restored_at is None
+
+    def test_pilot_choice_requires_active_pilot_access(self, client, app):
+        uid, _ac_id, _fid, removal_id = self._removed(app, "t/OO-GPS/gps_logs/a.gpx")
+        _login(client, uid)
+        with client.session_transaction() as sess:
+            sess.pop("pilot_access")
+        response = client.post(
+            f"/flights/removed-gps-files/{removal_id}/reimport",
+            data={"destination": "pilot"},
+        )
+        assert response.status_code == 404
+        with app.app_context():
+            assert db.session.get(GpsFileRemoval, removal_id).restored_at is None
+
+    def test_choice_cannot_bypass_source_archive_access(self, client, app):
+        uid, ac_id, _fid, removal_id = self._removed(app, "other/OO-GPS/gps_logs/a.gpx")
+        _login(client, uid)
+        response = client.post(
+            f"/flights/removed-gps-files/{removal_id}/reimport",
+            data={"destination": str(ac_id)},
+        )
+        assert response.status_code == 404
+        with app.app_context():
+            assert db.session.get(GpsFileRemoval, removal_id).restored_at is None
 
     def test_back_through_the_pilot_review(self, client, app):
         uid, _ac, _fid, removal_id = self._removed(
