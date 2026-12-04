@@ -6,10 +6,8 @@ import hashlib
 import io
 import itertools
 import json
-import threading
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
 
 import cv2
 import numpy as np
@@ -171,16 +169,6 @@ def test_a_narrow_strip_is_not_enlarged():
 
 
 # ── HTTP ───────────────────────────────────────────────────────────────────
-
-
-@pytest.fixture
-def server(monkeypatch):
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), service.Handler)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    monkeypatch.setattr(service.State, "reader", None)
-    monkeypatch.setattr(service.State, "error", None)
-    yield f"http://127.0.0.1:{httpd.server_address[1]}"
-    httpd.shutdown()
 
 
 def _call(url, data=None, headers=None):
