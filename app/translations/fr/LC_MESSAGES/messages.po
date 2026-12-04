@@ -533,90 +533,76 @@ msgstr[1] "%(n)s photos téléversées."
 msgid "Photo deleted."
 msgstr "Photo supprimée."
 
-#: app/airworthiness/routes.py:237
-#, python-format
-msgid "Sync completed with errors on one node. Check logs."
-msgid_plural "Sync completed with errors on %(n)s nodes. Check logs."
-msgstr[0] "Synchronisation terminée avec des erreurs sur un nœud. Consultez les journaux."
-msgstr[1] "Synchronisation terminée avec des erreurs sur %(n)s nœuds. Consultez les journaux."
+#: app/airworthiness/routes.py:236
+msgid "EASA sync started. New documents appear on this page as they are found, within a few minutes."
+msgstr "Synchronisation EASA lancée. Les nouveaux documents apparaissent sur cette page au fur et à mesure, en quelques minutes."
 
-#: app/airworthiness/routes.py:247
-#, python-format
-msgid "One new document discovered."
-msgid_plural "%(n)s new documents discovered."
-msgstr[0] "Un nouveau document découvert."
-msgstr[1] "%(n)s nouveaux documents découverts."
-
-#: app/airworthiness/routes.py:255
-msgid "No new documents found."
-msgstr "Aucun nouveau document trouvé."
-
-#: app/airworthiness/routes.py:289
+#: app/airworthiness/routes.py:274
 msgid "EASA source node added."
 msgstr "Nœud EASA ajouté."
 
-#: app/airworthiness/routes.py:312
+#: app/airworthiness/routes.py:297
 msgid "EASA source node removed."
 msgstr "Nœud EASA supprimé."
 
-#: app/airworthiness/routes.py:382
+#: app/airworthiness/routes.py:367
 msgid "Document added."
 msgstr "Document ajouté."
 
-#: app/airworthiness/routes.py:403
+#: app/airworthiness/routes.py:388
 msgid "Only manually added documents can be deleted."
 msgstr "Seuls les documents ajoutés manuellement peuvent être supprimés."
 
-#: app/airworthiness/routes.py:407 app/documents/routes.py:767
+#: app/airworthiness/routes.py:392 app/documents/routes.py:767
 #: app/documents/routes.py:1007
 msgid "Document deleted."
 msgstr "Document supprimé."
 
-#: app/airworthiness/routes.py:444
+#: app/airworthiness/routes.py:429
 msgid "Status updated."
 msgstr "Statut mis à jour."
 
-#: app/airworthiness/routes.py:480
+#: app/airworthiness/routes.py:465
 msgid "Installed STC added."
 msgstr "STC installé ajouté."
 
-#: app/airworthiness/routes.py:497
+#: app/airworthiness/routes.py:482
 msgid "Installed STC removed."
 msgstr "STC installé supprimé."
 
-#: app/airworthiness/routes.py:544
+#: app/airworthiness/routes.py:529
 msgid "AD/SB item added."
 msgstr "Élément AD/SB ajouté."
 
-#: app/airworthiness/routes.py:571
+#: app/airworthiness/routes.py:556
 msgid "AD/SB item updated."
 msgstr "Élément AD/SB mis à jour."
 
-#: app/airworthiness/routes.py:590
+#: app/airworthiness/routes.py:575
 msgid "AD/SB item removed."
 msgstr "Élément AD/SB supprimé."
 
-#: app/airworthiness/routes.py:657
+#: app/airworthiness/routes.py:642
 msgid "Equipment unit added."
 msgstr "Élément d'équipement ajouté."
 
-#: app/airworthiness/routes.py:694
+#: app/airworthiness/routes.py:679
 msgid "Equipment unit updated."
 msgstr "Élément d'équipement mis à jour."
 
-#: app/airworthiness/routes.py:718
+#: app/airworthiness/routes.py:703
 msgid "Equipment unit removed."
 msgstr "Élément d'équipement supprimé."
 
-#: app/airworthiness/routes.py:740
+#: app/airworthiness/routes.py:725
 msgid "Estimated cost must be a non-negative number."
 msgstr "Le coût estimé doit être un nombre positif ou nul."
 
-#: app/airworthiness/routes.py:751
+#: app/airworthiness/routes.py:736
 msgid "Wish-list item added."
 msgstr "Élément de liste de souhaits ajouté."
 
-#: app/airworthiness/routes.py:770
+#: app/airworthiness/routes.py:755
 msgid "Wish-list item removed."
 msgstr "Élément de liste de souhaits supprimé."
 
@@ -1042,7 +1028,7 @@ msgstr "Il n’y a aucune différence à ignorer."
 msgid "Licence"
 msgstr "Licence"
 
-#: app/documents/routes.py:86 app/services/notification_service.py:794
+#: app/documents/routes.py:86 app/services/notification_service.py:850
 msgid "Medical certificate"
 msgstr "Certificat médical"
 
@@ -1357,12 +1343,12 @@ msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
 #: app/reservations/routes.py:858 app/reservations/routes.py:972
-#: app/reservations/routes.py:1293 app/services/notification_service.py:576
-#: app/services/notification_service.py:606
-#: app/services/notification_service.py:682
-#: app/services/notification_service.py:749
-#: app/services/notification_service.py:907
-#: app/services/notification_service.py:974 app/snags/routes.py:267
+#: app/reservations/routes.py:1293 app/services/notification_service.py:632
+#: app/services/notification_service.py:662
+#: app/services/notification_service.py:738
+#: app/services/notification_service.py:805
+#: app/services/notification_service.py:963
+#: app/services/notification_service.py:1030 app/snags/routes.py:267
 #: app/snags/routes.py:317 app/templates/aircraft/wb_list.html:30
 #: app/templates/auth/setup.html:365 app/templates/base.html:223
 #: app/templates/base.html:347 app/templates/config/renter_form.html:33
@@ -4306,30 +4292,30 @@ msgstr "Les photos ne doivent pas dépasser 10 Mo."
 msgid "Upload a valid JPEG, PNG or WebP photo (up to 20 megapixels)."
 msgstr "Téléversez une photo JPEG, PNG ou WebP valide (20 mégapixels maximum)."
 
-#: app/services/notification_service.py:367
-#: app/services/notification_service.py:1456
+#: app/services/notification_service.py:421
+#: app/services/notification_service.py:1512
 #: app/templates/email/notif/welcome.html:1 app/users/routes.py:271
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Bonjour %(name)s,"
 
-#: app/services/notification_service.py:558
+#: app/services/notification_service.py:614
 #, python-format
 msgid "Maintenance overdue: %(name)s on %(reg)s"
 msgstr "Maintenance en retard : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:565
+#: app/services/notification_service.py:621
 #, python-format
 msgid "Maintenance overdue: %(name)s"
 msgstr "Maintenance en retard : %(name)s"
 
-#: app/services/notification_service.py:569
+#: app/services/notification_service.py:625
 #, python-format
 msgid "%(name)s on %(reg)s is overdue."
 msgstr "%(name)s sur %(reg)s est en retard."
 
-#: app/services/notification_service.py:577
-#: app/services/notification_service.py:607
+#: app/services/notification_service.py:633
+#: app/services/notification_service.py:663
 #: app/templates/airworthiness/equipment_board.html:105
 #: app/templates/airworthiness/wishlist_form.html:21
 #: app/templates/maintenance/fleet.html:172
@@ -4339,44 +4325,44 @@ msgstr "%(name)s sur %(reg)s est en retard."
 msgid "Item"
 msgstr "Tâche"
 
-#: app/services/notification_service.py:588
+#: app/services/notification_service.py:644
 #, python-format
 msgid "Maintenance due soon: %(name)s on %(reg)s"
 msgstr "Maintenance à venir : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:595
+#: app/services/notification_service.py:651
 #, python-format
 msgid "Maintenance due soon: %(name)s"
 msgstr "Maintenance à venir : %(name)s"
 
-#: app/services/notification_service.py:599
+#: app/services/notification_service.py:655
 #, python-format
 msgid "%(name)s on %(reg)s is coming due."
 msgstr "%(name)s sur %(reg)s arrive à échéance."
 
-#: app/services/notification_service.py:661
+#: app/services/notification_service.py:717
 #, python-format
 msgid "Insurance expiring in one day: %(reg)s"
 msgid_plural "Insurance expiring in %(days)s days: %(reg)s"
 msgstr[0] "Assurance expirant dans un jour : %(reg)s"
 msgstr[1] "Assurance expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:669
+#: app/services/notification_service.py:725
 #, python-format
 msgid "Insurance expiring soon: %(reg)s"
 msgstr "Assurance bientôt expirée : %(reg)s"
 
-#: app/services/notification_service.py:673
+#: app/services/notification_service.py:729
 #, python-format
 msgid "The insurance for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The insurance for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'assurance de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:683
-#: app/services/notification_service.py:750
-#: app/services/notification_service.py:836
-#: app/services/notification_service.py:909
+#: app/services/notification_service.py:739
+#: app/services/notification_service.py:806
+#: app/services/notification_service.py:892
+#: app/services/notification_service.py:965
 #: app/templates/aircraft/detail.html:1189
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
@@ -4387,135 +4373,135 @@ msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 msgid "Expires"
 msgstr "Expire"
 
-#: app/services/notification_service.py:684
-#: app/services/notification_service.py:751
-#: app/services/notification_service.py:837
+#: app/services/notification_service.py:740
+#: app/services/notification_service.py:807
+#: app/services/notification_service.py:893
 msgid "Days left"
 msgstr "Jours restants"
 
-#: app/services/notification_service.py:730
+#: app/services/notification_service.py:786
 #, python-format
 msgid "ARC expiring in one day: %(reg)s"
 msgid_plural "ARC expiring in %(days)s days: %(reg)s"
 msgstr[0] "ARC expirant dans un jour : %(reg)s"
 msgstr[1] "ARC expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:737
+#: app/services/notification_service.py:793
 #, python-format
 msgid "ARC expiring soon: %(reg)s"
 msgstr "ARC bientôt expiré : %(reg)s"
 
-#: app/services/notification_service.py:740
+#: app/services/notification_service.py:796
 #, python-format
 msgid "The ARC for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The ARC for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'ARC de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'ARC de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:795
-#: app/services/notification_service.py:1037
+#: app/services/notification_service.py:851
+#: app/services/notification_service.py:1093
 msgid "medical certificate"
 msgstr "certificat médical"
 
-#: app/services/notification_service.py:803
-#: app/services/notification_service.py:804 app/templates/dashboard.html:308
+#: app/services/notification_service.py:859
+#: app/services/notification_service.py:860 app/templates/dashboard.html:308
 msgid "SEP endorsement"
 msgstr "Qualification SEP"
 
-#: app/services/notification_service.py:817
+#: app/services/notification_service.py:873
 #, python-format
 msgid "%(label)s expiring in one day"
 msgid_plural "%(label)s expiring in %(days)s days"
 msgstr[0] "%(label)s expirant dans un jour"
 msgstr[1] "%(label)s expirant dans %(days)s jours"
 
-#: app/services/notification_service.py:824
+#: app/services/notification_service.py:880
 #, python-format
 msgid "%(label)s expiring soon"
 msgstr "%(label)s bientôt expiré"
 
-#: app/services/notification_service.py:827
+#: app/services/notification_service.py:883
 #, python-format
 msgid "Your %(label_lower)s expires on %(date)s (one day remaining)."
 msgid_plural "Your %(label_lower)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "Votre %(label_lower)s expire le %(date)s (un jour restant)."
 msgstr[1] "Votre %(label_lower)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:885
+#: app/services/notification_service.py:941
 #, python-format
 msgid "Document expiring in one day: %(title)s"
 msgid_plural "Document expiring in %(days)s days: %(title)s"
 msgstr[0] "Document expirant dans un jour : %(title)s"
 msgstr[1] "Document expirant dans %(days)s jours : %(title)s"
 
-#: app/services/notification_service.py:893
+#: app/services/notification_service.py:949
 #, python-format
 msgid "Document expiring soon: %(title)s"
 msgstr "Document bientôt expiré : %(title)s"
 
-#: app/services/notification_service.py:897
+#: app/services/notification_service.py:953
 #, python-format
 msgid "'%(title)s' on %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "'%(title)s' on %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "« %(title)s » sur %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "« %(title)s » sur %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:908
-#: app/services/notification_service.py:975
+#: app/services/notification_service.py:964
+#: app/services/notification_service.py:1031
 #: app/templates/documents/list.html:140
 msgid "Document"
 msgstr "Document"
 
-#: app/services/notification_service.py:945
-#: app/services/notification_service.py:1042
+#: app/services/notification_service.py:1001
+#: app/services/notification_service.py:1098
 msgid "unknown"
 msgstr "inconnu"
 
-#: app/services/notification_service.py:951
+#: app/services/notification_service.py:1007
 #, python-format
 msgid "Airworthiness review due in one day: %(ref)s on %(reg)s"
 msgid_plural "Airworthiness review due in %(days)s days: %(ref)s on %(reg)s"
 msgstr[0] "Révision de navigabilité dans un jour : %(ref)s sur %(reg)s"
 msgstr[1] "Révision de navigabilité dans %(days)s jours : %(ref)s sur %(reg)s"
 
-#: app/services/notification_service.py:960
+#: app/services/notification_service.py:1016
 #, python-format
 msgid "Airworthiness review due: %(ref)s"
 msgstr "Révision de navigabilité : %(ref)s"
 
-#: app/services/notification_service.py:964
+#: app/services/notification_service.py:1020
 #, python-format
 msgid "Document %(ref)s on %(reg)s requires review by %(date)s (one day)."
 msgid_plural "Document %(ref)s on %(reg)s requires review by %(date)s (%(days)s days)."
 msgstr[0] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (un jour)."
 msgstr[1] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (%(days)s jours)."
 
-#: app/services/notification_service.py:976
+#: app/services/notification_service.py:1032
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
 #: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Échéance"
 
-#: app/services/notification_service.py:1036
+#: app/services/notification_service.py:1092
 msgid "authorization"
 msgstr "autorisation"
 
-#: app/services/notification_service.py:1048
+#: app/services/notification_service.py:1104
 #, python-format
 msgid "%(label)s expires %(date)s"
 msgstr "%(label)s expire le %(date)s"
 
-#: app/services/notification_service.py:1060
+#: app/services/notification_service.py:1116
 #, python-format
 msgid "One renter authorization"
 msgid_plural "%(n)s renter authorizations"
 msgstr[0] "Une autorisation de location"
 msgstr[1] "%(n)s autorisations de location"
 
-#: app/services/notification_service.py:1066
-#: app/services/notification_service.py:1354
-#: app/services/notification_service.py:1357 app/templates/dashboard.html:296
+#: app/services/notification_service.py:1122
+#: app/services/notification_service.py:1410
+#: app/services/notification_service.py:1413 app/templates/dashboard.html:296
 #: app/templates/dashboard.html:314 app/templates/pilots/profile.html:145
 #, python-format
 msgid "one day"
@@ -4523,106 +4509,106 @@ msgid_plural "%(n)s days"
 msgstr[0] "un jour"
 msgstr[1] "%(n)s jours"
 
-#: app/services/notification_service.py:1076
+#: app/services/notification_service.py:1132
 #, python-format
 msgid "One renter authorization expiring soon"
 msgid_plural "%(n)s renter authorizations expiring soon"
 msgstr[0] "Une autorisation de location arrivant bientôt à expiration"
 msgstr[1] "%(n)s autorisations de location arrivant bientôt à expiration"
 
-#: app/services/notification_service.py:1082
+#: app/services/notification_service.py:1138
 msgid "Renter authorizations expiring soon"
 msgstr "Autorisations de location bientôt expirées"
 
-#: app/services/notification_service.py:1085
+#: app/services/notification_service.py:1141
 #, python-format
 msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s ou dates de validité médicale expirent dans %(days)s."
 
-#: app/services/notification_service.py:1143
+#: app/services/notification_service.py:1199
 #: app/templates/pilots/logbook.html:95
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "aucun vol correspondant enregistré pour l'instant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1148
+#: app/services/notification_service.py:1204
 #: app/templates/pilots/logbook.html:97
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s jours depuis votre dernier vol correspondant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1159
+#: app/services/notification_service.py:1215
 #, python-format
 msgid "Personal minimums: one recency threshold exceeded"
 msgid_plural "Personal minimums: %(n)s recency thresholds exceeded"
 msgstr[0] "Minimums personnels : un seuil de récence dépassé"
 msgstr[1] "Minimums personnels : %(n)s seuils de récence dépassés"
 
-#: app/services/notification_service.py:1165
+#: app/services/notification_service.py:1221
 #: app/templates/config/notifications.html:47
 msgid "Personal minimums recency reminder"
 msgstr "Rappel de récence — minimums personnels"
 
-#: app/services/notification_service.py:1168
+#: app/services/notification_service.py:1224
 #, python-format
 msgid "You have exceeded one recency threshold in your personal minimums."
 msgid_plural "You have exceeded %(n)s recency thresholds in your personal minimums."
 msgstr[0] "Vous avez dépassé un seuil de récence dans vos minimums personnels."
 msgstr[1] "Vous avez dépassé %(n)s seuils de récence dans vos minimums personnels."
 
-#: app/services/notification_service.py:1257
+#: app/services/notification_service.py:1313
 #, python-format
 msgid "ARC expired on %(date)s"
 msgstr "ARC expiré le %(date)s"
 
-#: app/services/notification_service.py:1268
+#: app/services/notification_service.py:1324
 #, python-format
 msgid "ARC expires on %(date)s (one day remaining)"
 msgid_plural "ARC expires on %(date)s (%(days)s days remaining)"
 msgstr[0] "ARC expire le %(date)s (un jour restant)"
 msgstr[1] "ARC expire le %(date)s (%(days)s jours restants)"
 
-#: app/services/notification_service.py:1297
+#: app/services/notification_service.py:1353
 #, python-format
 msgid "One item pending review"
 msgid_plural "%(n)s items pending review"
 msgstr[0] "Un élément en attente de révision"
 msgstr[1] "%(n)s éléments en attente de révision"
 
-#: app/services/notification_service.py:1309
+#: app/services/notification_service.py:1365
 #, python-format
 msgid "One deferred item"
 msgid_plural "%(n)s deferred items"
 msgstr[0] "Un élément différé"
 msgstr[1] "%(n)s éléments différés"
 
-#: app/services/notification_service.py:1321
+#: app/services/notification_service.py:1377
 #, python-format
 msgid "Open question on %(ref)s, no update since %(date)s"
 msgstr "Question ouverte sur %(ref)s, sans mise à jour depuis le %(date)s"
 
-#: app/services/notification_service.py:1337
+#: app/services/notification_service.py:1393
 #, python-format
 msgid "Weekly airworthiness digest: one item needs attention"
 msgid_plural "Weekly airworthiness digest: %(n)s items need attention"
 msgstr[0] "Résumé hebdomadaire de navigabilité : un élément requiert votre attention"
 msgstr[1] "Résumé hebdomadaire de navigabilité : %(n)s éléments requièrent votre attention"
 
-#: app/services/notification_service.py:1343
+#: app/services/notification_service.py:1399
 #: app/templates/config/notifications.html:54
 msgid "Weekly airworthiness digest"
 msgstr "Résumé hebdomadaire de navigabilité"
 
-#: app/services/notification_service.py:1346
+#: app/services/notification_service.py:1402
 #, python-format
 msgid "These airworthiness items across the hangar's aircraft still need attention: items pending review or deferred, ARCs expiring within %(days)s, and open questions without an update for %(stale)s or more."
 msgstr "Ces éléments de navigabilité des aéronefs du hangar requièrent encore votre attention : éléments en attente de révision ou différés, ARC expirant d'ici %(days)s, et questions ouvertes sans mise à jour depuis %(stale)s ou plus."
 
-#: app/services/notification_service.py:1455
+#: app/services/notification_service.py:1511
 msgid "Welcome to your OpenHangar instance"
 msgstr "Bienvenue dans votre instance OpenHangar"
 
-#: app/services/notification_service.py:1458
+#: app/services/notification_service.py:1514
 msgid ""
 "Welcome to OpenHangar! Your instance is set up and email delivery is working.\n"
 "\n"

@@ -14,6 +14,7 @@ sync_aircraft(ac)     — called from the manual-trigger route; syncs only the
 
 import logging
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -165,6 +166,45 @@ def sync_aircraft(ac: Aircraft) -> tuple[int, int]:
     return total_added, total_errors
 
 
+_SYNC_LOCK_ID = 7283910458  # one EASA sync at a time, daily or manual
+
+
+def start_aircraft_sync(app: object, aircraft_id: int) -> None:
+    """Sync one aircraft's EASA source nodes in a background thread: with
+    the courtesy delay between nodes it takes seconds per node, too long
+    for a request. New documents appear on the aircraft's airworthiness
+    page as they are found."""
+    threading.Thread(
+        target=_sync_aircraft_in_background,
+        args=(app, aircraft_id),
+        daemon=True,
+        name="easa-sync",
+    ).start()
+
+
+def _sync_aircraft_in_background(app: object, aircraft_id: int) -> None:
+    import flask  # pyright: ignore[reportMissingImports]
+    from services.advisory_lock import (
+        advisory_lock_scope,  # pyright: ignore[reportMissingImports]
+    )
+
+    assert isinstance(app, flask.Flask)
+    with app.app_context(), advisory_lock_scope(db, _SYNC_LOCK_ID) as acquired:
+        if not acquired:
+            _log.info("EASA sync of aircraft %s: another sync is running", aircraft_id)
+            return
+        ac = db.session.get(Aircraft, aircraft_id)
+        if ac is None:
+            return
+        added, errors = sync_aircraft(ac)
+        _log.info(
+            "EASA sync of aircraft %s: %d new document(s), %d node error(s)",
+            aircraft_id,
+            added,
+            errors,
+        )
+
+
 def sync_all_nodes(app: object) -> None:
     """
     Sync every EASASourceNode in the database. Called by the background
@@ -186,7 +226,7 @@ def sync_all_nodes(app: object) -> None:
 
     assert isinstance(app, flask.Flask)
 
-    with app.app_context(), advisory_lock_scope(db, 7283910458) as acquired:
+    with app.app_context(), advisory_lock_scope(db, _SYNC_LOCK_ID) as acquired:
         if not acquired:
             _log.info("EASA sync: another worker holds the lock — skipping this run")
             return

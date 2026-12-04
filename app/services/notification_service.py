@@ -10,6 +10,7 @@ All functions that touch the DB must be called within an app context.
 """
 
 import logging
+import threading
 from datetime import date
 from typing import Any
 
@@ -307,8 +308,58 @@ def dispatch(
     target_user_ids: list[int] | None = None,
     subject_ref: str | None = None,
 ) -> None:
+    """Send a notification (see _dispatch_now). An event-driven one sent
+    while answering a request (no subject_ref: a snag reported, a booking
+    cancelled) goes out from a background thread, so the page doesn't wait
+    for the mail server once per recipient. The caller has committed what
+    the e-mail is about. `EMAIL_IN_BACKGROUND` (app config, off when
+    testing) turns that off."""
+    from flask import current_app, has_request_context  # pyright: ignore[reportMissingImports]
+
+    if (
+        subject_ref is None
+        and has_request_context()
+        and current_app.config.get("EMAIL_IN_BACKGROUND", not current_app.testing)
+    ):
+        threading.Thread(
+            target=_dispatch_in_background,
+            args=(
+                current_app._get_current_object(),  # type: ignore[attr-defined]
+                notification_type,
+                tenant_id,
+                email_context,
+                target_user_ids,
+            ),
+            daemon=True,
+            name="notification-email",
+        ).start()
+        return
+    _dispatch_now(
+        notification_type, tenant_id, email_context, target_user_ids, subject_ref
+    )
+
+
+def _dispatch_in_background(
+    app: Any,
+    notification_type: str,
+    tenant_id: int,
+    email_context: dict[str, Any],
+    target_user_ids: list[int] | None,
+) -> None:
+    with app.app_context():
+        _dispatch_now(notification_type, tenant_id, email_context, target_user_ids)
+
+
+def _dispatch_now(
+    notification_type: str,
+    tenant_id: int,
+    email_context: dict[str, Any],
+    target_user_ids: list[int] | None = None,
+    subject_ref: str | None = None,
+) -> None:
     """
-    Find all eligible recipients and send notification emails.
+    Find all eligible recipients and send notification emails, over one
+    SMTP connection.
 
     Must be called within an app context.
     target_user_ids: if set, only notify these users (used for pilot-self events).
@@ -333,94 +384,99 @@ def dispatch(
         EmailNotConfiguredError,
         EmailSendError,
         send_email,
+        smtp_batch,
     )
 
     profile = TenantProfile.query.filter_by(tenant_id=tenant_id).first()
     recipients = _find_recipients(notification_type, tenant_id, target_user_ids)
-
-    for user in recipients:
-        pref = get_effective_preference(user.id, tenant_id, notification_type)
-        if not pref["enabled"]:
-            continue
-
-        locale = user.language or "en"
-        with force_locale(locale):
-            if "subject_key" in email_context:
-                base_subject = str(email_context["subject_key"]) % email_context.get(
-                    "subject_args", {}
-                )
-            else:
-                base_subject = email_context.get("subject", notification_type)
-            subject = _build_subject(base_subject, profile)
-            if "notification_title_key" in email_context:
-                notif_title = str(
-                    email_context["notification_title_key"]
-                ) % email_context.get("notification_title_args", {})
-            else:
-                notif_title = email_context.get("notification_title", notification_type)
-            if "notification_message_key" in email_context:
-                notif_message = str(
-                    email_context["notification_message_key"]
-                ) % email_context.get("notification_message_args", {})
-            else:
-                notif_message = email_context.get("notification_message", "")
-            greeting = gettext("Hello %(name)s,") % {"name": user.display_name}
-
-        snooze_url = None
-        if subject_ref is not None:
-            expiry_value = email_context.get("expiry_value")
-            if expiry_value is not None:
-                suppressed, snooze_url = _resolve_snooze(
-                    user.id,
-                    tenant_id,
-                    notification_type,
-                    subject_ref,
-                    expiry_value,
-                    notif_title,
-                )
-                if suppressed:
-                    continue
-            if _already_sent_today(user.id, tenant_id, notification_type, subject_ref):
+    with smtp_batch():
+        for user in recipients:
+            pref = get_effective_preference(user.id, tenant_id, notification_type)
+            if not pref["enabled"]:
                 continue
 
-        ctx = dict(email_context)
-        ctx.setdefault("threshold_days", pref["threshold_days"])
-        # generic.html treats these as optional ({% if %} guards), but under
-        # Jinja's StrictUndefined (active whenever TESTING or a development
-        # environment is detected at create_app() time) an absent key raises
-        # instead of evaluating falsy -- most _check_* callers never set
-        # them, so without a default here every such notification email
-        # silently fails to send in a strict-undefined environment.
-        ctx.setdefault("cta_url", None)
-        ctx.setdefault("cta_label", None)
-        ctx.setdefault("details", None)
-        ctx["snooze_url"] = snooze_url
-        ctx["subject"] = subject
-        ctx["notification_title"] = notif_title
-        ctx["notification_message"] = notif_message
-        ctx["recipient_name"] = user.display_name
-        ctx["greeting"] = greeting
+            locale = user.language or "en"
+            with force_locale(locale):
+                if "subject_key" in email_context:
+                    base_subject = str(
+                        email_context["subject_key"]
+                    ) % email_context.get("subject_args", {})
+                else:
+                    base_subject = email_context.get("subject", notification_type)
+                subject = _build_subject(base_subject, profile)
+                if "notification_title_key" in email_context:
+                    notif_title = str(
+                        email_context["notification_title_key"]
+                    ) % email_context.get("notification_title_args", {})
+                else:
+                    notif_title = email_context.get(
+                        "notification_title", notification_type
+                    )
+                if "notification_message_key" in email_context:
+                    notif_message = str(
+                        email_context["notification_message_key"]
+                    ) % email_context.get("notification_message_args", {})
+                else:
+                    notif_message = email_context.get("notification_message", "")
+                greeting = gettext("Hello %(name)s,") % {"name": user.display_name}
 
-        text_body = _text_for(notification_type, ctx)
-        try:
-            _text, html_body = _render_email(
-                "generic.html", locale=locale, text_body=text_body, **ctx
-            )
-            send_email(
-                to=user.email,
-                subject=subject,
-                text_body=text_body,
-                html_body=html_body,
-                locale=locale,
-            )
+            snooze_url = None
             if subject_ref is not None:
-                _record_sent(user.id, tenant_id, notification_type, subject_ref)
-        except EmailNotConfiguredError:
-            return  # SMTP not configured — stop trying all recipients
-        except EmailSendError as exc:
-            log.warning("Notification email to %s failed: %s", user.email, exc)
-        except Exception:
-            log.exception("Unexpected error sending notification to %s", user.email)
+                expiry_value = email_context.get("expiry_value")
+                if expiry_value is not None:
+                    suppressed, snooze_url = _resolve_snooze(
+                        user.id,
+                        tenant_id,
+                        notification_type,
+                        subject_ref,
+                        expiry_value,
+                        notif_title,
+                    )
+                    if suppressed:
+                        continue
+                if _already_sent_today(
+                    user.id, tenant_id, notification_type, subject_ref
+                ):
+                    continue
+
+            ctx = dict(email_context)
+            ctx.setdefault("threshold_days", pref["threshold_days"])
+            # generic.html treats these as optional ({% if %} guards), but under
+            # Jinja's StrictUndefined (active whenever TESTING or a development
+            # environment is detected at create_app() time) an absent key raises
+            # instead of evaluating falsy -- most _check_* callers never set
+            # them, so without a default here every such notification email
+            # silently fails to send in a strict-undefined environment.
+            ctx.setdefault("cta_url", None)
+            ctx.setdefault("cta_label", None)
+            ctx.setdefault("details", None)
+            ctx["snooze_url"] = snooze_url
+            ctx["subject"] = subject
+            ctx["notification_title"] = notif_title
+            ctx["notification_message"] = notif_message
+            ctx["recipient_name"] = user.display_name
+            ctx["greeting"] = greeting
+
+            text_body = _text_for(notification_type, ctx)
+            try:
+                _text, html_body = _render_email(
+                    "generic.html", locale=locale, text_body=text_body, **ctx
+                )
+                send_email(
+                    to=user.email,
+                    subject=subject,
+                    text_body=text_body,
+                    html_body=html_body,
+                    locale=locale,
+                )
+                if subject_ref is not None:
+                    _record_sent(user.id, tenant_id, notification_type, subject_ref)
+            except EmailNotConfiguredError:
+                return  # SMTP not configured — stop trying all recipients
+            except EmailSendError as exc:
+                log.warning("Notification email to %s failed: %s", user.email, exc)
+            except Exception:
+                log.exception("Unexpected error sending notification to %s", user.email)
 
 
 # ── Daily expiry checks ────────────────────────────────────────────────────────
