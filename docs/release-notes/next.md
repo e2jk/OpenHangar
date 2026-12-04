@@ -5,6 +5,10 @@
   half a second a photo, even before its handwriting model is downloaded).
   The form offers the value it reads, with a button to use it, instead of
   filling in the counter field: check it against the photo first.
+- Logbook photos: one update can now hold several spreads of the same
+  logbook (up to four), read in order, each continuing where the previous
+  one ends (counters, dates), and reviewed together. A spread photographed
+  twice is only proposed once.
 - Raspberry Pi: an optional add-on serves OpenHangar over HTTPS on your own
   network, with no domain name and nothing exposed to the internet, so
   phones can install it as an app and read the logbook offline. Its

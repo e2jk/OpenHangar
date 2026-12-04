@@ -11,6 +11,7 @@
            src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=p.id) }}">
       <figcaption class="figure-caption">
         {{ _('Aircraft logbook') if p.book == 'airframe' else _('Pilot logbook') }}
+        {% if update.photos|selectattr('spread', 'gt', 1)|list %}— {{ _('Spread %(n)s', n=p.spread) }}{% endif %}
         — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
       </figcaption>
     </figure>
@@ -30,7 +31,7 @@
 {% set key = row.key ~ '_include' %}
 <input class="form-check-input oh-review-include" type="checkbox" name="{{ key }}" value="1"
        id="{{ key }}" {% if not form or form.get(key) == '1' %}checked{% endif %}>
-<label class="form-check-label small text-nowrap" for="{{ key }}">{{ _('Row %(n)s', n=row.number) }}</label>
+<label class="form-check-label small text-nowrap" for="{{ key }}">{{ row.label }}</label>
 {% endmacro %}
 
 {% macro value_input(row, cell) %}
@@ -53,7 +54,7 @@
     <tbody>
       {% for row in rows %}
       <tr>
-        <td><span class="small text-nowrap">{{ _('Row %(n)s', n=row.number) }}</span></td>
+        <td><span class="small text-nowrap">{{ row.label }}</span></td>
         {% for cell in row.cells %}
         <td>
           {% if cell.kind == 'add' %}
@@ -86,7 +87,7 @@
 {% macro complete_list(rows, list_id, departure, arrival) %}
 <ul class="small text-muted mb-4" id="{{ list_id }}">
   {% for row in rows %}
-  <li>{{ _('Row %(n)s', n=row.number) }}: {{ row.cell('date').recorded }} · {{ row.cell('from').recorded or '' }} → {{ row.cell('to').recorded or '' }}{% if row.cell(departure).recorded %} · {{ row.cell(departure).recorded }}–{{ row.cell(arrival).recorded or '' }}{% endif %}</li>
+  <li>{{ row.label }}: {{ row.cell('date').recorded }} · {{ row.cell('from').recorded or '' }} → {{ row.cell('to').recorded or '' }}{% if row.cell(departure).recorded %} · {{ row.cell(departure).recorded }}–{{ row.cell(arrival).recorded or '' }}{% endif %}</li>
   {% endfor %}
 </ul>
 {% endmacro %}
