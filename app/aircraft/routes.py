@@ -2351,10 +2351,17 @@ def _analyse_gps_review(
         (p.hint_arrival_icao for p in all_parsed if p.hint_arrival_icao), None
     )
 
+    from services.airfields import (  # pyright: ignore[reportMissingImports]
+        airfields_for,
+    )
+
+    aircraft = db.session.get(Aircraft, aircraft_id)
+    airfields = airfields_for(aircraft.tenant_id if aircraft else None)
     segments = detect_segments(
         merged,
         hint_dep=hint_dep,
         hint_arr=hint_arr,
+        airports=airfields,
     )
     seg_dates = {seg.block_off_utc.date() for seg in segments}
     segments = merge_segments_logged_as_one(
@@ -2367,7 +2374,7 @@ def _analyse_gps_review(
         ),
     )
 
-    segments = apply_review_cuts(segments, state.get("cuts", []))
+    segments = apply_review_cuts(segments, state.get("cuts", []), airfields)
 
     # Build full dicts (with track_geojson) for template rendering.
     # Spill GeoJSON to tmp files for the session — track_geojson can be
@@ -2855,11 +2862,12 @@ def _data_check_hints(flight: Any, seg: dict[str, Any]) -> list[dict[str, Any]]:
     from datetime import datetime as _dt
     from types import SimpleNamespace
 
+    from services.airfields import (  # pyright: ignore[reportMissingImports]
+        airfields_for,
+    )
     from services.data_checks import (  # pyright: ignore[reportMissingImports]
         check_flight,
     )
-
-    from aircraft.gps_import import _load_airports
 
     geojson = seg.get("track_geojson") or _load_segment_geojson(seg)
     if not geojson:
@@ -2877,7 +2885,7 @@ def _data_check_hints(flight: Any, seg: dict[str, Any]) -> list[dict[str, Any]]:
             "gps": f.gps,
             "suggestion": f.suggestion,
         }
-        for f in check_flight(flight, track, _load_airports())
+        for f in check_flight(flight, track, airfields_for(flight.aircraft.tenant_id))
     ]
 
 
