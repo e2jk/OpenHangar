@@ -22,6 +22,10 @@
   the daily data checks found between logged flights and their GPS tracks
   or counters, per aircraft and kind. Differences already reported aren't
   sent again.
+- Pilots now see the data checks on their own flights at the top of their
+  logbook (a different airfield, date or times than the GPS track, landings
+  differing from the aircraft log), standalone logbook flights included,
+  and can use the GPS value or dismiss each one.
 - Data checks refresh in the background and show the last completed results
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or
