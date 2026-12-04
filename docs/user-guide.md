@@ -608,6 +608,8 @@ Every user picks which email notifications they receive — maintenance, airwort
 
 Owners and maintenance people also receive the **Weekly airworthiness digest** (on by default, switch it off there): every Monday, one email listing what is still open on the airworthiness side across the hangar's aircraft — items pending review or deferred, ARCs expired or expiring within the ARC warning period, and open questions with no update for 30 days. No email is sent in a week with nothing to report.
 
+Owners and admins also receive the **Weekly data checks digest** (on by default, switch it off there): on Mondays, when the daily data checks (Configuration → Data checks) found differences between logged flights and their GPS tracks or counters that weren't open at the previous digest, one email says how many, per aircraft and kind. A difference left open isn't sent again the next week.
+
 ![Email notification preferences](screenshots/config_notifications.png)
 
 ---

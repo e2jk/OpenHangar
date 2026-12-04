@@ -157,8 +157,9 @@ class TestParseNotificationTime:
 
 
 class TestNotificationTypeConstants:
-    def test_all_has_23_types(self):
-        assert len(NotificationType.ALL) == 25
+    def test_all_types_listed_once(self):
+        assert len(NotificationType.ALL) == 26
+        assert len(set(NotificationType.ALL)) == len(NotificationType.ALL)
 
     def test_system_defaults_cover_all_types(self):
         for t in NotificationType.ALL:
