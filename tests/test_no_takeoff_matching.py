@@ -126,7 +126,7 @@ class TestPredicates:
 
 
 def _world(app, email):
-    """An owner/pilot with one managed aircraft (OO-LKN)."""
+    """An owner/pilot with one managed aircraft (OO-QXA)."""
     with app.app_context():
         tenant = Tenant(name="No-takeoff Hangar")
         db.session.add(tenant)
@@ -139,7 +139,7 @@ def _world(app, email):
         )
         ac = Aircraft(
             tenant_id=tenant.id,
-            registration="OO-LKN",
+            registration="OO-QXA",
             make="Robin",
             model="DR401",
             flight_counter_offset=Decimal("0.3"),
@@ -164,7 +164,7 @@ def _pilot_logged(acid, uid, **overrides):
         "engine_time": Decimal("0.7"),
         "landings_day": 0,
         "pic_user_id": uid,
-        "pic_name": "Klein",
+        "pic_name": "Vogel",
         "notes": "ADM: cancelled, too much crosswind",
         "source": "logbook_import",
     }
@@ -189,7 +189,7 @@ def _airframe_logged(acid, **overrides):
         "engine_time_counter_end": Decimal("1972.8"),
         "engine_time": Decimal("0.7"),
         "landing_count": 0,
-        "pic_name": "KLEIN",
+        "pic_name": "VOGEL",
         "nature_of_flight": "CANCEL FLIGHT",
     }
     fields.update(overrides)
@@ -201,7 +201,7 @@ def _airframe_logged(acid, **overrides):
 
 _AIRFRAME_CSV = (
     "Date,Pilot,From,To,Dep,Arr,Duration,Estart,Eend,Fstart,Fend,Ldg,Nature\n"
-    "2026-10-24,KLEIN,EBAW,EBAW,[empty],[empty],0:00,1972.1,1972.8,"
+    "2026-10-24,VOGEL,EBAW,EBAW,[empty],[empty],0:00,1972.1,1972.8,"
     "1555.1,1555.1,0,CANCEL FLIGHT\n"
 )
 _AIRFRAME_FORM = {
@@ -222,7 +222,7 @@ _AIRFRAME_FORM = {
 
 _PILOT_CSV = (
     "Date,Reg,From,Dep,To,Arr,SE,PIC,Ldg,Remarks\n"
-    "24/10/26,OO-LKN,EBAW,[empty],EBAW,[empty],0:42,0:42,0,"
+    "24/10/26,OO-QXA,EBAW,[empty],EBAW,[empty],0:42,0:42,0,"
     "ADM: cancelled - too much crosswind\n"
 )
 _PILOT_FORM = {
@@ -381,7 +381,7 @@ class TestPilotImport:
         with app.app_context():
             existing = _pilot_logged(acid, uid, flight_time=Decimal("0.0"))
             kwargs = {
-                "other_aircraft_registration": "OO-LKN",
+                "other_aircraft_registration": "OO-QXA",
                 "departure_icao": "EBAW",
                 "arrival_icao": "EBAW",
                 "single_pilot_se": 0.7,

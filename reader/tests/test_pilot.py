@@ -65,7 +65,7 @@ CTX = {
         },
     ],
     "airfields": {"EBAW": 5, "EGHF": 2, "EGMC": 1, "EBNM": 2},
-    "registrations": ["OO-LKN"],
+    "registrations": ["OO-QXA"],
     "types": ["DR401"],
     "pic_names": [],
     "airfield_codes": ["EBAW", "EGHF", "EGMC", "EBNM", "LFAV"],
@@ -167,7 +167,7 @@ def test_recorded_rows_new_rows_and_the_aircrafts_flights():
         ("new", None),
     ]
     first = _values(rows[0])
-    assert first["registration"] == "OO-LKN"  # 0 read for O
+    assert first["registration"] == "OO-QXA"  # 0 read for O
     assert (first["departure"], first["arrival"], first["total"]) == (
         "09:54",
         "11:12",
@@ -269,7 +269,7 @@ def test_helpers():
     assert pilot._clock_values("830") == pilot._clock_values("0830")
     assert 8 * 60 + 30 in pilot._clock_values("08300")
     assert pilot._minutes(None) is None and pilot._minutes("ab:cd") is None
-    assert pilot._canon("DD-LKN") == pilot._canon("OO-LKN")
+    assert pilot._canon("DD-LKN") == pilot._canon("OO-QXA")
     # Nothing to choose from and no previous value.
     reader = FakeReader()
     assert pilot._choice(reader, reader.cell("x"), "X", [], 1, None) == (

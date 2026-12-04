@@ -133,7 +133,7 @@ class TestAuthAndGating:
 class TestExportContent:
     def test_renders_blocks_1_to_3(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-LKN")
+        acid = _add_aircraft(app, tid, registration="OO-QXA")
         _add_declaration(
             app,
             acid,
@@ -143,7 +143,7 @@ class TestExportContent:
         _login(app, client)
         r = client.get(f"/aircraft/{acid}/maintenance/amp/export")
         assert r.status_code == 200
-        assert b"OO-LKN" in r.data
+        assert b"OO-QXA" in r.data
         assert b"DOC 1001586 GB" in r.data
         assert b"Zorg Piloot" in r.data
 
@@ -152,14 +152,14 @@ class TestExportContent:
         # shop documents, e.g. "R01") — the running header must use it
         # as-is, not prepend a second "R" (regression: rendered "RR01").
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-ICE")
+        acid = _add_aircraft(app, tid, registration="OO-QXB")
         _add_declaration(app, acid)
         _add_revision(app, acid, revision_number="R01")
         _login(app, client)
         r = client.get(f"/aircraft/{acid}/maintenance/amp/export")
         html = r.data.decode()
-        assert "AMP/OO-ICE/R01" in html
-        assert "AMP/OO-ICE/RR01" not in html
+        assert "AMP/OO-QXB/R01" in html
+        assert "AMP/OO-QXB/RR01" not in html
 
     def test_running_header_falls_back_to_draft_without_revision(self, app, client):
         # "R00" is a real, meaningful revision (the first published one) —
@@ -505,7 +505,7 @@ class TestImportExportRoundTrip:
         import openpyxl
 
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-LKN")
+        acid = _add_aircraft(app, tid, registration="OO-QXA")
         _add_declaration(app, acid, certifying_party_name="Zorg Piloot")
         _login(app, client)
 
@@ -546,7 +546,7 @@ class TestImportExportRoundTrip:
         assert r.status_code == 200
         html = r.data.decode()
 
-        assert "OO-LKN" in html
+        assert "OO-QXA" in html
         assert "Zorg Piloot" in html
         assert "AD compliance check" in html
         assert "AD 2023-0048" in html
@@ -619,7 +619,7 @@ class TestPdfExport:
 
     def test_returns_valid_pdf(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-LKN")
+        acid = _add_aircraft(app, tid, registration="OO-QXA")
         _add_declaration(
             app,
             acid,
@@ -642,13 +642,13 @@ class TestPdfExport:
         # (not "R00": that's a real, meaningful first-published revision).
         today = date.today().isoformat()
         assert r.headers["Content-Disposition"].startswith(
-            f'attachment; filename="{today}-AMP-OO-LKN-draft.pdf"'
+            f'attachment; filename="{today}-AMP-OO-QXA-draft.pdf"'
         )
         assert r.data[:5] == b"%PDF-"
 
     def test_filename_uses_latest_revision_date_and_number(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-CPE")
+        acid = _add_aircraft(app, tid, registration="OO-QXC")
         _add_declaration(app, acid)
         _add_revision(app, acid, revision_number="0", revision_date=date(2022, 7, 5))
         _add_revision(app, acid, revision_number="2", revision_date=date(2023, 4, 3))
@@ -656,7 +656,7 @@ class TestPdfExport:
         r = client.get(f"/aircraft/{acid}/maintenance/amp/export/pdf")
         assert r.status_code == 200
         assert r.headers["Content-Disposition"].startswith(
-            'attachment; filename="2023-04-03-AMP-OO-CPE-2.pdf"'
+            'attachment; filename="2023-04-03-AMP-OO-QXC-2.pdf"'
         )
 
     def test_filename_sanitised_for_unusual_registration(self, app, client):
@@ -717,7 +717,7 @@ class TestDraftAndCanonicalPdf:
 
     def test_pdf_filename_is_draft_after_data_changes(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-LKN")
+        acid = _add_aircraft(app, tid, registration="OO-QXA")
         _add_declaration(app, acid)
         _add_revision(app, acid, revision_number="R00")
         _add_trigger(app, acid, name="New item added after R00")
@@ -725,7 +725,7 @@ class TestDraftAndCanonicalPdf:
         r = client.get(f"/aircraft/{acid}/maintenance/amp/export/pdf")
         today = date.today().isoformat()
         assert r.headers["Content-Disposition"].startswith(
-            f'attachment; filename="{today}-AMP-OO-LKN-draft.pdf"'
+            f'attachment; filename="{today}-AMP-OO-QXA-draft.pdf"'
         )
 
     def test_pdf_watermarked_when_draft(self, app, client):
@@ -804,7 +804,7 @@ class TestDraftAndCanonicalPdf:
 
     def test_download_specific_revision_pdf(self, app, client):
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO-LKN")
+        acid = _add_aircraft(app, tid, registration="OO-QXA")
         _add_declaration(app, acid)
         rev_id = _add_revision(
             app, acid, revision_number="R00", revision_date=date(2026, 1, 1)
@@ -818,7 +818,7 @@ class TestDraftAndCanonicalPdf:
         r = client.get(f"/aircraft/{acid}/amp/revisions/{rev_id}/pdf")
         assert r.status_code == 200
         assert r.headers["Content-Disposition"].startswith(
-            'attachment; filename="2026-01-01-AMP-OO-LKN-R00.pdf"'
+            'attachment; filename="2026-01-01-AMP-OO-QXA-R00.pdf"'
         )
         assert r.data[:5] == b"%PDF-"
 

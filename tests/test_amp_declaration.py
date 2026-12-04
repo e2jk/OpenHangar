@@ -116,7 +116,7 @@ class TestEditForm:
                 "dah_ica_engine_ref": "OM-02-02",
                 "dah_ica_propeller_ref": "",
                 "pilot_owner_maintenance": "on",
-                "pilot_owner_name": "Emilien",
+                "pilot_owner_name": "Bastien",
                 "pilot_owner_licence_number": "BE.FCL.123",
                 "declaration_type": AmpDeclarationType.OWNER,
                 "certifying_party_kind": AmpCertifyingPartyKind.OWNER_LESSEE_OPERATOR,
@@ -134,7 +134,7 @@ class TestEditForm:
             assert decl.owner_address == "Rue Test 1\n5020 Namur"
             assert decl.dah_ica_airframe_ref == "DOC 1001586 GB"
             assert decl.pilot_owner_maintenance is True
-            assert decl.pilot_owner_name == "Emilien"
+            assert decl.pilot_owner_name == "Bastien"
 
     def test_post_updates_existing_declaration(self, app, client):
         _uid, tid = _create_user_and_tenant(app)

@@ -121,7 +121,7 @@ class TestContext:
     def test_recent_flights_airfields_and_pilots(self, app, client):
         uid, _tid, ac = _world(app)
         with app.app_context():
-            db.session.get(User, uid).name = "Emilien Klein"
+            db.session.get(User, uid).name = "Bastien Vogel"
             db.session.add_all(
                 [
                     Flight(
@@ -156,8 +156,8 @@ class TestContext:
         assert second["engine_end"] is None and second["takeoff"] == "09:00"
         assert second["landing"] is None
         assert ctx["airfields"] == {"EBAW": 1, "EBNM": 2}
-        assert ctx["pilots"] == ["PEETERS", "KLEIN"]
-        assert ctx["previous_pilot"] == "KLEIN"
+        assert ctx["pilots"] == ["JANSSENS", "VOGEL"]
+        assert ctx["previous_pilot"] == "VOGEL"
         assert "EBAW" in ctx["airfield_codes"]
 
     def test_a_pilot_without_a_name(self, app, client):

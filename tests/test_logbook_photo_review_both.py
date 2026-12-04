@@ -27,7 +27,7 @@ AIRFRAME_ROW = {
     "flight_id": None,
     "fields": {
         "date": _f("2026-11-13"),
-        "pilot": _f("KLEIN"),
+        "pilot": _f("VOGEL"),
         "from": _f("EBNM"),
         "to": _f("EBAW"),
         "takeoff": _f("14:48"),
@@ -132,7 +132,7 @@ def both(app, client):
 FORM = {
     "a1_include": "1",
     "a1_date": "2026-11-13",
-    "a1_pilot": "KLEIN",
+    "a1_pilot": "VOGEL",
     "a1_from": "EBNM",
     "a1_to": "EBAW",
     "a1_takeoff": "14:48",
@@ -180,7 +180,7 @@ def test_saving_both_books(app, client, both):
         assert float(one.flight_time_counter_start) == 1561.7
         assert (one.departure_time, one.arrival_time) == (time(14, 36), time(15, 42))
         assert float(one.function_pic) == 1.1 and one.pic_user_id == both["user"]
-        assert one.pic_name == "KLEIN"
+        assert one.pic_name == "VOGEL"
         only_pilot = Flight.query.filter_by(other_aircraft_registration="OO-ABC").one()
         assert only_pilot.aircraft_id is None and only_pilot.pic_user_id == both["user"]
         assert float(only_pilot.night_time) == 0.8

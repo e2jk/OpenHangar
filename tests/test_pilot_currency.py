@@ -627,13 +627,13 @@ class TestRecentAircraft:
             )
 
         entries = [
-            flown("OO-LKN", 5),
-            flown("OO-LKN", 120, landings=2),
+            flown("OO-QXA", 5),
+            flown("OO-QXA", 120, landings=2),
             flown("OO-ABC", 30, aircraft_type="C152"),
             flown("OO-OLD", 200),  # more than 6 months ago: left out
         ]
         rows = recent_aircraft(entries, TODAY)
-        assert [r["registration"] for r in rows] == ["OO-LKN", "OO-ABC"]
+        assert [r["registration"] for r in rows] == ["OO-QXA", "OO-ABC"]
         lkn = rows[0]
         assert lkn["icao"] == "DR40" and lkn["class"] == "sep_land"
         assert lkn["flights"] == 2
@@ -655,7 +655,7 @@ class TestRecencyQueries:
             tid = TenantUser.query.filter_by(user_id=uid).one().tenant_id
             ac = Aircraft(
                 tenant_id=tid,
-                registration="OO-LKN",
+                registration="OO-QXA",
                 make="ROBIN",
                 model="DR-401 155CDI",
             )
