@@ -297,3 +297,51 @@ def test_tokenizer(tmp_path):
     path.write_text(json.dumps({"model": {"type": "BPE"}}))
     with pytest.raises(ValueError, match="Unigram"):
         Tokenizer(path)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected", "warns"),
+    [
+        (None, 8080, False),
+        ("", 8080, False),
+        (" 9000 ", 9000, False),
+        ("eighty", 8080, True),
+        ("0", 1, True),
+        ("70000", 65535, True),
+    ],
+)
+def test_env_int(monkeypatch, caplog, raw, expected, warns):
+    if raw is None:
+        monkeypatch.delenv("OPENHANGAR_READER_PORT", raising=False)
+    else:
+        monkeypatch.setenv("OPENHANGAR_READER_PORT", raw)
+    with caplog.at_level("WARNING", logger="openhangar_reader"):
+        assert service.env_int("OPENHANGAR_READER_PORT", 8080, 1, 65535) == expected
+    assert bool(caplog.records) is warns
+
+
+def test_main_starts_with_bad_settings(monkeypatch):
+    """A typo in the settings falls back to the defaults, not a crash."""
+    monkeypatch.setenv("OPENHANGAR_READER_THREADS", "four")
+    monkeypatch.setenv("OPENHANGAR_READER_PORT", "http")
+    monkeypatch.setattr(service.os, "cpu_count", lambda: None)
+    started = {}
+
+    class _Thread:
+        def __init__(self, target, args, daemon):
+            started["threads"] = args[1]
+
+        def start(self):
+            pass
+
+    class _Server:
+        def __init__(self, address, handler):
+            started["port"] = address[1]
+
+        def serve_forever(self):
+            pass
+
+    monkeypatch.setattr(service.threading, "Thread", _Thread)
+    monkeypatch.setattr(service, "ThreadingHTTPServer", _Server)
+    service.main()
+    assert started == {"threads": 2, "port": 8080}

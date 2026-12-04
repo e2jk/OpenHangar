@@ -280,13 +280,31 @@ class Handler(BaseHTTPRequestHandler):
         log.info("%s %s", self.address_string(), fmt % args)
 
 
+def env_int(name: str, default: int, low: int, high: int) -> int:
+    """The whole number in environment variable `name`, kept within
+    [low, high]; unset or not a number, `default` (with a warning for the
+    latter) rather than a container that won't start."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        log.warning("%s=%r is not a whole number, using %d", name, raw, default)
+        return default
+    clamped = min(max(value, low), high)
+    if clamped != value:
+        log.warning("%s=%d is out of range, using %d", name, value, clamped)
+    return clamped
+
+
 def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
     model_dir = Path(os.environ.get("OPENHANGAR_READER_MODEL_DIR", "/models"))
-    threads = int(os.environ.get("OPENHANGAR_READER_THREADS", str(os.cpu_count() or 2)))
-    port = int(os.environ.get("OPENHANGAR_READER_PORT", "8080"))
+    threads = env_int("OPENHANGAR_READER_THREADS", os.cpu_count() or 2, 1, 256)
+    port = env_int("OPENHANGAR_READER_PORT", 8080, 1, 65535)
     threading.Thread(target=load, args=(model_dir, threads), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()  # nosec B104 - container service
 

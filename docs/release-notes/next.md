@@ -63,3 +63,6 @@
   is gone (the logbook import covers other aircraft).
 - The fleet reservations test uses current booking dates so it stays valid
   as the calendar advances.
+- Logbook reader: a non-numeric or out-of-range OPENHANGAR_READER_THREADS
+  or OPENHANGAR_READER_PORT no longer stops the container from starting; it
+  logs a warning and uses the default (or the nearest valid value).
