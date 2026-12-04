@@ -21,6 +21,9 @@
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or
   pilot logbook to review it in.
+- Before confirming a GPS import, you can split a recording at a UTC time
+  and link the two halves to separate flights. Each half can be removed and
+  restored separately.
 
 **Maintenance**
 

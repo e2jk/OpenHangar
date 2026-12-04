@@ -39,6 +39,7 @@
     </span>
     <form method="POST" action="{{ url_for('aircraft.gps_import_confirm_all', aircraft_id=aircraft.id) }}"
           data-confirm="{{ ngettext('Link one segment to its matching flight?', 'Link %(n)d segments to their matching flights, using the best match where several were possible?', n, n=n) }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <button type="submit" class="btn btn-ac-primary btn-sm">
         <i class="bi bi-check2-all me-1"></i>{{ _('Accept all best matches') }}
       </button>
@@ -137,6 +138,9 @@
     <div class="seg-map" id="map_{{ i }}"></div>
     {% endif %}
 
+    {% set split_url = url_for('aircraft.gps_import_split', aircraft_id=aircraft.id) %}
+    {% include "partials/gps_review_split.html" %}
+
     {% if already_confirmed and not is_skipped %}
     {% set _outcome = confirmed_outcomes.get(i|string) %}
     <div class="alert alert-success py-2 mt-2 mb-2 small">
@@ -226,6 +230,7 @@
           data-scroll-anchor="seg-card-{{ i }}" hx-swap="innerHTML show:none"
           method="POST"
           action="{{ url_for('aircraft.gps_import_confirm_one', aircraft_id=aircraft.id) }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <input type="hidden" name="seg_idx" value="{{ i }}">
       <input type="hidden" name="pilot_role" class="pilot-role-hidden" value="{{ default_role }}">
 
@@ -349,7 +354,7 @@
         <button type="submit" class="btn btn-ac-primary btn-sm">
           <i class="bi bi-cloud-check me-1"></i>{{ _('Confirm as-is') }}
         </button>
-        <a href="{{ url_for('aircraft.gps_import_prefill_segment', aircraft_id=aircraft.id, seg_idx=i) }}"
+        <a href="{{ url_for('aircraft.gps_import_prefill_segment', aircraft_id=aircraft.id, seg_idx=i, split_revision=split_revision) }}"
            class="btn btn-ac-ghost btn-sm">
           <i class="bi bi-pencil me-1"></i>{{ _('Edit & confirm') }}
         </a>
@@ -358,6 +363,7 @@
     <form method="POST" class="mt-2"
           data-scroll-anchor="seg-card-{{ i }}" hx-swap="innerHTML show:none"
           action="{{ url_for('aircraft.gps_import_confirm_one', aircraft_id=aircraft.id) }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <input type="hidden" name="seg_idx" value="{{ i }}">
       <input type="hidden" name="pilot_role" class="pilot-role-hidden" value="{{ default_role }}">
       <input type="hidden" name="skip" value="1">

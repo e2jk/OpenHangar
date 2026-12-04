@@ -402,8 +402,6 @@ def link_track(
         flight.gps_track_id = track.id
         _store(flight, track, [new_part])
         return track
-    if files and set(files) <= set(track.source_files or []):
-        return track
 
     def same_time(part: dict[str, Any]) -> bool:
         # Overlapping the new segment — or a time unknown on either side,
@@ -413,9 +411,13 @@ def link_track(
             return True
         return _overlaps(start, end, block_off, block_on)
 
-    kept = [
-        p for p in _parts_of(track) if bool(p.get("taxi")) != taxi or not same_time(p)
-    ]
+    parts = _parts_of(track)
+    same_source_files = {
+        path for part in parts if same_time(part) for path in (part.get("files") or [])
+    }
+    if files and set(files) <= same_source_files:
+        return track
+    kept = [p for p in parts if bool(p.get("taxi")) != taxi or not same_time(p)]
     if not taxi:
         if not [p for p in kept if not p.get("taxi")]:
             # Every flight part replaced: the new log's details take over.

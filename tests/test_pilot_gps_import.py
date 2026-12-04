@@ -9,6 +9,8 @@ from datetime import UTC, date, datetime, time
 from textwrap import dedent
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
+from flask import Flask
+from flask.testing import FlaskClient
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     Flight,
@@ -290,6 +292,27 @@ class TestPilotGpsUpload:
 
 
 class TestPilotGpsReview:
+    def test_review_can_split_a_recording(
+        self, client: FlaskClient, app: Flask
+    ) -> None:
+        uid, _, _ = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = "/pilot/gps-import"
+        assert client.post(f"{path}/split").status_code == 404
+        gpx = _gpx_bytes(speeds_ms=[0, 20, 20, 20, 20, 0])
+        upload = client.post(
+            path, data={"gps_files": (io.BytesIO(gpx), "split-test.gpx")}
+        )
+        assert upload.status_code == 302
+        assert b'id="gps-cut-0"' in client.get(f"{path}/review").data
+        split = client.post(
+            f"{path}/split",
+            data={"cut": "2024-06-01T10:03", "segment": 0},
+            follow_redirects=True,
+        )
+        assert split.status_code == 200
+        assert b'id="gps-cut-1"' in split.data
+
     def test_no_session_redirects_to_upload(self, client, app):
         uid, _, _ = _make_user_and_aircraft(app)
         _login(client, uid)

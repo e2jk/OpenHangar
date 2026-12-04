@@ -12,7 +12,7 @@ TRASH_DAYS days, then the daily job purges it. Each removal is recorded
 (GpsFileRemoval) with the removed part, so it can be restored — file and
 track part together — until then; the record stays afterwards as a log of
 who removed what. A file the track (or another flight's track) still uses
-stays where it is.
+stays in the archive and gets its own trash reference.
 
 "Import again" (restore_files) puts the files back without their part, for
 a GPS import to link them to the right flight — the way to move a file
@@ -25,6 +25,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
+import shutil
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -98,9 +99,8 @@ def _used_by_other_track(path: str, track_id: int) -> bool:
     return any(path in (t.source_files or []) for t in candidates)
 
 
-def _to_trash(upload_folder: str, relpath: str) -> str | None:
-    """Move file *relpath* to the trash; its path there, or None when it's
-    missing."""
+def _to_trash(upload_folder: str, relpath: str, *, keep: bool) -> str | None:
+    """Keep a trash entry even when another track still needs the original."""
     src = _abs(upload_folder, relpath)
     if not os.path.isfile(src):
         return None
@@ -109,7 +109,15 @@ def _to_trash(upload_folder: str, relpath: str) -> str | None:
     )
     dst = _abs(upload_folder, trash_rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    os.replace(src, dst)
+    if keep:
+        # An independently restorable entry without duplicating a recording
+        # when the uploads filesystem supports hard links.
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copyfile(src, dst)
+    else:
+        os.replace(src, dst)
     return trash_rel
 
 
@@ -147,9 +155,7 @@ def remove_part(
     files = []
     for path in part.get("files") or []:
         kept = path in still_listed or _used_by_other_track(path, track.id)
-        files.append(
-            {"path": path, "trash": None if kept else _to_trash(upload_folder, path)}
-        )
+        files.append({"path": path, "trash": _to_trash(upload_folder, path, keep=kept)})
     removal = GpsFileRemoval(
         tenant_id=tenant_id,
         flight_id=fe.id,
