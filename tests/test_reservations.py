@@ -1480,20 +1480,22 @@ class TestFleetReservations:
         with app.app_context():
             db.session.add(UserAllAircraftAccess(user_id=uid, tenant_id=tid))
             db.session.commit()
+        first_day = (_date.today() + timedelta(days=1)).isoformat()
+        second_day = (_date.today() + timedelta(days=2)).isoformat()
         _make_reservation(
             app,
             ac1_id,
             uid,
-            start="2026-09-05T09:00",
-            end="2026-09-05T11:00",
+            start=f"{first_day}T09:00",
+            end=f"{first_day}T11:00",
             status=ReservationStatus.CONFIRMED,
         )
         _make_reservation(
             app,
             ac2_id,
             uid,
-            start="2026-09-06T09:00",
-            end="2026-09-06T11:00",
+            start=f"{second_day}T09:00",
+            end=f"{second_day}T11:00",
             status=ReservationStatus.CONFIRMED,
         )
         _login(app, client, uid)

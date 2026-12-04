@@ -21,3 +21,8 @@
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or
   pilot logbook to review it in.
+
+**Maintenance**
+
+- The fleet reservations test uses current booking dates so it stays valid
+  as the calendar advances.
