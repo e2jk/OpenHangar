@@ -30,8 +30,9 @@
   (private strips): a flight's GPS track should start where the aircraft's
   previous flight ended, under the same airfield name.
 - A hangar can add its own airfields (Configuration → Airfields: a private
-  strip, a microlight field, with its code, name and position). Data checks
-  then measure flights to them like those to a listed airfield.
+  strip, a microlight field, with its code, name and position). GPS imports
+  then name them, and data checks measure flights to them like those to a
+  listed airfield.
 - Data checks refresh in the background and show the last completed results
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or

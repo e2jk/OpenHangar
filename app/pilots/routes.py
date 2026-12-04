@@ -2667,7 +2667,14 @@ def _analyse_pilot_gps_review(
     hint_arr = next(
         (p.hint_arrival_icao for p in all_parsed if p.hint_arrival_icao), None
     )
-    segments = detect_segments(merged, hint_dep=hint_dep, hint_arr=hint_arr)
+    from services.airfields import (  # pyright: ignore[reportMissingImports]
+        airfields_for_user,
+    )
+
+    airfields = airfields_for_user(uid)
+    segments = detect_segments(
+        merged, hint_dep=hint_dep, hint_arr=hint_arr, airports=airfields
+    )
     seg_dates = {seg.block_off_utc.date() for seg in segments}
     segments = merge_segments_logged_as_one(
         segments,
@@ -2679,7 +2686,7 @@ def _analyse_pilot_gps_review(
             ).all()
         ),
     )
-    segments = apply_review_cuts(segments, state.get("cuts", []))
+    segments = apply_review_cuts(segments, state.get("cuts", []), airfields)
     full_segs = [_segment_to_dict(seg, i) for i, seg in enumerate(segments)]
 
     for seg in full_segs:

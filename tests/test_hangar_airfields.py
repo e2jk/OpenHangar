@@ -424,3 +424,45 @@ class TestGpsNaming:
             [segment], [points[4].utc_dt.isoformat()], airports
         )
         assert first.arrival_icao == "XSTR" and second.departure_icao == "XSTR"
+
+
+class TestGpsImportNamesHangarFields:
+    """Both GPS imports name a segment's ends with the hangar's own fields."""
+
+    def _upload(self, client, url):
+        import io
+
+        from tests.test_gps_import import _gpx_bytes  # pyright: ignore
+
+        client.post(
+            url,
+            data={
+                "gps_files": (
+                    io.BytesIO(_gpx_bytes(name="track", speeds_ms=[0, 20, 20, 0])),
+                    "track.gpx",
+                )
+            },
+            content_type="multipart/form-data",
+        )
+
+    def test_aircraft_and_logbook_imports(self, app, client):
+        from tests.test_gps_import import _session_segments  # pyright: ignore
+
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        # The test recording starts at 51.0 N 4.0 E and ends at 51.3 N 4.3 E.
+        _field(app, tid, code="XDEP", at=(51.0, 4.0), name="Start strip")
+        _field(app, tid, code="XARR", at=(51.3, 4.3), name="End strip")
+        _login(client, uid)
+        for url, key, review in (
+            (
+                f"/aircraft/{ac_id}/gps-import",
+                "gps_import",
+                "/aircraft/{}/gps-import/review",
+            ),
+            ("/pilot/gps-import", "pilot_gps_import", "/pilot/gps-import/review"),
+        ):
+            self._upload(client, url)
+            client.get(review.format(ac_id))
+            with client.session_transaction() as sess:
+                (seg,) = _session_segments(sess, key)
+            assert (seg["departure_icao"], seg["arrival_icao"]) == ("XDEP", "XARR")
