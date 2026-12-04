@@ -75,6 +75,7 @@ from services.gps_link import (  # pyright: ignore[reportMissingImports]
     ground_run_target,
     nearby_flights,
     review_part_index,
+    track_landings,
 )
 from services.gps_removal import (  # pyright: ignore[reportMissingImports]
     TRASH_DAYS,
@@ -2811,6 +2812,7 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
             if matched_flight
             else None
         )
+        _set_segment_landings(seg, matched_flight)
         seg["data_check_hints"] = (
             _data_check_hints(matched_flight, seg)
             if matched_flight
@@ -2852,6 +2854,28 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
         ),
         default_role=_default_pilot_role(full_segs),
     )
+
+
+def _set_segment_landings(seg: dict[str, Any], flight: Any) -> None:
+    """The landings the segment's GPS counts, touch-and-goes included
+    (None when the recording starts or ends in flight, or for a ground
+    run), and — when the flight it matches logs a different number — that
+    number (services.data_checks.check_track_landings), for the review
+    page to show before import. Nothing is corrected."""
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        check_track_landings,
+    )
+
+    gps = None
+    if not seg.get("is_ground_only"):
+        gps = track_landings(seg.get("track_geojson") or _load_segment_geojson(seg))
+    differs = (
+        check_track_landings(flight, gps)
+        if flight is not None and not seg.get("matched_ambiguous")
+        else None
+    )
+    seg["gps_landings"] = gps
+    seg["logged_landings"] = int(differs.logged) if differs else None
 
 
 def _data_check_hints(flight: Any, seg: dict[str, Any]) -> list[dict[str, Any]]:
