@@ -12,6 +12,7 @@ from unittest.mock import patch
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pytest
 from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
+    InvalidReviewCut,
     ParsedGpsFile,
     TrackPoint,
     _extract_icao_hints,
@@ -20,6 +21,7 @@ from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
     _reset_airports_cache,
     _score_gps_candidate,
     _split_into_raw_groups,
+    apply_review_cuts,
     build_geojson,
     classify_track,
     detect_format,
@@ -29,6 +31,8 @@ from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
     parse_gps_file,
     resolve_icao,
 )
+from flask import Flask
+from flask.testing import FlaskClient
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     AircraftGpsImportBatch,
@@ -1066,6 +1070,29 @@ def _tp_at(speed_kt: float, minutes: int) -> TrackPoint:
     )
 
 
+def test_user_cut_keeps_every_original_point_in_only_one_half() -> None:
+    points = [_tp_at(55.0, minute) for minute in range(8)]
+    segments = detect_segments(points, hint_dep="EBNM", hint_arr="EBAW")
+
+    first, second = apply_review_cuts(segments, [points[4].utc_dt.isoformat()])
+
+    assert first.trackpoints == points[:4]
+    assert second.trackpoints == points[4:]
+    assert first.block_on_utc < second.block_off_utc
+    assert first.departure_icao == "EBNM"
+    assert second.arrival_icao == "EBAW"
+    assert first.arrival_icao is None and second.departure_icao is None
+
+
+@pytest.mark.parametrize("minute", [1, 8])
+def test_user_cut_rejects_short_and_outside_ranges(minute: int) -> None:
+    points = [_tp_at(55.0, m) for m in range(8)]
+    with pytest.raises(InvalidReviewCut):
+        apply_review_cuts(
+            detect_segments(points), [_tp_at(0, minute).utc_dt.isoformat()]
+        )
+
+
 class TestSplitIntoRawGroups:
     def test_empty_input_returns_empty(self):
         # line 451: if n == 0: return []
@@ -1265,6 +1292,69 @@ class TestGpsUploadEdgeCases:
 
 
 class TestGpsReviewAndConfirm:
+    def test_review_can_split_a_recording(
+        self, client: FlaskClient, app: Flask
+    ) -> None:
+        uid, _, ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = f"/aircraft/{ac_id}/gps-import"
+        assert client.post(f"{path}/split").status_code == 404
+        upload = self._upload_gpx(client, ac_id)
+        assert upload.status_code == 302
+        assert client.post(f"{path}/split").status_code == 400
+        review = client.get(f"{path}/review")
+        assert b'id="gps-cut-0"' in review.data
+        assert b'id="gps-cut-1"' not in review.data
+        assert client.post(f"{path}/split", data={"segment": 100}).status_code == 400
+        bad_cut = client.post(
+            f"{path}/split",
+            data={"cut": "2024-06-01T10:00:10", "segment": 0},
+            follow_redirects=True,
+        )
+        assert b"Choose a UTC time" in bad_cut.data
+        malformed = client.post(
+            f"{path}/split",
+            data={"cut": "invalid", "segment": 0},
+            follow_redirects=True,
+        )
+        assert b"Choose a UTC time" in malformed.data
+        outside = client.post(
+            f"{path}/split",
+            data={"cut": "2024-06-01T11:00", "segment": 0},
+            follow_redirects=True,
+        )
+        assert b"Choose a UTC time" in outside.data
+        split = client.post(
+            f"{path}/split",
+            data={"cut": "2024-06-01T10:03", "segment": 0},
+            follow_redirects=True,
+        )
+        assert split.status_code == 200
+        assert b'id="gps-cut-1"' in split.data
+        assert (
+            client.post(f"{path}/confirm-one", data={"seg_idx": 0}).status_code == 409
+        )
+        assert client.post(f"{path}/split", data={"segment": 0}).status_code == 409
+
+    def test_split_when_the_original_is_missing(
+        self, client: FlaskClient, app: Flask
+    ) -> None:
+        uid, _, aircraft_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = f"/aircraft/{aircraft_id}/gps-import"
+        assert self._upload_gpx(client, aircraft_id).status_code == 302
+        assert client.get(f"{path}/review").status_code == 200
+        with (
+            client.session_transaction() as session,
+            open(session["gps_import"]["spill_path"], encoding="utf-8") as state,
+        ):
+            os.unlink(json.load(state)["files"][0]["tmp_path"])
+        response = client.post(
+            f"{path}/split", data={"cut": "2024-06-01T10:03", "segment": 0}
+        )
+        assert response.status_code == 302
+        assert response.location.endswith("/gps-import")
+
     def _upload_gpx(self, client, ac_id):
         """Upload a flight GPX and return after redirect to review."""
         gpx = _gpx_bytes(speeds_ms=[0.0, 20.0, 20.0, 20.0, 20.0, 0.0])

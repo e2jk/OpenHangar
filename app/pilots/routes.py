@@ -2595,6 +2595,7 @@ def _analyse_pilot_gps_review(
     or a confirmation then only reloads it. Returns the segments, or a
     redirect when a file can't be read any more."""
     from aircraft.gps_import import (
+        apply_review_cuts,
         detect_segments,
         logged_flight_windows,
         merge_and_sort,
@@ -2646,6 +2647,7 @@ def _analyse_pilot_gps_review(
             ).all()
         ),
     )
+    segments = apply_review_cuts(segments, state.get("cuts", []))
     full_segs = [_segment_to_dict(seg, i) for i, seg in enumerate(segments)]
 
     for seg in full_segs:
@@ -2778,6 +2780,25 @@ def _pilot_match_ground_runs(uid: int, full_segs: list[dict[str, Any]]) -> None:
         seg["matched_ground_when"] = when
 
 
+@pilots_bp.route("/pilot/gps-import/split", methods=["POST"])
+@login_required
+@require_pilot_access
+def pilot_gps_import_split() -> ResponseReturnValue:
+    from aircraft.routes import _split_gps_review
+
+    uid = _current_user_id()
+    key = "pilot_gps_import"
+    state = _gps_state_load(key)
+    if not state:
+        abort(404)
+    return _split_gps_review(
+        state,
+        lambda candidate: _analyse_pilot_gps_review(uid, candidate),
+        url_for("pilots.pilot_gps_import_review"),
+        key,
+    )
+
+
 @pilots_bp.route("/pilot/gps-import/review", methods=["GET"])
 @login_required
 @require_pilot_access
@@ -2852,6 +2873,7 @@ def pilot_gps_import_review() -> ResponseReturnValue:
         "pilots/gps_import_review.html",
         segments=full_segs,
         skipped_empty=state.get("skipped_empty", 0),
+        split_revision=len(state.get("cuts", [])),
         confirmed_segments=state.get("confirmed_segments", {}),
         confirmed_outcomes=_confirmed_outcomes(
             state.get("confirmed_segments", {}), full_segs
@@ -2870,13 +2892,14 @@ def pilot_gps_import_confirm_all() -> ResponseReturnValue:
     is, like the aircraft import's "Accept all best matches". Ground-only
     segments without a match are skipped; segments without any match
     (they'd become new flights) are left for a decision one by one."""
-    from aircraft.routes import _gps_cleanup
+    from aircraft.routes import _gps_cleanup, _require_current_gps_review
 
     uid = _current_user_id()
     state = _gps_state_load("pilot_gps_import")
     if not state or not state.get("segments"):
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("pilots.pilot_gps_import_upload"))
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
     pilot_role = request.form.get("pilot_role", "pic")
     if pilot_role not in ("pic", "dual", "none"):
         pilot_role = "pic"
@@ -3167,7 +3190,7 @@ def _pilot_confirm_segment(
 @login_required
 @require_pilot_access
 def pilot_gps_import_confirm_one() -> ResponseReturnValue:
-    from aircraft.routes import _gps_cleanup
+    from aircraft.routes import _gps_cleanup, _require_current_gps_review
 
     uid = _current_user_id()
     state = _gps_state_load("pilot_gps_import")
@@ -3175,6 +3198,7 @@ def pilot_gps_import_confirm_one() -> ResponseReturnValue:
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("pilots.pilot_gps_import_upload"))
 
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
     segments_data: list[dict[str, Any]] = state.get("segments", [])
     if not segments_data:
         flash(_("No segments to import."), "warning")

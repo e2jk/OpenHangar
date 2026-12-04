@@ -3,7 +3,8 @@ import logging
 import math
 import os
 import uuid as _uuid_mod
-from datetime import UTC
+from collections.abc import Callable
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, cast
 
@@ -111,6 +112,8 @@ from aircraft.co_owner_form_parsing import (  # pyright: ignore[reportMissingImp
     parse_reserve_fields,
 )
 from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
+    InvalidReviewCut,
+    apply_review_cuts,
     detect_segments,
     is_gps_upload_name,
     logged_flight_windows,
@@ -2128,7 +2131,7 @@ def _load_segment_geojson(seg: dict[str, Any]) -> Any:
 # then silently drop the cookie and the next step reports the session as
 # expired). They live in a server-side JSON file instead; the signed
 # session only keeps its path.
-_GPS_STATE_SPILL_KEYS = ("files", "segments")
+_GPS_STATE_SPILL_KEYS = ("files", "segments", "cuts")
 
 
 def _gps_state_load(key: str = "gps_import") -> dict[str, Any] | None:
@@ -2364,6 +2367,8 @@ def _analyse_gps_review(
             ).all()
         ),
     )
+
+    segments = apply_review_cuts(segments, state.get("cuts", []))
 
     # Build full dicts (with track_geojson) for template rendering.
     # Spill GeoJSON to tmp files for the session — track_geojson can be
@@ -2615,6 +2620,69 @@ def _analyse_gps_review(
     return full_segs
 
 
+def _require_current_gps_review(state: dict[str, Any], submitted: str) -> None:
+    """Reject a form opened before a split changed the segment indices."""
+    if submitted != str(len(state.get("cuts", []))):
+        abort(409)
+
+
+def _split_gps_review(
+    state: dict[str, Any],
+    analyse: Callable[[dict[str, Any]], list[dict[str, Any]] | ResponseReturnValue],
+    review_url: str,
+    key: str = "gps_import",
+) -> ResponseReturnValue:
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
+    if not state.get("analysed") or state.get("confirmed_segments"):
+        abort(400)
+    index = request.form.get("segment", type=int)
+    segments = state["segments"]
+    if index is None or not 0 <= index < len(segments):
+        abort(400)
+    segment = segments[index]
+    try:
+        cut = datetime.fromisoformat(request.form.get("cut", "")).replace(tzinfo=UTC)
+        start = datetime.fromisoformat(segment["block_off_utc"])
+        end = datetime.fromisoformat(segment["block_on_utc"])
+        if not start < cut < end:
+            raise InvalidReviewCut
+        candidate = {**state, "cuts": [*state.get("cuts", []), cut.isoformat()]}
+    except ValueError:
+        candidate = None
+    try:
+        if candidate is None:
+            raise InvalidReviewCut
+        analysed = analyse(candidate)
+    except InvalidReviewCut:
+        flash(
+            _("Choose a UTC time inside the recording with GPS points on both sides."),
+            "warning",
+        )
+        return redirect(review_url)
+    if not isinstance(analysed, list):
+        return analysed
+    tmp_dir = _gps_tmp_dir()
+    candidate["segments"] = [_segment_for_session(seg, tmp_dir) for seg in analysed]
+    _gps_state_save(candidate, key)
+    _gps_cleanup({"segments": segments})
+    return redirect(review_url)
+
+
+@aircraft_bp.route("/<aircraft_ref:aircraft_id>/gps-import/split", methods=["POST"])
+@login_required
+@require_role(*_PILOT_ROLES)
+def gps_import_split(aircraft_id: int) -> ResponseReturnValue:
+    aircraft = _get_aircraft_or_404(aircraft_id)
+    state = _gps_state_load()
+    if not state or state.get("aircraft_id") != aircraft_id:
+        abort(404)
+    return _split_gps_review(
+        state,
+        lambda candidate: _analyse_gps_review(aircraft, aircraft_id, candidate),
+        url_for("aircraft.gps_import_review", aircraft_id=aircraft_id),
+    )
+
+
 @aircraft_bp.route("/<aircraft_ref:aircraft_id>/gps-import/review", methods=["GET"])
 @login_required
 @require_role(*_PILOT_ROLES)
@@ -2695,6 +2763,7 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
         other_aircraft=state.get("other_aircraft", False),
         other_ac_make_model=state.get("other_ac_make_model", ""),
         other_ac_reg=state.get("other_ac_reg", ""),
+        split_revision=len(state.get("cuts", [])),
         confirmed_segments=state.get("confirmed_segments", {}),
         confirmed_outcomes=_confirmed_outcomes(
             state.get("confirmed_segments", {}), full_segs
@@ -3046,6 +3115,7 @@ def gps_import_confirm_one(aircraft_id: int) -> ResponseReturnValue:
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("aircraft.gps_import_upload", aircraft_id=aircraft_id))
 
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
     segments_data: list[dict[str, Any]] = state.get("segments", [])
     if not segments_data:
         flash(_("No segments to import."), "warning")
@@ -3207,6 +3277,7 @@ def gps_import_confirm_all(aircraft_id: int) -> ResponseReturnValue:
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("aircraft.gps_import_upload", aircraft_id=aircraft_id))
 
+    _require_current_gps_review(state, request.form.get("split_revision", "0"))
     segments_data: list[dict[str, Any]] = state.get("segments", [])
     accepted = 0
     # Flights first, then the ground runs that go with them.
@@ -3272,6 +3343,7 @@ def gps_import_prefill_segment(aircraft_id: int, seg_idx: int) -> ResponseReturn
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("aircraft.gps_import_upload", aircraft_id=aircraft_id))
 
+    _require_current_gps_review(state, request.args.get("split_revision", "0"))
     segments_data: list[dict[str, Any]] = state.get("segments", [])
     if seg_idx < 0 or seg_idx >= len(segments_data):
         flash(_("Invalid segment index."), "danger")

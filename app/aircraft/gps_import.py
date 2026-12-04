@@ -917,7 +917,14 @@ def detect_segments(
     hint_dep / hint_arr are optional ICAO codes from GPX/KML track names or
     Garmin filename patterns, used as fallback when GPS-proximity lookup fails.
     """
-    raw_groups = _split_into_raw_groups(trackpoints)
+    return _segments_from_groups(
+        _split_into_raw_groups(trackpoints), hint_dep, hint_arr
+    )
+
+
+def _segments_from_groups(
+    raw_groups: list[list[TrackPoint]], hint_dep: str | None, hint_arr: str | None
+) -> list[FlightSegment]:
     airports = _load_airports()
     segments: list[FlightSegment] = []
 
@@ -980,6 +987,41 @@ def detect_segments(
             )
         )
 
+    return segments
+
+
+class InvalidReviewCut(ValueError):
+    """The requested cut cannot produce two review segments."""
+
+
+def split_review_segment(
+    segment: FlightSegment, cut: datetime
+) -> tuple[FlightSegment, FlightSegment]:
+    """Build two review segments from the original points around a UTC cut."""
+    points = segment.trackpoints
+    index = bisect.bisect_left(points, cut, key=lambda point: point.utc_dt)
+    if index < 2 or len(points) - index < 2:
+        raise InvalidReviewCut("The cut must leave at least two points on each side.")
+    first, second = _segments_from_groups(
+        [points[:index], points[index:]],
+        segment.hint_departure_icao,
+        segment.hint_arrival_icao,
+    )
+    return first, second
+
+
+def apply_review_cuts(
+    segments: list[FlightSegment], cuts: list[str]
+) -> list[FlightSegment]:
+    """Apply confirmed cuts after automatic logbook-based merging."""
+    for value in cuts:
+        cut = datetime.fromisoformat(value)
+        for index, segment in enumerate(segments):
+            if segment.block_off_utc < cut < segment.block_on_utc:
+                segments[index : index + 1] = split_review_segment(segment, cut)
+                break
+        else:
+            raise InvalidReviewCut("The cut is outside the GPS segment.")
     return segments
 
 

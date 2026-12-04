@@ -38,6 +38,7 @@
     </span>
     <form method="POST" action="{{ url_for('pilots.pilot_gps_import_confirm_all') }}"
           data-confirm="{{ ngettext('Link one segment to its matching flight?', 'Link %(n)d segments to their matching flights, using the best match where several were possible?', n, n=n) }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <input type="hidden" name="pilot_role" class="pilot-role-hidden" value="pic">
       <button type="submit" class="btn btn-ac-primary btn-sm">
         <i class="bi bi-check2-all me-1"></i>{{ _('Accept all best matches') }}
@@ -115,6 +116,9 @@
     {% if seg.track_geojson %}
     <div class="seg-map" id="map_{{ i }}"></div>
     {% endif %}
+
+    {% set split_url = url_for('pilots.pilot_gps_import_split') %}
+    {% include "partials/gps_review_split.html" %}
 
     {# ── Match banner ── #}
     {% if already_confirmed and not is_skipped %}
@@ -205,6 +209,7 @@
           data-scroll-anchor="seg-card-{{ i }}" hx-swap="innerHTML show:none"
           method="POST"
           action="{{ url_for('pilots.pilot_gps_import_confirm_one') }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <input type="hidden" name="seg_idx" value="{{ i }}">
       <input type="hidden" name="pilot_role" class="pilot-role-hidden" value="pic">
 
@@ -353,6 +358,7 @@
     <form method="POST" class="mt-2"
           data-scroll-anchor="seg-card-{{ i }}" hx-swap="innerHTML show:none"
           action="{{ url_for('pilots.pilot_gps_import_confirm_one') }}">
+      <input type="hidden" name="split_revision" value="{{ split_revision }}">
       <input type="hidden" name="seg_idx" value="{{ i }}">
       <input type="hidden" name="pilot_role" class="pilot-role-hidden" value="pic">
       <input type="hidden" name="skip" value="1">

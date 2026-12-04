@@ -13,6 +13,7 @@ import os
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
+from flask import Flask
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     AircraftGpsImportBatch,
@@ -183,7 +184,8 @@ class TestRemovePart:
             db.session.flush()
             f = db.session.get(Flight, fid)
             removal = remove_part(f, 2, **_args(app, tid))
-            assert removal.files == [{"path": B, "trash": None}]
+            assert removal.files[0]["path"] == B
+            assert _exists(app, removal.files[0]["trash"])
             assert _exists(app, B)
 
             # A part made of two files, one also in another part: only the
@@ -200,8 +202,49 @@ class TestRemovePart:
                 p["index"] for p in listed_parts(f.gps_track) if len(p["files"]) == 2
             )
             removal = remove_part(f, idx, **_args(app, tid))
-            assert [e["trash"] is None for e in removal.files] == [False, True]
+            assert all(_exists(app, e["trash"]) for e in removal.files)
             assert _exists(app, A)
+
+    @pytest.mark.parametrize("restore_first", [True, False])
+    def test_two_removed_tracks_can_restore_the_same_file(
+        self, app: Flask, monkeypatch: pytest.MonkeyPatch, restore_first: bool
+    ) -> None:
+        _, tenant_id, aircraft_id, flight_id = _world(app)
+        with app.app_context():
+            first = db.session.get(Flight, flight_id)
+            second = Flight(
+                aircraft_id=aircraft_id,
+                date=first.date,
+                departure_icao="EBAW",
+                arrival_icao="EBAW",
+            )
+            db.session.add(second)
+            db.session.flush()
+            link_track(
+                second,
+                geojson=_line((7, 7), (8, 8)),
+                files=[B],
+                block_off=_t(13),
+                block_on=_t(14),
+            )
+            if not restore_first:
+
+                def link_unavailable(src: str, dst: str) -> None:
+                    raise OSError("filesystem without hard links")
+
+                monkeypatch.setattr("services.gps_removal.os.link", link_unavailable)
+            early_removal = remove_part(first, 2, **_args(app, tenant_id))
+            late_removal = remove_part(second, 0, **_args(app, tenant_id))
+            assert not _exists(app, B)
+
+            removals = (early_removal, late_removal)
+            if not restore_first:
+                removals = tuple(reversed(removals))
+            for removal in removals:
+                restore(removal, app.config["UPLOAD_FOLDER"])
+                assert _exists(app, B)
+            assert B in first.gps_track.source_files
+            assert second.gps_track.source_files == [B]
 
     def test_missing_file_and_no_track(self, app):
         _uid, tid, _ac, fid = _world(app)
