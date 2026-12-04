@@ -14,6 +14,8 @@ from datetime import UTC, date, datetime, time
 from types import SimpleNamespace
 
 import pytest
+from flask import Flask
+from flask.testing import FlaskClient
 from models import (  # pyright: ignore[reportMissingImports]
     AppSetting,
     DataCheckDismissal,
@@ -569,6 +571,26 @@ class TestDataChecksPage:
         assert "EDRK" in page and "EDRX" not in page
         with app.app_context():
             assert dc.open_count(tid) == 1
+
+    def test_run_checks_reports_an_existing_scan(
+        self, client: FlaskClient, app: Flask, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        uid, tid, _ = _make_user_and_aircraft(app)
+        _login(client, uid)
+
+        def already_running(application: Flask, tenant_id: int, *, force: bool) -> bool:
+            assert application is app
+            assert tenant_id == tid
+            assert force
+            return False
+
+        monkeypatch.setattr("services.data_check_runner.start", already_running)
+        monkeypatch.setattr(
+            "services.data_check_runner.status", lambda tenant: "running"
+        )
+        response = client.post("/config/data-checks/run", follow_redirects=True)
+        assert response.status_code == 200
+        assert "Data checks are already running." in response.text
 
     def test_other_tenant_and_no_tenant(self, client, app):
         from models import Aircraft, Tenant  # pyright: ignore[reportMissingImports]
