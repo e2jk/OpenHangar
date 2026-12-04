@@ -40,3 +40,7 @@
 - The test suite runs about a quarter faster: after each test only the
   tables it wrote to are emptied, and a few slow tests seed, parse or build
   less.
+
+**Maintenance**
+
+- Backups stream the database dump into the archive, reducing memory use.

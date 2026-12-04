@@ -1,10 +1,10 @@
 """Fuzz the encrypted-backup decrypt path (services/backup_verification.py).
 
 fuzz_backup_format.py already fuzzes the *decrypted* zip archive parser.
-Nothing feeds _decrypt_if_needed truncated/bit-flipped/oversized ciphertext
+Nothing feeds _decrypt_legacy_archive truncated/bit-flipped/oversized ciphertext
 directly — a corrupted backup file (disk error, partial download,
 tampering) must always come back as a clean BackupVerificationError, never
-an unhandled cryptography exception, even though _decrypt_if_needed
+an unhandled cryptography exception, even though _decrypt_legacy_archive
 already wraps AESGCM.decrypt in a broad except.
 """
 
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 with atheris.instrument_imports(include=["services.backup_verification"]):
     from services.backup_verification import (
         BackupVerificationError,
-        _decrypt_if_needed,
+        _decrypt_legacy_archive,
     )
 
 
@@ -33,7 +33,7 @@ def TestOneInput(data: bytes) -> None:
     payload = fdp.ConsumeBytes(fdp.remaining_bytes())
 
     try:
-        result = _decrypt_if_needed(payload, "backup.zip.enc")
+        result = _decrypt_legacy_archive(payload)
     except BackupVerificationError:
         return  # expected: corrupted/truncated ciphertext rejected cleanly
 
