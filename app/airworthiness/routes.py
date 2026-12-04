@@ -488,6 +488,53 @@ def delete_stc(aircraft_id: int, stc_id: int) -> ResponseReturnValue:
 # authoritative FAA/EASA record (see the disclaimer on the board itself).
 
 
+def _render_ad_sb_form(
+    aircraft: Aircraft, item: AdSbItem | None
+) -> ResponseReturnValue:
+    components = (
+        Component.query.filter(
+            Component.aircraft_id == aircraft.id,
+            Component.removed_at.is_(None),
+            Component.serial_number.isnot(None),
+            Component.serial_number != "",
+        )
+        .order_by(
+            Component.make, Component.model, Component.serial_number, Component.id
+        )
+        .all()
+    )
+    return render_template(
+        "airworthiness/adsb_form.html",
+        aircraft=aircraft,
+        item=item,
+        statuses=AdSbStatus,
+        components=components,
+    )
+
+
+def _set_ad_sb_component(item: AdSbItem) -> None:
+    selected = request.form.get("component_id")
+    # Older forms omitted the field. The edit form also offers an explicit
+    # choice to keep the recorded serial even when the component is gone.
+    if selected is None or (selected == "keep" and item.component_serial_number):
+        return
+    if selected == "":
+        item.component_id = None
+        item.component_serial_number = None
+        return
+    component_id = request.form.get("component_id", type=db_id)
+    component = db.session.get(Component, component_id) if component_id else None
+    if (
+        component is None
+        or component.aircraft_id != item.aircraft_id
+        or component.removed_at is not None
+        or not component.serial_number
+    ):
+        abort(400)
+    item.component_id = component.id
+    item.component_serial_number = component.serial_number
+
+
 @airworthiness_bp.route("/aircraft/<aircraft_ref:aircraft_id>/airworthiness/adsb/")
 @login_required
 @require_role(*_CREW_ROLES)
@@ -524,14 +571,13 @@ def add_ad_sb_item(aircraft_id: int) -> ResponseReturnValue:
             status=status,
             notes=request.form.get("notes", "").strip() or None,
         )
+        _set_ad_sb_component(item)
         db.session.add(item)
         db.session.commit()
         flash(_("AD/SB item added."), "success")
         return redirect(url_for("airworthiness.adsb_board", aircraft_id=aircraft_id))
 
-    return render_template(
-        "airworthiness/adsb_form.html", aircraft=ac, item=None, statuses=AdSbStatus
-    )
+    return _render_ad_sb_form(ac, None)
 
 
 @airworthiness_bp.route(
@@ -552,13 +598,12 @@ def edit_ad_sb_item(aircraft_id: int, item_id: int) -> ResponseReturnValue:
         item.title = request.form.get("title", "").strip() or None
         item.status = status
         item.notes = request.form.get("notes", "").strip() or None
+        _set_ad_sb_component(item)
         db.session.commit()
         flash(_("AD/SB item updated."), "success")
         return redirect(url_for("airworthiness.adsb_board", aircraft_id=aircraft_id))
 
-    return render_template(
-        "airworthiness/adsb_form.html", aircraft=ac, item=item, statuses=AdSbStatus
-    )
+    return _render_ad_sb_form(ac, item)
 
 
 @airworthiness_bp.route(

@@ -575,39 +575,39 @@ msgstr "Geïnstalleerde STC toegevoegd."
 msgid "Installed STC removed."
 msgstr "Geïnstalleerde STC verwijderd."
 
-#: app/airworthiness/routes.py:529
+#: app/airworthiness/routes.py:577
 msgid "AD/SB item added."
 msgstr "AD/SB-item toegevoegd."
 
-#: app/airworthiness/routes.py:556
+#: app/airworthiness/routes.py:603
 msgid "AD/SB item updated."
 msgstr "AD/SB-item bijgewerkt."
 
-#: app/airworthiness/routes.py:575
+#: app/airworthiness/routes.py:620
 msgid "AD/SB item removed."
 msgstr "AD/SB-item verwijderd."
 
-#: app/airworthiness/routes.py:642
+#: app/airworthiness/routes.py:687
 msgid "Equipment unit added."
 msgstr "Uitrustingsonderdeel toegevoegd."
 
-#: app/airworthiness/routes.py:679
+#: app/airworthiness/routes.py:724
 msgid "Equipment unit updated."
 msgstr "Uitrustingsonderdeel bijgewerkt."
 
-#: app/airworthiness/routes.py:703
+#: app/airworthiness/routes.py:748
 msgid "Equipment unit removed."
 msgstr "Uitrustingsonderdeel verwijderd."
 
-#: app/airworthiness/routes.py:725
+#: app/airworthiness/routes.py:770
 msgid "Estimated cost must be a non-negative number."
 msgstr "Geschatte kosten moeten een niet-negatief getal zijn."
 
-#: app/airworthiness/routes.py:736
+#: app/airworthiness/routes.py:781
 msgid "Wish-list item added."
 msgstr "Verlanglijst-item toegevoegd."
 
-#: app/airworthiness/routes.py:755
+#: app/airworthiness/routes.py:800
 msgid "Wish-list item removed."
 msgstr "Verlanglijst-item verwijderd."
 
@@ -5028,9 +5028,9 @@ msgstr "Open een issue als u hulp nodig heeft om deze gegevens te extraheren."
 msgid "open-source aircraft ops"
 msgstr "open-source vliegtuigbeheer"
 
-#: app/templates/airworthiness/adsb_board.html:61
-#: app/templates/airworthiness/adsb_form.html:34
-#: app/templates/airworthiness/adsb_print.html:38
+#: app/templates/airworthiness/adsb_board.html:62
+#: app/templates/airworthiness/adsb_form.html:47
+#: app/templates/airworthiness/adsb_print.html:39
 #: app/templates/airworthiness/avionics_unit_form.html:47
 #: app/templates/airworthiness/dashboard.html:95
 #: app/templates/airworthiness/equipment_board.html:50
@@ -5068,7 +5068,7 @@ msgstr "Status"
 #: app/templates/aircraft/wb_config.html:216
 #: app/templates/aircraft/wb_entry.html:17
 #: app/templates/aircraft/wb_entry.html:117
-#: app/templates/airworthiness/adsb_form.html:59
+#: app/templates/airworthiness/adsb_form.html:72
 #: app/templates/airworthiness/avionics_unit_form.html:75
 #: app/templates/airworthiness/document_form.html:64
 #: app/templates/airworthiness/node_form.html:76
@@ -5551,9 +5551,9 @@ msgid "Pending Reservations"
 msgstr "Openstaande reserveringen"
 
 #: app/templates/aircraft/flight_detail.html:113
-#: app/templates/airworthiness/adsb_board.html:62
-#: app/templates/airworthiness/adsb_form.html:52
-#: app/templates/airworthiness/adsb_print.html:39
+#: app/templates/airworthiness/adsb_board.html:63
+#: app/templates/airworthiness/adsb_form.html:65
+#: app/templates/airworthiness/adsb_print.html:40
 #: app/templates/airworthiness/avionics_unit_form.html:68
 #: app/templates/airworthiness/dashboard.html:96
 #: app/templates/airworthiness/status_form.html:39
@@ -6066,7 +6066,7 @@ msgstr "Brandstoftanks"
 #: app/templates/aircraft/wb_config.html:97
 #: app/templates/aircraft/wb_entry.html:34
 #: app/templates/airworthiness/adsb_form.html:28
-#: app/templates/airworthiness/adsb_form.html:52
+#: app/templates/airworthiness/adsb_form.html:65
 #: app/templates/airworthiness/avionics_unit_form.html:29
 #: app/templates/airworthiness/avionics_unit_form.html:34
 #: app/templates/airworthiness/avionics_unit_form.html:41
@@ -6184,7 +6184,7 @@ msgstr "Alleen getoond op de openbare showcase-pagina (foto's + deze tekst, geen
 #: app/templates/aircraft/component_form.html:133
 #: app/templates/aircraft/manage_owners.html:127
 #: app/templates/aircraft/wb_entry.html:115
-#: app/templates/airworthiness/adsb_form.html:57
+#: app/templates/airworthiness/adsb_form.html:70
 #: app/templates/airworthiness/avionics_unit_form.html:73
 #: app/templates/airworthiness/status_form.html:59
 #: app/templates/auth/profile.html:37
@@ -6848,7 +6848,7 @@ msgid "Photos"
 msgstr "Foto's"
 
 #: app/templates/aircraft/detail.html:1011
-#: app/templates/airworthiness/adsb_form.html:57
+#: app/templates/airworthiness/adsb_form.html:70
 #: app/templates/airworthiness/avionics_unit_form.html:73
 #: app/templates/airworthiness/document_form.html:62
 #: app/templates/airworthiness/stc_form.html:48
@@ -7689,25 +7689,25 @@ msgid "This is your own working summary of applicable ADs/SBs — not the author
 msgstr "Dit is uw eigen werkoverzicht van toepasselijke AD's/SB's — niet het officiële FAA/EASA-register. Controleer altijd het officiële register."
 
 #: app/templates/airworthiness/adsb_board.html:36
-#: app/templates/airworthiness/adsb_form.html:36
+#: app/templates/airworthiness/adsb_form.html:49
 #: app/templates/airworthiness/adsb_print.html:25
 msgid "Recurring"
 msgstr "Terugkerend"
 
 #: app/templates/airworthiness/adsb_board.html:37
-#: app/templates/airworthiness/adsb_form.html:37
+#: app/templates/airworthiness/adsb_form.html:50
 #: app/templates/airworthiness/adsb_print.html:26
 msgid "Conditional"
 msgstr "Voorwaardelijk"
 
 #: app/templates/airworthiness/adsb_board.html:38
-#: app/templates/airworthiness/adsb_form.html:38
+#: app/templates/airworthiness/adsb_form.html:51
 #: app/templates/airworthiness/adsb_print.html:27
 msgid "Verify part number"
 msgstr "Onderdeelnummer controleren"
 
 #: app/templates/airworthiness/adsb_board.html:39
-#: app/templates/airworthiness/adsb_form.html:39
+#: app/templates/airworthiness/adsb_form.html:52
 #: app/templates/airworthiness/adsb_print.html:28
 #: app/templates/passports/builder.html:49
 #: app/templates/passports/detail.html:23
@@ -7724,7 +7724,7 @@ msgid "Closed"
 msgstr "Afgesloten"
 
 #: app/templates/airworthiness/adsb_board.html:40
-#: app/templates/airworthiness/adsb_form.html:40
+#: app/templates/airworthiness/adsb_form.html:53
 #: app/templates/airworthiness/adsb_print.html:29
 #: app/templates/airworthiness/dashboard.html:49
 #: app/templates/airworthiness/dashboard.html:75
@@ -7746,30 +7746,36 @@ msgstr "Items"
 msgid "Reference"
 msgstr "Referentie"
 
-#: app/templates/airworthiness/adsb_board.html:83
+#: app/templates/airworthiness/adsb_board.html:61
+#: app/templates/airworthiness/adsb_form.html:34
+#: app/templates/airworthiness/adsb_print.html:38
+msgid "Component serial number"
+msgstr "Serienummer van het onderdeel"
+
+#: app/templates/airworthiness/adsb_board.html:85
 msgid "Remove this AD/SB item?"
 msgstr "Dit AD/SB-item verwijderen?"
 
-#: app/templates/airworthiness/adsb_board.html:97
-#: app/templates/airworthiness/adsb_print.html:52
+#: app/templates/airworthiness/adsb_board.html:99
+#: app/templates/airworthiness/adsb_print.html:54
 msgid "No AD/SB items recorded yet."
 msgstr "Nog geen AD/SB-items geregistreerd."
 
-#: app/templates/airworthiness/adsb_board.html:103
-#: app/templates/airworthiness/adsb_print.html:57
+#: app/templates/airworthiness/adsb_board.html:105
+#: app/templates/airworthiness/adsb_print.html:59
 msgid "Applicability items to confirm with the IA at the annual"
 msgstr "Toepasselijkheidspunten om te bevestigen bij de erkende monteur tijdens de jaarlijkse inspectie"
 
-#: app/templates/airworthiness/adsb_board.html:105
+#: app/templates/airworthiness/adsb_board.html:107
 msgid "Copy as plain text"
 msgstr "Kopiëren als platte tekst"
 
-#: app/templates/airworthiness/adsb_board.html:123
+#: app/templates/airworthiness/adsb_board.html:125
 msgid "Checked state is kept only in this browser — it does not sync between devices and is not part of the aircraft record."
 msgstr "De aangevinkte status wordt alleen in deze browser bewaard — dit synchroniseert niet tussen apparaten en maakt geen deel uit van het vliegtuigdossier."
 
-#: app/templates/airworthiness/adsb_board.html:126
-#: app/templates/airworthiness/adsb_print.html:65
+#: app/templates/airworthiness/adsb_board.html:128
+#: app/templates/airworthiness/adsb_print.html:67
 msgid "Nothing open to confirm — every item is closed or not applicable."
 msgstr "Niets openstaands om te bevestigen — alle items zijn afgesloten of niet van toepassing."
 
@@ -7786,6 +7792,14 @@ msgstr "AD/SB-item toevoegen"
 #: app/templates/airworthiness/adsb_form.html:23
 msgid "e.g. AD 2023-0048 or SB 480F"
 msgstr "bijv. AD 2023-0048 of SB 480F"
+
+#: app/templates/airworthiness/adsb_form.html:36
+msgid "Whole aircraft"
+msgstr "Gehele luchtvaartuig"
+
+#: app/templates/airworthiness/adsb_form.html:38
+msgid "Keep recorded serial number"
+msgstr "Geregistreerd serienummer behouden"
 
 #: app/templates/airworthiness/adsb_print.html:10
 #: app/templates/config/record_integrity_print.html:12

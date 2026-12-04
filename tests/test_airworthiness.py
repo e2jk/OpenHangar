@@ -15,6 +15,8 @@ from unittest.mock import MagicMock, patch
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pytest  # pyright: ignore[reportMissingImports]
+from flask import Flask
+from flask.testing import FlaskClient
 from models import (  # pyright: ignore[reportMissingImports]
     AdSbItem,
     AdSbStatus,
@@ -1991,6 +1993,111 @@ class TestAdSbBoard:
         _login(app, client)
         resp = client.get(f"/aircraft/{other_ac_id}/airworthiness/adsb/")
         assert resp.status_code == 404
+
+
+class TestAdSbComponent:
+    def test_add_edit_and_keep_the_recorded_serial(
+        self, app: Flask, client: FlaskClient
+    ) -> None:
+        _, tenant_id = _create_user_and_tenant(app)
+        aircraft_id = _add_aircraft(app, tenant_id)
+        engine_id = _add_component(app, aircraft_id, "engine")
+        propeller_id = _add_component(app, aircraft_id, "propeller")
+        with app.app_context():
+            db.session.get(Component, engine_id).serial_number = "ENG-104"
+            db.session.get(Component, propeller_id).serial_number = "PROP-219"
+            db.session.commit()
+
+        _login(app, client)
+        base = f"/aircraft/{aircraft_id}/airworthiness/adsb"
+        assert b"ENG-104" in client.get(f"{base}/new").data
+        data = {
+            "reference": "SB 480F",
+            "status": AdSbStatus.RECURRING,
+            "component_id": str(engine_id),
+        }
+        assert client.post(f"{base}/new", data=data).status_code == 302
+        with app.app_context():
+            item = AdSbItem.query.one()
+            item_id = item.id
+            assert item.component_id == engine_id
+            assert item.component_serial_number == "ENG-104"
+            engine = db.session.get(Component, engine_id)
+            engine.serial_number = "ENG-UPDATED"
+            engine.removed_at = date(2026, 12, 4)
+            db.session.commit()
+
+        assert b'data-label="SB 480F (ENG-104)"' in client.get(f"{base}/").data
+        assert b"ENG-104" in client.get(f"{base}/print").data
+        edit = f"{base}/{item_id}/edit"
+        form = client.get(edit).data
+        assert b"ENG-104" in form
+        assert b"ENG-UPDATED" not in form
+        assert (
+            client.post(edit, data={**data, "component_id": "keep"}).status_code == 302
+        )
+        with app.app_context():
+            item = db.session.get(AdSbItem, item_id)
+            assert item.component_id == engine_id
+            assert item.component_serial_number == "ENG-104"
+
+        assert (
+            client.post(
+                edit, data={**data, "component_id": str(propeller_id)}
+            ).status_code
+            == 302
+        )
+        with app.app_context():
+            db.session.delete(db.session.get(Component, propeller_id))
+            db.session.commit()
+            item = db.session.get(AdSbItem, item_id)
+            assert item.component_id is None
+            assert item.component_serial_number == "PROP-219"
+
+        assert b"PROP-219" in client.get(f"{base}/").data
+        assert b"Keep recorded serial number" in client.get(edit).data
+        assert client.post(edit, data={**data, "component_id": ""}).status_code == 302
+        with app.app_context():
+            item = db.session.get(AdSbItem, item_id)
+            assert item.component_id is None
+            assert item.component_serial_number is None
+
+    def test_rejects_unavailable_components(
+        self, app: Flask, client: FlaskClient
+    ) -> None:
+        _, tenant_id = _create_user_and_tenant(app)
+        aircraft_id = _add_aircraft(app, tenant_id)
+        other_aircraft_id = _add_aircraft(app, tenant_id, "OO-OTH")
+        other_component_id = _add_component(app, other_aircraft_id)
+        unknown_serial_id = _add_component(app, aircraft_id)
+        removed_id = _add_component(app, aircraft_id)
+        with app.app_context():
+            db.session.get(Component, other_component_id).serial_number = "FOREIGN"
+            removed = db.session.get(Component, removed_id)
+            removed.serial_number = "REMOVED"
+            removed.removed_at = date(2026, 12, 4)
+            db.session.commit()
+
+        _login(app, client)
+        new = f"/aircraft/{aircraft_id}/airworthiness/adsb/new"
+        form = client.get(new).data
+        assert b"FOREIGN" not in form
+        assert b"REMOVED" not in form
+        for component_id in (
+            other_component_id,
+            unknown_serial_id,
+            removed_id,
+            "keep",
+            "9999999999999",
+        ):
+            data = {
+                "reference": "AD 03",
+                "status": AdSbStatus.CONDITIONAL,
+                "component_id": str(component_id),
+            }
+            assert client.post(new, data=data).status_code == 400
+        with app.app_context():
+            assert AdSbItem.query.count() == 0
 
 
 class TestAddAdSbItem:

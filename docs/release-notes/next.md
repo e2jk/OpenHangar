@@ -20,6 +20,9 @@
 - Airfield passports: a GPS stop suggestion can now be dismissed with
   **Not a stop**; it then no longer shows in any of your passports.
 
+- AD and SB items can be linked to an installed component. The item keeps
+  the recorded serial number if that component is later replaced or removed.
+
 **Maintenance**
 
 - Backups stream the database dump into the archive, reducing memory use.

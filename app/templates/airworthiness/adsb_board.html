@@ -58,6 +58,7 @@
           <tr>
             <th>{{ _('Reference') }}</th>
             <th>{{ _('Title') }}</th>
+            <th>{{ _('Component serial number') }}</th>
             <th>{{ _('Status') }}</th>
             <th>{{ _('Notes') }}</th>
             {% if is_owner %}<th></th>{% endif %}
@@ -68,6 +69,7 @@
           <tr>
             <td class="fw-medium">{{ item.reference }}</td>
             <td>{{ item.title or '' }}</td>
+            <td>{{ item.component_serial_number or '—' }}</td>
             <td><span class="badge {{ badge_cls.get(item.status, 'bg-secondary') }}">{{ labels.get(item.status, item.status) }}</span></td>
             <td class="text-muted">{{ item.notes or '' }}</td>
             {% if is_owner %}
@@ -111,9 +113,9 @@
       <li class="list-group-item d-flex align-items-start gap-2">
         <input type="checkbox" class="form-check-input mt-1 adsb-checklist-checkbox"
                id="adsb-check-{{ item.id }}" data-item-id="{{ item.id }}"
-               data-label="{{ item.reference }}{{ ' — ' ~ item.title if item.title else '' }}">
+               data-label="{{ item.reference }}{{ ' — ' ~ item.title if item.title else '' }}{{ ' (' ~ item.component_serial_number ~ ')' if item.component_serial_number else '' }}">
         <label class="form-check-label" for="adsb-check-{{ item.id }}">
-          <span class="fw-medium">{{ item.reference }}</span>{% if item.title %} — {{ item.title }}{% endif %}
+          <span class="fw-medium">{{ item.reference }}</span>{% if item.title %} — {{ item.title }}{% endif %}{% if item.component_serial_number %} ({{ item.component_serial_number }}){% endif %}
           <span class="badge {{ badge_cls.get(item.status, 'bg-secondary') }} ms-1 oh-fs-075">{{ labels.get(item.status, item.status) }}</span>
         </label>
       </li>

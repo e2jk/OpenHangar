@@ -3724,6 +3724,11 @@ class AdSbItem(db.Model):
     aircraft_id = db.Column(
         db.Integer, db.ForeignKey("aircraft.id", ondelete="CASCADE"), nullable=False
     )
+    component_id = db.Column(
+        db.Integer, db.ForeignKey("components.id", ondelete="SET NULL"), nullable=True
+    )
+    # Keep the recorded serial even if the component is later edited or deleted.
+    component_serial_number = db.Column(db.String(64), nullable=True)
     reference = db.Column(db.String(64), nullable=False)  # e.g. "AD 2023-0048"
     title = db.Column(db.String(256), nullable=True)
     status = db.Column(
@@ -3741,7 +3746,10 @@ class AdSbItem(db.Model):
 
     aircraft = db.relationship("Aircraft", back_populates="ad_sb_items")
 
-    __table_args__ = (db.Index("ix_ad_sb_items_aircraft_id", aircraft_id),)
+    __table_args__ = (
+        db.Index("ix_ad_sb_items_aircraft_id", aircraft_id),
+        db.Index("ix_ad_sb_items_component_id", component_id),
+    )
 
 
 class EquipmentStatus:
