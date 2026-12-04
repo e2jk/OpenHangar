@@ -38,10 +38,13 @@
   restored separately.
 - While reviewing a GPS import, you can undo an individual GPS link and
   choose a match again. The flight and any crew edits stay in the logbook.
+- GPS import: remarks typed on the review no longer replace the notes of a
+  flight already in the log, and a GPS file's recorder is now kept on new
+  flights' tracks too.
 
 **Maintenance**
 
-- The aircraft and logbook GPS imports share one review page template (the
-  first step towards one GPS import, #644); nothing changes on the page.
+- The aircraft and logbook GPS imports share one review page and one way of
+  importing a segment (towards one GPS import, #644).
 - The fleet reservations test uses current booking dates so it stays valid
   as the calendar advances.

@@ -67,7 +67,6 @@ from services.gps_archive import (  # pyright: ignore[reportMissingImports]
     archive_gps_file,
     archive_relpath,
     pilot_archive_parts,
-    sources_for_window,
 )
 from services.gps_link import (  # pyright: ignore[reportMissingImports]
     NEARBY_TAXI_WINDOW,
@@ -75,8 +74,6 @@ from services.gps_link import (  # pyright: ignore[reportMissingImports]
     block_match,
     continuation_candidates,
     ground_run_target,
-    link_track,
-    mark_new_review_track,
     nearby_flights,
     review_part_index,
 )
@@ -122,7 +119,6 @@ from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
     merge_and_sort,
     merge_segments_logged_as_one,
     parse_gps_file,
-    segment_times,
 )
 
 aircraft_bp = Blueprint("aircraft", __name__, url_prefix="/aircraft")
@@ -2891,187 +2887,6 @@ def _data_check_hints(flight: Any, seg: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _gps_import_create_segment(
-    ac: Any,
-    aircraft_id: int,
-    seg: dict[str, Any],
-    seg_idx: int,
-    pilot_role: str,
-    dep_icao: str,
-    arr_icao: str,
-    nature: str | None,
-    remarks: str | None,
-    batch: Any,
-    file_metas: list[dict[str, Any]],
-    linked_ids: list[int],
-    pilot_display_name: str,
-    other_aircraft: bool,
-    other_ac_make_model: str,
-    other_ac_reg: str,
-    batch_device_id: str | None,
-    confirmation: str | None = None,
-) -> tuple[Any, list[int]]:
-    """Create Flight + optionally PilotLogbookEntry for one GPS segment.
-
-    Returns (entry_or_None, updated_linked_ids).
-    """
-    from datetime import datetime as _dt
-
-    create_pilot_entries = pilot_role in ("pic", "dual")
-    uid = int(session["user_id"])
-
-    block_off = _dt.fromisoformat(seg["block_off_utc"])
-    block_on = _dt.fromisoformat(seg["block_on_utc"])
-    dep_time = block_off.time().replace(tzinfo=None)
-    arr_time = block_on.time().replace(tzinfo=None)
-    times = segment_times(seg)
-
-    entry = None
-    gps_track: GpsTrack | None = None
-
-    if not other_aircraft:
-        matched_id = seg.get("matched_flight_id")
-        if matched_id:
-            existing = db.session.get(Flight, matched_id)
-            if existing and existing.aircraft_id == aircraft_id:
-                # The recorded flight is authoritative (it's the paper
-                # logbook): GPS only fills times it lacks, never changes
-                # its times or date — see services.gps_link. A taxi before
-                # or after the flight fills nothing: it isn't the flight.
-                taxi = seg.get("matched_ground_role") == "taxi"
-                if existing.engine_time is None and not taxi:
-                    existing.engine_time = times.block_time
-                if existing.flight_time is None and not taxi:
-                    existing.flight_time = times.airborne_time
-                gps_track = link_track(
-                    existing,
-                    geojson=_load_segment_geojson(seg),
-                    files=sources_for_window(file_metas, block_off, block_on),
-                    block_off=block_off,
-                    block_on=block_on,
-                    source_filename=file_metas[0]["original_filename"]
-                    if len(file_metas) == 1
-                    else None,
-                    device_id=batch_device_id,
-                    departure_icao=dep_icao,
-                    arrival_icao=arr_icao,
-                    taxi=taxi,
-                    batch_id=batch.id,
-                    confirmation=confirmation,
-                )
-                linked_ids.append(existing.id)
-                # The logbook names the crew: the user's role is only added
-                # to a free slot, never over the pilot logged on it.
-                create_pilot_entries = create_pilot_entries and _role_applies(
-                    existing, uid, pilot_role
-                )
-                # Unified model: this Flight row already covers both crew
-                # slots, so setting gps_track_id above already applies to
-                # whichever other pilot occupies the other slot too — no
-                # separate per-pilot row left to update.
-                db.session.flush()
-                entry = existing
-            else:
-                matched_id = None
-
-        if not matched_id:
-            gps_track = GpsTrack(
-                source_files=sources_for_window(file_metas, block_off, block_on)
-                or None,
-                source_filename=file_metas[0]["original_filename"]
-                if len(file_metas) == 1
-                else None,
-                block_off_utc=block_off,
-                block_on_utc=block_on,
-                departure_icao=dep_icao,
-                arrival_icao=arr_icao,
-                geojson=_load_segment_geojson(seg),
-            )
-            db.session.add(gps_track)
-            db.session.flush()
-            entry = Flight(
-                aircraft_id=aircraft_id,
-                date=block_off.date(),
-                departure_icao=dep_icao,
-                arrival_icao=arr_icao,
-                departure_time=dep_time,
-                arrival_time=arr_time,
-                takeoff_time=times.takeoff_time,
-                landing_time=times.landing_time,
-                flight_time=times.airborne_time,
-                engine_time=times.block_time,
-                landing_count=seg.get("landing_count") or 0,
-                nature_of_flight=nature,
-                source="gps_import",
-                gps_import_batch_id=batch.id,
-                block_off_utc=block_off,
-                block_on_utc=block_on,
-                gps_track_id=gps_track.id,
-            )
-            db.session.add(entry)
-            db.session.flush()
-            if confirmation:
-                mark_new_review_track(gps_track, confirmation)
-
-    if create_pilot_entries:
-        from flights.routes import apply_pilot_identity
-
-        if entry is None:
-            # Other/external aircraft — standalone row (no airframe side).
-            if gps_track is None:
-                gps_track = GpsTrack(
-                    source_files=sources_for_window(file_metas, block_off, block_on)
-                    or None,
-                    source_filename=file_metas[0]["original_filename"]
-                    if len(file_metas) == 1
-                    else None,
-                    device_id=batch_device_id,
-                    block_off_utc=block_off,
-                    block_on_utc=block_on,
-                    departure_icao=dep_icao,
-                    arrival_icao=arr_icao,
-                    geojson=_load_segment_geojson(seg),
-                )
-                db.session.add(gps_track)
-                db.session.flush()
-            entry = Flight(
-                date=block_off.date(),
-                other_aircraft_type=other_ac_make_model or None,
-                other_aircraft_registration=other_ac_reg or None,
-                departure_icao=dep_icao,
-                departure_time=dep_time,
-                arrival_icao=arr_icao,
-                arrival_time=arr_time,
-                source="gps_import",
-                gps_import_batch_id=batch.id,
-                gps_track_id=gps_track.id,
-            )
-            db.session.add(entry)
-            db.session.flush()
-            if confirmation:
-                mark_new_review_track(gps_track, confirmation)
-
-        # The pilot's figures come from the block time (see
-        # flights.routes.pilot_time) — recorded as engine_time unless the
-        # flight already has one (e.g. from its engine counters). A matched
-        # flight's own airborne flight_time is never replaced by it.
-        if entry.engine_time is None:
-            entry.engine_time = times.block_time
-        if entry.flight_time is None:
-            entry.flight_time = times.airborne_time
-        # GPS-derived landing count has no day/night split — treat them all
-        # as day landings, same simplification the old standalone pilot
-        # entry made.
-        if not entry.landings_day:
-            entry.landings_day = seg.get("landing_count") or 0
-        if remarks:
-            entry.notes = remarks
-        entry_ac: Aircraft | None = None if other_aircraft else ac
-        apply_pilot_identity(entry, entry_ac, uid, pilot_role)
-
-    return entry, linked_ids
-
-
 def _gps_cleanup(state: dict[str, Any]) -> None:
     """Delete tmp GPS and GeoJSON files (and the spilled state file) of a
     gps_import session state."""
@@ -3122,8 +2937,6 @@ def _gps_confirm_segment(
     if other_aircraft and pilot_role == "none":
         pilot_role = "pic"
 
-    _pilot_user = db.session.get(User, int(session["user_id"]))
-    pilot_display_name = _pilot_user.display_name if _pilot_user else ""
     file_metas = state["files"]
 
     dep_icao = (dep_override or seg["departure_icao"] or "").strip().upper()[:4]
@@ -3132,10 +2945,6 @@ def _gps_confirm_segment(
         dep_icao = "????"
     if not arr_icao:
         arr_icao = "????"
-
-    batch_device_id: str | None = next(
-        (m.get("device_id") for m in file_metas if m.get("device_id")), None
-    )
 
     # Get or create the shared batch record for this session
     batch_id = state.get("batch_id")
@@ -3162,26 +2971,29 @@ def _gps_confirm_segment(
 
     linked_ids: list[int] = list(batch.linked_flight_entry_ids or [])
 
-    entry, linked_ids = _gps_import_create_segment(
-        ac=ac,
-        aircraft_id=aircraft_id,
-        seg=seg,
-        seg_idx=seg_idx,
+    from services.gps_confirm import (  # pyright: ignore[reportMissingImports]
+        import_segment,
+    )
+
+    if other_aircraft:
+        seg = {**seg, "matched_flight_id": None}  # matches are this aircraft's
+    entry, linked = import_segment(
+        seg,
+        file_metas,
+        uid=int(session["user_id"]),
         pilot_role=pilot_role,
         dep_icao=dep_icao,
         arr_icao=arr_icao,
+        aircraft=None if other_aircraft else ac,
+        other_type=other_ac_make_model,
+        other_registration=other_ac_reg,
         nature=nature,
         remarks=remarks,
-        batch=batch,
-        file_metas=file_metas,
-        linked_ids=linked_ids,
-        pilot_display_name=pilot_display_name,
-        other_aircraft=other_aircraft,
-        other_ac_make_model=other_ac_make_model,
-        other_ac_reg=other_ac_reg,
-        batch_device_id=batch_device_id,
+        batch_id=batch.id,
         confirmation=confirmation,
     )
+    if linked and entry is not None:
+        linked_ids.append(entry.id)
 
     batch.linked_flight_entry_ids = linked_ids
     batch.segments_imported = (batch.segments_imported or 0) + 1
@@ -3272,24 +3084,11 @@ def gps_import_confirm_one(aircraft_id: int) -> ResponseReturnValue:
     original_choice = _gps_review_choice(seg)
     confirmation = _uuid_mod.uuid4().hex
 
-    if seg.get("ground_candidates"):
-        # A ground run near (but not within the taxi window of) flights
-        # that day: the one picked takes it as a taxi part; "none of these"
-        # leaves it a ground entry of its own.
-        picked = request.form.get("ground_flight_id", "")
-        chosen = next(
-            (c for c in seg["ground_candidates"] if str(c["id"]) == picked), None
-        )
-        seg["matched_flight_id"] = chosen["id"] if chosen else None
-        seg["matched_ground_role"] = "taxi" if chosen else ""
-        seg["matched_ground_when"] = chosen["when"] if chosen else ""
+    from services.gps_confirm import (  # pyright: ignore[reportMissingImports]
+        apply_review_choice,
+    )
 
-    if seg.get("matched_ambiguous"):
-        # A fuzzy (non-exact) match picker was rendered — respect the
-        # human's explicit choice instead of always taking the top-scored
-        # candidate, including "none of these" (submitted as "").
-        picked = request.form.get("matched_flight_id", "")
-        seg["matched_flight_id"] = int(picked) if picked.strip().isdigit() else None
+    apply_review_choice(seg, request.form)
 
     _entry, pilot_role = _gps_confirm_segment(
         ac,
