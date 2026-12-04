@@ -35,7 +35,7 @@ def test_snags_and_maintenance_due(app, client):
         db.session.flush()
         db.session.add_all(
             [
-                Snag(aircraft_id=acid, title="Nav light out", reporter="KLEIN"),
+                Snag(aircraft_id=acid, title="Nav light out", reporter="VOGEL"),
                 Snag(
                     aircraft_id=acid,
                     title="Brake fluid leak",

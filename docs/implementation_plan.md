@@ -1906,7 +1906,7 @@ than following separate code paths, so an AMP round-trips (import → edit in Op
   include even though it isn't in the raw AMC/GM regulatory text itself. A real
   repeating history (rev number/content/date per row), not a single field —
   confirmed necessary by comparing generated exports against real shop AMPs
-  (OO-CPE's actual document has 3 revision rows). Managed via its own add/delete
+  (OO-QXC's actual document has 3 revision rows). Managed via its own add/delete
   routes on the AMP declaration edit page, not as fields on that form; export
   renders rows oldest-first
 - [x] Edit form for `AmpDeclaration` (`/aircraft/<id>/amp/edit`) — a normal

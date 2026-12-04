@@ -154,7 +154,7 @@ def seed_fleet(tenant_id: int) -> list:
             313.5,
             1820.0,
             1821.3,
-            "J. Klein",
+            "J. Vogel",
             "Smooth flight, VFR",
             "Local flight",
             time(9, 15),
@@ -170,7 +170,7 @@ def seed_fleet(tenant_id: int) -> list:
             315.2,
             1821.3,
             1822.8,
-            "J. Klein",
+            "J. Vogel",
             None,
             "Navigation",
             time(13, 0),
@@ -186,7 +186,7 @@ def seed_fleet(tenant_id: int) -> list:
             318.7,
             1822.8,
             1826.0,
-            "J. Klein",
+            "J. Vogel",
             "Cross-country, light turbulence over Vosges",
             "Cross-country",
             time(8, 30),
@@ -218,7 +218,7 @@ def seed_fleet(tenant_id: int) -> list:
             323.9,
             1829.1,
             1830.7,
-            "J. Klein",
+            "J. Vogel",
             "IFR return, vectors to ILS 18R",
             "IFR practice",
             time(14, 45),
@@ -234,7 +234,7 @@ def seed_fleet(tenant_id: int) -> list:
             324.8,
             1830.7,
             1831.5,
-            "J. Klein",
+            "J. Vogel",
             None,
             "Navigation",
             None,
@@ -266,7 +266,7 @@ def seed_fleet(tenant_id: int) -> list:
             327.1,
             1832.2,
             1833.5,
-            "J. Klein",
+            "J. Vogel",
             "Local VFR to EHRD",
             "Navigation",
             time(9, 30),
@@ -382,7 +382,7 @@ def seed_fleet(tenant_id: int) -> list:
             781.4,
             780.0,
             781.2,
-            "J. Klein",
+            "J. Vogel",
             "First flight after annual",
             "Air test",
             1,
@@ -395,7 +395,7 @@ def seed_fleet(tenant_id: int) -> list:
             782.2,
             781.2,
             781.9,
-            "J. Klein",
+            "J. Vogel",
             None,
             "Navigation",
             1,
@@ -421,7 +421,7 @@ def seed_fleet(tenant_id: int) -> list:
             784.8,
             783.1,
             784.3,
-            "J. Klein",
+            "J. Vogel",
             None,
             "Navigation",
             1,
@@ -525,7 +525,7 @@ def seed_fleet(tenant_id: int) -> list:
             201.2,
             200.0,
             201.1,
-            "J. Klein",
+            "J. Vogel",
             "Delivery flight from overhaul shop",
             "Ferry flight",
         ),
@@ -537,7 +537,7 @@ def seed_fleet(tenant_id: int) -> list:
             202.0,
             201.1,
             201.8,
-            "J. Klein",
+            "J. Vogel",
             None,
             "Local flight",
         ),
@@ -633,7 +633,7 @@ def seed_fleet(tenant_id: int) -> list:
             nature_of_flight=nature,
             landing_count=1,
             notes=notes,
-            pic_name="J. Klein",
+            pic_name="J. Vogel",
         )
         db.session.add(fe)
     db.session.add(
@@ -928,7 +928,7 @@ def seed_fleet(tenant_id: int) -> list:
             aircraft_id=c172.id,
             title="Left main gear door does not latch securely",
             description="Door pops open during rollout. Possible broken latch mechanism. Observed on last 3 landings.",
-            reporter="J. Klein",
+            reporter="J. Vogel",
             is_grounding=True,
             reported_at=_dt(datetime(2026, 4, 10, 14, 32, 0, tzinfo=UTC)),
         )
@@ -1569,12 +1569,12 @@ def _seed_gps_tracks(
             tracks[8:15],
             [
                 # Germany + France cross-countries and local training
-                ("Navigation", "Cross-country to Cochem-Winningen (EDRK)", "J. Klein"),
-                ("Navigation", None, "J. Klein"),
+                ("Navigation", "Cross-country to Cochem-Winningen (EDRK)", "J. Vogel"),
+                ("Navigation", None, "J. Vogel"),
                 ("Navigation", "Cross-country to Deauville (LFRG)", "M. Dupont"),
                 ("Navigation", None, "M. Dupont"),
-                ("Training", None, "J. Klein"),
-                ("Training", None, "J. Klein"),
+                ("Training", None, "J. Vogel"),
+                ("Training", None, "J. Vogel"),
                 ("Training", None, "M. Dupont"),
             ],
         ),
@@ -1583,14 +1583,14 @@ def _seed_gps_tracks(
             tracks[15:23],
             [
                 # Local flights + England trip outbound leg
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Navigation", "Cross-country to Calais-Dunkirk (LFAC)", "J. Klein"),
-                ("Navigation", "Channel crossing — Thruxton (EGHO)", "J. Klein"),
-                ("Navigation", None, "J. Klein"),
-                ("Navigation", None, "J. Klein"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Navigation", "Cross-country to Calais-Dunkirk (LFAC)", "J. Vogel"),
+                ("Navigation", "Channel crossing — Thruxton (EGHO)", "J. Vogel"),
+                ("Navigation", None, "J. Vogel"),
+                ("Navigation", None, "J. Vogel"),
             ],
         ),
         (
@@ -1598,13 +1598,13 @@ def _seed_gps_tracks(
             tracks[23:30],
             [
                 # England return leg + local flights + EBAW cross-country
-                ("Navigation", "Return leg Cambridge (EGSC)–Calais (LFAC)", "J. Klein"),
-                ("Navigation", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Local flight", None, "J. Klein"),
-                ("Navigation", "Cross-country to Ostend (EBAW)", "J. Klein"),
+                ("Navigation", "Return leg Cambridge (EGSC)–Calais (LFAC)", "J. Vogel"),
+                ("Navigation", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Local flight", None, "J. Vogel"),
+                ("Navigation", "Cross-country to Ostend (EBAW)", "J. Vogel"),
             ],
         ),
     ]
@@ -1660,7 +1660,7 @@ def seed_pilot_profiles(
     license_number: str = "BE.PPL(A).20341",
     fleet_tenant_id: int | None = None,
 ) -> None:
-    """Create a pilot profile + ~200 h logbook for the dev/demo user (J. Klein).
+    """Create a pilot profile + ~200 h logbook for the dev/demo user (J. Vogel).
 
     Training (2017–2018) on PA-28 at EBCI/EBNM; post-PPL cross-countries
     and currency on C172S and PA-44 Seminole.
@@ -1725,7 +1725,7 @@ def seed_pilot_profiles(
     # fn: "P"=PIC, "D"=dual; h_se/h_me: single-pilot SE or ME time
     ip = "P. Laurent"  # main PPL instructor
     ic = "M. Charlier"  # secondary instructor
-    jk = "J. Klein"
+    jk = "J. Vogel"
 
     # Maps aircraft_type strings (as they appear in seed rows and GPS entries)
     # to ICAO type designators. PA-28-161 and PA-28-181 both map to P28A,
@@ -2867,13 +2867,13 @@ def seed_pilot_profiles(
         )
 
     # ── GPS-tracked flights: link this pilot's own logbook to them ────────────
-    # Query Flight records where J. Klein is named PIC (free text, from the
+    # Query Flight records where J. Vogel is named PIC (free text, from the
     # earlier airframe seeding) and a GPS track exists, scoped to the current
     # user's tenant to avoid cross-slot contamination in the demo environment
     # (which calls this function for every slot). Unified model: this
     # *updates the same row in place* (claiming pic_user_id) rather than
     # creating a second, linked PilotLogbookEntry row — user_id here is the
-    # same person as the free-text "J. Klein" pic_name.
+    # same person as the free-text "J. Vogel" pic_name.
     from models import Aircraft as _AC  # pyright: ignore[reportMissingImports]
     from models import TenantUser as _TU
 
@@ -2889,7 +2889,7 @@ def seed_pilot_profiles(
         (
             Flight.query.join(_AC, _AC.id == Flight.aircraft_id)
             .filter(_AC.tenant_id == _gps_tenant_id)
-            .filter(Flight.pic_name == "J. Klein")
+            .filter(Flight.pic_name == "J. Vogel")
             .filter(Flight.gps_track_id.isnot(None))
             .order_by(Flight.date)
             .all()
@@ -3409,7 +3409,7 @@ def seed_sole_operator_fleet(tenant_id: int) -> list:
 
     Runs the full seed_fleet helper to get rich demo data, then removes the
     multi-aircraft entries so the tenant owns exactly one airplane (OO-PNH).
-    GPS-track flights are re-assigned to J. Klein so seed_pilot_profiles()
+    GPS-track flights are re-assigned to J. Vogel so seed_pilot_profiles()
     (called after this) links them to the pilot logbook.
     """
     aircraft = seed_fleet(tenant_id)
@@ -3421,7 +3421,7 @@ def seed_sole_operator_fleet(tenant_id: int) -> list:
     for fe in Flight.query.filter_by(aircraft_id=c172.id).filter(
         Flight.gps_track_id.isnot(None)
     ):
-        fe.pic_name = "J. Klein"
+        fe.pic_name = "J. Vogel"
     db.session.flush()
 
     return [c172]

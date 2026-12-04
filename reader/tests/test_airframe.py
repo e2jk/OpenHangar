@@ -84,8 +84,8 @@ CTX = {
         },
     ],
     "airfields": {"EBAW": 3, "EGHF": 2, "EBNM": 1},
-    "pilots": ["PEETERS", "KLEIN"],
-    "previous_pilot": "KLEIN",
+    "pilots": ["JANSSENS", "VOGEL"],
+    "previous_pilot": "VOGEL",
     "airfield_codes": ["EBAW", "EGHF", "EBNM", "LFAV"],
 }
 
@@ -93,7 +93,7 @@ PAGE = [
     # The last recorded flight, written again on this page.
     {
         "date": "02/11/26",
-        "pilot": "PEETERS",
+        "pilot": "JANSSENS",
         "from": "EGHF",
         "to": "EBAW",
         "takeoff": "1630",
@@ -106,7 +106,7 @@ PAGE = [
     # A new flight.
     {
         "date": "13/11/26",
-        "pilot": "KLEIN",
+        "pilot": "VOGEL",
         "from": "EBAW",
         "to": "EBNM",
         "takeoff": "1054",
@@ -149,7 +149,7 @@ def test_a_page_continuing_the_recorded_flights():
 
     expected = {
         "date": "2026-11-13",
-        "pilot": "KLEIN",
+        "pilot": "VOGEL",
         "from": "EBAW",
         "to": "EBNM",
         "takeoff": "10:54",
@@ -165,7 +165,7 @@ def test_a_page_continuing_the_recorded_flights():
 
     third = rows[2]["fields"]
     assert third["date"] == {"value": "2026-11-13", "source": "implied"}
-    assert third["pilot"] == {"value": "KLEIN", "source": "implied"}
+    assert third["pilot"] == {"value": "VOGEL", "source": "implied"}
     # A real ICAO code never used by this aircraft: proposed, but to check.
     assert third["to"] == {"value": "LFAV", "source": "doubtful"}
     assert third["from"]["value"] == "EBNM"
@@ -183,14 +183,14 @@ def test_a_misreading_of_a_known_pilot_is_not_a_new_pilot():
     reader = FakeReader()
     page = [dict(PAGE[1], pilot="KLEN")]
     rows = read_airframe(reader, _page(reader, page, 2), 2, CTX)
-    assert rows[0]["fields"]["pilot"]["value"] == "KLEIN"
+    assert rows[0]["fields"]["pilot"]["value"] == "VOGEL"
 
 
 def test_a_new_pilot_is_proposed_but_doubtful():
     reader = FakeReader()
-    page = [dict(PAGE[1], pilot="POWLAS")]
+    page = [dict(PAGE[1], pilot="DUPONT")]
     rows = read_airframe(reader, _page(reader, page, 2), 2, CTX)
-    assert rows[0]["fields"]["pilot"] == {"value": "POWLAS", "source": "doubtful"}
+    assert rows[0]["fields"]["pilot"] == {"value": "DUPONT", "source": "doubtful"}
 
 
 def test_without_any_history():
@@ -199,7 +199,7 @@ def test_without_any_history():
     rows = read_airframe(reader, _page(reader, page, 2), 2, {"today": "2026-11-30"})
     fields = rows[0]["fields"]
     assert rows[0]["status"] == "new"
-    assert fields["pilot"] == {"value": "KLEIN", "source": "doubtful"}
+    assert fields["pilot"] == {"value": "VOGEL", "source": "doubtful"}
     assert fields["to"] == {"value": "EBNM", "source": "doubtful"}
     assert fields["flight_end"]["value"] == 0.6
     # An unreadable takeoff time: nothing proposed.

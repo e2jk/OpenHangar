@@ -1,11 +1,11 @@
 """AMP: split owner (block 1) from certifying party, real revision history
 
 Fixes two gaps surfaced by comparing generated exports against real
-shop-produced AMPs (OO-ICE, OO-CPE): block 1's "Owner" and block 8's
+shop-produced AMPs (OO-QXB, OO-QXC): block 1's "Owner" and block 8's
 certifying party can be different real-world entities (a contracted
 CAMO/CAO certifying on behalf of a different aircraft owner), and block 10
 ("Revision control & periodic reviews") is consistently a multi-row table
-in practice (OO-CPE's real AMP has 3 rows: Rev 0/1/2), not a single field.
+in practice (OO-QXC's real AMP has 3 rows: Rev 0/1/2), not a single field.
 
 AmpDeclaration.revision_number/revision_content/revision_date are replaced
 by a new one-to-many AmpRevision table (aircraft_id FK, mirrors

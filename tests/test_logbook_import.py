@@ -1315,7 +1315,7 @@ class TestBlankCellMarker:
             bid = self._make_batch(uid)
             parsed = _make_parsed_file(
                 self._COLS,
-                [["[empty]", "EBAW", "10:00", "EBAW", "11:00", "Klein", "1:00"]],
+                [["[empty]", "EBAW", "10:00", "EBAW", "11:00", "Vogel", "1:00"]],
             )
             result = execute_import(parsed, self._MAPPING, uid, bid)
             assert result.imported == 0
@@ -3739,7 +3739,7 @@ class TestImportReviewRoute:
             ac_id = ac.id
         _login(client, uid)
 
-        csv_data = b"Date,Reg,SE,Day,Night,Captain\n15/03/24,OO-TST,0.8,1,0,Klein\n"
+        csv_data = b"Date,Reg,SE,Day,Night,Captain\n15/03/24,OO-TST,0.8,1,0,Vogel\n"
         self._upload_csv(client, csv_data)
         rv1 = self._execute(client, extra_form={"mapping_captain": "pic_name"})
         assert rv1.status_code == 302
@@ -3756,7 +3756,7 @@ class TestImportReviewRoute:
             entry = db.session.get(Flight, existing_id)
             assert entry.pic_user_id == uid
             assert entry.second_crew_user_id is None
-            assert entry.pic_name == "Klein"
+            assert entry.pic_name == "Vogel"
             assert entry.aircraft_id == ac_id
             # No duplicate row was created for this real flight.
             assert Flight.query.filter_by(aircraft_id=ac_id).count() == 1
