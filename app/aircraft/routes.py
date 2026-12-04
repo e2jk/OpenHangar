@@ -2831,8 +2831,14 @@ def gps_import_review(aircraft_id: int) -> ResponseReturnValue:
     openaip_key = tile_setting.value if tile_setting and tile_setting.value else None
 
     return render_template(
-        "aircraft/gps_import_review.html",
+        "gps/import_review.html",
+        ctx="aircraft",
         aircraft=ac,
+        upload_url=url_for("aircraft.gps_import_upload", aircraft_id=ac.id),
+        confirm_all_url=url_for("aircraft.gps_import_confirm_all", aircraft_id=ac.id),
+        confirm_one_url=url_for("aircraft.gps_import_confirm_one", aircraft_id=ac.id),
+        split_url=url_for("aircraft.gps_import_split", aircraft_id=ac.id),
+        undo_url=url_for("aircraft.gps_import_undo", aircraft_id=ac.id),
         segments=full_segs,
         skipped_empty=state.get("skipped_empty", 0),
         openaip_key=openaip_key,

@@ -2964,7 +2964,15 @@ def pilot_gps_import_review() -> ResponseReturnValue:
     openaip_key = tile_setting.value if tile_setting and tile_setting.value else None
 
     return render_template(
-        "pilots/gps_import_review.html",
+        "gps/import_review.html",
+        ctx="logbook",
+        other_aircraft=False,
+        default_role="pic",
+        upload_url=url_for("pilots.pilot_gps_import_upload"),
+        confirm_all_url=url_for("pilots.pilot_gps_import_confirm_all"),
+        confirm_one_url=url_for("pilots.pilot_gps_import_confirm_one"),
+        split_url=url_for("pilots.pilot_gps_import_split"),
+        undo_url=url_for("pilots.pilot_gps_import_undo"),
         segments=full_segs,
         skipped_empty=state.get("skipped_empty", 0),
         undo_segments=state.get("undo", {}),

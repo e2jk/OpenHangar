@@ -41,5 +41,7 @@
 
 **Maintenance**
 
+- The aircraft and logbook GPS imports share one review page template (the
+  first step towards one GPS import, #644); nothing changes on the page.
 - The fleet reservations test uses current booking dates so it stays valid
   as the calendar advances.
