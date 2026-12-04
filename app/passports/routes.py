@@ -46,6 +46,7 @@ from passports import (
     editions,
     evidence,
     exports,  # Register the passport contributor to the common account export.
+    gps_stops,
     groups,
     invitation_routes,  # Register edition admission views.
     lifecycle,  # Register transaction-safe file cleanup.
@@ -256,9 +257,16 @@ def detail(passport_id: int) -> ResponseReturnValue:
         can_record_visit = True
     except BuilderError:
         can_record_visit = False
+    suggested = (
+        gps_stops.candidates_for(passport, session["user_id"], progress["rows"])
+        if can_record_visit
+        else {}
+    )
+    stop_targets = [row for row in progress["rows"] if row["target_id"] in suggested]
     return render_template(
         "passports/detail.html",
         can_record_visit=can_record_visit,
+        stop_targets=stop_targets,
         **waypoint_context,
         passport=passport,
         targets=rows,
@@ -697,6 +705,14 @@ def target_detail(passport_id: int, target_id: int) -> ResponseReturnValue:
                     target_id=target_id,
                 ).first_or_404()
                 db.session.delete(visit)
+            elif action == "confirm_gps":
+                gps_stops.confirm(
+                    passport,
+                    participant,
+                    progress["rows"],
+                    target_id,
+                    request.form.get("flight_id", type=db_id),
+                )
             elif action == "arrival":
                 flight_id = request.form.get("flight_id", type=db_id)
                 event = next(
@@ -771,6 +787,13 @@ def target_detail(passport_id: int, target_id: int) -> ResponseReturnValue:
             discussion_comments = comments.feed(scope).limit(3).all()
         except BuilderError as exc:
             return abort(exc.status, description=str(exc))
+    gps_candidates = (
+        gps_stops.candidates_for(passport, session["user_id"], progress["rows"]).get(
+            target_id, []
+        )
+        if can_record
+        else []
+    )
     from places import airfields, passport_links
 
     uid = session["user_id"]
@@ -802,6 +825,7 @@ def target_detail(passport_id: int, target_id: int) -> ResponseReturnValue:
                 [],
             ),
             supporting_flights=progress["supporting_flights"],
+            gps_candidates=gps_candidates,
             photo=photo,
             photo_shared=(
                 photo is not None

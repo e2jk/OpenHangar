@@ -2018,7 +2018,7 @@ msgid "Pilot"
 msgstr "Pilote"
 
 #: app/logbook_photos/review.py:95 app/templates/expenses/fee_review.html:29
-#: app/templates/passports/detail.html:56 app/templates/passports/print.html:20
+#: app/templates/passports/detail.html:57 app/templates/passports/print.html:20
 #: app/templates/reports/utilization.html:44
 msgid "From"
 msgstr "De"
@@ -2522,6 +2522,10 @@ msgstr "La note de visite est trop longue."
 msgid "Choose a flight from your own logbook on the visit date."
 msgstr "Choisissez un vol de votre propre carnet à la date de la visite."
 
+#: app/passports/gps_stops.py:339
+msgid "This GPS stop is no longer suggested."
+msgstr "Cette escale GPS n’est plus suggérée."
+
 #: app/passports/groups.py:45
 msgid "This group is being updated. Please try again."
 msgstr "Ce groupe est en cours de mise à jour. Réessayez."
@@ -2818,47 +2822,47 @@ msgstr "Votre passeport %(title)s se termine le %(date)s. Ouvrez cette édition 
 msgid "Open passport"
 msgstr "Ouvrir le passeport"
 
-#: app/passports/routes.py:404
+#: app/passports/routes.py:412
 msgid "Small airfields"
 msgstr "Petits aérodromes"
 
-#: app/passports/routes.py:405
+#: app/passports/routes.py:413
 msgid "Medium airports"
 msgstr "Aéroports moyens"
 
-#: app/passports/routes.py:406
+#: app/passports/routes.py:414
 msgid "Large airports"
 msgstr "Grands aéroports"
 
-#: app/passports/routes.py:407
+#: app/passports/routes.py:415
 msgid "Heliports"
 msgstr "Héliports"
 
-#: app/passports/routes.py:408
+#: app/passports/routes.py:416
 msgid "Seaplane bases"
 msgstr "Hydrobases"
 
-#: app/passports/routes.py:409
+#: app/passports/routes.py:417
 msgid "Balloon ports"
 msgstr "Bases de ballons"
 
-#: app/passports/routes.py:410
+#: app/passports/routes.py:418
 msgid "Closed airfields"
 msgstr "Aérodromes fermés"
 
-#: app/passports/routes.py:520
+#: app/passports/routes.py:528
 msgid "Passport saved."
 msgstr "Passeport enregistré."
 
-#: app/passports/routes.py:561
+#: app/passports/routes.py:569
 msgid "An airfield code conflicts with an existing identity. Review or remove that selection."
 msgstr "Un code d’aérodrome entre en conflit avec une identité existante. Vérifiez ou retirez cette sélection."
 
-#: app/passports/routes.py:623
+#: app/passports/routes.py:631
 msgid "Passport deleted."
 msgstr "Passeport supprimé."
 
-#: app/passports/routes.py:645
+#: app/passports/routes.py:653
 msgid "Share your visits with this group before sharing photos."
 msgstr "Partagez vos visites avec ce groupe avant de partager des photos."
 
@@ -3672,8 +3676,8 @@ msgid "a former member"
 msgstr "un ancien membre"
 
 #: app/places/visits.py:106 app/places/visits.py:140
-#: app/templates/passports/detail.html:30
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:31
+#: app/templates/passports/detail.html:79
 #: app/templates/passports/series.html:32 app/templates/users/list.html:47
 msgid "you"
 msgstr "vous"
@@ -5021,7 +5025,7 @@ msgstr "gestion d'avions open source"
 #: app/templates/maintenance/fleet.html:341
 #: app/templates/maintenance/list.html:122
 #: app/templates/partials/_record_integrity.html:38
-#: app/templates/passports/detail.html:75 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/series.html:19
 #: app/templates/pilots/minimums_history.html:25
 #: app/templates/reservations/charge.html:34
@@ -5329,7 +5333,7 @@ msgstr "Visite médicale"
 #: app/templates/aircraft/detail.html:1239
 #: app/templates/config/renters_list.html:50 app/templates/dashboard.html:298
 #: app/templates/dashboard.html:316 app/templates/dashboard.html:414
-#: app/templates/dashboard.html:425 app/templates/passports/detail.html:57
+#: app/templates/dashboard.html:425 app/templates/passports/detail.html:58
 #: app/templates/passports/vouchers.html:12
 #: app/templates/reservations/fleet.html:111 app/templates/users/list.html:185
 msgid "Expired"
@@ -7148,7 +7152,7 @@ msgid_plural "%(n)s components"
 msgstr[0] "un composant"
 msgstr[1] "%(n)s composants"
 
-#: app/templates/aircraft/list.html:73 app/templates/passports/detail.html:50
+#: app/templates/aircraft/list.html:73 app/templates/passports/detail.html:51
 #: app/templates/passports/print.html:19 app/templates/passports/series.html:10
 #: app/templates/passports/series.html:28
 #: app/templates/passports/vouchers.html:10
@@ -7368,7 +7372,7 @@ msgstr "Enregistrer le paiement"
 #: app/templates/aircraft/owners_billing.html:158
 #: app/templates/passports/record_visit.html:29
 #: app/templates/passports/target.html:57
-#: app/templates/passports/target.html:63 app/templates/places/_visits.html:10
+#: app/templates/passports/target.html:82 app/templates/places/_visits.html:10
 #: app/templates/places/_visits.html:25
 msgid "Note (optional)"
 msgstr "Note (facultatif)"
@@ -7685,9 +7689,9 @@ msgstr "Vérifier la référence pièce"
 #: app/templates/airworthiness/adsb_form.html:39
 #: app/templates/airworthiness/adsb_print.html:28
 #: app/templates/passports/builder.html:49
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:39
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:39
 #: app/templates/passports/print.html:27
 #: app/templates/passports/public_view.html:20
 #: app/templates/passports/record_visit.html:14
@@ -7882,7 +7886,7 @@ msgstr[1] "%(n)s documents au total"
 #: app/templates/documents/list.html:102 app/templates/documents/list.html:104
 #: app/templates/partials/_logbook_list_controls.html:68
 #: app/templates/partials/_logbook_list_controls.html:70
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/discussion.html:14
 #: app/templates/places/index.html:20 app/templates/users/list.html:86
 msgid "All"
@@ -10403,7 +10407,7 @@ msgstr "Tous les avions"
 #: app/templates/expenses/fee_review.html:25
 #: app/templates/explore/where_next.html:141
 #: app/templates/passports/builder.html:62
-#: app/templates/passports/detail.html:68 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:69 app/templates/passports/print.html:24
 #: app/templates/passports/public_view.html:19
 #: app/templates/passports/record_visit.html:11
 #: app/templates/passports/series.html:19
@@ -10867,7 +10871,7 @@ msgid "This is a different flight — import it as a new entry"
 msgstr "Il s'agit d'un vol différent — l'importer comme une nouvelle entrée"
 
 #: app/templates/flights/airframe_import_review.html:150
-#: app/templates/passports/detail.html:33
+#: app/templates/passports/detail.html:34
 #: app/templates/passports/discussion.html:17
 #: app/templates/passports/series.html:14
 #: app/templates/pilots/import_review.html:158
@@ -13377,7 +13381,7 @@ msgid "Since"
 msgstr "Depuis le"
 
 #: app/templates/partials/_list_filters.html:61
-#: app/templates/passports/detail.html:57 app/templates/passports/print.html:20
+#: app/templates/passports/detail.html:58 app/templates/passports/print.html:20
 msgid "Until"
 msgstr "Jusqu’au"
 
@@ -13619,7 +13623,7 @@ msgid "Copy voucher quantities and personal/shared allocation settings. Validity
 msgstr "Copier les quantités de bons et les attributions personnelles ou partagées. La validité suivra les dates de la nouvelle édition ; les utilisations et les participants ne sont jamais copiés."
 
 #: app/templates/passports/builder.html:20
-#: app/templates/passports/detail.html:51
+#: app/templates/passports/detail.html:52
 #: app/templates/passports/next_edition.html:9
 msgid "Edition label"
 msgstr "Nom de l’édition"
@@ -13673,7 +13677,7 @@ msgid "Preview source import"
 msgstr "Prévisualiser l’import de la source"
 
 #: app/templates/passports/builder.html:33
-#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:53
 #: app/templates/passports/import_review.html:8
 #: app/templates/passports/next_edition.html:5
 #: app/templates/passports/review.html:8
@@ -13681,7 +13685,7 @@ msgid "Source"
 msgstr "Source"
 
 #: app/templates/passports/builder.html:33
-#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:53
 #: app/templates/passports/import_review.html:8
 #: app/templates/passports/review.html:8
 msgid "Retrieved"
@@ -13795,7 +13799,7 @@ msgid "Add a missing airfield"
 msgstr "Ajouter un aérodrome manquant"
 
 #: app/templates/passports/builder.html:56
-#: app/templates/passports/detail.html:72
+#: app/templates/passports/detail.html:73
 #: app/templates/places/airfield_links.html:52
 msgid "Airfield name"
 msgstr "Nom de l’aérodrome"
@@ -13826,7 +13830,7 @@ msgid "Manual classifications are shared with other passports in this organisati
 msgstr "Les classifications manuelles sont partagées avec les autres passeports de cette organisation."
 
 #: app/templates/passports/builder.html:63
-#: app/templates/passports/detail.html:76 app/templates/passports/print.html:30
+#: app/templates/passports/detail.html:77 app/templates/passports/print.html:30
 #: app/templates/passports/series.html:19
 msgid "No airfields selected yet."
 msgstr "Aucun aérodrome sélectionné pour le moment."
@@ -13849,17 +13853,17 @@ msgid "Archive this passport? You can still view it and reopen it later."
 msgstr "Archiver ce passeport ? Vous pourrez toujours le consulter et le rouvrir plus tard."
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:101
+#: app/templates/passports/detail.html:102
 msgid "Delete passport"
 msgstr "Supprimer le passeport"
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:88
+#: app/templates/passports/detail.html:89
 msgid "Reopen passport"
 msgstr "Rouvrir le passeport"
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:88
+#: app/templates/passports/detail.html:89
 msgid "Archive passport"
 msgstr "Archiver le passeport"
 
@@ -13883,43 +13887,47 @@ msgstr "Votre progression"
 msgid "Closed unvisited targets excluded"
 msgstr "Terrains fermés non visités exclus"
 
-#: app/templates/passports/detail.html:20 app/templates/passports/print.html:23
+#: app/templates/passports/detail.html:20
+msgid "Your GPS tracks suggest stops to confirm at:"
+msgstr "Vos traces GPS suggèrent des escales à confirmer à :"
+
+#: app/templates/passports/detail.html:21 app/templates/passports/print.html:23
 msgid "No achievable targets yet."
 msgstr "Aucun objectif réalisable pour le moment."
 
-#: app/templates/passports/detail.html:20
+#: app/templates/passports/detail.html:21
 msgid "Passport complete!"
 msgstr "Passeport terminé !"
 
-#: app/templates/passports/detail.html:21
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:22
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/series.html:25
 msgid "Visited by anyone"
 msgstr "Visités par au moins un participant"
 
-#: app/templates/passports/detail.html:21
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:22
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/series.html:25
 msgid "Visited by everyone"
 msgstr "Visités par tous les participants"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19
 msgid "Visited by friends"
 msgstr "Visité par des amis"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:19
 msgid "Visited by you"
 msgstr "Visité par vous"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:38
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:38
 #: app/templates/passports/print.html:27
 #: app/templates/passports/public_view.html:20
 #: app/templates/passports/record_visit.html:14
@@ -13929,171 +13937,171 @@ msgstr "Visité par vous"
 msgid "Visited"
 msgstr "Visité"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:38
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:38
 #: app/templates/passports/print.html:27 app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19 app/templates/passports/target.html:9
 msgid "Not visited"
 msgstr "Non visité"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:39
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:39
 #: app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19 app/templates/passports/target.html:9
 msgid "Recorded visits"
 msgstr "Visites enregistrées"
 
-#: app/templates/passports/detail.html:22 app/templates/passports/index.html:40
+#: app/templates/passports/detail.html:23 app/templates/passports/index.html:40
 #: app/templates/passports/series.html:17
 msgid "Passport visit map"
 msgstr "Carte des visites du passeport"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Show airfields"
 msgstr "Afficher les aérodromes"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Not visited by you"
 msgstr "Pas encore visité par vous"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Not visited by anyone"
 msgstr "Visités par personne"
 
-#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:30
 #: app/templates/passports/series.html:14
 msgid "Show visit frequency"
 msgstr "Afficher la fréquence des visites"
 
-#: app/templates/passports/detail.html:30
+#: app/templates/passports/detail.html:31
 msgid "Visited by participant"
 msgstr "Visités par un participant"
 
-#: app/templates/passports/detail.html:30
+#: app/templates/passports/detail.html:31
 msgid "Any participant"
 msgstr "N’importe quel participant"
 
-#: app/templates/passports/detail.html:37
+#: app/templates/passports/detail.html:38
 #: app/templates/passports/series.html:16
 msgid "Strong outline: visited by you. Medium outline: visited by friends only. Muted: nobody visited. History access never grants stamps or vouchers in an edition you did not join."
 msgstr "Contour épais : visité par vous. Contour moyen : visité uniquement par des amis. Atténué : aucune visite. L’accès à l’historique n’attribue jamais de tampons ni de bons dans une édition à laquelle vous n’avez pas participé."
 
-#: app/templates/passports/detail.html:37
+#: app/templates/passports/detail.html:38
 msgid "Blue: visited by you. Grey: not visited."
 msgstr "Bleu : visité par vous. Gris : non visité."
 
-#: app/templates/passports/detail.html:38
+#: app/templates/passports/detail.html:39
 msgid "Dashed outline: closed."
 msgstr "Contour en pointillés : fermé."
 
-#: app/templates/passports/detail.html:39
+#: app/templates/passports/detail.html:40
 msgid "Marker radius: 6 px for no visits, 8 px for one, increasing to at most 18 px for frequent visits. Exact counts are in the list and map popups."
 msgstr "Rayon des marqueurs : 6 px sans visite, 8 px pour une visite, jusqu’à 18 px pour les visites fréquentes. Les nombres exacts figurent dans la liste et les fenêtres de la carte."
 
-#: app/templates/passports/detail.html:41
+#: app/templates/passports/detail.html:42
 msgid "Counts show your recorded full-stop visits in this passport. Repeat-visit data may be incomplete."
 msgstr "Les nombres correspondent à vos visites enregistrées avec arrêt complet dans ce passeport. Les visites répétées peuvent être incomplètes."
 
-#: app/templates/passports/detail.html:51
-#: app/templates/passports/detail.html:90 app/templates/passports/index.html:53
+#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:91 app/templates/passports/index.html:53
 msgid "Linked editions"
 msgstr "Éditions liées"
 
-#: app/templates/passports/detail.html:57
+#: app/templates/passports/detail.html:58
 msgid "Not expired"
 msgstr "Non expiré"
 
-#: app/templates/passports/detail.html:59
+#: app/templates/passports/detail.html:60
 msgid "Manage expiry reminders"
 msgstr "Gérer les rappels d’expiration"
 
-#: app/templates/passports/detail.html:69 app/templates/places/index.html:20
+#: app/templates/passports/detail.html:70 app/templates/places/index.html:20
 msgid "Sort by"
 msgstr "Trier par"
 
-#: app/templates/passports/detail.html:71
+#: app/templates/passports/detail.html:72
 msgid "Most visited"
 msgstr "Les plus visités"
 
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:76
 msgid "Your first visit"
 msgstr "Votre première visite"
 
-#: app/templates/passports/detail.html:75 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/target.html:10
 msgid "First visit"
 msgstr "Première visite"
 
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:19
 msgid "No coordinates — shown in the list only."
 msgstr "Sans coordonnées — affiché uniquement dans la liste."
 
-#: app/templates/passports/detail.html:76
+#: app/templates/passports/detail.html:77
 msgid "No airfields match this view."
 msgstr "Aucun aérodrome ne correspond à cette vue."
 
-#: app/templates/passports/detail.html:77
+#: app/templates/passports/detail.html:78
 msgid "Group progress"
 msgstr "Progression du groupe"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Rank"
 msgstr "Rang"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Participant name"
 msgstr "Nom du participant"
 
-#: app/templates/passports/detail.html:78 app/templates/pilots/stats.html:44
+#: app/templates/passports/detail.html:79 app/templates/pilots/stats.html:44
 msgid "Airfields visited"
 msgstr "Aérodromes visités"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Completion"
 msgstr "Avancement"
 
-#: app/templates/passports/detail.html:79
+#: app/templates/passports/detail.html:80
 #: app/templates/passports/series.html:32
 msgid "Nobody is sharing visits in this edition yet, so there are no group figures."
 msgstr "Personne ne partage encore ses visites dans cette édition, il n’y a donc pas encore de chiffres de groupe."
 
-#: app/templates/passports/detail.html:80
+#: app/templates/passports/detail.html:81
 msgid "Group figures count the participants sharing their visits in this edition, and change straight away when someone leaves or is removed. Everyone is measured against the same airfields: all open ones, plus closed ones that someone visited."
 msgstr "Les chiffres du groupe comptent les participants qui partagent leurs visites dans cette édition et changent immédiatement quand quelqu’un part ou est retiré. Tout le monde est comparé aux mêmes aérodromes : tous ceux qui sont ouverts, plus les aérodromes fermés que quelqu’un a visités."
 
-#: app/templates/passports/detail.html:80
+#: app/templates/passports/detail.html:81
 #: app/templates/passports/series.html:33
 #, python-format
 msgid "Closed airfields nobody visited are left out: %(n)s."
 msgstr "Aérodromes fermés que personne n’a visités, non comptés : %(n)s."
 
-#: app/templates/passports/detail.html:85 app/templates/passports/print.html:3
+#: app/templates/passports/detail.html:86 app/templates/passports/print.html:3
 #: app/templates/passports/public_view.html:14
 msgid "Print passport"
 msgstr "Imprimer le passeport"
 
-#: app/templates/passports/detail.html:86
+#: app/templates/passports/detail.html:87
 #: app/templates/passports/vouchers.html:3
 #: app/templates/passports/vouchers.html:6
 msgid "Vouchers"
 msgstr "Bons"
 
-#: app/templates/passports/detail.html:91
+#: app/templates/passports/detail.html:92
 #: app/templates/passports/public_settings.html:3
 #: app/templates/passports/public_settings.html:6
 msgid "Public sharing"
 msgstr "Partage public"
 
-#: app/templates/passports/detail.html:92
+#: app/templates/passports/detail.html:93
 #: app/templates/passports/group_members.html:6
 #: app/templates/passports/invitation_settings.html:3
 #: app/templates/passports/invitation_settings.html:6
 msgid "Invite friends"
 msgstr "Inviter des amis"
 
-#: app/templates/passports/detail.html:93
+#: app/templates/passports/detail.html:94
 #: app/templates/passports/group_members.html:3
 #: app/templates/passports/group_members.html:4
 #: app/templates/passports/index.html:61
@@ -14102,20 +14110,20 @@ msgstr "Inviter des amis"
 msgid "Group members"
 msgstr "Membres du groupe"
 
-#: app/templates/passports/detail.html:94
+#: app/templates/passports/detail.html:95
 #: app/templates/passports/group_settings.html:3
 #: app/templates/passports/group_settings.html:4
 msgid "Group visit sharing"
 msgstr "Partage des visites du groupe"
 
-#: app/templates/passports/detail.html:98
+#: app/templates/passports/detail.html:99
 #: app/templates/passports/link_series.html:3
 #: app/templates/passports/link_series.html:5
 #: app/templates/passports/link_series.html:11
 msgid "Link editions"
 msgstr "Lier les éditions"
 
-#: app/templates/passports/detail.html:99
+#: app/templates/passports/detail.html:100
 #: app/templates/passports/next_edition.html:3
 #: app/templates/passports/next_edition.html:5
 msgid "Create next edition"
@@ -14424,7 +14432,7 @@ msgstr "Vous pilotez vous-même ? Tenez votre propre carnet de vol sur ce comp
 #: app/templates/passports/start_logbook.html:2
 #: app/templates/passports/start_logbook.html:6
 #: app/templates/passports/start_logbook.html:18
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Start my pilot logbook"
 msgstr "Commencer mon carnet de vol"
 
@@ -14558,8 +14566,8 @@ msgid "Photos do not count as visits."
 msgstr "Les photos ne comptent pas comme des visites."
 
 #: app/templates/passports/print.html:12 app/templates/passports/print.html:24
-#: app/templates/passports/print.html:29 app/templates/passports/target.html:65
-#: app/templates/passports/target.html:66
+#: app/templates/passports/print.html:29 app/templates/passports/target.html:84
+#: app/templates/passports/target.html:85
 msgid "Private stamp photo"
 msgstr "Photo privée du tampon"
 
@@ -14727,7 +14735,7 @@ msgstr "Lue uniquement pour suggérer l’aérodrome et la date ; la photo n�
 
 #: app/templates/passports/record_visit.html:27
 #: app/templates/passports/target.html:56
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Visit date"
 msgstr "Date de visite"
 
@@ -14736,7 +14744,7 @@ msgid "Only visits within the passport dates and not in the future count. You ca
 msgstr "Seules les visites comprises dans les dates du passeport et non futures sont prises en compte. Vous pourrez modifier ou supprimer une visite depuis la page de son aérodrome."
 
 #: app/templates/passports/record_visit.html:32
-#: app/templates/passports/target.html:63 app/templates/places/_visits.html:26
+#: app/templates/passports/target.html:82 app/templates/places/_visits.html:26
 msgid "Save visit"
 msgstr "Enregistrer la visite"
 
@@ -15026,6 +15034,7 @@ msgid "Excluded from credit"
 msgstr "Exclu du décompte"
 
 #: app/templates/passports/target.html:49
+#: app/templates/passports/target.html:77
 msgid "View flight"
 msgstr "Voir le vol"
 
@@ -15038,6 +15047,10 @@ msgid "Exclude this arrival"
 msgstr "Exclure cette arrivée"
 
 #: app/templates/passports/target.html:50
+msgid "Delete confirmed GPS visit"
+msgstr "Supprimer la visite GPS confirmée"
+
+#: app/templates/passports/target.html:50
 msgid "Delete manual visit"
 msgstr "Supprimer la visite manuelle"
 
@@ -15046,13 +15059,13 @@ msgid "Edit manual visit"
 msgstr "Modifier la visite manuelle"
 
 #: app/templates/passports/target.html:58
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 #: app/templates/passports/vouchers.html:21
 msgid "Supporting flight (optional, latest 200 eligible flights)"
 msgstr "Vol justificatif (facultatif, les 200 derniers vols admissibles)"
 
 #: app/templates/passports/target.html:59
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Independent manual visit"
 msgstr "Visite manuelle indépendante"
 
@@ -15064,48 +15077,79 @@ msgstr "Vol justificatif actuel"
 msgid "No qualifying visits recorded yet."
 msgstr "Aucune visite admissible enregistrée pour le moment."
 
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:65
+msgid "Possible stops in your GPS tracks"
+msgstr "Escales possibles dans vos traces GPS"
+
+#: app/templates/passports/target.html:66
+msgid "The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing."
+msgstr "Les traces GPS de ces vols montrent l’avion au sol ici entre deux parties du vol. Une suggestion ne compte pas tant que vous n’avez pas confirmé un atterrissage avec arrêt complet."
+
+#: app/templates/passports/target.html:70
+#, python-format
+msgid "On the ground for about %(minutes)s min"
+msgstr "Au sol pendant environ %(minutes)s min"
+
+#: app/templates/passports/target.html:71
+#, python-format
+msgid "Slowest: %(speed)s kt"
+msgstr "Vitesse la plus basse : %(speed)s kt"
+
+#: app/templates/passports/target.html:72
+#, python-format
+msgid "Within %(km)s km of this airfield"
+msgstr "À moins de %(km)s km de cet aérodrome"
+
+#: app/templates/passports/target.html:73
+msgid "The recording stopped and restarted here, as when the engine is shut down."
+msgstr "L’enregistrement s’est arrêté puis a repris ici, comme lorsque le moteur est coupé."
+
+#: app/templates/passports/target.html:76
+msgid "Confirm this stop"
+msgstr "Confirmer cette escale"
+
+#: app/templates/passports/target.html:82
 msgid "Record a manual visit"
 msgstr "Enregistrer une visite manuelle"
 
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Manual visits are kept with this passport and included in your passport data export."
 msgstr "Les visites manuelles sont conservées avec ce passeport et incluses dans l’export de vos données de passeport."
 
-#: app/templates/passports/target.html:64
-#: app/templates/passports/target.html:66
+#: app/templates/passports/target.html:83
+#: app/templates/passports/target.html:85
 msgid "Stamp photo shared with this group"
 msgstr "Photo du tampon partagée avec ce groupe"
 
-#: app/templates/passports/target.html:64
+#: app/templates/passports/target.html:83
 msgid "Participants of this edition who share their visits see this photo with your group display name. Sharing it with the group does not publish it on a public link. Uploading a new photo makes it private again."
 msgstr "Les participants de cette édition qui partagent leurs visites voient cette photo avec votre nom dans le groupe. La partager avec le groupe ne la publie pas sur un lien public. Téléverser une nouvelle photo la rend de nouveau privée."
 
-#: app/templates/passports/target.html:65
+#: app/templates/passports/target.html:84
 msgid "This photo is visible only to you. Uploading it does not earn a visit or publish it."
 msgstr "Cette photo n’est visible que par vous. Son téléversement ne valide aucune visite et ne la publie pas."
 
-#: app/templates/passports/target.html:67
+#: app/templates/passports/target.html:86
 msgid "Stop sharing with the group"
 msgstr "Ne plus partager avec le groupe"
 
-#: app/templates/passports/target.html:67
+#: app/templates/passports/target.html:86
 msgid "Share with this group"
 msgstr "Partager avec ce groupe"
 
-#: app/templates/passports/target.html:68
+#: app/templates/passports/target.html:87
 msgid "Delete photo"
 msgstr "Supprimer la photo"
 
-#: app/templates/passports/target.html:69
+#: app/templates/passports/target.html:88
 msgid "Participants of this edition who share their visits will see it with your group display name. You can stop sharing at any time. It appears on a public link only if you publish it there separately."
 msgstr "Les participants de cette édition qui partagent leurs visites la verront avec votre nom dans le groupe. Vous pouvez arrêter le partage à tout moment. Elle n’apparaît sur un lien public que si vous l’y publiez séparément."
 
-#: app/templates/passports/target.html:70
+#: app/templates/passports/target.html:89
 msgid "JPEG, PNG or WebP, up to 10 MB and 20 megapixels"
 msgstr "JPEG, PNG ou WebP, 10 Mo et 20 mégapixels maximum"
 
-#: app/templates/passports/target.html:70
+#: app/templates/passports/target.html:89
 msgid "Upload photo"
 msgstr "Téléverser la photo"
 

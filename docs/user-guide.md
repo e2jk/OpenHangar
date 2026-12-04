@@ -323,7 +323,11 @@ optionally linked to your own flight, and upload a private stamp photo. On a
 phone, **Record a visit** on the passport page is the quickest way: choose the
 airfield and date, add a note if you like, and save — or pick a photo taken there
 and OpenHangar suggests the airfield and date from it (the photo is only read, not
-saved). Photos do not earn credit.
+saved). Photos do not earn credit. When a flight's GPS track shows a stop at a
+passport airfield between two legs (a full-stop landing on a flight logged as one
+entry), that airfield's page suggests it with the evidence — time on the ground,
+slowest speed, distance — and **Confirm this stop** records it; nothing counts until
+you confirm.
 On a group passport you can share a photo with the edition's other participants
 (**Share with this group**) and stop sharing at any time; uploading a new photo
 makes it private again. The default map gives every visited field equal weight;

@@ -54,6 +54,12 @@
 - GPS import: remarks typed on the review no longer replace the notes of a
   flight already in the log, and a GPS file's recorder is now kept on new
   flights' tracks too.
+- Airfield passports suggest stops found in your GPS tracks: when a flight
+  landed at a passport airfield between two legs (a full-stop landing on a
+  flight logged as one entry), the airfield's page shows it with how long
+  the aircraft stood there, its slowest speed and its distance. Confirm it
+  to record the visit; touch-and-goes and recording gaps in flight are never
+  suggested, and nothing counts until you confirm.
 
 **Maintenance**
 

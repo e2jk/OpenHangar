@@ -146,7 +146,23 @@ on a multi-stop flight. Linking a manual visit to the same flight/airfield as an
 arrival avoids counting it twice. Independent manual visits count separately.
 Manual evidence survives flight changes; a flight link is shown only while you
 still occupy one of its logbook slots. The forms and progress work without JS.
-GPS stop suggestions remain a later enhancement: proximity alone awards no credit.
+
+GPS stop suggestions (`passports/gps_stops.py`): when one of your own flights in the
+passport dates has a GPS track that shows the aircraft on the ground at a passport
+airfield *between* two airborne stretches, that airfield's page lists it under
+**Possible stops in your GPS tracks** (and the passport page names the airfields
+that have one), with its evidence: about how long it stood there, its slowest
+speed and its distance from the airfield. Nothing is awarded until you choose
+**Confirm this stop**, which records a confirmed GPS visit supported by the flight;
+deleting it brings the suggestion back. A stop needs at least 3 minutes on the
+ground with a standstill (5 kt or less), all within 3 km of the airfield, and no
+other known airfield (the airfield list, your hangars' own fields, the passport's
+other airfields) about as close. Touch-and-goes, taxiing before departure or after
+the final arrival, a short slow sample or position glitch, and a recording gap in
+flight are never suggested. A flight already among the airfield's evidence (its
+logged arrival, even excluded, or a visit it supports) isn't suggested there again.
+Stored tracks keep positions only, so times are spread evenly over each recording:
+durations are estimates.
 
 The normal map is a checklist with equal marker size for all destinations.
 **Show visit frequency** adds bounded logarithmic radii (6 px for zero, 8 px for
