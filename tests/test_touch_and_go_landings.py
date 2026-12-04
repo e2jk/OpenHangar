@@ -2,8 +2,8 @@
 
 - services.gps_import counts a brief low, slow touchdown between two
   airborne stretches as a landing — not a low pass, a slow pass well above
-  the field, a bounce twice, or a touchdown at a field the recording never
-  stood on;
+  the field, a go-around that never levels off on the runway, a bounce
+  twice, or a touchdown at a field the recording never stood on;
 - the count travels with the segment's GeoJSON to GpsTrack.landing_count,
   summed over a combined track's parts (services.gps_link);
 - the Data checks flag a flight whose logged landings differ.
@@ -137,6 +137,19 @@ class TestTouchAndGoDetection:
         t.phase(90, (75, 65), (300, 20)).phase(2, (45, 45), (0, 0))
         t.phase(90, (65, 70), (20, 300)).circuit(start=300).full_stop()
         assert _landings(t) == 1
+
+    def test_a_go_around_is_not_a_landing(self):
+        """Down to just above the runway and straight back up: the bottom
+        of a V, never level along the runway."""
+        t = _Track().taxi_out().circuit(to=3).circuit(start=3).full_stop()
+        assert _landings(t) == 1
+
+    def test_touchdown_read_some_metres_high_still_counts(self):
+        """GPS altitude on the runway can read ~10 m off what the
+        recording showed on the ground: a level roll there still counts."""
+        t = _Track().taxi_out().circuit(to=12).touch_and_go(height=12)
+        t.circuit(start=12).full_stop()
+        assert _landings(t) == 2
 
     def test_touchdown_where_it_never_stood_is_not_counted(self):
         away = 51.3  # ≈ 33 km north: no ground point of this recording there
