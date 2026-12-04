@@ -11,6 +11,8 @@
 
 from datetime import UTC, date, datetime, time, timedelta
 
+import pytest  # pyright: ignore[reportMissingImports]
+from aircraft import gps_import  # pyright: ignore[reportMissingImports]
 from aircraft.gps_import import (  # pyright: ignore[reportMissingImports]
     TrackPoint,
     _count_landings,
@@ -45,6 +47,14 @@ _START = datetime(2025, 6, 1, 10, 0, tzinfo=UTC)
 _STEP_S = 2
 
 
+@pytest.fixture(autouse=True)
+def _no_catalogue(monkeypatch):
+    """The synthetic recordings fly in a world without catalogue airfields
+    (each test that wants one adds it): heights come from where the
+    recording stood on the ground."""
+    monkeypatch.setattr(gps_import, "_airfield_elevations", lambda: ())
+
+
 class _Track:
     """A synthetic recording, one point every _STEP_S seconds, built from
     phases of linearly changing speed and altitude."""
@@ -76,12 +86,15 @@ class _Track:
     def taxi_out(self) -> "_Track":
         return self.phase(60, (8, 8), (0, 0)).phase(10, (20, 55), (0, 0))
 
-    def circuit(self, lat: float = 51.0) -> "_Track":
-        """Climb out, downwind, and an approach down to the runway."""
+    def circuit(
+        self, lat: float = 51.0, start: float = 0.0, to: float = 0.0
+    ) -> "_Track":
+        """Climb out (from *start* metres above the field), downwind, and an
+        approach down to *to* metres above it (the runway by default)."""
         return (
-            self.phase(90, (65, 70), (0, 300), lat)
+            self.phase(90, (65, 70), (start, 300), lat)
             .phase(120, (90, 90), (300, 300), lat)
-            .phase(90, (75, 65), (300, 0), lat)
+            .phase(90, (75, 65), (300, to), lat)
         )
 
     def touch_and_go(self, lat: float = 51.0, height: float = 0.0) -> "_Track":
@@ -104,14 +117,14 @@ class TestTouchAndGoDetection:
         assert segment.landing_count == 3
         assert segment.track_geojson["properties"]["landings"] == 3
 
-    def test_low_pass_staying_fast_is_not_a_landing(self):
-        t = _Track().taxi_out().circuit()
-        t.phase(10, (85, 85), (3, 3)).circuit().full_stop()
+    def test_low_pass_above_the_runway_is_not_a_landing(self):
+        t = _Track().taxi_out().circuit(to=20)
+        t.phase(10, (85, 85), (20, 20)).circuit(start=20).full_stop()
         assert _landings(t) == 1
 
     def test_slow_pass_well_above_the_field_is_not_a_landing(self):
-        t = _Track().taxi_out().circuit()
-        t.touch_and_go(height=30).circuit().full_stop()
+        t = _Track().taxi_out().circuit(to=30)
+        t.touch_and_go(height=30).circuit(start=30).full_stop()
         assert _landings(t) == 1
 
     def test_a_bounce_is_one_landing(self):
@@ -122,7 +135,7 @@ class TestTouchAndGoDetection:
     def test_one_low_fix_is_not_a_touchdown(self):
         t = _Track().taxi_out().phase(90, (65, 70), (0, 300))
         t.phase(90, (75, 65), (300, 20)).phase(2, (45, 45), (0, 0))
-        t.phase(90, (65, 70), (20, 300)).circuit().full_stop()
+        t.phase(90, (65, 70), (20, 300)).circuit(start=300).full_stop()
         assert _landings(t) == 1
 
     def test_touchdown_where_it_never_stood_is_not_counted(self):
@@ -131,6 +144,30 @@ class TestTouchAndGoDetection:
         t.circuit().full_stop()
         assert _landings(t) == 1
 
+    def test_touchdown_at_a_catalogue_field_it_never_stood_on(self, monkeypatch):
+        # Measured against the field's published elevation, corrected by the
+        # recording's own GPS offset (+25 m on the ground at the home field).
+        away = 51.3
+        monkeypatch.setattr(
+            gps_import,
+            "_airfield_elevations",
+            lambda: ((51.0, 4.5, FIELD_ALT - 25), (away, 4.5, FIELD_ALT - 25)),
+        )
+        t = _Track().taxi_out().circuit(away).touch_and_go(away)
+        t.circuit().full_stop()
+        assert _landings(t) == 2
+
+    def test_catalogue_elevation_and_distance(self, monkeypatch):
+        monkeypatch.undo()
+        gps_import._airfield_elevations.cache_clear()
+        fields = gps_import._airfield_elevations()
+        assert fields and all(len(f) == 3 for f in fields)
+        lat, lon, elev = fields[0]
+        here = TrackPoint(lat=lat, lon=lon, alt_m=0.0, speed_kt=0.0, utc_dt=_START)
+        assert gps_import._field_elevation(here) == elev
+        far = TrackPoint(lat=lat, lon=lon + 1.0, alt_m=0.0, speed_kt=0.0, utc_dt=_START)
+        assert gps_import._field_elevation(far) != elev or len(fields) > 1
+
     def test_no_ground_points_no_touch_and_goes(self):
         t = _Track().circuit().touch_and_go().circuit()
         assert _landings(t) == 0
@@ -138,7 +175,7 @@ class TestTouchAndGoDetection:
 
 class TestTrackVouches:
     def test_recording_ending_in_flight_tells_no_count(self):
-        t = _Track().taxi_out().circuit().touch_and_go().circuit()
+        t = _Track().taxi_out().circuit().touch_and_go().circuit(to=300)
         t.phase(60, (90, 90), (300, 300))
         (segment,) = detect_segments(t.points)
         assert segment.landing_count == 1

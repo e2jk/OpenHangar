@@ -902,29 +902,68 @@ def _airborne_periods(pts: list[TrackPoint]) -> list[tuple[int, int]]:
 
 # Touch-and-goes: a touchdown that doesn't slow below _FLIGHT_SPEED_KT for
 # _SUSTAIN_S stays inside one airborne period. It is told apart from a low
-# pass or a go-around by height above the field and ground speed, both
-# measured conservatively — a touch-and-go missed only leaves the count as
-# it was, one invented would flag a correctly logged flight:
-# - the field's height is the altitude the same recording had on the ground
-#   (taxiing, stopped) within the neighbouring _TOUCH_GO_CELL_DEG grid cells
-#   (≈ 2–4 km): GPS altitude is offset by metres to tens of metres, the same
-#   on the ground as in the air, so only a place this recording stood on can
-#   be measured against. A touch-and-go at a field it never stopped at isn't
-#   counted;
+# pass or a go-around by its height above the field, measured
+# conservatively — a touch-and-go missed only leaves the count as it was,
+# one invented would flag a correctly logged flight:
+# - the field: the nearest airfield of the catalogue within
+#   _TOUCH_GO_FIELD_KM, at its published elevation, corrected by this
+#   recording's own GPS altitude offset (its altitude on the ground near
+#   airfields, less theirs). Away from any listed field, the altitude the
+#   same recording had on the ground within the neighbouring
+#   _TOUCH_GO_CELL_DEG grid cells (≈ 2–4 km), when it stood there;
 # - on the runway: at most _TOUCH_GO_HEIGHT_M above it (GPS noise; a low
 #   pass flies higher), for at least _TOUCH_GO_MIN_POINTS points in a row
-#   (not one noisy fix);
-# - rolling slowly: its slowest point at most _TOUCH_GO_SLOW of the period's
-#   median ground speed (a touchdown is well below the approach speed, which
-#   a low pass keeps);
+#   (not one noisy fix). Ground speed doesn't tell: on real training
+#   flights a touch-and-go rolls at 50-60 kt, little below the circuit's;
 # - between two flights: at least _TOUCH_GO_CLIMB_M (≈ 200 ft) above the
 #   field before and after it. A bounce, which never climbs that high in
 #   between, is one landing.
+# Measured on 29 real training flights logged with 2-11 landings: 18 the
+# same as logged, the others mostly logbook entries or tracks that
+# disagree (a partial recording, circuits logged as one landing).
+_TOUCH_GO_FIELD_KM = 3.0
 _TOUCH_GO_CELL_DEG = 0.02
 _TOUCH_GO_HEIGHT_M = 10.0
 _TOUCH_GO_MIN_POINTS = 2
-_TOUCH_GO_SLOW = 0.7
 _TOUCH_GO_CLIMB_M = 60.0
+
+
+@functools.lru_cache(maxsize=1)
+def _airfield_elevations() -> tuple[tuple[float, float, float], ...]:
+    """(latitude, longitude, elevation in metres) of each catalogue airfield
+    an aeroplane lands at (as _load_airports) with a published elevation."""
+    data_path = os.path.join(os.path.dirname(__file__), "..", "data", "airports.csv")
+    fields: list[tuple[float, float, float]] = []
+    if os.path.exists(data_path):
+        with open(data_path, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row.get("type", "") in _NOT_FOR_AEROPLANES:
+                    continue
+                try:
+                    fields.append(
+                        (
+                            float(row["latitude_deg"]),
+                            float(row["longitude_deg"]),
+                            float(row["elevation_ft"]) * 0.3048,
+                        )
+                    )
+                except (ValueError, KeyError, TypeError):
+                    continue
+    return tuple(fields)
+
+
+def _field_elevation(p: TrackPoint) -> float | None:
+    """The elevation of the catalogue airfield nearest *p*, within
+    _TOUCH_GO_FIELD_KM; None when there is none."""
+    box = _TOUCH_GO_FIELD_KM / 111.0  # degrees of latitude, a bound for both
+    near = [
+        (_haversine_km(p.lat, p.lon, lat, lon), elev)
+        for lat, lon, elev in _airfield_elevations()
+        if abs(lat - p.lat) <= box
+        and abs(lon - p.lon) <= box / max(0.1, math.cos(math.radians(p.lat)))
+    ]
+    best = min(near, default=None)
+    return best[1] if best is not None and best[0] <= _TOUCH_GO_FIELD_KM else None
 
 
 def _cell(p: TrackPoint) -> tuple[int, int]:
@@ -938,14 +977,28 @@ def _touch_and_goes(pts: list[TrackPoint], periods: list[tuple[int, int]]) -> in
     """Touch-and-goes within the airborne *periods* of *pts* (see above)."""
     airborne = {k for first, last in periods for k in range(first, last + 1)}
     on_ground: dict[tuple[int, int], list[float]] = {}
+    offsets: list[float] = []
+    elevations: dict[tuple[int, int], float | None] = {}
+
+    def elevation(p: TrackPoint) -> float | None:
+        key = (round(p.lat * 200), round(p.lon * 200))  # ≈ 500 m cells
+        if key not in elevations:
+            elevations[key] = _field_elevation(p)
+        return elevations[key]
+
     for k, p in enumerate(pts):
         if k not in airborne:
             on_ground.setdefault(_cell(p), []).append(p.alt_m)
-    if not on_ground:
-        return 0
+            elev = elevation(p)
+            if elev is not None:
+                offsets.append(p.alt_m - elev)
+    offset = _median(offsets) if offsets else 0.0
     field_alt: dict[tuple[int, int], float | None] = {}
 
     def height(p: TrackPoint) -> float | None:
+        elev = elevation(p)
+        if elev is not None:
+            return p.alt_m - offset - elev
         cell = _cell(p)
         if cell not in field_alt:
             near = [
@@ -960,23 +1013,19 @@ def _touch_and_goes(pts: list[TrackPoint], periods: list[tuple[int, int]]) -> in
 
     count = 0
     for first, last in periods:
-        slow = _TOUCH_GO_SLOW * _median([p.speed_kt for p in pts[first : last + 1]])
         climbed = False  # high above a field since the takeoff or last touchdown
-        touchdown: list[TrackPoint] = []
+        touchdown = 0  # points in a row on the runway
         for p in pts[first : last + 1]:
             h = height(p)
             if h is None:
                 continue
             if h >= _TOUCH_GO_CLIMB_M:
-                if (
-                    len(touchdown) >= _TOUCH_GO_MIN_POINTS
-                    and min(t.speed_kt for t in touchdown) <= slow
-                ):
+                if touchdown >= _TOUCH_GO_MIN_POINTS:
                     count += 1
-                touchdown = []
+                touchdown = 0
                 climbed = True
             elif h <= _TOUCH_GO_HEIGHT_M and climbed:
-                touchdown.append(p)
+                touchdown += 1
         # A touchdown still open at the period's end is its final landing
         # roll — a full-stop landing, counted by _count_landings.
     return count
