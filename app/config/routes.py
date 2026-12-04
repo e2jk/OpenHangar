@@ -2010,6 +2010,11 @@ def data_checks() -> ResponseReturnValue:
             start(current_app._get_current_object(), tid)  # type: ignore[attr-defined]
             scan_status = "running"
     counts = Counter(finding.kind for _aircraft, group in groups for finding in group)
+    records = []
+    if tid is not None and kind is None:
+        from services.record_integrity import tenant_records
+
+        records = tenant_records(tid)
     if kind is not None:
         groups = [
             (aircraft, matching)
@@ -2025,6 +2030,7 @@ def data_checks() -> ResponseReturnValue:
         open_total=counts.total(),
         scan_status=scan_status,
         can_run=tid is not None,
+        records=records,
     )
 
 

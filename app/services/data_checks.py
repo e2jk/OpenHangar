@@ -1039,10 +1039,15 @@ def dismiss_findings(findings: list[Finding], user_id: int) -> int:
     return dismissed
 
 
+def counter_gaps(aircraft_id: int) -> list[Finding]:
+    """The aircraft's counter gaps (check_counters), dismissed ones included
+    — counters only, so no GPS track is read and nothing cached."""
+    return _aircraft_counter_gaps(aircraft_id, _flight_check_rows(aircraft_id))
+
+
 def open_counter_gaps(aircraft_id: int) -> list[Finding]:
-    """The aircraft's counter gaps (check_counters) not dismissed, for its
-    own page — counters only, so no GPS track is read and nothing cached."""
-    gaps = _aircraft_counter_gaps(aircraft_id, _flight_check_rows(aircraft_id))
+    """The aircraft's counter gaps not dismissed, for its own page."""
+    gaps = counter_gaps(aircraft_id)
     dismissed = _dismissed(sorted({f.flight_id for f in gaps}))
     return [f for f in gaps if (f.flight_id, f.key) not in dismissed]
 

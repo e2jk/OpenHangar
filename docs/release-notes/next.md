@@ -22,6 +22,10 @@
   the daily data checks found between logged flights and their GPS tracks
   or counters, per aircraft and kind. Differences already reported aren't
   sent again.
+- Data checks: a new **Record integrity** summary per aircraft, to show at
+  a handoff or a sale: flights logged and their dates, flights with no
+  counter reading, and every counter gap with the hours it represents —
+  dismissed gaps stay listed, marked as acknowledged.
 - Pilots now see the data checks on their own flights at the top of their
   logbook (a different airfield, date or times than the GPS track, landings
   differing from the aircraft log), standalone logbook flights included,
