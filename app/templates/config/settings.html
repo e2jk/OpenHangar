@@ -48,6 +48,11 @@
       <a href="{{ url_for('config.data_checks') }}" class="btn btn-ac-ghost btn-sm">
         <i class="bi bi-clipboard-check me-1"></i>{{ _('Data checks') }}
       </a>
+      {% if tenant %}
+      <a href="{{ url_for('config.airfields_list') }}" class="btn btn-ac-ghost btn-sm">
+        <i class="bi bi-geo-alt me-1"></i>{{ _('Airfields') }}
+      </a>
+      {% endif %}
       <a href="{{ url_for('index') }}" class="btn btn-ac-ghost btn-sm">
         <i class="bi bi-arrow-left me-1"></i>{{ _('Dashboard') }}
       </a>

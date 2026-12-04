@@ -19,6 +19,9 @@
         <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Dismiss all in “%(category)s”', category=categories[kind]) if kind else _('Dismiss all') }}</button>
       </form>
       {% endif %}
+      {% if can_run %}
+      <a href="{{ url_for('config.airfields_list') }}" class="btn btn-ac-ghost btn-sm" title="{{ _('Fields this hangar uses that are not in the airfield list') }}">{{ _('Airfields') }}</a>
+      {% endif %}
       {% if can_run and scan_status != 'running' %}
       <form method="post" action="{{ url_for('config.data_checks_run') }}">
         <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Run data checks') }}</button>

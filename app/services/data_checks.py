@@ -55,6 +55,13 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from services.airfields import (  # pyright: ignore[reportMissingImports]
+    airfields_for,
+    airfields_for_user,
+    fields_stamp,
+    user_tenant_ids,
+)
+
 # Kinds of finding.
 DEPARTURE = "departure"
 ARRIVAL = "arrival"
@@ -610,8 +617,13 @@ def _fingerprint(aircraft_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    # Version 7 adds the comparison of unlisted fields with the flight before.
-    return f"7|{count}|{stamp}|{newest_track or ''}"
+    tenant_id = db.session.scalar(
+        db.select(Aircraft.tenant_id).where(Aircraft.id == aircraft_id)
+    )
+    fields = fields_stamp([tenant_id] if tenant_id is not None else [])
+    # Version 7 adds the comparison of unlisted fields with the flight
+    # before; 8 the hangar's own airfields (and their stamp).
+    return f"8|{count}|{stamp}|{newest_track or ''}|{fields}"
 
 
 _FLIGHT_CHECK_COLUMNS = (
@@ -729,10 +741,20 @@ def check_unlisted_fields(
     return found
 
 
-def _check_aircraft(aircraft_id: int) -> list[Finding]:
-    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
+def _aircraft_airfields(aircraft_id: int | None) -> dict[str, tuple[float, float]]:
+    """The airfield list plus the fields of the aircraft's hangar."""
+    tenant_id = (
+        db.session.scalar(
+            db.select(Aircraft.tenant_id).where(Aircraft.id == aircraft_id)
+        )
+        if aircraft_id is not None
+        else None
+    )
+    return airfields_for(tenant_id)
 
-    airports = _load_airports()
+
+def _check_aircraft(aircraft_id: int) -> list[Finding]:
+    airports = _aircraft_airfields(aircraft_id)
     every = _tracked_rows(aircraft_id)
     gps = [
         finding
@@ -823,15 +845,17 @@ def _pilot_fingerprint(user_id: int) -> str:
         .one()
     )
     stamp = _utc(last_change).isoformat() if last_change else ""
-    return f"1|{count}|{stamp}|{newest_track or ''}"
+    fields = fields_stamp(user_tenant_ids(user_id))
+    # Version 2 adds the pilot's hangars' own airfields.
+    return f"2|{count}|{stamp}|{newest_track or ''}|{fields}"
 
 
 def _check_pilot(user_id: int) -> list[Finding]:
     """The GPS-track and pilot-landing findings on the pilot's flights, on
-    the hangar's aircraft or not (a standalone logbook entry)."""
-    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
-
-    airports = _load_airports()
+    the hangar's aircraft or not (a standalone logbook entry) — measured
+    against the airfield list plus the fields of every hangar the pilot
+    belongs to (their logbook spans them all)."""
+    airports = airfields_for_user(user_id)
     first, last = _gps_endpoint_columns(db.engine.dialect.name == "postgresql")
     rows = list(
         db.session.execute(
@@ -1013,20 +1037,23 @@ def refresh_all_open_counts() -> None:
         run(tenant_id)
 
 
-def find(flight: Any, key: str) -> Finding | None:
+def find(
+    flight: Any, key: str, airports: dict[str, tuple[float, float]] | None = None
+) -> Finding | None:
     """The finding *key* for *flight* as its data stands now (None when it
-    no longer applies — already corrected, or the track changed)."""
-    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
-
+    no longer applies — already corrected, or the track changed).
+    *airports*: the lookup it was found with — by default the airfield list
+    plus the fields of the flight's aircraft's hangar (a pilot's own checks
+    pass airfields_for_user, as _check_pilot does)."""
+    if airports is None:
+        airports = _aircraft_airfields(flight.aircraft_id)
     if key.startswith(f"{PILOT_LANDINGS}:"):
         finding = check_pilot_landings(flight)
         return finding if finding is not None and finding.key == key else None
     if key.startswith(f"{UNLISTED_FIELD}:"):
         found = [
             f
-            for f in check_unlisted_fields(
-                _tracked_rows(flight.aircraft_id), _load_airports()
-            )
+            for f in check_unlisted_fields(_tracked_rows(flight.aircraft_id), airports)
             if f.flight_id == flight.id
         ]
     elif key.startswith((f"{FLIGHT_COUNTER}:", f"{ENGINE_COUNTER}:", f"{OVERLAP}:")):
@@ -1038,7 +1065,7 @@ def find(flight: Any, key: str) -> Finding | None:
             if f.flight_id == flight.id
         ]
     elif flight.gps_track is not None:
-        found = check_flight(flight, flight.gps_track, _load_airports())
+        found = check_flight(flight, flight.gps_track, airports)
     else:
         return None
     return next((f for f in found if f.key == key), None)

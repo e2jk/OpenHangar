@@ -72,6 +72,7 @@ var SWR_ROUTES = [
   '/config/users/',
   '/config/notifications/',
   '/config/renters/',
+  '/config/airfields/',
   '/config/tenants',
   '/flights/new',
   '/pilot/logbook/new',

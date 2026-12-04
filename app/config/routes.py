@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import secrets
 import subprocess  # nosec B404
 import threading
@@ -1827,6 +1828,142 @@ def gatus_badge(badge_path: str) -> ResponseReturnValue:
     except urllib.error.URLError as exc:
         log.warning("Gatus badge fetch failed (%s): %s", badge_url, repr(exc))
         return abort(503)
+
+
+# ── A hangar's own airfields (#760) ─────────────────────────────────────────
+
+_AIRFIELD_CODE = re.compile(r"[A-Z0-9]{2,8}")
+
+
+def _hangar_airfield_or_404(tenant_id: int, airfield_id: int) -> Any:
+    from models import HangarAirfield  # pyright: ignore[reportMissingImports]
+
+    field = db.session.get(HangarAirfield, airfield_id)
+    if field is None or field.tenant_id != tenant_id:
+        abort(404)
+    return field
+
+
+def _save_hangar_airfield(tenant_id: int, field: Any | None) -> ResponseReturnValue:
+    """Check the form and save it into *field* (a new one when None), or
+    show the form again with what was typed and why it was refused."""
+    from models import HangarAirfield, fits_column  # pyright: ignore[reportMissingImports]
+    from places.access import PlaceError  # pyright: ignore[reportMissingImports]
+    from places.coordinates import (  # pyright: ignore[reportMissingImports]
+        coordinate_pair,
+    )
+    from services.airfields import in_catalogue  # pyright: ignore[reportMissingImports]
+
+    values = {
+        "code": request.form.get("code", "").strip().upper(),
+        "name": request.form.get("name", "").strip(),
+        # A decimal comma, as typed in French or Dutch.
+        "latitude": request.form.get("latitude", "").strip().replace(",", "."),
+        "longitude": request.form.get("longitude", "").strip().replace(",", "."),
+    }
+    errors: list[str] = []
+    code = values["code"]
+    if not _AIRFIELD_CODE.fullmatch(code):
+        errors.append(_("The code is 2 to 8 letters or digits."))
+    elif in_catalogue(code):
+        errors.append(
+            _(
+                "%(code)s is already in the airfield list: only a field that isn't can be added.",
+                code=code,
+            )
+        )
+    elif (
+        HangarAirfield.query.filter_by(tenant_id=tenant_id, code=code)
+        .filter(HangarAirfield.id != (field.id if field is not None else -1))
+        .first()
+        is not None
+    ):
+        errors.append(_("This hangar already has an airfield %(code)s.", code=code))
+    if not values["name"]:
+        errors.append(_("Enter the airfield's name."))
+    elif not fits_column(HangarAirfield.__table__.c.name, values["name"]):
+        errors.append(_("The name is too long."))
+    lat = lon = 0.0
+    try:
+        lat, lon = coordinate_pair(values["latitude"], values["longitude"])
+    except PlaceError:
+        errors.append(_("Enter valid latitude and longitude coordinates."))
+    if errors:
+        for message in errors:
+            flash(message, "danger")
+        return render_template(
+            "config/airfield_form.html", field=field, values=values
+        ), 400
+
+    if field is None:
+        field = HangarAirfield(
+            tenant_id=tenant_id, created_by_user_id=session["user_id"]
+        )
+        db.session.add(field)
+    field.code = code
+    field.name = values["name"]
+    field.latitude = lat
+    field.longitude = lon
+    db.session.commit()
+    activity("hangar_airfield.saved", airfield_id=field.id, code=code)
+    flash(_("Airfield %(code)s saved.", code=code), "success")
+    return redirect(url_for("config.airfields_list"))
+
+
+@config_bp.route("/airfields/")
+@login_required
+def airfields_list() -> ResponseReturnValue:
+    """The hangar's own airfields: fields not in the airfield list, so data
+    checks and GPS imports can measure and name them."""
+    from models import HangarAirfield  # pyright: ignore[reportMissingImports]
+
+    tu = current_membership()
+    if not tu:
+        abort(403)
+    fields = (
+        HangarAirfield.query.filter_by(tenant_id=tu.tenant_id)
+        .order_by(HangarAirfield.code)
+        .all()
+    )
+    return render_template("config/airfields_list.html", fields=fields)
+
+
+@config_bp.route("/airfields/add", methods=["GET", "POST"])
+@login_required
+def airfield_add() -> ResponseReturnValue:
+    tu = current_membership()
+    if not tu:
+        abort(403)
+    if request.method == "POST":
+        return _save_hangar_airfield(tu.tenant_id, None)
+    return render_template("config/airfield_form.html", field=None, values=None)
+
+
+@config_bp.route("/airfields/<int:airfield_id>/edit", methods=["GET", "POST"])
+@login_required
+def airfield_edit(airfield_id: int) -> ResponseReturnValue:
+    tu = current_membership()
+    if not tu:
+        abort(403)
+    field = _hangar_airfield_or_404(tu.tenant_id, airfield_id)
+    if request.method == "POST":
+        return _save_hangar_airfield(tu.tenant_id, field)
+    return render_template("config/airfield_form.html", field=field, values=None)
+
+
+@config_bp.route("/airfields/<int:airfield_id>/delete", methods=["POST"])
+@login_required
+def airfield_delete(airfield_id: int) -> ResponseReturnValue:
+    tu = current_membership()
+    if not tu:
+        abort(403)
+    field = _hangar_airfield_or_404(tu.tenant_id, airfield_id)
+    code = field.code
+    db.session.delete(field)
+    db.session.commit()
+    activity("hangar_airfield.deleted", airfield_id=airfield_id, code=code)
+    flash(_("Airfield %(code)s deleted.", code=code), "success")
+    return redirect(url_for("config.airfields_list"))
 
 
 # ── Data checks: flights vs their GPS tracks ─────────────────────────────────
