@@ -169,7 +169,7 @@ msgstr "ARC"
 msgid "Manual"
 msgstr "Handleiding"
 
-#: app/aircraft/co_owner_form_parsing.py:73 app/aircraft/routes.py:767
+#: app/aircraft/co_owner_form_parsing.py:73 app/aircraft/routes.py:768
 msgid "Invalid owner selection."
 msgstr "Ongeldige eigenaarselectie."
 
@@ -215,326 +215,326 @@ msgstr "Stel voor het reservefonds een bijdrage per uur óf per maand in, niet b
 msgid "This GPS file has too many points to import (more than %(n)s). Split the recording into several files."
 msgstr "Dit GPS-bestand bevat te veel punten om te importeren (meer dan %(n)s). Splits de opname op in meerdere bestanden."
 
-#: app/aircraft/routes.py:569 app/explore/routes.py:410
+#: app/aircraft/routes.py:570 app/explore/routes.py:410
 msgid "cruise speed"
 msgstr "kruissnelheid"
 
-#: app/aircraft/routes.py:573
+#: app/aircraft/routes.py:574
 msgid "Registration is required."
 msgstr "Kenteken is verplicht."
 
-#: app/aircraft/routes.py:579
+#: app/aircraft/routes.py:580
 #, python-format
 msgid "%(reg)s is already used by another aircraft in this hangar (registrations that only differ by spaces or slashes still count as the same, since they'd otherwise share a URL)."
 msgstr "%(reg)s wordt al gebruikt door een ander vliegtuig in deze hangar (registraties die alleen verschillen door spaties of schuine strepen worden als identiek beschouwd, aangezien ze anders dezelfde URL zouden delen)."
 
-#: app/aircraft/routes.py:586 app/aircraft/routes.py:1434
+#: app/aircraft/routes.py:587 app/aircraft/routes.py:1435
 msgid "Manufacturer is required."
 msgstr "Fabrikant is verplicht."
 
-#: app/aircraft/routes.py:588 app/aircraft/routes.py:1436
+#: app/aircraft/routes.py:589 app/aircraft/routes.py:1437
 msgid "Model is required."
 msgstr "Model is verplicht."
 
-#: app/aircraft/routes.py:596
+#: app/aircraft/routes.py:597
 msgid "Year must be a valid 4-digit year."
 msgstr "Jaar moet een geldig 4-cijferig jaar zijn."
 
-#: app/aircraft/routes.py:605
+#: app/aircraft/routes.py:606
 msgid "Flight counter offset must be a non-negative number."
 msgstr "Vluchtteller-offset moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:614
+#: app/aircraft/routes.py:615
 msgid "Fuel consumption must be a non-negative number."
 msgstr "Brandstofverbruik moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:623
+#: app/aircraft/routes.py:624
 msgid "Overhaul reserve accrual must be a non-negative number."
 msgstr "De reservering voor revisie moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:633
+#: app/aircraft/routes.py:634
 msgid "Oil consumption warning threshold must be a non-negative number."
 msgstr "De waarschuwingsdrempel voor olieverbruik moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:651
+#: app/aircraft/routes.py:652
 msgid "Fuel tank capacity must be a positive number."
 msgstr "De brandstoftankcapaciteit moet een positief getal zijn."
 
-#: app/aircraft/routes.py:664 app/aircraft/routes.py:669
+#: app/aircraft/routes.py:665 app/aircraft/routes.py:670
 msgid "Meter offsets must be numbers within the supported range."
 msgstr "Tellercorrecties moeten getallen binnen het ondersteunde bereik zijn."
 
-#: app/aircraft/routes.py:729
+#: app/aircraft/routes.py:730
 #, python-format
 msgid "%(reg)s saved."
 msgstr "%(reg)s opgeslagen."
 
-#: app/aircraft/routes.py:810
+#: app/aircraft/routes.py:811
 msgid "Ownership updated."
 msgstr "Eigendom bijgewerkt."
 
-#: app/aircraft/routes.py:1010 app/config/routes.py:1732
+#: app/aircraft/routes.py:1011 app/config/routes.py:1732
 msgid "Payment amount must be positive."
 msgstr "Het betalingsbedrag moet positief zijn."
 
-#: app/aircraft/routes.py:1013 app/config/routes.py:1735
+#: app/aircraft/routes.py:1014 app/config/routes.py:1735
 msgid "Invalid payment amount."
 msgstr "Ongeldig betalingsbedrag."
 
-#: app/aircraft/routes.py:1020 app/config/routes.py:1742
+#: app/aircraft/routes.py:1021 app/config/routes.py:1742
 msgid "Invalid payment date."
 msgstr "Ongeldige betalingsdatum."
 
-#: app/aircraft/routes.py:1031
+#: app/aircraft/routes.py:1032
 #, python-format
 msgid "Payment — %(note)s"
 msgstr "Betaling — %(note)s"
 
-#: app/aircraft/routes.py:1031
+#: app/aircraft/routes.py:1032
 msgid "Payment"
 msgstr "Betaling"
 
-#: app/aircraft/routes.py:1042 app/config/routes.py:1765
+#: app/aircraft/routes.py:1043 app/config/routes.py:1765
 msgid "Payment recorded."
 msgstr "Betaling geregistreerd."
 
-#: app/aircraft/routes.py:1072
+#: app/aircraft/routes.py:1073
 msgid "Payment reversed"
 msgstr "Betaling teruggedraaid"
 
-#: app/aircraft/routes.py:1074
+#: app/aircraft/routes.py:1075
 msgid "Entry reversed."
 msgstr "Boeking teruggedraaid."
 
-#: app/aircraft/routes.py:1124
+#: app/aircraft/routes.py:1125
 msgid "Valuation snapshot recorded."
 msgstr "Waarderingsmoment vastgelegd."
 
-#: app/aircraft/routes.py:1271
+#: app/aircraft/routes.py:1272
 #, python-format
 msgid "%(reg)s has been archived — its history stays available, but it no longer appears in the active fleet."
 msgstr "%(reg)s is gearchiveerd — de geschiedenis blijft beschikbaar, maar het toestel verschijnt niet langer in de actieve vloot."
 
-#: app/aircraft/routes.py:1289
+#: app/aircraft/routes.py:1290
 #, python-format
 msgid "%(reg)s is back in the active fleet."
 msgstr "%(reg)s is terug in de actieve vloot."
 
-#: app/aircraft/routes.py:1317
+#: app/aircraft/routes.py:1318
 #, python-format
 msgid "%(reg)s and all its components have been deleted."
 msgstr "%(reg)s en alle onderdelen zijn verwijderd."
 
-#: app/aircraft/routes.py:1362
+#: app/aircraft/routes.py:1363
 #, python-format
 msgid "Engine and propeller added — fill in the details when ready."
 msgid_plural "%(n)s engines and propellers added — fill in the details when ready."
 msgstr[0] "Motor en propeller toegevoegd — vul de details in wanneer u klaar bent."
 msgstr[1] "%(n)s motoren en propellers toegevoegd — vul de details in wanneer u klaar bent."
 
-#: app/aircraft/routes.py:1432
+#: app/aircraft/routes.py:1433
 msgid "Component type is required."
 msgstr "Onderdeeltype is verplicht."
 
-#: app/aircraft/routes.py:1445
+#: app/aircraft/routes.py:1446
 msgid "Time at install must be a positive number."
 msgstr "Uren bij installatie moet een positief getal zijn."
 
-#: app/aircraft/routes.py:1454
+#: app/aircraft/routes.py:1455
 msgid "TBO must be a positive number of hours."
 msgstr "TBO moet een positief aantal uren zijn."
 
-#: app/aircraft/routes.py:1463
+#: app/aircraft/routes.py:1464
 msgid "Last overhaul hours must be a non-negative number."
 msgstr "De uren van de laatste revisie moeten een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:1472 app/refuels/routes.py:71 app/snags/routes.py:69
+#: app/aircraft/routes.py:1473 app/refuels/routes.py:71 app/snags/routes.py:69
 #, python-format
 msgid "%(label)s must be a valid date (YYYY-MM-DD)."
 msgstr "%(label)s moet een geldige datum zijn (JJJJ-MM-DD)."
 
-#: app/aircraft/routes.py:1519
+#: app/aircraft/routes.py:1520
 #, python-format
 msgid "%(make)s %(model)s saved."
 msgstr "%(make)s %(model)s opgeslagen."
 
-#: app/aircraft/routes.py:1543
+#: app/aircraft/routes.py:1544
 #, python-format
 msgid "%(label)s removed."
 msgstr "%(label)s verwijderd."
 
-#: app/aircraft/routes.py:1601
+#: app/aircraft/routes.py:1602
 #, python-format
 msgid "%(field)s must be a positive number."
 msgstr "%(field)s moet een positief getal zijn."
 
-#: app/aircraft/routes.py:1624
+#: app/aircraft/routes.py:1625
 msgid "At least one loading station is required."
 msgstr "Minimaal één laadpunt is vereist."
 
-#: app/aircraft/routes.py:1691
+#: app/aircraft/routes.py:1692
 msgid "W&B configuration saved."
 msgstr "W&B-configuratie opgeslagen."
 
-#: app/aircraft/routes.py:1705 app/aircraft/routes.py:1740
+#: app/aircraft/routes.py:1706 app/aircraft/routes.py:1741
 msgid "Configure W&B envelope first."
 msgstr "Configureer eerst de W&B-envelop."
 
-#: app/aircraft/routes.py:1760
+#: app/aircraft/routes.py:1761
 msgid "A valid date is required."
 msgstr "Een geldige datum is vereist."
 
-#: app/aircraft/routes.py:1775
+#: app/aircraft/routes.py:1776
 #, python-format
 msgid "Volume for %(station)s exceeds tank capacity."
 msgstr "Het volume voor %(station)s overschrijdt de tankinhoud."
 
-#: app/aircraft/routes.py:1783
+#: app/aircraft/routes.py:1784
 #, python-format
 msgid "Volume for %(station)s must be a non-negative number."
 msgstr "Het volume voor %(station)s moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:1797
+#: app/aircraft/routes.py:1798
 #, python-format
 msgid "Weight for %(station)s must be a non-negative number."
 msgstr "Het gewicht voor %(station)s moet een niet-negatief getal zijn."
 
-#: app/aircraft/routes.py:1848
+#: app/aircraft/routes.py:1849
 msgid "W&B calculation saved."
 msgstr "W&B-berekening opgeslagen."
 
-#: app/aircraft/routes.py:1878
+#: app/aircraft/routes.py:1879
 msgid "W&B calculation deleted."
 msgstr "W&B-berekening verwijderd."
 
-#: app/aircraft/routes.py:2195 app/pilots/routes.py:2554
+#: app/aircraft/routes.py:2196 app/pilots/routes.py:2554
 msgid "Please select at least one GPS log file."
 msgstr "Selecteer ten minste één GPS-logbestand."
 
-#: app/aircraft/routes.py:2203 app/pilots/routes.py:2573
+#: app/aircraft/routes.py:2204 app/pilots/routes.py:2573
 msgid "No valid GPS files to import."
 msgstr "Geen geldige GPS-bestanden om te importeren."
 
-#: app/aircraft/routes.py:2234
+#: app/aircraft/routes.py:2235
 #, python-format
 msgid "%(fn)s: unsupported file type (use .gpx, .kml or .csv — SkyDemon's .gpx.bin exports work too)."
 msgstr "%(fn)s: niet-ondersteund bestandstype (gebruik .gpx, .kml of .csv — de .gpx.bin-exports van SkyDemon werken ook)."
 
-#: app/aircraft/routes.py:2241
+#: app/aircraft/routes.py:2242
 #, python-format
 msgid "%(fn)s: file too large (20 MB limit)."
 msgstr "%(fn)s: bestand te groot (limiet 20 MB)."
 
-#: app/aircraft/routes.py:2264 app/templates/gps/import_review.html:32
+#: app/aircraft/routes.py:2265 app/templates/gps/import_review.html:32
 #, python-format
 msgid "one file skipped — no movement detected."
 msgid_plural "%(n)s files skipped — no movement detected."
 msgstr[0] "één bestand overgeslagen — geen beweging gedetecteerd."
 msgstr[1] "%(n)s bestanden overgeslagen — geen beweging gedetecteerd."
 
-#: app/aircraft/routes.py:2284
+#: app/aircraft/routes.py:2285
 #, python-format
 msgid "%(fn)s: %(err)s"
 msgstr "%(fn)s: %(err)s"
 
-#: app/aircraft/routes.py:2335 app/pilots/routes.py:2656
+#: app/aircraft/routes.py:2336 app/pilots/routes.py:2656
 #, python-format
 msgid "Could not read %(fn)s — please upload again."
 msgstr "Kan %(fn)s niet lezen — upload het bestand opnieuw."
 
-#: app/aircraft/routes.py:2684
+#: app/aircraft/routes.py:2685
 msgid "GPS link undone. The flight is still in the logbook."
 msgstr "GPS-koppeling ongedaan gemaakt. De vlucht blijft in het logboek."
 
-#: app/aircraft/routes.py:2736
+#: app/aircraft/routes.py:2737
 msgid "Choose a UTC time inside the recording with GPS points on both sides."
 msgstr "Kies een UTC-tijdstip binnen de opname met GPS-punten aan beide kanten."
 
-#: app/aircraft/routes.py:2771 app/aircraft/routes.py:3007
-#: app/aircraft/routes.py:3161 app/aircraft/routes.py:3229
-#: app/pilots/routes.py:2861 app/pilots/routes.py:2960
-#: app/pilots/routes.py:3089
+#: app/aircraft/routes.py:2772 app/aircraft/routes.py:3031
+#: app/aircraft/routes.py:3185 app/aircraft/routes.py:3253
+#: app/pilots/routes.py:2861 app/pilots/routes.py:2962
+#: app/pilots/routes.py:3091
 msgid "Session expired — please upload your GPS files again."
 msgstr "Sessie verlopen — upload uw GPS-bestanden opnieuw."
 
-#: app/aircraft/routes.py:3013 app/pilots/routes.py:3095
+#: app/aircraft/routes.py:3037 app/pilots/routes.py:3097
 msgid "No segments to import."
 msgstr "Geen segmenten om te importeren."
 
-#: app/aircraft/routes.py:3019 app/aircraft/routes.py:3023
-#: app/aircraft/routes.py:3235 app/pilots/routes.py:3101
-#: app/pilots/routes.py:3105
+#: app/aircraft/routes.py:3043 app/aircraft/routes.py:3047
+#: app/aircraft/routes.py:3259 app/pilots/routes.py:3103
+#: app/pilots/routes.py:3107
 msgid "Invalid segment index."
 msgstr "Ongeldig segmentindex."
 
-#: app/aircraft/routes.py:3028 app/pilots/routes.py:3110
+#: app/aircraft/routes.py:3052 app/pilots/routes.py:3112
 msgid "This segment has already been confirmed."
 msgstr "Dit segment is al bevestigd."
 
-#: app/aircraft/routes.py:3047 app/aircraft/routes.py:3120
-#: app/pilots/routes.py:3130 app/pilots/routes.py:3174
+#: app/aircraft/routes.py:3071 app/aircraft/routes.py:3144
+#: app/pilots/routes.py:3132 app/pilots/routes.py:3176
 #, python-format
 msgid "one flight imported successfully."
 msgid_plural "%(n)s flights imported successfully."
 msgstr[0] "één vlucht succesvol geïmporteerd."
 msgstr[1] "%(n)s vluchten succesvol geïmporteerd."
 
-#: app/aircraft/routes.py:3056 app/aircraft/routes.py:3131
-#: app/pilots/routes.py:3139
+#: app/aircraft/routes.py:3080 app/aircraft/routes.py:3155
+#: app/pilots/routes.py:3141
 #, python-format
 msgid "one segment skipped."
 msgid_plural "%(n)s segments skipped."
 msgstr[0] "één segment overgeslagen."
 msgstr[1] "%(n)s segmenten overgeslagen."
 
-#: app/aircraft/routes.py:3069 app/pilots/routes.py:3149
+#: app/aircraft/routes.py:3093 app/pilots/routes.py:3151
 msgid "Segment skipped."
 msgstr "Segment overgeslagen."
 
-#: app/aircraft/routes.py:3142 app/pilots/routes.py:3183
+#: app/aircraft/routes.py:3166 app/pilots/routes.py:3185
 msgid "Flight confirmed."
 msgstr "Vlucht bevestigd."
 
-#: app/aircraft/routes.py:3201 app/pilots/routes.py:2990
+#: app/aircraft/routes.py:3225 app/pilots/routes.py:2992
 #, python-format
 msgid "One flight linked to its GPS track."
 msgid_plural "%(n)d flights linked to their GPS tracks."
 msgstr[0] "Eén vlucht gekoppeld aan haar GPS-spoor."
 msgstr[1] "%(n)d vluchten gekoppeld aan hun GPS-sporen."
 
-#: app/aircraft/routes.py:3295
+#: app/aircraft/routes.py:3319
 msgid "No original GPS files are kept for this aircraft yet."
 msgstr "Voor dit vliegtuig zijn nog geen originele gps-bestanden bewaard."
 
-#: app/aircraft/routes.py:3357
+#: app/aircraft/routes.py:3381
 #, python-format
 msgid "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for one day in the removed GPS files."
 msgid_plural "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for %(n)s days in the removed GPS files."
 msgstr[0] "Import ongedaan gemaakt: de vluchten die hij aanmaakte zijn verwijderd en de GPS-tracks die hij toevoegde weggehaald. Hun bestanden worden één dag bewaard bij de weggehaalde GPS-bestanden."
 msgstr[1] "Import ongedaan gemaakt: de vluchten die hij aanmaakte zijn verwijderd en de GPS-tracks die hij toevoegde weggehaald. Hun bestanden worden %(n)s dagen bewaard bij de weggehaalde GPS-bestanden."
 
-#: app/aircraft/routes.py:3672
+#: app/aircraft/routes.py:3696
 msgid "No files selected."
 msgstr "Geen bestanden geselecteerd."
 
-#: app/aircraft/routes.py:3692
+#: app/aircraft/routes.py:3716
 #, python-format
 msgid "%(name)s: unsupported format (use JPEG, PNG or WEBP)."
 msgstr "%(name)s: niet-ondersteund formaat (gebruik JPEG, PNG of WEBP)."
 
-#: app/aircraft/routes.py:3701 app/flights/routes.py:296
+#: app/aircraft/routes.py:3725 app/flights/routes.py:296
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: app/aircraft/routes.py:3718
+#: app/aircraft/routes.py:3742
 #, python-format
 msgid "one photo uploaded."
 msgid_plural "%(n)s photos uploaded."
 msgstr[0] "één foto geüpload."
 msgstr[1] "%(n)s foto's geüpload."
 
-#: app/aircraft/routes.py:3797
+#: app/aircraft/routes.py:3821
 msgid "Photo deleted."
 msgstr "Foto verwijderd."
 
@@ -1321,7 +1321,7 @@ msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan 
 #: app/templates/flights/flight_form.html:292
 #: app/templates/flights/list.html:140
 #: app/templates/flights/logbook_component.html:96
-#: app/templates/gps/import_review.html:249
+#: app/templates/gps/import_review.html:252
 #: app/templates/maintenance/amp_declaration_form.html:196
 #: app/templates/maintenance/amp_declaration_form.html:242
 #: app/templates/maintenance/amp_import_history.html:32
@@ -1935,11 +1935,11 @@ msgstr "Vliegtijd meerpiloot"
 #: app/flights/shared_flight.py:159
 #: app/templates/flights/airframe_import_review.html:56
 #: app/templates/flights/flight_form.html:579
-#: app/templates/gps/import_review.html:346
+#: app/templates/gps/import_review.html:349
 msgid "Nature of flight"
 msgstr "Aard van de vlucht"
 
-#: app/flights/shared_flight.py:160 app/templates/gps/import_review.html:353
+#: app/flights/shared_flight.py:160 app/templates/gps/import_review.html:356
 #: app/templates/offline/pilot_logbook.html:41
 #: app/templates/pilots/entry_detail.html:163
 #: app/templates/pilots/entry_form.html:306
@@ -4239,19 +4239,19 @@ msgstr "Reservefondsbijdrage — vlucht %(date)s (%(hours)s h)"
 msgid "Reserve fund contribution (%(pct)s%%) — %(month)s"
 msgstr "Reservefondsbijdrage (%(pct)s%%) — %(month)s"
 
-#: app/services/data_checks.py:108 app/templates/gps/import_review.html:247
+#: app/services/data_checks.py:108 app/templates/gps/import_review.html:250
 msgid "Departure airfield"
 msgstr "Vertrekvliegveld"
 
-#: app/services/data_checks.py:109 app/templates/gps/import_review.html:248
+#: app/services/data_checks.py:109 app/templates/gps/import_review.html:251
 msgid "Arrival airfield"
 msgstr "Aankomstvliegveld"
 
-#: app/services/data_checks.py:111 app/templates/gps/import_review.html:251
+#: app/services/data_checks.py:111 app/templates/gps/import_review.html:254
 msgid "GPS track outside the logged times"
 msgstr "GPS-spoor buiten de geregistreerde tijden"
 
-#: app/services/data_checks.py:112 app/templates/gps/import_review.html:250
+#: app/services/data_checks.py:112 app/templates/gps/import_review.html:253
 msgid "Possible local times"
 msgstr "Mogelijk lokale tijden"
 
@@ -5094,7 +5094,7 @@ msgstr "Status"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: app/templates/base.html:406 app/templates/gps/import_review.html:367
+#: app/templates/base.html:406 app/templates/gps/import_review.html:370
 #: app/templates/partials/_crew_invites.html:33
 #: app/templates/partials/_crew_invites.html:72
 #: app/templates/reservations/calendar.html:220
@@ -6356,7 +6356,7 @@ msgid "Add components"
 msgstr "Componenten toevoegen"
 
 #: app/templates/aircraft/detail.html:80
-#: app/templates/gps/import_review.html:386
+#: app/templates/gps/import_review.html:389
 msgid "Skip"
 msgstr "Overslaan"
 
@@ -11762,96 +11762,107 @@ msgid_plural "%(n)s landings"
 msgstr[0] "één landing"
 msgstr[1] "%(n)s landingen"
 
-#: app/templates/gps/import_review.html:244
+#: app/templates/gps/import_review.html:229
+msgid "The GPS count includes touch-and-goes. The logbook is left as logged."
+msgstr "De GPS-telling omvat touch-and-go’s. Het logboek blijft zoals ingevuld."
+
+#: app/templates/gps/import_review.html:229
+#, python-format
+msgid "logbook: one landing"
+msgid_plural "logbook: %(n)s landings"
+msgstr[0] "logboek: één landing"
+msgstr[1] "logboek: %(n)s landingen"
+
+#: app/templates/gps/import_review.html:247
 msgid "The logbook and this GPS track differ:"
 msgstr "Het logboek en dit GPS-spoor verschillen:"
 
-#: app/templates/gps/import_review.html:252
+#: app/templates/gps/import_review.html:255
 #, python-format
 msgid "Logbook: %(logged)s · GPS: %(gps)s"
 msgstr "Logboek: %(logged)s · GPS: %(gps)s"
 
-#: app/templates/gps/import_review.html:258
+#: app/templates/gps/import_review.html:261
 #, python-format
 msgid "Also correct it to %(value)s in the logbook (a note on the flight keeps the paper logbook value)"
 msgstr "Ook verbeteren naar %(value)s in het logboek (een notitie bij de vlucht bewaart de waarde uit het papieren logboek)"
 
-#: app/templates/gps/import_review.html:264
+#: app/templates/gps/import_review.html:267
 msgid "Left as logged otherwise: Data checks (Configuration) lists it until it is corrected or dismissed."
 msgstr "Anders blijft het zoals gelogd: Gegevenscontroles (Configuratie) toont het tot het verbeterd of genegeerd wordt."
 
-#: app/templates/gps/import_review.html:270
+#: app/templates/gps/import_review.html:273
 msgid "Add it to a flight as a taxi part"
 msgstr "Als taxideel aan een vlucht toevoegen"
 
-#: app/templates/gps/import_review.html:278
+#: app/templates/gps/import_review.html:281
 #, python-format
 msgid "one minute after it landed"
 msgid_plural "%(n)s minutes after it landed"
 msgstr[0] "één minuut na de landing"
 msgstr[1] "%(n)s minuten na de landing"
 
-#: app/templates/gps/import_review.html:278
+#: app/templates/gps/import_review.html:281
 #, python-format
 msgid "one minute before it took off"
 msgid_plural "%(n)s minutes before it took off"
 msgstr[0] "één minuut voor het opstijgen"
 msgstr[1] "%(n)s minuten voor het opstijgen"
 
-#: app/templates/gps/import_review.html:286
+#: app/templates/gps/import_review.html:289
 msgid "None of these — import it as a ground entry of its own"
 msgstr "Geen van deze — als afzonderlijke grondregistratie importeren"
 
-#: app/templates/gps/import_review.html:286
-#: app/templates/gps/import_review.html:312
+#: app/templates/gps/import_review.html:289
+#: app/templates/gps/import_review.html:315
 msgid "None of these — treat as unmatched"
 msgstr "Geen van deze — behandel als niet-overeenkomend"
 
-#: app/templates/gps/import_review.html:294
+#: app/templates/gps/import_review.html:297
 msgid "Select the matching flight"
 msgstr "Selecteer de overeenkomende vlucht"
 
-#: app/templates/gps/import_review.html:303
+#: app/templates/gps/import_review.html:306
 msgid "has track"
 msgstr "heeft track"
 
-#: app/templates/gps/import_review.html:312
+#: app/templates/gps/import_review.html:315
 msgid "None of these — create a new flight"
 msgstr "Geen van deze — nieuwe vlucht aanmaken"
 
-#: app/templates/gps/import_review.html:322
+#: app/templates/gps/import_review.html:325
 msgid "Departure ICAO"
 msgstr "Vertrek ICAO"
 
-#: app/templates/gps/import_review.html:326
+#: app/templates/gps/import_review.html:329
 msgid "e.g. EBNM"
 msgstr "bijv. EBNM"
 
-#: app/templates/gps/import_review.html:329
+#: app/templates/gps/import_review.html:332
 msgid "Arrival ICAO"
 msgstr "Aankomst ICAO"
 
-#: app/templates/gps/import_review.html:333
+#: app/templates/gps/import_review.html:336
 msgid "e.g. EBAW"
 msgstr "bijv. EBAW"
 
-#: app/templates/gps/import_review.html:340
+#: app/templates/gps/import_review.html:343
 msgid "Add details"
 msgstr "Details toevoegen"
 
-#: app/templates/gps/import_review.html:349
+#: app/templates/gps/import_review.html:352
 msgid "e.g. Navigation, Training, Local flight"
 msgstr "bijv. Navigatie, Training, Lokale vlucht"
 
-#: app/templates/gps/import_review.html:356
+#: app/templates/gps/import_review.html:359
 msgid "Optional remarks"
 msgstr "Optionele opmerkingen"
 
-#: app/templates/gps/import_review.html:365
+#: app/templates/gps/import_review.html:368
 msgid "Confirm as-is"
 msgstr "Bevestigen zoals het is"
 
-#: app/templates/gps/import_review.html:373
+#: app/templates/gps/import_review.html:376
 msgid "Edit & confirm"
 msgstr "Bewerken en bevestigen"
 

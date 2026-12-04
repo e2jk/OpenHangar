@@ -2866,6 +2866,7 @@ def pilot_gps_import_review() -> ResponseReturnValue:
         _gps_tmp_dir,
         _load_segment_geojson,
         _segment_for_session,
+        _set_segment_landings,
     )
 
     if state.get("analysed"):
@@ -2896,6 +2897,7 @@ def pilot_gps_import_review() -> ResponseReturnValue:
                 _datetime.fromisoformat(seg["block_on_utc"]),
             )
         )
+        _set_segment_landings(seg, matched_flight)
 
     if state.get("analysed"):
         for kept, seg in zip(state["segments"], full_segs, strict=True):

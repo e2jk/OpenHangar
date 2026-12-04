@@ -223,8 +223,11 @@
       <div class="col">
         <i class="bi bi-clock me-1"></i>
         {{ _('Raw: %(h).2f h — Rounded: %(r).1f h', h=seg.flight_time_raw_h, r=seg.flight_time_rounded_h) }}
-        {% if seg.landing_count > 0 %}
-        · {{ ngettext('one landing', '%(n)s landings', seg.landing_count, n=seg.landing_count) }}
+        {% if seg.get('gps_landings') is not none %}
+        · {{ ngettext('one landing', '%(n)s landings', seg.gps_landings, n=seg.gps_landings) }}
+        {% if seg.get('logged_landings') is not none %}
+        <span class="text-warning-emphasis" title="{{ _('The GPS count includes touch-and-goes. The logbook is left as logged.') }}"><i class="bi bi-exclamation-triangle me-1"></i>{{ ngettext('logbook: one landing', 'logbook: %(n)s landings', seg.logged_landings, n=seg.logged_landings) }}</span>
+        {% endif %}
         {% endif %}
       </div>
     </div>
