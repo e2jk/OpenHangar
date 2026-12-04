@@ -17,9 +17,9 @@ also flags code CodeQL accepts), so these checks mirror CodeQL's own:
 """
 
 import ast
+import functools
 import io
 import tokenize
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -33,10 +33,21 @@ SOURCES = sorted(
 )
 
 
-def _parsed() -> Iterator[tuple[str, str, ast.Module]]:
+@functools.cache
+def _parsed() -> list[tuple[str, str, ast.Module]]:
+    """Every source parsed once per process: the four sweeps below share it
+    (parsing the whole tree took about 2 s for each)."""
+    parsed = []
     for path in SOURCES:
         source = path.read_text(encoding="utf-8")
-        yield str(path.relative_to(ROOT)), source, ast.parse(source)
+        parsed.append((str(path.relative_to(ROOT)), source, ast.parse(source)))
+    return parsed
+
+
+@functools.cache
+def _nodes(tree: ast.Module) -> tuple[ast.AST, ...]:
+    """ast.walk(tree), walked once per tree and shared by the checks."""
+    return tuple(ast.walk(tree))
 
 
 def mixed_imports(tree: ast.Module) -> list[str]:
@@ -55,6 +66,15 @@ def mixed_imports(tree: ast.Module) -> list[str]:
 
 
 def silent_excepts(source: str, tree: ast.Module) -> list[int]:
+    passes = [
+        handler
+        for node in _nodes(tree)
+        if isinstance(node, ast.Try) and not node.orelse
+        for handler in node.handlers
+        if len(handler.body) == 1 and isinstance(handler.body[0], ast.Pass)
+    ]
+    if not passes:
+        return []  # nothing to check: skip tokenizing, the slow part
     comments = {
         token.start[0]
         for token in tokenize.generate_tokens(io.StringIO(source).readline)
@@ -62,19 +82,15 @@ def silent_excepts(source: str, tree: ast.Module) -> list[int]:
     }
     return [
         handler.lineno
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Try) and not node.orelse
-        for handler in node.handlers
-        if len(handler.body) == 1
-        and isinstance(handler.body[0], ast.Pass)
-        and not comments & set(range(handler.lineno, handler.body[0].lineno + 1))
+        for handler in passes
+        if not comments & set(range(handler.lineno, handler.body[0].lineno + 1))
     ]
 
 
 def bare_aborts_ending_excepts(tree: ast.Module) -> list[int]:
     return [
         last.lineno
-        for node in ast.walk(tree)
+        for node in _nodes(tree)
         if isinstance(node, ast.ExceptHandler)
         for last in node.body[-1:]
         if isinstance(last, ast.Expr)
@@ -87,7 +103,7 @@ def bare_aborts_ending_excepts(tree: ast.Module) -> list[int]:
 def raises_ending_with_blocks(tree: ast.Module) -> list[int]:
     return [
         statement.lineno
-        for node in ast.walk(tree)
+        for node in _nodes(tree)
         for field in ("body", "orelse", "finalbody")
         for statements in [getattr(node, field, None)]
         if isinstance(statements, list)
