@@ -53,7 +53,7 @@ Each person you then invite to your installation is assigned a **role** that con
 - **Cost tracking** — expenses with receipt attachments, recurring fixed costs, and an operating-cost dashboard computing the true hourly (wet) rate.
 - **Document management** — attach PDFs and photos to aircraft, components, pilots, and logbook entries; inline viewer; sensitive-document controls hide files from renter/viewer roles; Syncthing-friendly on-disk layout.
 - **Share links** — passwordless read-only aircraft status pages with QR codes, for notice boards or your maintenance shop. Copy the link or download its QR code when you create it. You can set an expiry date or revoke the link later to block subsequent requests. Shared pages and photos are not stored in the browser HTTP cache; revocation cannot erase copies a recipient has already downloaded or saved.
-- **Email notifications** — per-user preferences for maintenance, airworthiness, reservation, pilot-currency, and crew-confirmation alerts.
+- **Email notifications** — per-user preferences for maintenance, airworthiness, reservation, pilot-currency, and crew-confirmation alerts, plus weekly airworthiness and data-checks digests.
 - **Progressive Web App** — installable on mobile; recently opened pages and a read-only copy of your aircraft and pilot logbooks stay readable offline.
 - **Security** — role-based access with per-aircraft permissions, optional TOTP 2FA, and encrypted AES-256-GCM backups with built-in scheduling and retention (see [backup & restore guide](backup_restore.md)).
 - **Multi-language** — English, French, Dutch; language selectable per user.
@@ -76,7 +76,7 @@ The navbar provides access to:
 | **Maintenance** | Fleet-wide maintenance overview and per-aircraft triggers |
 | **Pilot** | Personal logbook, pilot profile & documents, logbook import |
 | **Airfield passports** | Build and manage personal airfield collections with a selection map; view passports you own or have accepted membership in |
-| **Configuration** | Users & permissions, notifications, backups, email, tenants *(administrators)* |
+| **Configuration** | Users & permissions, notifications, data checks, the hangar's own airfields, backups, email, tenants *(administrators)* |
 
 The per-aircraft booking calendar (**Reservations**) is reached from the
 dashboard and aircraft pages when rental is enabled in your usage profile.
@@ -191,6 +191,41 @@ When a flight in your file is already in a managed aircraft's logbook (for examp
 Every import is recorded on the **Pilot → Import history** page.  If you imported incorrect data, click **Delete this import** to remove all entries that belong to that batch in one operation — your manually-entered entries are never affected. An imported flight that another pilot has since confirmed in their own logbook stays there; it is only removed from yours.
 
 ![Pilot logbook import history](screenshots/pilot_logbook_import_history.png)
+
+### Importing GPS tracks
+
+There is one GPS import, with two ways in:
+
+- **Import GPS** on an aircraft's page or logbook — every file is for that aircraft.
+- **Import GPS** on your pilot logbook — choose **All for one aircraft**, or
+  **Aircraft-agnostic** when you flew several aircraft, and pick the aircraft
+  per flight on the review (one of the hangar's, or another aircraft, for your
+  pilot logbook only).
+
+Both lead to the same review page, where nothing is saved until you confirm.
+Say there what your role was (pilot in command or dual; from an aircraft's
+import also "not flying", which adds nothing to your pilot logbook).
+Each detected flight shows its date, times, airfields — named from the
+airfield list and the hangar's own airfields (**Configuration → Airfields**) —
+and landings, touch-and-goes included. Link it to a flight already in the log
+(its times and date never change), create a new flight, or skip it. On the
+review page you can also:
+
+- **Split recording** — cut a recording at a UTC time when it holds two
+  flights, and link each half to its own flight.
+- **Undo GPS link** — take back a segment you just linked and choose again;
+  the flight and any crew changes stay in the logbook.
+- **Accept all best matches** — link every segment that matches a logged flight
+  in one go.
+
+Remarks typed on the review never replace the notes of a flight already in the
+log: they only fill them in when it has none. Durations are rounded to the
+nearest tenth of an hour, with halfway values rounded up — as in manual
+entries, spreadsheet imports and logbook-photo reviews.
+
+A file taken off a flight (or by undoing an import) waits 7 days in
+**Removed GPS files**; **Import again** sends it back through this review —
+into its original import, your pilot logbook, or another aircraft's.
 
 ---
 

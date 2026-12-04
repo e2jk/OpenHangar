@@ -6,9 +6,11 @@ All configuration is done via environment variables, typically in your
 Every variable that OpenHangar reads starts with `OPENHANGAR_`.
 
 A few additional variables (`OPENHANGAR_HOSTNAME`, `OPENHANGAR_IMAGE`,
-`OPENHANGAR_POSTGRES_*`, `TRAEFIK_*`) are consumed by the reference
-`docker-compose.yml` itself rather than by the application — those are
-documented inline in [`docker/.env.example`](../docker/.env.example).
+`OPENHANGAR_POSTGRES_*`, `OPENHANGAR_WEB_MEM_LIMIT`, `OPENHANGAR_DB_MEM_LIMIT`,
+`TRAEFIK_*`) are consumed by the reference `docker-compose.yml` itself rather
+than by the application — those are documented inline in
+[`docker/.env.example`](../docker/.env.example) (the memory limits in
+[Self-hosting](self-hosting.md)).
 
 ---
 
@@ -64,6 +66,9 @@ documented inline in [`docker/.env.example`](../docker/.env.example).
 | [`OPENHANGAR_OPENAIP_API_KEY`](#openhangar_openaip_api_key) | No | — | [Maps](#maps) |
 | [`OPENHANGAR_GEOCODER_URL`](#openhangar_geocoder_url) | No | `https://nominatim.openstreetmap.org` | [Maps](#maps) |
 | [`OPENHANGAR_LOGBOOK_READER_URL`](#openhangar_logbook_reader_url) | No | *(off)* | [Logbook reader](#logbook-reader) |
+| [`OPENHANGAR_READER_THREADS`](#openhangar_reader_threads) | No | *(number of CPUs)* | [Logbook reader](#logbook-reader) |
+| [`OPENHANGAR_READER_PORT`](#openhangar_reader_port) | No | `8080` | [Logbook reader](#logbook-reader) |
+| [`OPENHANGAR_READER_MODEL_DIR`](#openhangar_reader_model_dir) | No | `/models` | [Logbook reader](#logbook-reader) |
 | [`OPENHANGAR_AIRWORTHINESS_EASA_SYNC_HOUR`](#openhangar_airworthiness_easa_sync_hour) | No | *(random 1–5)* | [Airworthiness](#airworthiness) |
 | [`OPENHANGAR_GATUS_ENDPOINT_URL`](#openhangar_gatus_endpoint_url) | No | — | [Monitoring](#monitoring) |
 | [`OPENHANGAR_GATUS_AUTH_HEADER`](#openhangar_gatus_auth_header) | No | — | [Monitoring](#monitoring) |
@@ -73,6 +78,9 @@ documented inline in [`docker/.env.example`](../docker/.env.example).
 | [`OPENHANGAR_INSTANCE_URL`](#openhangar_instance_url) | No | — | [Core](#core) |
 | [`OPENHANGAR_SETUP_TOKEN`](#openhangar_setup_token) | No | — | [Core](#core) |
 | [`OPENHANGAR_REPO_URL`](#openhangar_repo_url) | No | GitHub URL | [Core](#core) |
+| [`OPENHANGAR_UPGRADE_HOST_DIR`](#openhangar_upgrade_host_dir) | No | *(auto-detected)* | [Host scripts](#host-scripts) |
+| [`OPENHANGAR_SERVICE`](#openhangar_service) | No | *(auto-detected)* | [Host scripts](#host-scripts) |
+| [`OPENHANGAR_WEB_CONTAINER`](#openhangar_web_container) | No | `openhangar-web` | [Host scripts](#host-scripts) |
 
 ---
 
@@ -817,11 +825,38 @@ See [Self-hosting → Logbook photo reading](self-hosting.md#logbook-photo-readi
   flights, usual airfields and pilots, so it can cross-check what it reads.
   Reading a page takes a few minutes on a typical server CPU. The proposed
   rows appear on the pending update's page; values that were hard to read
-  are marked.
+  are marked. A photo of an hour counter attached on the flight form is read
+  too (in about half a second): the form offers the value, to use after
+  checking it against the photo.
 - **The reader container** downloads its handwriting model (about 250 MB, a
   pinned version checked against its SHA-256) on first start into its
   `/models` volume, and only then reports ready. It needs no API key and
   makes no other outside connection.
+
+The three variables below are read by the reader container itself (set them
+on the `reader` service, not on the web one). The defaults suit most setups.
+
+### `OPENHANGAR_READER_THREADS`
+
+How many CPU threads the reader uses to read one photo.
+
+- **Default:** the number of CPUs the container sees.
+- **Use case:** lower it on a small server that also runs the web container,
+  so a reading doesn't slow pages down; it then takes longer.
+
+### `OPENHANGAR_READER_PORT`
+
+Port the reader listens on inside its container.
+
+- **Default:** `8080`. Change `OPENHANGAR_LOGBOOK_READER_URL` to match.
+
+### `OPENHANGAR_READER_MODEL_DIR`
+
+Folder, inside the reader container, where the handwriting model is
+downloaded and kept.
+
+- **Default:** `/models` — mount a volume there so the model is downloaded
+  only once.
 
 ---
 
@@ -871,6 +906,48 @@ OPENHANGAR_GATUS_ENDPOINT_URL=https://uptime.example.com/endpoints/openhangar_op
 # Only needed if Gatus is behind HTTP Basic Auth:
 # OPENHANGAR_GATUS_AUTH_HEADER=dXNlcjpwYXNzd29yZA==
 ```
+
+---
+
+## Host scripts
+
+Read from `.env` by the host-side scripts (`openhangar-launcher.sh`,
+`upgrade.sh`, `restore.sh`), not by the container. Each one finds the right
+value on its own in the reference setup; set them only when it guesses wrong,
+for instance with several OpenHangar instances on one host or renamed
+services. (See also
+[`OPENHANGAR_ALLOW_UNVERIFIED_UPGRADE`](#openhangar_allow_unverified_upgrade).)
+
+The launcher also passes `OPENHANGAR_SCRIPT_DIR` and
+`OPENHANGAR_VERIFIED_IMAGE` to the scripts it runs: they are set for each run,
+never in `.env`.
+
+### `OPENHANGAR_UPGRADE_HOST_DIR`
+
+Host path of the folder mounted at
+[`OPENHANGAR_UPGRADE_DIR`](#openhangar_upgrade_dir) for one-click upgrades.
+
+- **Default:** unset — the launcher looks for `./upgrade` or
+  `./openhangar/data/upgrade` next to `.env`.
+- **Use case:** the upgrade folder lives somewhere else on the host.
+
+### `OPENHANGAR_SERVICE`
+
+Compose service name of the web container that `upgrade.sh` recreates.
+
+- **Default:** unset — the service whose mount is the upgrade folder, or
+  `openhangar-web` if none is found.
+- **Use case:** the detection picks the wrong service, e.g. two instances
+  sharing one folder layout.
+
+### `OPENHANGAR_WEB_CONTAINER`
+
+Name of the web container that `restore.sh` restores into.
+
+- **Default:** `openhangar-web`. On a demo setup, `OPENHANGAR_DEMO_WEB_CONTAINER`
+  is used when this is unset, and `OPENHANGAR_DEMO_IMAGE` stands in for
+  `OPENHANGAR_IMAGE`.
+- **Use case:** the web container has another name in your compose file.
 
 ---
 

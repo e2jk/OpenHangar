@@ -5,7 +5,9 @@ your own Docker host.
 
 > **New to self-hosting?** The [Raspberry Pi guide](raspberry-pi.md) walks
 > you through the entire process — from blank SD card to working installation
-> — with every command spelled out and no decisions left to you.
+> — with every command spelled out and no decisions left to you. It also
+> covers [HTTPS on your own network](raspberry-pi.md#local-https),
+> with no domain name and nothing exposed to the internet.
 
 ---
 
@@ -173,7 +175,9 @@ container will write the key into the database automatically on every startup
 ## Logbook photo reading (optional)
 
 Pilots can photograph the latest pages of a paper airframe logbook and have
-OpenHangar propose the flights written on them. The reading happens in a
+OpenHangar propose the flights written on them; a photo of an hour counter
+on the flight form also gets its reading offered (about half a second, even
+before the handwriting model is downloaded). The reading happens in a
 separate container on your own server: no photo or logbook data is sent to
 any outside service, and no API key is needed.
 
@@ -198,7 +202,9 @@ On its first start the reader downloads its model (about 250 MB, pinned and
 checksum-verified); `docker compose ps` shows it healthy once it is ready.
 Reading one page takes a few minutes of CPU, and the reader handles one
 page at a time. Leave the
-variable unset to turn the feature off: photos are then only stored.
+variable unset to turn the feature off: photos are then only stored. The
+reader's own settings (CPU threads, port, model folder) are in
+[Configuration → Logbook reader](configuration.md#logbook-reader).
 
 ---
 

@@ -1511,6 +1511,11 @@ capability also qualifies.
 | `ARC_EXPIRY` | ARC expiry date within `threshold_days` (default 60) | ON | is_owner |
 | `EASA_SYNC_FAILURE` | EASA source node has not synced successfully in 72 h | ON | Admin role only |
 
+**Data checks (`is_owner` required):**
+| Type | Trigger | Default | Requires |
+|---|---|---|---|
+| `DATA_CHECKS_DIGEST` | Weekly digest (Mondays, #763): data-check findings (GPS track or counter differences) not open at the previous digest, counted per aircraft and kind; nothing new means no email | ON | is_owner |
+
 **Reservations (all authenticated users):**
 | Type | Trigger | Default | Requires |
 |---|---|---|---|
