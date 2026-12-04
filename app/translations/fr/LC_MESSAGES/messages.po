@@ -1049,7 +1049,7 @@ msgid "No type set"
 msgstr "Aucun type défini"
 
 #: app/documents/routes.py:596 app/documents/routes.py:845
-#: app/documents/routes.py:950 app/flights/routes.py:2680
+#: app/documents/routes.py:950 app/flights/routes.py:2716
 #: app/maintenance/routes.py:1032 app/pilots/routes.py:1456
 msgid "Please select a file to upload."
 msgstr "Veuillez sélectionner un fichier à télécharger."
@@ -1572,260 +1572,260 @@ msgid_plural "GPS file removed from the flight. It's kept for %(n)s days in the 
 msgstr[0] "Fichier GPS retiré du vol. Il est conservé un jour dans les fichiers GPS retirés, d’où vous pouvez le restaurer."
 msgstr[1] "Fichier GPS retiré du vol. Il est conservé %(n)s jours dans les fichiers GPS retirés, d’où vous pouvez le restaurer."
 
-#: app/flights/routes.py:1736 app/flights/routes.py:1820
+#: app/flights/routes.py:1744 app/flights/routes.py:1848
 msgid "This GPS file can no longer be restored."
 msgstr "Ce fichier GPS ne peut plus être restauré."
 
-#: app/flights/routes.py:1741
+#: app/flights/routes.py:1749
 msgid "GPS file restored, and its track is back on the flight."
 msgstr "Fichier GPS restauré, et sa trace est de retour sur le vol."
 
-#: app/flights/routes.py:1745
+#: app/flights/routes.py:1753
 msgid "GPS file restored to the archive. Its flight no longer exists, so import it again to link it to a flight."
 msgstr "Fichier GPS restauré dans l’archive. Son vol n’existe plus : importez-le à nouveau pour le lier à un vol."
 
-#: app/flights/routes.py:1840
+#: app/flights/routes.py:1875
 msgid "GPS file restored to the archive, but it can't be imported again from here — upload it on the GPS import page."
 msgstr "Fichier GPS remis dans l’archive, mais il ne peut pas être réimporté d’ici — importez-le depuis la page d’import GPS."
 
-#: app/flights/routes.py:1867
+#: app/flights/routes.py:1903
 msgid "GPS file back in the archive: choose below the flight to link it to."
 msgstr "Fichier GPS remis dans l’archive : choisissez ci-dessous le vol auquel le lier."
 
-#: app/flights/routes.py:1885 app/flights/routes.py:1895
-#: app/flights/routes.py:2031 app/templates/partials/_gps_upload.html:47
+#: app/flights/routes.py:1921 app/flights/routes.py:1931
+#: app/flights/routes.py:2067 app/templates/partials/_gps_upload.html:47
 msgid "Could not parse GPS file. Fill in the fields manually."
 msgstr "Impossible de lire le fichier GPS. Remplissez les champs manuellement."
 
-#: app/flights/routes.py:1904 app/templates/flights/flight_form.html:168
+#: app/flights/routes.py:1940 app/templates/flights/flight_form.html:168
 #, python-format
 msgid "GPS file parsed: %(filename)s — fields pre-filled below. Review and save."
 msgstr "Fichier GPS %(filename)s traité — champs pré-remplis ci-dessous. Vérifiez et enregistrez."
 
-#: app/flights/routes.py:2028
+#: app/flights/routes.py:2064
 msgid "GPS file parsed — fields pre-filled. Review and save."
 msgstr "Fichier GPS traité — champs pré-remplis. Vérifiez et enregistrez."
 
-#: app/flights/routes.py:2118 app/pilots/routes.py:2542 app/pwa/routes.py:225
+#: app/flights/routes.py:2154 app/pilots/routes.py:2542 app/pwa/routes.py:225
 msgid "Please select an aircraft."
 msgstr "Veuillez sélectionner un avion."
 
-#: app/flights/routes.py:2121
+#: app/flights/routes.py:2157
 msgid "Pilot role is required for other aircraft flights."
 msgstr "Le rôle du pilote est obligatoire pour les vols sur un autre avion."
 
-#: app/flights/routes.py:2127
+#: app/flights/routes.py:2163
 msgid "Pilot name is required."
 msgstr "Le nom du pilote est obligatoire."
 
-#: app/flights/routes.py:2130
+#: app/flights/routes.py:2166
 msgid "Aircraft type (make/model) is required for other aircraft flights."
 msgstr "Le type d'avion (marque/modèle) est obligatoire pour les vols sur d'autres avions."
 
-#: app/flights/routes.py:2134
+#: app/flights/routes.py:2170
 msgid "Aircraft registration is required for other aircraft flights."
 msgstr "L'immatriculation de l'avion est obligatoire pour les vols sur d'autres avions."
 
-#: app/flights/routes.py:2147
+#: app/flights/routes.py:2183
 #, python-format
 msgid "That crew position is already confirmed by %(name)s — pick your own role on this flight."
 msgstr "Ce poste d’équipage est déjà confirmé par %(name)s — choisissez votre propre rôle sur ce vol."
 
-#: app/flights/routes.py:2235
+#: app/flights/routes.py:2271
 msgid "Could not send the request — this flight can't be claimed."
 msgstr "Impossible d’envoyer la demande — ce vol ne peut pas être revendiqué."
 
-#: app/flights/routes.py:2244
+#: app/flights/routes.py:2280
 #, python-format
 msgid "Request sent to %(names)s. The flight appears in your logbook once they approve it."
 msgstr "Demande envoyée à %(names)s. Le vol apparaîtra dans votre carnet de vol dès son approbation."
 
-#: app/flights/routes.py:2280
+#: app/flights/routes.py:2316
 msgid "GPS track linked to the existing flight entry."
 msgstr "Trace GPS liée à l'entrée de vol existante."
 
-#: app/flights/routes.py:2282
+#: app/flights/routes.py:2318
 msgid "Could not link GPS track — no matching entry found."
 msgstr "Impossible de lier la trace GPS — aucune entrée correspondante trouvée."
 
-#: app/flights/routes.py:2437
+#: app/flights/routes.py:2473
 #, python-format
 msgid "Flight %(dep)s→%(arr)s on %(date)s saved."
 msgstr "Vol %(dep)s→%(arr)s du %(date)s enregistré."
 
-#: app/flights/routes.py:2467
+#: app/flights/routes.py:2503
 #, python-format
 msgid "Flight %(dep)s→%(arr)s on %(date)s saved to your pilot logbook."
 msgstr "Vol %(dep)s→%(arr)s du %(date)s enregistré dans le carnet de vol."
 
-#: app/flights/routes.py:2557
+#: app/flights/routes.py:2593
 #, python-format
 msgid "Flight %(label)s removed from the aircraft log. It stays in the pilot logbook of the crew linked to it."
 msgstr "Vol %(label)s retiré du carnet de route de l’aéronef. Il reste dans le carnet de vol de l’équipage qui y est lié."
 
-#: app/flights/routes.py:2574
+#: app/flights/routes.py:2610
 #, python-format
 msgid "Flight %(label)s deleted."
 msgstr "Vol %(label)s supprimé."
 
-#: app/flights/routes.py:2687 app/pilots/routes.py:1462
+#: app/flights/routes.py:2723 app/pilots/routes.py:1462
 msgid "Unsupported format. Please upload a .csv or .xlsx file."
 msgstr "Format non pris en charge. Veuillez envoyer un fichier .csv ou .xlsx."
 
-#: app/flights/routes.py:2694 app/maintenance/routes.py:1042
+#: app/flights/routes.py:2730 app/maintenance/routes.py:1042
 #: app/pilots/routes.py:1469
 msgid "File too large (maximum 10 MB)."
 msgstr "Fichier trop volumineux (maximum 10 Mo)."
 
-#: app/flights/routes.py:2755 app/flights/routes.py:3132
-#: app/flights/routes.py:3210 app/flights/routes.py:3346
+#: app/flights/routes.py:2791 app/flights/routes.py:3168
+#: app/flights/routes.py:3246 app/flights/routes.py:3382
 #: app/maintenance/routes.py:1105 app/pilots/routes.py:1524
 #: app/pilots/routes.py:1930 app/pilots/routes.py:1992
 #: app/pilots/routes.py:2111
 msgid "Import session expired. Please upload the file again."
 msgstr "Session d'import expirée. Veuillez renvoyer le fichier."
 
-#: app/flights/routes.py:2764 app/flights/routes.py:3137
-#: app/flights/routes.py:3228 app/flights/routes.py:3356
+#: app/flights/routes.py:2800 app/flights/routes.py:3173
+#: app/flights/routes.py:3264 app/flights/routes.py:3392
 #: app/maintenance/routes.py:1111 app/pilots/routes.py:1533
 #: app/pilots/routes.py:1935 app/pilots/routes.py:2010
 #: app/pilots/routes.py:2121
 msgid "Temporary file not found. Please upload the file again."
 msgstr "Fichier temporaire introuvable. Veuillez renvoyer le fichier."
 
-#: app/flights/routes.py:2785 app/pilots/routes.py:1545
+#: app/flights/routes.py:2821 app/pilots/routes.py:1545
 msgid "You must map at least one column to 'Date'."
 msgstr "Vous devez associer au moins une colonne à « Date »."
 
-#: app/flights/routes.py:2877
+#: app/flights/routes.py:2913
 #, python-format
 msgid "Fuel figures were added to one flight already in the log."
 msgid_plural "Fuel figures were added to %(n)d flights already in the log."
 msgstr[0] "Des quantités de carburant ont été ajoutées à un vol déjà présent dans le carnet."
 msgstr[1] "Des quantités de carburant ont été ajoutées à %(n)d vols déjà présents dans le carnet."
 
-#: app/flights/routes.py:2895 app/pilots/routes.py:1822
+#: app/flights/routes.py:2931 app/pilots/routes.py:1822
 #, python-format
 msgid "One cell value could not be parsed and was imported as blank: %(examples)s"
 msgid_plural "%(n)d cell values could not be parsed and were imported as blank: %(examples)s"
 msgstr[0] "Une valeur de cellule n'a pas pu être analysée et a été importée comme vide : %(examples)s"
 msgstr[1] "%(n)d valeurs de cellule n'ont pas pu être analysées et ont été importées comme vides : %(examples)s"
 
-#: app/flights/routes.py:2906
+#: app/flights/routes.py:2942
 msgid "Fuel left per tank was not imported: this aircraft has no fuel tanks configured. Add its tanks on the aircraft's edit page, in the same order as in the log, then import the file again."
 msgstr "Le carburant restant par réservoir n'a pas été importé : aucun réservoir n'est configuré pour cet appareil. Ajoutez ses réservoirs sur la page de modification de l'appareil, dans le même ordre que dans le carnet, puis importez à nouveau le fichier."
 
-#: app/flights/routes.py:2917
+#: app/flights/routes.py:2953
 msgid "Fuel left was not imported: this aircraft has no fuel tank capacity configured to convert it into litres. Add its tanks on the aircraft's edit page, then import the file again."
 msgstr "Le carburant restant n'a pas été importé : aucune capacité de réservoir n'est configurée pour cet appareil, impossible de la convertir en litres. Ajoutez ses réservoirs sur la page de modification de l'appareil, puis importez à nouveau le fichier."
 
-#: app/flights/routes.py:2927
+#: app/flights/routes.py:2963
 #, python-format
 msgid "One row matched a flight already in a pilot logbook and was merged into it."
 msgid_plural "%(n)d rows matched a flight already in a pilot logbook and were merged into it."
 msgstr[0] "Une ligne correspondait à un vol déjà présent dans un carnet de vol de pilote et y a été fusionnée."
 msgstr[1] "%(n)d lignes correspondaient à des vols déjà présents dans un carnet de vol de pilote et y ont été fusionnées."
 
-#: app/flights/routes.py:2955
+#: app/flights/routes.py:2991
 #, python-format
 msgid "%(imported)d flights imported so far. %(n)d rows look like they might already be in this aircraft's log with different data — please review them below."
 msgstr "%(imported)d vols importés jusqu'à présent. %(n)d lignes semblent déjà présentes dans le carnet de cet appareil avec des données différentes — veuillez les examiner ci-dessous."
 
-#: app/flights/routes.py:2971 app/flights/routes.py:3038
+#: app/flights/routes.py:3007 app/flights/routes.py:3074
 #, python-format
 msgid "Rows already in this aircraft's log, skipped: %(detail)s"
 msgstr "Lignes déjà présentes dans le carnet de cet appareil, ignorées : %(detail)s"
 
-#: app/flights/routes.py:2980 app/flights/routes.py:3062
+#: app/flights/routes.py:3016 app/flights/routes.py:3098
 #: app/pilots/routes.py:1717 app/pilots/routes.py:1810
 #, python-format
 msgid "Skipped rows: %(detail)s"
 msgstr "Lignes ignorées : %(detail)s"
 
-#: app/flights/routes.py:2998
+#: app/flights/routes.py:3034
 msgid "All flights in this file were already in this aircraft's log — nothing new was imported."
 msgstr "Tous les vols de ce fichier étaient déjà présents dans le carnet de cet appareil — rien de nouveau n'a été importé."
 
-#: app/flights/routes.py:3008
+#: app/flights/routes.py:3044
 #, python-format
 msgid "Import complete: one new flight imported."
 msgid_plural "Import complete: %(n)d new flights imported."
 msgstr[0] "Import terminé : un nouveau vol importé."
 msgstr[1] "Import terminé : %(n)d nouveaux vols importés."
 
-#: app/flights/routes.py:3014
+#: app/flights/routes.py:3050
 #, python-format
 msgid "One row was already in this aircraft's log and was skipped."
 msgid_plural "%(n)d rows were already in this aircraft's log and were skipped."
 msgstr[0] "Une ligne figurait déjà dans le carnet de cet appareil et a été ignorée."
 msgstr[1] "%(n)d lignes figuraient déjà dans le carnet de cet appareil et ont été ignorées."
 
-#: app/flights/routes.py:3023
+#: app/flights/routes.py:3059
 #, python-format
 msgid "Import complete: one flight imported."
 msgid_plural "Import complete: %(n)d flights imported."
 msgstr[0] "Import terminé : un vol importé."
 msgstr[1] "Import terminé : %(n)d vols importés."
 
-#: app/flights/routes.py:3030
+#: app/flights/routes.py:3066
 msgid "Import complete: no flights imported."
 msgstr "Import terminé : aucun vol importé."
 
-#: app/flights/routes.py:3046
+#: app/flights/routes.py:3082
 #, python-format
 msgid "row %(row)d: %(kind)s counter starts at %(got).1f but the previous entry ended at %(prev).1f"
 msgstr "ligne %(row)d : le compteur %(kind)s commence à %(got).1f alors que l'entrée précédente se terminait à %(prev).1f"
 
-#: app/flights/routes.py:3056
+#: app/flights/routes.py:3092
 #, python-format
 msgid " … and %(n)d more"
 msgstr " … et %(n)d de plus"
 
-#: app/flights/routes.py:3057
+#: app/flights/routes.py:3093
 #, python-format
 msgid "Counter continuity warnings: %(detail)s"
 msgstr "Avertissements de continuité des compteurs : %(detail)s"
 
-#: app/flights/routes.py:3105
+#: app/flights/routes.py:3141
 #, python-format
 msgid "Review complete: %(overwritten)d flights updated, %(new)d imported as new, %(kept)d left unchanged."
 msgstr "Révision terminée : %(overwritten)d vols mis à jour, %(new)d importés comme nouveaux, %(kept)d laissés inchangés."
 
-#: app/flights/routes.py:3220 app/flights/routes.py:3248
+#: app/flights/routes.py:3256 app/flights/routes.py:3284
 #: app/pilots/routes.py:2002 app/pilots/routes.py:2030
 msgid "Invalid row number."
 msgstr "Numéro de ligne invalide."
 
-#: app/flights/routes.py:3224 app/pilots/routes.py:2006
+#: app/flights/routes.py:3260 app/pilots/routes.py:2006
 msgid "This row has already been resolved."
 msgstr "Cette ligne a déjà été traitée."
 
-#: app/flights/routes.py:3262 app/pilots/routes.py:2044
+#: app/flights/routes.py:3298 app/pilots/routes.py:2044
 msgid "Invalid selection."
 msgstr "Sélection invalide."
 
-#: app/flights/routes.py:3302 app/flights/routes.py:3351
+#: app/flights/routes.py:3338 app/flights/routes.py:3387
 #: app/pilots/routes.py:2083 app/pilots/routes.py:2116
 msgid "Invalid decision."
 msgstr "Choix invalide."
 
-#: app/flights/routes.py:3400 app/pilots/routes.py:2163
+#: app/flights/routes.py:3436 app/pilots/routes.py:2163
 #, python-format
 msgid "One row's best match was already used by another row — please decide on it below."
 msgid_plural "%(n)d rows' best matches were already used by other rows — please decide on them below."
 msgstr[0] "La meilleure correspondance d'une ligne était déjà utilisée par une autre ligne — veuillez trancher ci-dessous."
 msgstr[1] "Les meilleures correspondances de %(n)d lignes étaient déjà utilisées par d'autres lignes — veuillez trancher ci-dessous."
 
-#: app/flights/routes.py:3442
+#: app/flights/routes.py:3478
 #, python-format
 msgid "Import deleted: %(n)d flight entries removed."
 msgstr "Import supprimé : %(n)d entrées de vol retirées."
 
-#: app/flights/routes.py:3473
+#: app/flights/routes.py:3509
 msgid "Import marked as historical: edits to its flights will no longer be blocked by validation on old, imprecise values."
 msgstr "Import marqué comme historique : les modifications de ses vols ne seront plus bloquées par la validation de valeurs anciennes et imprécises."
 
-#: app/flights/routes.py:3481
+#: app/flights/routes.py:3517
 msgid "Import no longer marked as historical: edits to its flights are now subject to the normal validation rules."
 msgstr "Import non marqué comme historique : les modifications de ses vols sont désormais soumises aux règles de validation normales."
 
@@ -4235,17 +4235,17 @@ msgstr "Contribution au fonds de réserve — vol du %(date)s (%(hours)s h)"
 msgid "Reserve fund contribution (%(pct)s%%) — %(month)s"
 msgstr "Contribution au fonds de réserve (%(pct)s%%) — %(month)s"
 
-#: app/services/data_checks.py:881
+#: app/services/data_checks.py:886
 #, python-format
 msgid "Departure airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome de départ corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:887
+#: app/services/data_checks.py:892
 #, python-format
 msgid "Arrival airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome d’arrivée corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:893
+#: app/services/data_checks.py:898
 #, python-format
 msgid "Date corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Date corrigée d’après la trace GPS ; le carnet papier indique %(value)s."
@@ -5423,7 +5423,9 @@ msgstr "Voir la maintenance"
 msgid "Add aircraft"
 msgstr "Ajouter un avion"
 
-#: app/templates/dashboard.html:708 app/templates/pilots/logbook.html:4
+#: app/templates/dashboard.html:708
+#: app/templates/flights/removed_gps_files.html:57
+#: app/templates/pilots/logbook.html:4
 #: app/templates/pilots/minimums_start.html:15
 #: app/templates/pilots/minimums_view.html:24
 #: app/templates/pilots/profile.html:15
@@ -11795,21 +11797,29 @@ msgstr "Vol supprimé"
 msgid "Restore"
 msgstr "Restaurer"
 
-#: app/templates/flights/removed_gps_files.html:52
+#: app/templates/flights/removed_gps_files.html:54
+msgid "GPS import destination"
+msgstr "Destination de l’import GPS"
+
+#: app/templates/flights/removed_gps_files.html:55
+msgid "Original import"
+msgstr "Import d’origine"
+
+#: app/templates/flights/removed_gps_files.html:64
 msgid "Link it to another flight: back through the GPS import review, without uploading it again"
 msgstr "Le lier à un autre vol : il repasse par la vérification de l’import GPS, sans le téléverser à nouveau"
 
-#: app/templates/flights/removed_gps_files.html:53
+#: app/templates/flights/removed_gps_files.html:65
 msgid "Import again"
 msgstr "Réimporter"
 
-#: app/templates/flights/removed_gps_files.html:56
-#: app/templates/flights/removed_gps_files.html:60
+#: app/templates/flights/removed_gps_files.html:68
+#: app/templates/flights/removed_gps_files.html:72
 #, python-format
 msgid "Deleted on %(date)s"
 msgstr "Supprimé le %(date)s"
 
-#: app/templates/flights/removed_gps_files.html:58
+#: app/templates/flights/removed_gps_files.html:70
 #, python-format
 msgid "Restored on %(date)s"
 msgstr "Restauré le %(date)s"

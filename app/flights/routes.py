@@ -1692,6 +1692,7 @@ def remove_gps_part(flight_id: int, index: int) -> ResponseReturnValue:
 def removed_gps_files() -> ResponseReturnValue:
     """GPS files taken off flights: restorable for a week, then a record.
     Your own removals — every one for an admin."""
+    from aircraft.routes import _PILOT_ROLES
     from services.gps_removal import (  # pyright: ignore[reportMissingImports]
         TRASH_DAYS,
         purge_date,
@@ -1702,9 +1703,16 @@ def removed_gps_files() -> ResponseReturnValue:
     if current_user_role() != Role.ADMIN:
         query = query.filter_by(removed_by_user_id=session.get("user_id"))
     removals = query.order_by(GpsFileRemoval.removed_at.desc()).limit(200).all()
+    destinations = (
+        accessible_aircraft(_tenant_id()).all()
+        if current_user_role() in _PILOT_ROLES
+        else []
+    )
     return render_template(
         "flights/removed_gps_files.html",
         removals=removals,
+        destinations=destinations,
+        can_import_to_logbook=bool(session.get("pilot_access")),
         restorable=restorable,
         purge_date=purge_date,
         trash_days=TRASH_DAYS,
@@ -1787,6 +1795,26 @@ def _reimport_target(relpath: str) -> tuple[str, Any] | None:
     return None
 
 
+def _selected_reimport_target() -> tuple[str, Aircraft | None] | None:
+    """Resolve a destination selected by the user without changing archive ownership."""
+    from aircraft.routes import _PILOT_ROLES
+
+    destination = request.form.get("destination", "")
+    if not destination:
+        return None
+    if destination == "pilot":
+        if not session.get("pilot_access"):
+            abort(404)
+        return "pilot", None
+    aircraft_id = request.form.get("destination", type=db_id)
+    if aircraft_id is None or current_user_role() not in _PILOT_ROLES:
+        abort(404)
+    aircraft = accessible_aircraft(_tenant_id()).filter_by(id=aircraft_id).first()
+    if aircraft is None:
+        abort(404)
+    return "aircraft", aircraft
+
+
 @flights_bp.route(
     "/flights/removed-gps-files/<int:removal_id>/reimport", methods=["POST"]
 )
@@ -1820,9 +1848,16 @@ def reimport_gps_file(removal_id: int) -> ResponseReturnValue:
         flash(_("This GPS file can no longer be restored."), "warning")
         return redirect(url_for("flights.removed_gps_files"))
     folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
+    target = _selected_reimport_target()
+    if target is not None and (
+        not removal.files
+        or any(_reimport_target(entry["path"]) is None for entry in removal.files)
+    ):
+        abort(404)
     paths = restore_files(removal, folder)
     db.session.commit()
-    target = _reimport_target(paths[0]) if paths else None
+    if target is None and paths:
+        target = _reimport_target(paths[0])
     metas = []
     if target is not None:
         tmp_dir = _gps_tmp_dir()
@@ -1845,6 +1880,7 @@ def reimport_gps_file(removal_id: int) -> ResponseReturnValue:
         return redirect(url_for("flights.removed_gps_files"))
     kind, ac = target
     if kind == "aircraft":
+        assert ac is not None
         _gps_state_save(
             {
                 "user_id": session["user_id"],
