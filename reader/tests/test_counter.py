@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from openhangar_reader import counter, digits, service
 from PIL import Image, ImageDraw, ImageFont
-from test_service import _call, server  # noqa: F401 - the HTTP fixture
+from test_service import _call
 
 
 def counter_photo(
@@ -294,7 +294,7 @@ def test_counter_payload_checks():
         assert service.counter(bad, reader) == (422, {"error": "bad-photo"})
 
 
-def test_counter_over_http(server, monkeypatch):  # noqa: F811 - fixture
+def test_counter_over_http(server, monkeypatch):
     body = json.dumps(
         {
             "photo": {"jpeg_b64": _jpeg_b64(counter_photo())},
