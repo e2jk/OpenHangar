@@ -61,6 +61,8 @@
 
 **Maintenance**
 
+- The demo data, tests and docs now use made-up names and registrations
+  throughout.
 - The aircraft and logbook GPS imports are now one import with two
   starting points: they share their upload page, review page and the way a
   segment is imported. The aircraft import's unused "other aircraft" mode

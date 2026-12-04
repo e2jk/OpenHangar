@@ -36,7 +36,7 @@ def _strip(app) -> str:
 def _new_row(number, end, engine, start=None, engine_start=None, **extra):
     fields = {
         "date": _f("2026-11-13"),
-        "pilot": _f("KLEIN"),
+        "pilot": _f("VOGEL"),
         "from": _f("EBAW"),
         "to": _f("EBNM", "doubtful"),
         "takeoff": _f("10:54"),
@@ -101,7 +101,7 @@ def page(app, client):
                 "flight_id": complete.id,
                 "fields": {
                     "date": _f("2026-11-01"),
-                    "pilot": _f("PEETERS"),
+                    "pilot": _f("JANSSENS"),
                     "from": _f("EBAW"),
                     "to": _f("EGHF"),
                     "takeoff": _f("09:00"),
@@ -150,7 +150,7 @@ def _form(**override):
         "a2_pax": "1",
         "a3_include": "1",
         "a3_date": "2026-11-13",
-        "a3_pilot": "KLEIN",
+        "a3_pilot": "VOGEL",
         "a3_from": "ebaw",
         "a3_to": "EBNM",
         "a3_takeoff": "1054",
@@ -216,7 +216,7 @@ class TestReviewPage:
                 page["aircraft"],
             )
             pilot = groups["airframe"]["enriched"][0].cells[1]
-            assert (pilot.recorded, pilot.kind) == ("PEETERS", "recorded")
+            assert (pilot.recorded, pilot.kind) == ("JANSSENS", "recorded")
             db.session.get(User, page["user"]).name = None
             db.session.commit()
             groups = review.build(
@@ -237,7 +237,7 @@ class TestSaving:
             assert len(new) == 1  # row 4 was left out
             f = new[0]
             assert (f.pic_name, f.departure_icao, f.arrival_icao) == (
-                "KLEIN",
+                "VOGEL",
                 "EBAW",
                 "EBNM",
             )
@@ -365,7 +365,7 @@ class TestHelpers:
         assert review._shown(col["from"], "zzzz") is None
         assert review._shown(col["pilot"], "  ") is None
         assert review._shown(col["pax"], "") is None
-        assert review._shown(col["pilot"], "Wim Peeters") == "PEETERS"
+        assert review._shown(col["pilot"], "Wim Peeters") == "JANSSENS"
         assert review._shown(pcol["se"], Decimal("1.1")) == "1:06"
         assert review._shown(pcol["se"], "") is None
         assert review._shown(pcol["registration"], "oo-lkn") == "OOLKN"

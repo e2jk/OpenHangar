@@ -995,7 +995,7 @@ class TestFstdLogbookEntries:
                 "fstd_type": "FFS",
                 "fstd_duration": "1.0",
                 "aircraft_type": "ALSIM AL-250",
-                "aircraft_registration": "OO-SIM",
+                "aircraft_registration": "OO-QXD",
                 "departure_place": "EBOS",
                 "departure_time": "10:00",
                 "arrival_place": "EBBR",
@@ -1014,7 +1014,7 @@ class TestFstdLogbookEntries:
             entry = Flight.query.filter_by(pic_user_id=uid).first()
             assert entry is not None
             assert entry.other_aircraft_type == "ALSIM AL-250"
-            assert entry.other_aircraft_registration == "OO-SIM"
+            assert entry.other_aircraft_registration == "OO-QXD"
             assert entry.departure_icao == "EBOS"
             assert entry.arrival_icao == "EBBR"
             assert entry.departure_time.strftime("%H:%M") == "10:00"
@@ -1147,7 +1147,7 @@ class TestFstdLogbookEntries:
             entry_type=LogbookEntryType.FSTD,
             fstd_duration=1.0,
             aircraft_type="ALSIM AL-250",
-            aircraft_registration="OO-SIM",
+            aircraft_registration="OO-QXD",
             single_pilot_se=None,
             landings_day=None,
         )
@@ -1156,7 +1156,7 @@ class TestFstdLogbookEntries:
         html = resp.get_data(as_text=True)
         assert 'class="pe-fstd-only">Simulator device' in html
         assert "ALSIM AL-250" in html
-        assert "OO-SIM" in html
+        assert "OO-QXD" in html
 
     def test_invalid_entry_type_falls_back_to_flight(self, app, client):
         uid, _ = _create_user_and_tenant(app)

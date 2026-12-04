@@ -36,7 +36,7 @@ from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
 
 
 def _world(app, email):
-    """A pilot/owner with one managed aircraft (OO-LKN, 0.3 h offset)."""
+    """A pilot/owner with one managed aircraft (OO-QXA, 0.3 h offset)."""
     with app.app_context():
         tenant = Tenant(name="Merge Hangar")
         db.session.add(tenant)
@@ -49,7 +49,7 @@ def _world(app, email):
         )
         ac = Aircraft(
             tenant_id=tenant.id,
-            registration="OO-LKN",
+            registration="OO-QXA",
             make="Robin",
             model="DR401",
             flight_counter_offset=Decimal("0.3"),
@@ -71,7 +71,7 @@ def _airframe_row(acid, **overrides):
         "flight_time": Decimal("0.6"),
         "flight_time_counter_start": Decimal("1513.9"),
         "flight_time_counter_end": Decimal("1514.5"),
-        "pic_name": "KLEIN",
+        "pic_name": "VOGEL",
         "notes": "VOL NA",
     }
     fields.update(overrides)
@@ -94,8 +94,8 @@ def _pilot_row(acid, uid, **overrides):
         "function_pic": Decimal("0.8"),
         "engine_time": Decimal("0.8"),
         "pic_user_id": uid,
-        "pic_name": "Klein",
-        "notes": "Diana",
+        "pic_name": "Vogel",
+        "notes": "Ines",
         "source": "logbook_import",
     }
     fields.update(overrides)
@@ -110,17 +110,17 @@ def _pilot_kwargs(**overrides):
         "date": date(2026, 6, 21),
         "other_aircraft_type": "DR401",
         "other_aircraft_type_icao": "DR40",
-        "other_aircraft_registration": "OO-LKN",
+        "other_aircraft_registration": "OO-QXA",
         "departure_icao": "EBAW",
         "departure_time": time(8, 48),
         "arrival_icao": "EBNM",
         "arrival_time": time(9, 36),
-        "pic_name": "Klein",
+        "pic_name": "Vogel",
         "landings_day": 1,
         "landings_night": None,
         "single_pilot_se": 0.8,
         "function_pic": 0.8,
-        "notes": "Diana",
+        "notes": "Ines",
     }
     kwargs.update(overrides)
     return kwargs
@@ -161,29 +161,29 @@ class TestMergeIntoExisting:
             assert fe.flight_time_counter_end == Decimal("1514.5")
             assert fe.engine_time == Decimal("0.8")
             # Existing values win; both remarks kept; no free-text aircraft.
-            assert fe.pic_name == "KLEIN"
+            assert fe.pic_name == "VOGEL"
             assert fe.notes == "VOL NA\nDiana"
             assert fe.other_aircraft_registration is None
 
     def test_fill_only_does_not_repeat_remarks_already_present(self, app):
         uid, acid = _world(app, "m2@example.com")
         with app.app_context():
-            fe = _airframe_row(acid, notes="VOL NA / Diana")
+            fe = _airframe_row(acid, notes="VOL NA / Ines")
             merge_into_existing(fe, _pilot_kwargs(), uid, fill_only=True)
-            assert fe.notes == "VOL NA / Diana"
+            assert fe.notes == "VOL NA / Ines"
 
     def test_overwrite_replaces_but_never_clears(self, app):
         uid, acid = _world(app, "m3@example.com")
         with app.app_context():
             fe = _pilot_row(acid, uid, single_pilot_se=Decimal("0.6"))
             merge_into_existing(
-                fe, _pilot_kwargs(notes=None, pic_name="E. Klein"), uid, fill_only=False
+                fe, _pilot_kwargs(notes=None, pic_name="E. Vogel"), uid, fill_only=False
             )
             db.session.commit()
 
             assert fe.single_pilot_se == Decimal("0.8")
-            assert fe.pic_name == "E. Klein"
-            assert fe.notes == "Diana"  # empty cell doesn't clear it
+            assert fe.pic_name == "E. Vogel"
+            assert fe.notes == "Ines"  # empty cell doesn't clear it
             assert fe.other_aircraft_registration is None
             assert fe.other_aircraft_type is None
 
@@ -192,9 +192,9 @@ class TestMergeIntoExisting:
         with app.app_context():
             fe = _pilot_row(acid, uid)
             merge_into_existing(
-                fe, _pilot_kwargs(notes="Diana, Anabelle"), uid, fill_only=False
+                fe, _pilot_kwargs(notes="Ines, Lotte"), uid, fill_only=False
             )
-            assert fe.notes == "Diana, Anabelle"
+            assert fe.notes == "Ines, Lotte"
 
     def test_standalone_row_keeps_free_text_aircraft(self, app):
         uid, _acid = _world(app, "m5@example.com")
@@ -203,7 +203,7 @@ class TestMergeIntoExisting:
             db.session.add(fe)
             db.session.flush()
             merge_into_existing(fe, _pilot_kwargs(), uid, fill_only=False)
-            assert fe.other_aircraft_registration == "OO-LKN"
+            assert fe.other_aircraft_registration == "OO-QXA"
             assert fe.engine_time is None  # not a managed aircraft
 
     def test_fill_engine_time_needs_pilot_figures(self, app):
@@ -256,7 +256,7 @@ class TestSplitAutoMerges:
             claimed = _pilot_row(acid, uid)
             cases = [
                 self._conflict(1, [claimed.id]),  # pilot side already logged
-                self._conflict(2, [airframe.id], other_aircraft_registration="OO-ICE"),
+                self._conflict(2, [airframe.id], other_aircraft_registration="OO-QXB"),
                 self._conflict(3, [airframe.id], departure_icao=None),
                 self._conflict(4, [airframe.id], arrival_icao="EBST"),
                 self._conflict(5, [airframe.id], departure_time=time(7, 0)),
@@ -275,7 +275,7 @@ class TestMergeAirframeIntoExisting:
         with app.app_context():
             fe = _pilot_row(acid, uid)
             merge_airframe_into_existing(
-                fe, _airframe_fields(), "KLEIN", fill_only=True
+                fe, _airframe_fields(), "VOGEL", fill_only=True
             )
             db.session.commit()
 
@@ -286,15 +286,15 @@ class TestMergeAirframeIntoExisting:
             assert fe.departure_time == time(8, 48)
             assert fe.engine_time == Decimal("0.8")
             assert fe.single_pilot_se == Decimal("0.8")
-            assert fe.pic_name == "Klein"
-            assert fe.notes == "Diana\nVOL NA"
+            assert fe.pic_name == "Vogel"
+            assert fe.notes == "Ines\nVOL NA"
 
     def test_fill_only_does_not_repeat_remarks_already_present(self, app):
         uid, acid = _world(app, "a2@example.com")
         with app.app_context():
-            fe = _pilot_row(acid, uid, notes="Diana. VOL NA")
+            fe = _pilot_row(acid, uid, notes="Ines. VOL NA")
             merge_airframe_into_existing(fe, _airframe_fields(), None, fill_only=True)
-            assert fe.notes == "Diana. VOL NA"
+            assert fe.notes == "Ines. VOL NA"
 
     def test_overwrite_never_clears_engine_side(self, app):
         uid, acid = _world(app, "a3@example.com")
@@ -307,7 +307,7 @@ class TestMergeAirframeIntoExisting:
                 pic_name=None,
             )
             merge_airframe_into_existing(
-                fe, _airframe_fields(notes="Coolant low"), "KLEIN", fill_only=False
+                fe, _airframe_fields(notes="Coolant low"), "VOGEL", fill_only=False
             )
             db.session.commit()
 
@@ -316,7 +316,7 @@ class TestMergeAirframeIntoExisting:
             assert fe.engine_time_counter_end == Decimal("1920.9")
             assert fe.departure_time == time(8, 48)
             assert fe.notes == "Coolant low"
-            assert fe.pic_name == "KLEIN"
+            assert fe.pic_name == "VOGEL"
 
 
 class TestSplitAirframeAutoMerges:
@@ -324,7 +324,7 @@ class TestSplitAirframeAutoMerges:
         return AirframeConflictRow(
             row_num=row_num,
             fields=_airframe_fields(**overrides),
-            crew_name="KLEIN",
+            crew_name="VOGEL",
             candidates=[(4.0, cid) for cid in candidate_ids],
         )
 
@@ -363,8 +363,8 @@ class TestSplitAirframeAutoMerges:
 
 _PILOT_CSV = (
     "Date,Reg,From,Dep,To,Arr,SE,PIC,Ldg,Remarks\n"
-    "21/06/26,OO-LKN,EBAW,08:48,EBNM,09:36,0.8,0.8,1,Diana\n"
-    "22/06/26,OO-LKN,EBNM,11:06,EBAW,11:42,0.6,0.6,1,\n"
+    "21/06/26,OO-QXA,EBAW,08:48,EBNM,09:36,0.8,0.8,1,Ines\n"
+    "22/06/26,OO-QXA,EBNM,11:06,EBAW,11:42,0.6,0.6,1,\n"
 )
 _PILOT_FORM = {
     "mapping_date": "date",
@@ -435,8 +435,8 @@ class TestPilotImportRoute:
 
 _AIRFRAME_CSV = (
     "Date,Pilot,From,To,Takeoff,Landing,Duration,Fstart,Fend\n"
-    "2026-06-21,KLEIN,EBAW,EBNM,08:54,09:30,0.6,1513.9,1514.5\n"
-    "2026-06-22,KLEIN,EBNM,EBAW,11:12,11:36,0.4,1514.5,1514.9\n"
+    "2026-06-21,VOGEL,EBAW,EBNM,08:54,09:30,0.6,1513.9,1514.5\n"
+    "2026-06-22,VOGEL,EBNM,EBAW,11:12,11:36,0.4,1514.5,1514.9\n"
 )
 _AIRFRAME_FORM = {
     "mapping_date": "date",
@@ -481,7 +481,7 @@ class TestAirframeImportRoute:
         rv = client.post(
             f"/aircraft/{acid}/flights/import/execute", data=_AIRFRAME_FORM
         )
-        assert rv.headers["Location"].endswith("/aircraft/OO-LKN/flights/import/review")
+        assert rv.headers["Location"].endswith("/aircraft/OO-QXA/flights/import/review")
         with client.session_transaction() as sess:
             flashes = [msg for _cat, msg in sess.get("_flashes", [])]
         assert any(
