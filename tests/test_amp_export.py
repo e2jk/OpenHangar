@@ -664,7 +664,7 @@ class TestPdfExport:
         # safely carry — registrations are normally clean, but the filename
         # must never trust that blindly.
         _uid, tid = _create_user_and_tenant(app)
-        acid = _add_aircraft(app, tid, registration="OO/LKN")
+        acid = _add_aircraft(app, tid, registration="OO/QXA")
         _add_declaration(app, acid, certifying_party_name="Zorg Piloot")
         _login(app, client)
         r = client.get(f"/aircraft/{acid}/maintenance/amp/export/pdf")

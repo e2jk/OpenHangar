@@ -162,7 +162,7 @@ class TestMergeIntoExisting:
             assert fe.engine_time == Decimal("0.8")
             # Existing values win; both remarks kept; no free-text aircraft.
             assert fe.pic_name == "VOGEL"
-            assert fe.notes == "VOL NA\nDiana"
+            assert fe.notes == "VOL NA\nInes"
             assert fe.other_aircraft_registration is None
 
     def test_fill_only_does_not_repeat_remarks_already_present(self, app):

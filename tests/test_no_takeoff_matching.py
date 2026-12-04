@@ -371,7 +371,7 @@ class TestPilotImport:
                 "landings_day": 0,
             }
             assert not pilot_no_takeoff_match(kwargs, existing)
-            kwargs["other_aircraft_registration"] = "oo-lkn"
+            kwargs["other_aircraft_registration"] = "oo-qxa"
             assert pilot_no_takeoff_match(kwargs, existing)
             kwargs["other_aircraft_registration"] = None
             assert not pilot_no_takeoff_match(kwargs, existing)
