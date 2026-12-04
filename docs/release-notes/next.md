@@ -43,7 +43,8 @@
   listed airfield.
 - GPS imports now count touch-and-goes as landings, and the data checks
   flag a flight whose logged landings differ from those its GPS track
-  shows. A touchdown is measured against the airfield's published
+  shows. The GPS import review already shows each segment's landings, and
+  the matched flight's logged count when it differs. A touchdown is measured against the airfield's published
   elevation (or, off the airfield list, where the recording also stood on
   the ground) and must roll level along the runway, so a go-around isn't
   counted; tracks imported earlier aren't compared.
