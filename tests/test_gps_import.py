@@ -4,6 +4,7 @@ import decimal
 import io
 import json
 import os
+import re
 import tempfile
 from datetime import UTC, date, datetime, time, timedelta
 from textwrap import dedent
@@ -1335,6 +1336,77 @@ class TestGpsReviewAndConfirm:
             client.post(f"{path}/confirm-one", data={"seg_idx": 0}).status_code == 409
         )
         assert client.post(f"{path}/split", data={"segment": 0}).status_code == 409
+
+    def test_undo_keeps_the_aircraft_flight(
+        self, client: FlaskClient, app: Flask
+    ) -> None:
+        uid, _, aircraft_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = f"/aircraft/{aircraft_id}/gps-import"
+        assert client.post(f"{path}/undo").status_code == 404
+        assert self._upload_gpx(client, aircraft_id).status_code == 302
+        assert client.get(f"{path}/review").status_code == 200
+        assert (
+            client.post(
+                f"{path}/split", data={"cut": "2024-06-01T10:03", "segment": 0}
+            ).status_code
+            == 302
+        )
+        confirm = {"seg_idx": 0, "split_revision": 1, "remarks": "Keep this note"}
+        page = client.post(f"{path}/confirm-one", data=confirm, follow_redirects=True)
+        marker = re.search(rb'name="confirmation" value="([0-9a-f]+)"', page.data)
+        assert marker is not None
+        with app.app_context():
+            flight = Flight.query.filter_by(aircraft_id=aircraft_id).one()
+            flight_id = flight.id
+            assert flight.gps_track_id is not None
+            flight.notes = "Edited after confirmation"
+            db.session.commit()
+
+        assert client.post(f"{path}/undo", data=confirm).status_code == 409
+        undo = {**confirm, "confirmation": marker.group(1).decode()}
+        page = client.post(f"{path}/undo", data=undo, follow_redirects=True)
+        assert b"GPS link undone." in page.data
+        assert b"Undo GPS link" not in page.data
+        assert client.post(f"{path}/undo", data=undo).status_code == 404
+        with app.app_context():
+            flight = db.session.get(Flight, flight_id)
+            assert flight.gps_track_id is None
+            assert flight.notes == "Edited after confirmation"
+
+    @pytest.mark.parametrize("finalize", [True, False])
+    def test_undo_link_unavailable_after_finalizing_or_removing_the_track(
+        self, client: FlaskClient, app: Flask, finalize: bool
+    ) -> None:
+        from services.gps_removal import unlink_review_part
+
+        uid, _, aircraft_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        path = f"/aircraft/{aircraft_id}/gps-import"
+        assert self._upload_gpx(client, aircraft_id).status_code == 302
+        assert client.get(f"{path}/review").status_code == 200
+        assert (
+            client.post(
+                f"{path}/split", data={"cut": "2024-06-01T10:03", "segment": 0}
+            ).status_code
+            == 302
+        )
+        confirm = {"seg_idx": 0, "split_revision": 1}
+        page = client.post(f"{path}/confirm-one", data=confirm, follow_redirects=True)
+        marker = re.search(rb'name="confirmation" value="([0-9a-f]+)"', page.data)
+        assert marker is not None
+        confirmation = marker.group(1).decode()
+        if finalize:
+            assert client.post(f"{path}/confirm-all", data=confirm).status_code == 302
+        else:
+            with app.app_context():
+                flight = Flight.query.filter_by(aircraft_id=aircraft_id).one()
+                assert unlink_review_part(flight, confirmation)
+                db.session.commit()
+        response = client.post(
+            f"{path}/undo", data={**confirm, "confirmation": confirmation}
+        )
+        assert response.status_code == (404 if finalize else 409)
 
     def test_split_when_the_original_is_missing(
         self, client: FlaskClient, app: Flask

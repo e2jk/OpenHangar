@@ -43,6 +43,7 @@ from services.gps_link import (  # pyright: ignore[reportMissingImports]
     _store,
     _when,
     link_track,
+    review_part_index,
 )
 from services.upload_layout import TRASH_ROOT  # pyright: ignore[reportMissingImports]
 
@@ -126,6 +127,30 @@ def flight_label(fe: Any) -> str:
     return f"{fe.date} {route}".strip()[:96]
 
 
+def _detach_part(fe: Any, track: Any, parts: list[dict[str, Any]]) -> None:
+    if parts:
+        _store(fe, track, parts)
+        if all(p.get("taxi") for p in parts):
+            # Only taxi parts left: they never give the flight its times.
+            fe.block_off_utc = fe.block_on_utc = None
+    else:
+        fe.gps_track_id = None
+        fe.block_off_utc = fe.block_on_utc = None
+        db.session.delete(track)
+
+
+def unlink_review_part(fe: Any, confirmation: str) -> bool:
+    """Detach the part added by this confirmation, leaving its archive for review."""
+    track = db.session.get(GpsTrack, fe.gps_track_id) if fe.gps_track_id else None
+    index = review_part_index(track, confirmation)
+    if index is None:
+        return False
+    parts = _parts_of(track)
+    parts.pop(index)
+    _detach_part(fe, track, parts)
+    return True
+
+
 def remove_part(
     fe: Any,
     index: int,
@@ -142,15 +167,7 @@ def remove_part(
         raise ValueError(f"flight {fe.id} has no GPS track")
     parts = _parts_of(track)
     part = parts.pop(index)
-    if parts:
-        _store(fe, track, parts)
-        if all(p.get("taxi") for p in parts):
-            # Only taxi parts left: they never give the flight its times.
-            fe.block_off_utc = fe.block_on_utc = None
-    else:
-        fe.gps_track_id = None
-        fe.block_off_utc = fe.block_on_utc = None
-        db.session.delete(track)
+    _detach_part(fe, track, parts)
     still_listed = {f for p in parts for f in p.get("files") or []}
     files = []
     for path in part.get("files") or []:

@@ -24,6 +24,8 @@
 - Before confirming a GPS import, you can split a recording at a UTC time
   and link the two halves to separate flights. Each half can be removed and
   restored separately.
+- While reviewing a GPS import, you can undo an individual GPS link and
+  choose a match again. The flight and any crew edits stay in the logbook.
 
 **Maintenance**
 

@@ -2780,6 +2780,19 @@ def _pilot_match_ground_runs(uid: int, full_segs: list[dict[str, Any]]) -> None:
         seg["matched_ground_when"] = when
 
 
+@pilots_bp.route("/pilot/gps-import/undo", methods=["POST"])
+@login_required
+@require_pilot_access
+def pilot_gps_import_undo() -> ResponseReturnValue:
+    from aircraft.routes import _undo_gps_review_link
+
+    key = "pilot_gps_import"
+    state = _gps_state_load(key)
+    if not state:
+        abort(404)
+    return _undo_gps_review_link(state, url_for("pilots.pilot_gps_import_review"), key)
+
+
 @pilots_bp.route("/pilot/gps-import/split", methods=["POST"])
 @login_required
 @require_pilot_access
@@ -2873,6 +2886,7 @@ def pilot_gps_import_review() -> ResponseReturnValue:
         "pilots/gps_import_review.html",
         segments=full_segs,
         skipped_empty=state.get("skipped_empty", 0),
+        undo_segments=state.get("undo", {}),
         split_revision=len(state.get("cuts", [])),
         confirmed_segments=state.get("confirmed_segments", {}),
         confirmed_outcomes=_confirmed_outcomes(
@@ -2900,6 +2914,7 @@ def pilot_gps_import_confirm_all() -> ResponseReturnValue:
         flash(_("Session expired — please upload your GPS files again."), "warning")
         return redirect(url_for("pilots.pilot_gps_import_upload"))
     _require_current_gps_review(state, request.form.get("split_revision", "0"))
+    state.pop("undo", None)
     pilot_role = request.form.get("pilot_role", "pic")
     if pilot_role not in ("pic", "dual", "none"):
         pilot_role = "pic"
@@ -2953,6 +2968,7 @@ def _pilot_confirm_segment(
     form: Any,
     uid: int,
     pilot_role: str,
+    confirmation: str | None = None,
 ) -> tuple[Flight | None, int | None]:
     """Import one segment of the pilot GPS review — onto its matched (or
     picked) flight, or as a new one — from *form*'s choices (the
@@ -3045,6 +3061,7 @@ def _pilot_confirm_segment(
                 arrival_icao=arr_icao,
                 # A taxi before or after the flight: never its times.
                 taxi=seg.get("matched_ground_role") == "taxi",
+                confirmation=confirmation,
             )
             # Unified model: this Flight row already covers both crew slots
             # (pic_user_id/second_crew_user_id), so setting gps_track_id
@@ -3182,6 +3199,15 @@ def _pilot_confirm_segment(
             pilot_role if pilot_role != "none" else "pic",
         )
 
+    if (
+        confirmation
+        and not matched_flight_id
+        and entry is not None
+        and gps_track is not None
+    ):
+        from services.gps_link import mark_new_review_track
+
+        mark_new_review_track(gps_track, confirmation)
     db.session.commit()
     return entry, matched_flight_id
 
@@ -3190,7 +3216,12 @@ def _pilot_confirm_segment(
 @login_required
 @require_pilot_access
 def pilot_gps_import_confirm_one() -> ResponseReturnValue:
-    from aircraft.routes import _gps_cleanup, _require_current_gps_review
+    from aircraft.routes import (
+        _gps_cleanup,
+        _gps_review_choice,
+        _remember_review_link,
+        _require_current_gps_review,
+    )
 
     uid = _current_user_id()
     state = _gps_state_load("pilot_gps_import")
@@ -3259,9 +3290,12 @@ def pilot_gps_import_confirm_one() -> ResponseReturnValue:
         return redirect(url_for("pilots.pilot_gps_import_review"))
 
     seg = segments_data[seg_idx]
+    original_choice = _gps_review_choice(seg)
+    confirmation = uuid.uuid4().hex
     entry, matched_flight_id = _pilot_confirm_segment(
-        state, seg_idx, request.form, uid, pilot_role
+        state, seg_idx, request.form, uid, pilot_role, confirmation
     )
+    _remember_review_link(state, seg_idx, entry, confirmation, original_choice)
 
     confirmed[str(seg_idx)] = entry.id if entry else 0
     # The flight actually chosen (a picked candidate, or none: a new one),

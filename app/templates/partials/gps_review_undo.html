@@ -1,0 +1,8 @@
+{% if (i|string) in undo_segments %}
+<form method="post" action="{{ undo_url }}" class="mb-2">
+  <input type="hidden" name="split_revision" value="{{ split_revision }}">
+  <input type="hidden" name="confirmation" value="{{ undo_segments[i|string].confirmation }}">
+  <input type="hidden" name="seg_idx" value="{{ i }}">
+  <button class="btn btn-sm btn-ac-ghost" type="submit">{{ _('Undo GPS link') }}</button>
+</form>
+{% endif %}
