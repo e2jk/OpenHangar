@@ -1,0 +1,30 @@
+{#- Data-check findings on the logged-in pilot's own flights (#761).
+    Expects: data_check_findings (list of services.data_checks.Finding),
+    data_check_categories (kind -> label). -#}
+<div id="data-checks" class="dash-panel mb-4">
+  <div class="dash-panel-header">
+    <i class="bi bi-clipboard-check me-2"></i>{{ _('Data checks on your flights') }}
+    <span class="ms-2 badge bg-warning text-dark oh-fs-07">{{ data_check_findings | length }}</span>
+  </div>
+  <div class="dash-panel-body p-0">
+    <p class="text-muted oh-fs-085 px-3 pt-2 mb-2">{{ _('Differences between what you logged and the flight\'s GPS track (or the aircraft log\'s landings). Use the GPS value to correct only the field named, with a note on the flight of what the paper logbook says; dismiss the ones that are right as logged.') }}</p>
+    <div class="oh-fs-09" role="table" aria-label="{{ _('Data checks on your flights') }}">
+      <div class="row g-0 d-none d-md-flex px-3 py-2 fw-semibold" role="row">
+        <div class="col-md-2 pe-2" role="columnheader">{{ _('Flight') }}</div>
+        <div class="col-md-2 pe-2" role="columnheader">{{ _('Check') }}</div>
+        <div class="col-md-2 pe-2" role="columnheader">{{ _('Logbook') }}</div>
+        <div class="col-md-3 pe-2" role="columnheader">{{ _('Comparison') }}</div>
+        <div class="col-md-3 text-end" role="columnheader">{{ _('Action') }}</div>
+      </div>
+      {% set categories = data_check_categories %}
+      {% for f in data_check_findings %}
+      {% set flight_url = url_for('pilots.view_entry', entry_id=f.flight_id) %}
+      {% set flight_label = f.flight_date %}
+      {% set fix_url = url_for('pilots.data_check_fix', flight_id=f.flight_id) %}
+      {% set dismiss_url = url_for('pilots.data_check_dismiss', flight_id=f.flight_id) %}
+      {% set other_flight_url = none %}
+      {% include 'partials/_data_check_row.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

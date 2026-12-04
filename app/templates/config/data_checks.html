@@ -88,72 +88,12 @@
       <div class="col-md-3 text-end" role="columnheader">{{ _('Action') }}</div>
     </div>
     {% for f in findings %}
-    <div class="row g-0 row-gap-2 px-3 py-3 border-top align-items-md-center" role="row">
-      <div role="cell" class="col-6 col-md-2 pe-2 text-break">
-        <a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.flight_id) }}">{{ f.flight_date }}</a>
-      </div>
-      <div role="cell" class="col-6 col-md-2 pe-2 text-break">
-        {{ categories[f.kind] }}
-      </div>
-      <div role="cell" class="col-6 col-md-2 pe-2 text-break">
-        <span class="d-block d-md-none small text-body-secondary">{{ _('Logbook') }}</span>
-        <span class="fw-semibold">{{ f.logged or '—' }}</span>
-      </div>
-      <div role="cell" class="col-6 col-md-3 pe-2 text-break">
-        <span class="d-block d-md-none small text-body-secondary">{{ _('Comparison') }}</span>
-        {% if f.kind in ('flight_counter', 'engine_counter') %}
-        {{ _('Previous flight ended at %(value)s', value=f.gps) }}
-        {% elif f.kind == 'pilot_landings' %}
-        {{ _('Pilot logbook: %(value)s', value=f.gps) }}
-        {% elif f.kind == 'overlap' and f.other_flight_id %}
-        {{ _('Another flight of this aircraft is logged %(window)s that day', window=f.gps) }}
-        {% else %}
-        {{ f.gps or _('no airfield nearby') }}
-        {% if f.distance_km is not none %}<div class="text-muted small">{{ _('%(km)s km from %(icao)s', km='%.0f'|format(f.distance_km), icao=f.logged) }}</div>{% endif %}
-        {% endif %}
-      </div>
-      <div role="cell" class="col-12 col-md-3 text-md-end text-break">
-        <div class="d-flex flex-wrap justify-content-md-end gap-1">
-          {% if f.suggestion %}
-          {% if f.kind == 'departure' %}
-          {% set _change = _('Change only the departure airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight.', old=f.logged or '—', new=f.suggestion) %}
-          {% set _scope = _('Changes only the departure airfield.') %}
-          {% elif f.kind == 'arrival' %}
-          {% set _change = _('Change only the arrival airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight.', old=f.logged or '—', new=f.suggestion) %}
-          {% set _scope = _('Changes only the arrival airfield.') %}
-          {% else %}
-          {% set _change = _('Change only the date from %(old)s to %(new)s? The times, airfields and everything else stay as logged; a note with the paper logbook value is added to the flight.', old=f.logged or '—', new=f.suggestion) %}
-          {% set _scope = _('Changes only the date.') %}
-          {% endif %}
-          <form method="post" action="{{ url_for('config.data_check_fix', flight_id=f.flight_id, kind=kind) }}"
-                data-confirm="{{ _change }}">
-            <input type="hidden" name="key" value="{{ f.key }}">
-            <button type="submit" class="btn btn-ac-primary btn-sm">{{ _('Use the GPS value') }}</button>
-          </form>
-          {% endif %}
-          <form method="post" action="{{ url_for('config.data_check_dismiss', flight_id=f.flight_id, kind=kind) }}">
-            <input type="hidden" name="key" value="{{ f.key }}">
-            <button type="submit" class="btn btn-ac-ghost btn-sm">{{ _('Dismiss') }}</button>
-          </form>
-        </div>
-        <div class="text-muted small mt-1">
-          {% if f.suggestion %}
-          {{ _scope }}
-          {% elif f.kind == 'overlap' and f.other_flight_id %}
-          {% set other_flight_link %}<a href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.other_flight_id) }}">{{ _('the other flight') }}</a>{% endset %}
-          {{ _('Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct.', other_flight=other_flight_link) }}
-          {% elif f.kind == 'pilot_landings' %}
-          {{ _('Open the flight to compare the airframe total with the day and night landings.') }}
-          {% elif f.kind == 'possible_local_times' %}
-          {{ _('Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them.') }}
-          {% elif f.kind in ('flight_counter', 'engine_counter') %}
-          {{ _('Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced.') }}
-          {% else %}
-          {{ _('Nothing to correct automatically — open the flight to check its times.') }}
-          {% endif %}
-        </div>
-      </div>
-    </div>
+    {% set flight_url = url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.flight_id) %}
+    {% set flight_label = f.flight_date %}
+    {% set fix_url = url_for('config.data_check_fix', flight_id=f.flight_id, kind=kind) %}
+    {% set dismiss_url = url_for('config.data_check_dismiss', flight_id=f.flight_id, kind=kind) %}
+    {% set other_flight_url = url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.other_flight_id) if f.other_flight_id else none %}
+    {% include 'partials/_data_check_row.html' %}
     {% endfor %}
   </div>
   {% endfor %}

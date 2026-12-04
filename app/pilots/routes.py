@@ -96,6 +96,7 @@ from sqlalchemy.orm import selectinload  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     SHOW_ALL_LIMIT,
     accessible_aircraft,
+    activity,
     capped_rows,
     current_user_role,
     db_id,
@@ -1053,6 +1054,14 @@ def logbook() -> ResponseReturnValue:
         recency_breaches(active_minimums, uid) if active_minimums else []
     )
 
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        category_labels,
+        pilot_open_findings,
+    )
+
+    data_check_findings = pilot_open_findings(uid)
+    db.session.commit()  # a refreshed findings cache
+
     return render_template(
         "pilots/logbook.html",
         entries=entries,
@@ -1071,7 +1080,79 @@ def logbook() -> ResponseReturnValue:
         flight_corrections=pending_suggestions_to_review(uid),
         crew_roles=CrewRole,
         filters=filters,
+        data_check_findings=data_check_findings,
+        data_check_categories=category_labels(),
     )
+
+
+def _my_data_check(flight_id: int) -> tuple[Any, Any]:
+    """The flight, one the current pilot is crew on, and its open finding
+    named by the form's key (None when it no longer applies); 404 for
+    another pilot's flight or a finding that is the aircraft owners' (a
+    counter gap, an overlap)."""
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        PILOT_KINDS,
+        find,
+    )
+
+    uid = _current_user_id()
+    flight = db.session.get(Flight, flight_id)
+    if flight is None or uid not in (flight.pic_user_id, flight.second_crew_user_id):
+        abort(404)
+    key = request.form.get("key", "")
+    if key.split(":", 1)[0] not in PILOT_KINDS:
+        abort(404)
+    return flight, find(flight, key)
+
+
+@pilots_bp.post("/pilot/logbook/data-checks/<int:flight_id>/fix")
+@login_required
+@require_pilot_access
+def data_check_fix(flight_id: int) -> ResponseReturnValue:
+    """Correct one of the pilot's flights with the GPS value of a finding."""
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        apply_suggestion,
+    )
+
+    flight, finding = _my_data_check(flight_id)
+    if finding is None or not apply_suggestion(flight, finding):
+        flash(_("This difference no longer applies."), "info")
+    else:
+        activity(
+            "data_check.fixed",
+            flight_id=flight.id,
+            kind=finding.kind,
+            old=finding.logged,
+            new=finding.suggestion,
+        )
+        flash(
+            _(
+                "Flight corrected: %(old)s → %(new)s. Nothing else was changed; "
+                "the flight's notes record the paper logbook value.",
+                old=finding.logged or "—",
+                new=finding.suggestion,
+            ),
+            "success",
+        )
+    db.session.commit()
+    return redirect(url_for("pilots.logbook", _anchor="data-checks"))
+
+
+@pilots_bp.post("/pilot/logbook/data-checks/<int:flight_id>/dismiss")
+@login_required
+@require_pilot_access
+def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
+    """Leave one finding on the pilot's flight as it is."""
+    from services.data_checks import (  # pyright: ignore[reportMissingImports]
+        dismiss_findings,
+    )
+
+    flight, finding = _my_data_check(flight_id)
+    if finding is not None and dismiss_findings([finding], _current_user_id()):
+        activity("data_check.dismissed", flight_id=flight.id, key=finding.key)
+    flash(_("Difference dismissed."), "info")
+    db.session.commit()
+    return redirect(url_for("pilots.logbook", _anchor="data-checks"))
 
 
 def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:

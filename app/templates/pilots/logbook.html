@@ -114,6 +114,9 @@
   {% if flight_corrections %}
   {% include 'partials/_flight_corrections.html' %}
   {% endif %}
+  {% if data_check_findings %}
+  {% include 'partials/_pilot_data_checks.html' %}
+  {% endif %}
 
   {% set _lf_action = url_for('pilots.logbook') %}
   {% set _lf_crew_options = [('pic', _('As PIC')), ('second', _('As second crew'))] %}

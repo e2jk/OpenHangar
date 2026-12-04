@@ -48,6 +48,7 @@ from sqlalchemy import (
     case,
     func,
     literal,
+    or_,
     true,
     tuple_,
 )
@@ -103,6 +104,12 @@ def category_labels() -> dict[str, Any]:
 
 _CACHE_PREFIX = "data_checks:aircraft:"
 _COUNT_PREFIX = "data_checks:open:"
+_PILOT_CACHE_PREFIX = "data_checks:pilot:"
+# A pilot's own findings: those on what they logged. Counter gaps and
+# overlaps are about the aircraft's log, so they stay with its owners.
+PILOT_KINDS = frozenset(
+    {DEPARTURE, ARRIVAL, DATE, OUTSIDE_TIMES, POSSIBLE_LOCAL_TIMES, PILOT_LANDINGS}
+)
 
 
 @dataclass(frozen=True)
@@ -706,19 +713,16 @@ def _cached_aircraft(
     return None
 
 
-def aircraft_findings(aircraft_id: int, force: bool = False) -> list[Finding]:
-    """All findings for the aircraft's tracked flights, dismissed ones
-    included — from the cache when nothing changed since the last check,
-    unless *force* (the "Run data checks" tool: e.g. after the airfield
-    database was updated, which the cache's fingerprint doesn't see).
-    Caller commits (a refreshed cache is added to the session)."""
-    key = f"{_CACHE_PREFIX}{aircraft_id}"
-    fingerprint = _fingerprint(aircraft_id)
+def _cached_findings(
+    key: str, fingerprint: str, check: Any, force: bool
+) -> list[Finding]:
+    """The findings cached under *key*, or *check*() when its fingerprint
+    changed (or *force*), stored back. Caller commits."""
     setting = db.session.get(AppSetting, key)
     cached = _cached_aircraft(setting) if not force else None
     if cached is not None and cached[0] == fingerprint:
         return cached[1]
-    findings = _check_aircraft(aircraft_id)
+    findings: list[Finding] = check()
     value = json.dumps(
         {"fingerprint": fingerprint, "findings": [asdict(f) for f in findings]}
     )
@@ -727,6 +731,89 @@ def aircraft_findings(aircraft_id: int, force: bool = False) -> list[Finding]:
     else:
         setting.value = value
     return findings
+
+
+def aircraft_findings(aircraft_id: int, force: bool = False) -> list[Finding]:
+    """All findings for the aircraft's tracked flights, dismissed ones
+    included — from the cache when nothing changed since the last check,
+    unless *force* (the "Run data checks" tool: e.g. after the airfield
+    database was updated, which the cache's fingerprint doesn't see).
+    Caller commits (a refreshed cache is added to the session)."""
+    return _cached_findings(
+        f"{_CACHE_PREFIX}{aircraft_id}",
+        _fingerprint(aircraft_id),
+        lambda: _check_aircraft(aircraft_id),
+        force,
+    )
+
+
+def _pilot_flights(user_id: int) -> Any:
+    return or_(Flight.pic_user_id == user_id, Flight.second_crew_user_id == user_id)
+
+
+def _pilot_fingerprint(user_id: int) -> str:
+    """As _fingerprint, over the flights the pilot is crew on."""
+    count, last_change, newest_track = (
+        db.session.query(
+            db.func.count(Flight.id),
+            db.func.max(Flight.updated_at),
+            db.func.max(Flight.gps_track_id),
+        )
+        .filter(_pilot_flights(user_id))
+        .one()
+    )
+    stamp = _utc(last_change).isoformat() if last_change else ""
+    return f"1|{count}|{stamp}|{newest_track or ''}"
+
+
+def _check_pilot(user_id: int) -> list[Finding]:
+    """The GPS-track and pilot-landing findings on the pilot's flights, on
+    the hangar's aircraft or not (a standalone logbook entry)."""
+    from aircraft.gps_import import _load_airports  # pyright: ignore[reportMissingImports]
+
+    airports = _load_airports()
+    first, last = _gps_endpoint_columns(db.engine.dialect.name == "postgresql")
+    rows = list(
+        db.session.execute(
+            db.select(
+                *_FLIGHT_CHECK_COLUMNS,
+                GpsTrack.id.label("track_id"),
+                GpsTrack.block_off_utc,
+                GpsTrack.block_on_utc,
+                first.label("first_point"),
+                last.label("last_point"),
+            )
+            .outerjoin(GpsTrack, Flight.gps_track_id == GpsTrack.id)
+            .where(_pilot_flights(user_id))
+        )
+    )
+    found = [
+        finding
+        for row in rows
+        if row.track_id is not None
+        for finding in _check_flight(
+            row,
+            row.block_off_utc,
+            row.block_on_utc,
+            _endpoint_coordinates(row.first_point, row.last_point),
+            airports,
+        )
+    ] + [finding for row in rows if (finding := check_pilot_landings(row)) is not None]
+    return sorted(found, key=lambda f: (f.flight_date, f.flight_id), reverse=True)
+
+
+def pilot_open_findings(user_id: int) -> list[Finding]:
+    """The findings on the flights the pilot is crew on, newest first, not
+    dismissed (by anyone: a dismissal is the flight's) — checked again only
+    when one of those flights or their tracks changed. Caller commits."""
+    findings = _cached_findings(
+        f"{_PILOT_CACHE_PREFIX}{user_id}",
+        _pilot_fingerprint(user_id),
+        lambda: _check_pilot(user_id),
+        False,
+    )
+    dismissed = _dismissed(sorted({f.flight_id for f in findings}))
+    return [f for f in findings if (f.flight_id, f.key) not in dismissed]
 
 
 def _dismissed(flight_ids: list[int]) -> set[tuple[int, str]]:

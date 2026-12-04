@@ -234,6 +234,8 @@ ENDPOINT_TABLE: dict[str, set[str]] = {
     "pilots.new_entry": _PILOT_ACCESS_ROLES,
     "pilots.edit_entry": _PILOT_ACCESS_ROLES,
     "pilots.delete_entry": _PILOT_ACCESS_ROLES,
+    "pilots.data_check_fix": _PILOT_ACCESS_ROLES,
+    "pilots.data_check_dismiss": _PILOT_ACCESS_ROLES,
     "pilots.import_upload": _PILOT_ACCESS_ROLES,
     "pilots.import_execute": _PILOT_ACCESS_ROLES,
     "pilots.import_review_resolve": _PILOT_ACCESS_ROLES,
