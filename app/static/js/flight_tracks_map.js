@@ -71,11 +71,11 @@
       return lyr;
     }
 
-    function fitAll(bounds) {
+    function fitAll(bounds, animate) {
       if (!bounds.length) { map.setView([0, 0], 2); return; }
       var combined = L.latLngBounds([]);
       bounds.forEach(function (box) { combined.extend(box); });
-      map.fitBounds(combined, { padding: [20, 20] });
+      map.fitBounds(combined, { padding: [20, 20], animate: animate });
     }
 
     var allBounds = [], layerObjs = [];
@@ -177,10 +177,16 @@
     function animStep() {
       if (!tracksEl.isConnected) return;
       if (animIdx >= tracks.length) {
-        fitAll(allBounds);
+        fitAll(allBounds, recording ? false : undefined);
+        if (recording) drawWhenTilesReady(function () {
+          animTimer = setTimeout(function () { finishRecording(true); }, 1000);
+        });
+        if (videoBtn && !recording) videoBtn.disabled = false;
         iconText(playBtn, 'i', 'bi bi-arrow-counterclockwise me-1', LABEL_REPLAY);
-        playBtn.classList.remove('d-none');
-        stopBtn.classList.add('d-none');
+        if (!recording) {
+          playBtn.classList.remove('d-none');
+          stopBtn.classList.add('d-none');
+        }
         if (progress) progress.textContent = tracks.length + ' / ' + tracks.length;
         return;
       }
@@ -231,6 +237,7 @@
     }
 
     function animStart() {
+      if (videoBtn) videoBtn.disabled = true;
       layerObjs.forEach(function (l) { l.remove(); });
       animClear();
       playBtn.classList.add('d-none');
@@ -251,6 +258,8 @@
     }
 
     function animStop() {
+      if (recording) finishRecording(false);
+      if (videoBtn) videoBtn.disabled = false;
       clearTimeout(animTimer);
       cancelTileWait();
       if (animRaf !== null) { cancelAnimationFrame(animRaf); animRaf = null; }
@@ -268,6 +277,187 @@
 
     playBtn.addEventListener('click', animStart);
     stopBtn.addEventListener('click', animStop);
+
+    var videoBtn = document.getElementById('video-export-btn');
+    var videoStatus = document.getElementById('video-export-status');
+    var recording = null;
+    // HTMX history can restore a button and status from a snapshot taken
+    // during playback. Recording itself never survives navigation.
+    if (videoBtn) {
+      videoBtn.disabled = false;
+      videoStatus.textContent = '';
+    }
+    var VIDEO_FPS = 20;
+    var videoMime = typeof MediaRecorder !== 'undefined' &&
+      typeof MediaRecorder.isTypeSupported === 'function' &&
+      typeof HTMLCanvasElement.prototype.captureStream === 'function' &&
+      ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find(function (type) {
+        return MediaRecorder.isTypeSupported(type);
+      });
+
+    function copyMapFrame(job) {
+      var ctx = job.context, rect = mapEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var width = job.canvas.width, height = job.canvas.height;
+      var scale = Math.min(width / rect.width, height / rect.height);
+      ctx.resetTransform();
+      ctx.fillStyle = getComputedStyle(mapEl).backgroundColor;
+      ctx.fillRect(0, 0, width, height);
+      ctx.setTransform(scale, 0, 0, scale,
+        (width - rect.width * scale) / 2, (height - rect.height * scale) / 2);
+
+      function paint(context, el, source) {
+        var box = el.getBoundingClientRect();
+        if (box.width && box.height) {
+          context.drawImage(source, box.left - rect.left, box.top - rect.top, box.width, box.height);
+        }
+      }
+
+      // Leaflet paints tiles in DOM order. Use anonymous CORS images so a tile
+      // server that disallows canvas reads cannot taint the entire recording.
+      mapEl.querySelectorAll('.leaflet-tile-pane .leaflet-layer').forEach(function (layer) {
+        var style = getComputedStyle(layer);
+        // Leaflet applies the filter to the whole layer. Compositing first
+        // avoids running the same filter separately for every tile.
+        var tiles = job.tileContext;
+        tiles.resetTransform();
+        tiles.clearRect(0, 0, width, height);
+        tiles.setTransform(ctx.getTransform());
+        layer.querySelectorAll('img.leaflet-tile').forEach(function (tile) {
+          if (!tile.classList.contains('leaflet-tile-loaded')) {
+            if (tile.complete) job.missingTiles = true;
+            return;
+          }
+          if (!job.images.has(tile)) {
+            var image = new Image();
+            image.crossOrigin = 'anonymous';
+            image.src = tile.src;
+            job.images.set(tile, image);
+          }
+          var source = job.images.get(tile);
+          if (source.complete && source.naturalWidth) paint(tiles, tile, source);
+          else if (source.complete) job.missingTiles = true;
+        });
+        ctx.save();
+        ctx.resetTransform();
+        ctx.globalAlpha = Number(style.opacity);
+        ctx.filter = style.filter;
+        ctx.drawImage(tiles.canvas, 0, 0);
+        ctx.restore();
+      });
+      mapEl.querySelectorAll('.leaflet-overlay-pane canvas').forEach(function (layer) {
+        paint(ctx, layer, layer);
+      });
+
+      // The recording doesn't include the HTML attribution control.
+      ctx.font = '12px sans-serif';
+      ctx.textBaseline = 'middle';
+      var credit = '© OpenStreetMap contributors' + (opiKey ? ' · © OpenAIP' : '');
+      var license = 'openstreetmap.org/copyright';
+      var creditWidth = Math.min(rect.width, Math.max(ctx.measureText(credit).width,
+        ctx.measureText(license).width) + 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rect.width - creditWidth, rect.height - 36, creditWidth, 36);
+      ctx.fillStyle = '#202020';
+      ctx.fillText(credit, rect.width - creditWidth + 6, rect.height - 25, creditWidth - 12);
+      ctx.fillText(license, rect.width - creditWidth + 6, rect.height - 11, creditWidth - 12);
+    }
+
+    function downloadVideo(blob) {
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'flight-tracks.webm';
+      link.setAttribute('hx-boost', 'false');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function finishRecording(save) {
+      var job = recording;
+      if (!job) return;
+      recording = null;
+      job.save = save;
+      cancelAnimationFrame(job.frame);
+      document.removeEventListener('visibilitychange', cancelHiddenRecording);
+      if (job.recorder.state !== 'inactive') job.recorder.stop();
+      job.stream.getTracks().forEach(function (track) { track.stop(); });
+      videoStatus.textContent = '';
+      videoBtn.disabled = false;
+      playBtn.classList.remove('d-none');
+      stopBtn.classList.add('d-none');
+    }
+
+    function cancelHiddenRecording() {
+      if (document.hidden) animStop();
+    }
+
+    if (videoBtn && videoMime) {
+      videoBtn.classList.remove('d-none');
+      videoBtn.addEventListener('click', function () {
+        if (recording) return;
+        var stream;
+        try {
+          animStart();
+          var canvas = document.createElement('canvas');
+          var rect = mapEl.getBoundingClientRect();
+          // Keep software encoding responsive when recording a large or
+          // high-density display. Preview resolution is unaffected.
+          var scale = Math.min(1, 1280 / rect.width, 720 / rect.height);
+          canvas.width = Math.max(2, Math.floor(rect.width * scale / 2) * 2);
+          canvas.height = Math.max(2, Math.floor(rect.height * scale / 2) * 2);
+          var tiles = document.createElement('canvas');
+          tiles.width = canvas.width;
+          tiles.height = canvas.height;
+          stream = canvas.captureStream(VIDEO_FPS);
+          var recorder = new MediaRecorder(stream, { mimeType: videoMime, videoBitsPerSecond: 2500000 });
+          var job = {
+            context: canvas.getContext('2d'), tileContext: tiles.getContext('2d'),
+            canvas: canvas, stream: stream,
+            recorder: recorder, images: new WeakMap(), chunks: [], lastFrame: -Infinity
+          };
+          recording = job;
+          recorder.ondataavailable = function (event) {
+            if (event.data.size) job.chunks.push(event.data);
+          };
+          recorder.onstop = function () {
+            if (recording === job) { failRecording(); return; }
+            if (!job.save || !videoBtn.isConnected) return;
+            if (job.chunks.length) {
+              downloadVideo(new Blob(job.chunks, { type: 'video/webm' }));
+              videoStatus.textContent = job.missingTiles ? videoBtn.dataset.labelMissingTiles : '';
+            } else {
+              videoStatus.textContent = videoBtn.dataset.labelFailed;
+            }
+          };
+          function failRecording() {
+            if (recording !== job) return;
+            animStop();
+            videoStatus.textContent = videoBtn.dataset.labelFailed;
+          }
+          recorder.onerror = failRecording;
+          function frame(now) {
+            if (!mapEl.isConnected) { finishRecording(false); return; }
+            if (now - job.lastFrame >= 1000 / VIDEO_FPS - 2) {
+              try { copyMapFrame(job); }
+              catch (error) { failRecording(); return; }
+              job.lastFrame = now;
+            }
+            job.frame = requestAnimationFrame(frame);
+          }
+          recorder.start(1000);
+          videoStatus.textContent = videoBtn.dataset.labelRecording;
+          document.addEventListener('visibilitychange', cancelHiddenRecording);
+          job.frame = requestAnimationFrame(frame);
+        } catch (error) {
+          if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
+          animStop();
+          videoStatus.textContent = videoBtn.dataset.labelFailed;
+        }
+      });
+    }
 
     var gifBtn = document.getElementById('gif-export-trigger-btn');
     if (gifBtn && gifBtn.dataset.gifUrl) {

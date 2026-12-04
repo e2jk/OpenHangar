@@ -41,6 +41,13 @@
             data-label-exporting="{{ _('Export GIF…') }}">
       <i class="bi bi-download me-1"></i>{{ _('Export GIF…') }}
     </button>
+    <button id="video-export-btn" class="btn btn-ac-ghost btn-sm d-none" type="button"
+            data-label-recording="{{ _('Recording video. Keep this tab open.') }}"
+            data-label-failed="{{ _('Video export failed. Please try again.') }}"
+            data-label-missing-tiles="{{ _('Video exported with some map tiles missing.') }}">
+      <i class="bi bi-camera-video me-1"></i>{{ _('Export WebM video') }}
+    </button>
+    <span id="video-export-status" class="text-muted small" role="status"></span>
     {% endif %}
     <span id="anim-progress" class="text-muted small d-none"></span>
   </div>

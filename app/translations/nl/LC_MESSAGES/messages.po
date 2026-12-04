@@ -1335,7 +1335,7 @@ msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan 
 #: app/templates/offline/aircraft_logbook.html:28
 #: app/templates/offline/pilot_logbook.html:26
 #: app/templates/partials/_crew_invites.html:48
-#: app/templates/partials/_flight_tracks_map.html:131
+#: app/templates/partials/_flight_tracks_map.html:138
 #: app/templates/pilots/entry_detail.html:52
 #: app/templates/pilots/entry_form.html:120
 #: app/templates/pilots/import_history.html:32
@@ -1352,7 +1352,7 @@ msgstr "Datum"
 #: app/templates/offline/aircraft_logbook.html:29
 #: app/templates/offline/pilot_logbook.html:29
 #: app/templates/partials/_crew_invites.html:49
-#: app/templates/partials/_flight_tracks_map.html:132
+#: app/templates/partials/_flight_tracks_map.html:139
 #: app/templates/pilots/entry_form.html:157
 msgid "Route"
 msgstr "Route"
@@ -4890,7 +4890,7 @@ msgstr "Downloaden"
 #: app/templates/base.html:212 app/templates/base.html:301
 #: app/templates/base.html:310 app/templates/base.html:323
 #: app/templates/dashboard.html:819
-#: app/templates/partials/_flight_tracks_map.html:71
+#: app/templates/partials/_flight_tracks_map.html:78
 #: app/templates/pilots/logbook.html:103
 msgid "Close"
 msgstr "Sluiten"
@@ -5094,7 +5094,7 @@ msgstr "Status"
 #: app/templates/maintenance/service_form.html:127
 #: app/templates/maintenance/trigger_form.html:19
 #: app/templates/maintenance/trigger_form.html:220
-#: app/templates/partials/_flight_tracks_map.html:111
+#: app/templates/partials/_flight_tracks_map.html:118
 #: app/templates/passports/builder.html:6
 #: app/templates/passports/confirm.html:8
 #: app/templates/passports/link_series.html:11
@@ -6831,7 +6831,7 @@ msgstr "Uploaden"
 
 #: app/templates/aircraft/detail.html:968 app/templates/documents/list.html:241
 #: app/templates/flights/list.html:194
-#: app/templates/partials/_flight_tracks_map.html:149
+#: app/templates/partials/_flight_tracks_map.html:156
 #: app/templates/pilots/logbook.html:245
 #: app/templates/pilots/minimums_history.html:48
 #: app/templates/pilots/profile.html:283
@@ -10715,7 +10715,7 @@ msgstr "Afstand (NM)"
 #: app/templates/flights/fleet.html:33 app/templates/flights/list.html:144
 #: app/templates/flights/logbook_component.html:99
 #: app/templates/offline/aircraft_logbook.html:31
-#: app/templates/partials/_flight_tracks_map.html:133
+#: app/templates/partials/_flight_tracks_map.html:140
 #: app/templates/pilots/import_review.html:122
 #: app/templates/reservations/calendar.html:196
 #: app/templates/reservations/fleet.html:35
@@ -13400,7 +13400,7 @@ msgid "Remove file"
 msgstr "Bestand weghalen"
 
 #: app/templates/partials/_entry_detail_map.html:61
-#: app/templates/partials/_flight_tracks_map.html:52
+#: app/templates/partials/_flight_tracks_map.html:59
 msgid "Configure an OpenAIP API key in System Settings for aviation map tiles."
 msgstr "Configureer een OpenAIP API-sleutel in Systeeminstellingen voor luchtvaartkaartlagen."
 
@@ -13446,51 +13446,67 @@ msgstr "Stoppen"
 msgid "Export GIF…"
 msgstr "GIF exporteren…"
 
-#: app/templates/partials/_flight_tracks_map.html:59
+#: app/templates/partials/_flight_tracks_map.html:45
+msgid "Recording video. Keep this tab open."
+msgstr "Video wordt opgenomen. Laat dit tabblad open."
+
+#: app/templates/partials/_flight_tracks_map.html:46
+msgid "Video export failed. Please try again."
+msgstr "Video exporteren mislukt. Probeer het opnieuw."
+
+#: app/templates/partials/_flight_tracks_map.html:47
+msgid "Video exported with some map tiles missing."
+msgstr "Video geëxporteerd met enkele ontbrekende kaarttegels."
+
+#: app/templates/partials/_flight_tracks_map.html:48
+msgid "Export WebM video"
+msgstr "WebM-video exporteren"
+
+#: app/templates/partials/_flight_tracks_map.html:66
 #, python-format
 msgid "one flight with GPS track"
 msgid_plural "%(n)s flights with GPS tracks"
 msgstr[0] "één vlucht met GPS-tracé"
 msgstr[1] "%(n)s vluchten met GPS-tracé"
 
-#: app/templates/partials/_flight_tracks_map.html:69
+#: app/templates/partials/_flight_tracks_map.html:76
 msgid "GIF Export Options"
 msgstr "GIF-exportopties"
 
-#: app/templates/partials/_flight_tracks_map.html:75
+#: app/templates/partials/_flight_tracks_map.html:82
 msgid "Orientation"
 msgstr "Oriëntatie"
 
-#: app/templates/partials/_flight_tracks_map.html:80
+#: app/templates/partials/_flight_tracks_map.html:87
 msgid "Landscape"
 msgstr "Liggend"
 
-#: app/templates/partials/_flight_tracks_map.html:87
+#: app/templates/partials/_flight_tracks_map.html:94
 msgid "Portrait"
 msgstr "Staand"
 
-#: app/templates/partials/_flight_tracks_map.html:92
+#: app/templates/partials/_flight_tracks_map.html:99
 msgid "Quality"
 msgstr "Kwaliteit"
 
-#: app/templates/partials/_flight_tracks_map.html:97
+#: app/templates/partials/_flight_tracks_map.html:104
 msgid "High resolution"
 msgstr "Hoge resolutie"
 
-#: app/templates/partials/_flight_tracks_map.html:104
+#: app/templates/partials/_flight_tracks_map.html:111
 msgid "Low resolution (smaller file)"
 msgstr "Lage resolutie (kleiner bestand)"
 
-#: app/templates/partials/_flight_tracks_map.html:113
+#: app/templates/partials/_flight_tracks_map.html:120
 #, python-brace-format
 msgid "Generating {i} / {n}…"
 msgstr "Genereren {i} / {n}…"
 
-#: app/templates/partials/_flight_tracks_map.html:114
+#: app/templates/partials/_flight_tracks_map.html:121
 msgid "Download all formats"
 msgstr "Alle formaten downloaden"
 
-#: app/templates/partials/_flight_tracks_map.html:117
+#: app/templates/partials/_flight_tracks_map.html:124
 msgid "Export"
 msgstr "Exporteren"
 

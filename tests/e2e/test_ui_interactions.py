@@ -10,9 +10,16 @@ data-action preset buttons.
 Run with:  pytest --e2e tests/e2e/ --override-ini='addopts='
 """
 
+import base64
 import os
+from collections.abc import Iterator
+from datetime import date
+from pathlib import Path
 
 import pytest
+from flask import Flask
+from playwright.sync_api import Page, Route
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 pytestmark = pytest.mark.e2e
 
@@ -955,3 +962,104 @@ class TestAnimateMapExpand:
         self._animate_and_check(
             logged_in_page, f"{live_server_url}/aircraft/{ac_id}/tracks"
         )
+
+
+@pytest.fixture
+def pilot_video_track(live_app: Flask | None, seed: dict) -> Iterator[None]:
+    # The Docker fixture already has GPS data. Local E2E uses a reduced
+    # seed, so add a pilot track without changing the seeded fleet aircraft.
+    if live_app is None:
+        yield
+        return
+
+    from models import Aircraft, Flight, GpsTrack, db
+
+    with live_app.app_context():
+        seed_aircraft = db.session.get(Aircraft, seed["ac_flt"])
+        aircraft = Aircraft(
+            tenant_id=seed_aircraft.tenant_id,
+            registration="OO-VID",
+            make="Video fixture",
+            model="Test",
+        )
+        db.session.add(aircraft)
+        track = GpsTrack(
+            geojson={
+                "type": "LineString",
+                "coordinates": [[4.0, 50.5], [4.1, 50.6], [4.2, 50.7]],
+            }
+        )
+        db.session.add(track)
+        db.session.flush()
+        flight = Flight(
+            aircraft_id=aircraft.id,
+            pic_user_id=seed["admin_id"],
+            date=date.today(),
+            departure_icao="EBAW",
+            arrival_icao="EBBR",
+            gps_track_id=track.id,
+        )
+        db.session.add(flight)
+        db.session.commit()
+        flight_id, track_id, aircraft_id = flight.id, track.id, aircraft.id
+    try:
+        yield
+    finally:
+        with live_app.app_context():
+            db.session.delete(db.session.get(Flight, flight_id))
+            db.session.flush()
+            db.session.delete(db.session.get(GpsTrack, track_id))
+            db.session.delete(db.session.get(Aircraft, aircraft_id))
+            db.session.commit()
+
+
+@pytest.mark.usefixtures("pilot_video_track")
+class TestTracksVideo:
+    @pytest.mark.parametrize("owner", ["aircraft", "pilot"])
+    def test_downloads_webm(
+        self,
+        logged_in_page: Page,
+        live_server_url: str,
+        seed: dict,
+        owner: str,
+    ) -> None:
+        page = logged_in_page
+        # Deterministic map tiles, including the anonymous CORS copy for export.
+        tile = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVK8AAAAASUVORK5CYII="
+        )
+
+        def serve_tile(route: Route) -> None:
+            route.fulfill(
+                body=tile,
+                content_type="image/png",
+                headers={"Access-Control-Allow-Origin": "*"},
+            )
+
+        tile_pattern = "https://tile.openstreetmap.org/**"
+        page.route(tile_pattern, serve_tile)
+        path = (
+            f"/aircraft/{seed['ac_flt']}/tracks"
+            if owner == "aircraft"
+            else "/pilot/tracks"
+        )
+        try:
+            page.goto(f"{live_server_url}{path}")
+            try:
+                with page.expect_download(timeout=90_000) as event:
+                    page.get_by_role("button", name="Export WebM video").click()
+                download = event.value
+            except PlaywrightTimeoutError as exc:
+                status, progress = page.evaluate(
+                    """() => ["#video-export-status", "#anim-progress"]
+                      .map(id => document.querySelector(id)?.textContent)"""
+                )
+                raise AssertionError(
+                    f"WebM export: status={status!r}, progress={progress!r}"
+                ) from exc
+            assert download.suggested_filename == "flight-tracks.webm"
+            with Path(download.path()).open("rb") as video:
+                assert video.read(4) == b"\x1a\x45\xdf\xa3"  # WebM's EBML header.
+            assert page.get_by_role("button", name="Export WebM video").is_enabled()
+        finally:
+            page.unroute(tile_pattern, serve_tile)
