@@ -311,15 +311,17 @@ empty. Nothing else on the flight changes.
 ## GPS-imported entries
 
 Flight entries can also be created automatically from a GPS log file (GPX, KML,
-or Garmin CSV) via the **GPS Import** feature on the aircraft page. Imported
-entries differ from manual entries in the following ways:
+or Garmin CSV) via **Import GPS** on the aircraft page or on a pilot's own
+logbook (one import with two ways in, see the
+[user guide](user-guide.md#importing-gps-tracks)). Imported entries differ from
+manual entries in the following ways:
 
 | Field | Behaviour on GPS import |
 |-------|------------------------|
-| **Departure / Arrival (ICAO)** | Resolved automatically from the nearest airport in the OurAirports database (within 5 km); editable on the review screen before confirming |
+| **Departure / Arrival (ICAO)** | Resolved automatically from the nearest airport in the OurAirports database or the hangar's own airfields (Configuration → Airfields), within 5 km; editable on the review screen before confirming |
 | **Departure / Arrival time** | Derived from the first and last trackpoints in each detected flight segment (UTC) |
 | **Flight time** | Computed from block-off to block-on; rounded to the nearest tenth of an hour, with ties rounded up |
-| **Landings** | Counted automatically from the track (speed drop-and-recover events) |
+| **Landings** | Counted automatically from the track: full-stop landings and touch-and-goes (a short roll on the runway between two climbs, measured against the airfield's published elevation) |
 | **Source** | Shown as *GPS import* on the logbook entry; links back to the import batch for rollback |
 
 GPS-imported entries also store the full GPS track (as GeoJSON) for display on

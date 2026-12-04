@@ -25,13 +25,13 @@ Self-hosted, open-source platform for pilots, owner-operators, and clubs to mana
 - **Maintenance tracking** — calendar and hours-based triggers; engine/propeller TBO & life-limited components; green/yellow/red dashboard status
 - **Flight logging** — unified aircraft + pilot logbook entry; counter photo proofs; GPS-file autofill; fuel & oil tracking
 - **Pilot logbook** — EASA FCL.050 column mapping; passenger/night currency monitoring; FSTD sessions; CSV/Excel import; crew confirmation between pilots
-- **GPS tracks** — GPX/KML/Garmin import; per-flight maps; track image & animation exports
+- **GPS tracks** — GPX/KML/Garmin import into aircraft and pilot logbooks; per-flight maps; track image & animation exports; data checks comparing logged flights with their tracks (airfields, times, landings) and counters
 - **Airworthiness** — AD/SIB/ARC/STC tracking with automatic EASA sync
 - **Reservations** — per-aircraft booking calendar with approval workflow and cost estimation
 - **Snags, mass & balance, share links** — grounding-aware defect list; CG envelope checks; public QR status pages
 - **Cost tracking** — expenses with receipts; recurring fixed costs; operating-cost (wet-rate) dashboard
 - **Document management** — inline viewer; sensitive-document access controls; Syncthing-friendly storage
-- **Notifications & PWA** — per-user email alerts; installable app with offline reading of your logbooks; mobile-first UI with a bottom tab bar, thumb-reachable actions, and touch-friendly forms
+- **Notifications & PWA** — per-user email alerts and weekly digests; installable app with offline reading of your logbooks; mobile-first UI with a bottom tab bar, thumb-reachable actions, and touch-friendly forms
 - **Security** — role-based access with per-aircraft permissions; TOTP 2FA; encrypted AES-256-GCM backups with built-in scheduling & retention
 - **Multi-language** — English, French, Dutch; translations managed via [Weblate](https://hosted.weblate.org/engage/openhangar/) *(setup in progress)*
 
