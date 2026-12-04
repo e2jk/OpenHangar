@@ -1,6 +1,9 @@
 {% extends "base.html" %}
+{#- The GPS import's upload page, for an aircraft (ctx 'aircraft':
+    aircraft) or the pilot's own logbook (ctx 'logbook': tenant_aircraft,
+    with the choice of one aircraft for every file) (#644). -#}
 
-{% block title %}{{ _('Import GPS Tracks') }} — OpenHangar{% endblock %}
+{% block title %}{% if ctx == 'aircraft' %}{{ _('Import GPS log') }} — {{ aircraft.registration }}{% else %}{{ _('Import GPS Tracks') }}{% endif %} — OpenHangar{% endblock %}
 
 
 {% block content %}
@@ -9,19 +12,30 @@
   <div class="page-header mb-4">
     <div>
       <h1 class="page-title">
-        <i class="bi bi-geo-alt me-2"></i>{{ _('Import GPS Tracks') }}
+        <i class="bi bi-geo-alt me-2"></i>{% if ctx == 'aircraft' %}{{ _('Import GPS log') }}{% else %}{{ _('Import GPS Tracks') }}{% endif %}
       </h1>
+      {% if ctx == 'aircraft' %}
+      <p class="page-sub"><span class="oh-reg-plate">{{ aircraft.registration }}</span> — {{ aircraft.make }} {{ aircraft.model }}</p>
+      {% else %}
       <p class="page-sub">{{ _('Upload one or more GPS log files to link tracks to your flights.') }}</p>
+      {% endif %}
     </div>
+    {% if ctx == 'aircraft' %}
+    <a href="{{ url_for('aircraft.detail', aircraft_id=aircraft.id) }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+    {% else %}
     <a href="{{ url_for('pilots.logbook') }}" class="btn btn-ac-ghost">
       <i class="bi bi-arrow-left me-1"></i>{{ _('Back to logbook') }}
     </a>
+    {% endif %}
   </div>
 
   <div class="ac-form-card p-4">
-    <form method="POST" action="{{ url_for('pilots.pilot_gps_import_upload') }}"
+    <form method="POST" action="{{ upload_url }}"
           enctype="multipart/form-data" id="gps-upload-form">
 
+      {% if ctx == 'logbook' %}
       {# ── Mode selection ── #}
       <div class="mb-4">
         <p class="fw-semibold mb-2">{{ _('Upload mode') }}</p>
@@ -63,6 +77,8 @@
         {% endif %}
       </div>
 
+      {% endif %}
+
       {# ── File picker ── #}
       <div class="mb-4">
         <label class="form-label fw-semibold" for="gps_files">
@@ -78,11 +94,26 @@
 
       <div class="d-flex gap-2">
         <button type="submit" class="btn btn-ac-primary">
-          <i class="bi bi-arrow-right-circle me-1"></i>{{ _('Upload and review segments') }}
+          <i class="bi bi-arrow-right-circle me-1"></i>{% if ctx == 'aircraft' %}{{ _('Parse and review') }}{% else %}{{ _('Upload and review segments') }}{% endif %}
         </button>
       </div>
     </form>
   </div>
+
+  {% if ctx == 'aircraft' %}
+  <div class="mt-4 text-muted small">
+    <p>
+      <i class="bi bi-info-circle me-1"></i>
+      {{ _('The next step will show the detected flight segments. You can correct ICAO codes and choose which segments to import before anything is saved.') }}
+    </p>
+  </div>
+  <div class="mt-2">
+    <a href="{{ url_for('aircraft.gps_import_history', aircraft_id=aircraft.id) }}"
+       class="text-muted small">
+      <i class="bi bi-clock-history me-1"></i>{{ _('View previous imports') }}
+    </a>
+  </div>
+  {% endif %}
 
 </div>
 

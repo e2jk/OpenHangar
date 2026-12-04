@@ -136,24 +136,6 @@ class TestUploadsKeepOriginals:
             "track.gpx",
         ]
 
-    def test_aircraft_upload_for_other_aircraft_goes_to_pilot_archive(
-        self, app, client, tmp_path, monkeypatch
-    ):
-        monkeypatch.setitem(app.config, "UPLOAD_FOLDER", str(tmp_path))
-        uid, _slug, ac_id = _world(app, "arc2@example.com")
-        _login(client, uid)
-        client.post(
-            f"/aircraft/{ac_id}/gps-import",
-            data={
-                "gps_files": _files(("rental.gpx", b"<gpx/>")),
-                "other_aircraft": "1",
-            },
-            content_type="multipart/form-data",
-        )
-        assert os.listdir(tmp_path / "_pilots" / str(uid) / "gps_logs") == [
-            "rental.gpx"
-        ]
-
     def test_pilot_upload_keeps_files_in_pilot_archive(
         self, app, client, tmp_path, monkeypatch
     ):

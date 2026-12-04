@@ -259,7 +259,7 @@ class TestPilotGpsUpload:
 
         uid, _, _ = _make_user_and_aircraft(app)
         _login(client, uid)
-        with patch("pilots.routes._GPS_MAX_BYTES", 5):
+        with patch("aircraft.routes._GPS_MAX_BYTES", 5):
             resp = client.post(
                 "/pilot/gps-import",
                 data={"gps_files": (io.BytesIO(b"1234567"), "track.gpx")},
