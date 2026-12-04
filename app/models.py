@@ -1059,18 +1059,31 @@ class GpsTrack(db.Model):
     # The track's simplified line for maps of many flights
     # (services.track_overview), kept up to date by the listener below.
     overview = db.Column(db.JSON, nullable=True)
+    # Landings the track shows, touch-and-goes included
+    # (services.gps_link.track_landings), compared with the logbook by the
+    # data checks; kept up to date by the listener below. None when it
+    # can't tell: a recording that started or ended in flight, or a track
+    # imported before landings were counted (its stored points are thinned
+    # and carry no times — too little to find a touch-and-go in).
+    landing_count = db.Column(db.Integer, nullable=True)
 
 
 @event.listens_for(GpsTrack, "before_insert")
 @event.listens_for(GpsTrack, "before_update")
 def _refresh_track_overview(_mapper: Any, _connection: Any, track: GpsTrack) -> None:
+    from services.gps_link import (  # pyright: ignore[reportMissingImports]
+        track_landings,
+    )
     from services.track_overview import (  # pyright: ignore[reportMissingImports]
         overview_coords,
     )
     from sqlalchemy import inspect as _inspect  # pyright: ignore[reportMissingImports]
 
-    if _inspect(track).attrs.geojson.history.has_changes() or track.overview is None:
+    geojson_changed = _inspect(track).attrs.geojson.history.has_changes()
+    if geojson_changed or track.overview is None:
         track.overview = overview_coords(track.geojson)
+    if geojson_changed:
+        track.landing_count = track_landings(track.geojson)
 
 
 class GpsFileRemoval(db.Model):

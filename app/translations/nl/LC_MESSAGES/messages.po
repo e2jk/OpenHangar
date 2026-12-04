@@ -111,7 +111,7 @@ msgstr "Copiloot"
 msgid "Student"
 msgstr "Student"
 
-#: app/models.py:2468 app/pilots/personal_minimums.py:55
+#: app/models.py:2481 app/pilots/personal_minimums.py:55
 #: app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
@@ -119,53 +119,53 @@ msgstr "Student"
 msgid "Fuel"
 msgstr "Brandstof"
 
-#: app/models.py:2469
+#: app/models.py:2482
 msgid "Parts & Maintenance"
 msgstr "Onderdelen en onderhoud"
 
-#: app/models.py:2470 app/pwa/routes.py:86 app/templates/dashboard.html:410
+#: app/models.py:2483 app/pwa/routes.py:86 app/templates/dashboard.html:410
 msgid "Insurance"
 msgstr "Verzekering"
 
-#: app/models.py:2471 app/pwa/routes.py:91 app/templates/dashboard.html:168
+#: app/models.py:2484 app/pwa/routes.py:91 app/templates/dashboard.html:168
 #: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Other"
 msgstr "Overig"
 
-#: app/models.py:2472
+#: app/models.py:2485
 msgid "Landing fee"
 msgstr "Landingsgeld"
 
-#: app/models.py:2473
+#: app/models.py:2486
 msgid "Takeoff fee"
 msgstr "Startgeld"
 
-#: app/models.py:2474
+#: app/models.py:2487
 msgid "Landing and takeoff fees"
 msgstr "Landings- en startgeld"
 
-#: app/models.py:3538
+#: app/models.py:3551
 msgid "AD"
 msgstr "AD"
 
-#: app/models.py:3539
+#: app/models.py:3552
 msgid "Mandatory SB"
 msgstr "Verplichte SB"
 
-#: app/models.py:3540
+#: app/models.py:3553
 msgid "SB"
 msgstr "SB"
 
-#: app/models.py:3541
+#: app/models.py:3554
 msgid "SIB"
 msgstr "SIB"
 
-#: app/models.py:3542 app/templates/dashboard.html:421
+#: app/models.py:3555 app/templates/dashboard.html:421
 msgid "ARC"
 msgstr "ARC"
 
-#: app/models.py:3543
+#: app/models.py:3556
 msgid "Manual"
 msgstr "Handleiding"
 
@@ -442,99 +442,99 @@ msgstr "%(fn)s: %(err)s"
 msgid "Could not read %(fn)s — please upload again."
 msgstr "Kan %(fn)s niet lezen — upload het bestand opnieuw."
 
-#: app/aircraft/routes.py:2677
+#: app/aircraft/routes.py:2684
 msgid "GPS link undone. The flight is still in the logbook."
 msgstr "GPS-koppeling ongedaan gemaakt. De vlucht blijft in het logboek."
 
-#: app/aircraft/routes.py:2729
+#: app/aircraft/routes.py:2736
 msgid "Choose a UTC time inside the recording with GPS points on both sides."
 msgstr "Kies een UTC-tijdstip binnen de opname met GPS-punten aan beide kanten."
 
-#: app/aircraft/routes.py:2764 app/aircraft/routes.py:2999
-#: app/aircraft/routes.py:3153 app/aircraft/routes.py:3221
-#: app/pilots/routes.py:2854 app/pilots/routes.py:2953
-#: app/pilots/routes.py:3082
+#: app/aircraft/routes.py:2771 app/aircraft/routes.py:3007
+#: app/aircraft/routes.py:3161 app/aircraft/routes.py:3229
+#: app/pilots/routes.py:2861 app/pilots/routes.py:2960
+#: app/pilots/routes.py:3089
 msgid "Session expired — please upload your GPS files again."
 msgstr "Sessie verlopen — upload uw GPS-bestanden opnieuw."
 
-#: app/aircraft/routes.py:3005 app/pilots/routes.py:3088
+#: app/aircraft/routes.py:3013 app/pilots/routes.py:3095
 msgid "No segments to import."
 msgstr "Geen segmenten om te importeren."
 
-#: app/aircraft/routes.py:3011 app/aircraft/routes.py:3015
-#: app/aircraft/routes.py:3227 app/pilots/routes.py:3094
-#: app/pilots/routes.py:3098
+#: app/aircraft/routes.py:3019 app/aircraft/routes.py:3023
+#: app/aircraft/routes.py:3235 app/pilots/routes.py:3101
+#: app/pilots/routes.py:3105
 msgid "Invalid segment index."
 msgstr "Ongeldig segmentindex."
 
-#: app/aircraft/routes.py:3020 app/pilots/routes.py:3103
+#: app/aircraft/routes.py:3028 app/pilots/routes.py:3110
 msgid "This segment has already been confirmed."
 msgstr "Dit segment is al bevestigd."
 
-#: app/aircraft/routes.py:3039 app/aircraft/routes.py:3112
-#: app/pilots/routes.py:3123 app/pilots/routes.py:3167
+#: app/aircraft/routes.py:3047 app/aircraft/routes.py:3120
+#: app/pilots/routes.py:3130 app/pilots/routes.py:3174
 #, python-format
 msgid "one flight imported successfully."
 msgid_plural "%(n)s flights imported successfully."
 msgstr[0] "één vlucht succesvol geïmporteerd."
 msgstr[1] "%(n)s vluchten succesvol geïmporteerd."
 
-#: app/aircraft/routes.py:3048 app/aircraft/routes.py:3123
-#: app/pilots/routes.py:3132
+#: app/aircraft/routes.py:3056 app/aircraft/routes.py:3131
+#: app/pilots/routes.py:3139
 #, python-format
 msgid "one segment skipped."
 msgid_plural "%(n)s segments skipped."
 msgstr[0] "één segment overgeslagen."
 msgstr[1] "%(n)s segmenten overgeslagen."
 
-#: app/aircraft/routes.py:3061 app/pilots/routes.py:3142
+#: app/aircraft/routes.py:3069 app/pilots/routes.py:3149
 msgid "Segment skipped."
 msgstr "Segment overgeslagen."
 
-#: app/aircraft/routes.py:3134 app/pilots/routes.py:3176
+#: app/aircraft/routes.py:3142 app/pilots/routes.py:3183
 msgid "Flight confirmed."
 msgstr "Vlucht bevestigd."
 
-#: app/aircraft/routes.py:3193 app/pilots/routes.py:2983
+#: app/aircraft/routes.py:3201 app/pilots/routes.py:2990
 #, python-format
 msgid "One flight linked to its GPS track."
 msgid_plural "%(n)d flights linked to their GPS tracks."
 msgstr[0] "Eén vlucht gekoppeld aan haar GPS-spoor."
 msgstr[1] "%(n)d vluchten gekoppeld aan hun GPS-sporen."
 
-#: app/aircraft/routes.py:3287
+#: app/aircraft/routes.py:3295
 msgid "No original GPS files are kept for this aircraft yet."
 msgstr "Voor dit vliegtuig zijn nog geen originele gps-bestanden bewaard."
 
-#: app/aircraft/routes.py:3349
+#: app/aircraft/routes.py:3357
 #, python-format
 msgid "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for one day in the removed GPS files."
 msgid_plural "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for %(n)s days in the removed GPS files."
 msgstr[0] "Import ongedaan gemaakt: de vluchten die hij aanmaakte zijn verwijderd en de GPS-tracks die hij toevoegde weggehaald. Hun bestanden worden één dag bewaard bij de weggehaalde GPS-bestanden."
 msgstr[1] "Import ongedaan gemaakt: de vluchten die hij aanmaakte zijn verwijderd en de GPS-tracks die hij toevoegde weggehaald. Hun bestanden worden %(n)s dagen bewaard bij de weggehaalde GPS-bestanden."
 
-#: app/aircraft/routes.py:3664
+#: app/aircraft/routes.py:3672
 msgid "No files selected."
 msgstr "Geen bestanden geselecteerd."
 
-#: app/aircraft/routes.py:3684
+#: app/aircraft/routes.py:3692
 #, python-format
 msgid "%(name)s: unsupported format (use JPEG, PNG or WEBP)."
 msgstr "%(name)s: niet-ondersteund formaat (gebruik JPEG, PNG of WEBP)."
 
-#: app/aircraft/routes.py:3693 app/flights/routes.py:296
+#: app/aircraft/routes.py:3701 app/flights/routes.py:296
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
-#: app/aircraft/routes.py:3710
+#: app/aircraft/routes.py:3718
 #, python-format
 msgid "one photo uploaded."
 msgid_plural "%(n)s photos uploaded."
 msgstr[0] "één foto geüpload."
 msgstr[1] "%(n)s foto's geüpload."
 
-#: app/aircraft/routes.py:3789
+#: app/aircraft/routes.py:3797
 msgid "Photo deleted."
 msgstr "Foto verwijderd."
 
@@ -1306,7 +1306,7 @@ msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan 
 
 #: app/flights/crew_invites.py:493 app/flights/shared_flight.py:142
 #: app/logbook_photos/review.py:92 app/refuels/routes.py:184
-#: app/services/data_checks.py:105 app/templates/aircraft/flight_detail.html:46
+#: app/services/data_checks.py:110 app/templates/aircraft/flight_detail.html:46
 #: app/templates/aircraft/gps_import_history.html:47
 #: app/templates/aircraft/owner_account.html:47
 #: app/templates/aircraft/owners_billing.html:91
@@ -4235,57 +4235,61 @@ msgstr "Reservefondsbijdrage — vlucht %(date)s (%(hours)s h)"
 msgid "Reserve fund contribution (%(pct)s%%) — %(month)s"
 msgstr "Reservefondsbijdrage (%(pct)s%%) — %(month)s"
 
-#: app/services/data_checks.py:103 app/templates/gps/import_review.html:247
+#: app/services/data_checks.py:108 app/templates/gps/import_review.html:247
 msgid "Departure airfield"
 msgstr "Vertrekvliegveld"
 
-#: app/services/data_checks.py:104 app/templates/gps/import_review.html:248
+#: app/services/data_checks.py:109 app/templates/gps/import_review.html:248
 msgid "Arrival airfield"
 msgstr "Aankomstvliegveld"
 
-#: app/services/data_checks.py:106 app/templates/gps/import_review.html:251
+#: app/services/data_checks.py:111 app/templates/gps/import_review.html:251
 msgid "GPS track outside the logged times"
 msgstr "GPS-spoor buiten de geregistreerde tijden"
 
-#: app/services/data_checks.py:107 app/templates/gps/import_review.html:250
+#: app/services/data_checks.py:112 app/templates/gps/import_review.html:250
 msgid "Possible local times"
 msgstr "Mogelijk lokale tijden"
 
-#: app/services/data_checks.py:108
+#: app/services/data_checks.py:113
 #: app/templates/flights/airframe_import_review.html:52
 #: app/templates/flights/flight_form.html:544
 msgid "Flight counter start"
 msgstr "Begin vluchtteller"
 
-#: app/services/data_checks.py:109
+#: app/services/data_checks.py:114
 #: app/templates/flights/airframe_import_review.html:54
 #: app/templates/flights/flight_form.html:512
 msgid "Engine counter start"
 msgstr "Begin motorteller"
 
-#: app/services/data_checks.py:110
+#: app/services/data_checks.py:115
 msgid "Overlapping flight"
 msgstr "Overlappende vlucht"
 
-#: app/services/data_checks.py:111
+#: app/services/data_checks.py:116
 msgid "Pilot landings differ from airframe log"
 msgstr "Landingen in het pilotenlogboek wijken af"
 
-#: app/services/data_checks.py:112
+#: app/services/data_checks.py:117
+msgid "Landings differ from the GPS track"
+msgstr "Landingen wijken af van het GPS-spoor"
+
+#: app/services/data_checks.py:118
 msgid "Airfield not in the list"
 msgstr "Vliegveld niet in de lijst"
 
-#: app/services/data_checks.py:1087
+#: app/services/data_checks.py:1140
 #, python-format
 msgid "Departure airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Vertrekvliegveld gecorrigeerd volgens het GPS-spoor; het papieren logboek vermeldt %(value)s."
 
-#: app/services/data_checks.py:1093
+#: app/services/data_checks.py:1146
 #, python-format
 msgid "Arrival airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aankomstvliegveld gecorrigeerd volgens het GPS-spoor; het papieren logboek vermeldt %(value)s."
 
-#: app/services/data_checks.py:1099
+#: app/services/data_checks.py:1152
 #, python-format
 msgid "Date corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Datum gecorrigeerd volgens het GPS-spoor; het papieren logboek vermeldt %(value)s."
@@ -13086,95 +13090,104 @@ msgstr "Pilotenlogboek: %(value)s"
 
 #: app/templates/partials/_data_check_row.html:23
 #, python-format
+msgid "GPS track: %(value)s"
+msgstr "GPS-spoor: %(value)s"
+
+#: app/templates/partials/_data_check_row.html:25
+#, python-format
 msgid "The flight before arrived at %(icao)s, but its track ended %(km)s km from where this one starts"
 msgstr "De vorige vlucht kwam aan op %(icao)s, maar haar spoor eindigde %(km)s km van waar deze vertrekt"
 
-#: app/templates/partials/_data_check_row.html:25
+#: app/templates/partials/_data_check_row.html:27
 #, python-format
 msgid "The flight before arrived at %(icao)s, where this one starts"
 msgstr "De vorige vlucht kwam aan op %(icao)s, waar deze vertrekt"
 
-#: app/templates/partials/_data_check_row.html:27
+#: app/templates/partials/_data_check_row.html:29
 #, python-format
 msgid "Another flight of this aircraft is logged %(window)s that day"
 msgstr "Een andere vlucht van dit toestel is die dag gelogd van %(window)s"
 
-#: app/templates/partials/_data_check_row.html:29
+#: app/templates/partials/_data_check_row.html:31
 msgid "no airfield nearby"
 msgstr "geen vliegveld in de buurt"
 
-#: app/templates/partials/_data_check_row.html:30
+#: app/templates/partials/_data_check_row.html:32
 #, python-format
 msgid "%(km)s km from %(icao)s"
 msgstr "%(km)s km van %(icao)s"
 
-#: app/templates/partials/_data_check_row.html:37
+#: app/templates/partials/_data_check_row.html:39
 #, python-format
 msgid "Change only the departure airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Alleen het vertrekvliegveld wijzigen van %(old)s naar %(new)s? De tijden, de datum en al het andere blijven zoals geregistreerd; de vlucht krijgt een notitie met de waarde uit het papieren logboek."
 
-#: app/templates/partials/_data_check_row.html:38
+#: app/templates/partials/_data_check_row.html:40
 msgid "Changes only the departure airfield."
 msgstr "Wijzigt alleen het vertrekvliegveld."
 
-#: app/templates/partials/_data_check_row.html:40
+#: app/templates/partials/_data_check_row.html:42
 #, python-format
 msgid "Change only the arrival airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Alleen het aankomstvliegveld wijzigen van %(old)s naar %(new)s? De tijden, de datum en al het andere blijven zoals geregistreerd; de vlucht krijgt een notitie met de waarde uit het papieren logboek."
 
-#: app/templates/partials/_data_check_row.html:41
+#: app/templates/partials/_data_check_row.html:43
 msgid "Changes only the arrival airfield."
 msgstr "Wijzigt alleen het aankomstvliegveld."
 
-#: app/templates/partials/_data_check_row.html:43
+#: app/templates/partials/_data_check_row.html:45
 #, python-format
 msgid "Change only the date from %(old)s to %(new)s? The times, airfields and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Alleen de datum wijzigen van %(old)s naar %(new)s? De tijden, de vliegvelden en al het andere blijven zoals geregistreerd; de vlucht krijgt een notitie met de waarde uit het papieren logboek."
 
-#: app/templates/partials/_data_check_row.html:44
+#: app/templates/partials/_data_check_row.html:46
 msgid "Changes only the date."
 msgstr "Wijzigt alleen de datum."
 
-#: app/templates/partials/_data_check_row.html:49
+#: app/templates/partials/_data_check_row.html:51
 msgid "Use the GPS value"
 msgstr "GPS-waarde gebruiken"
 
-#: app/templates/partials/_data_check_row.html:54
+#: app/templates/partials/_data_check_row.html:56
 #: app/templates/places/_visit_suggestions.html:14
 msgid "Dismiss"
 msgstr "Terzijde leggen"
 
-#: app/templates/partials/_data_check_row.html:61
+#: app/templates/partials/_data_check_row.html:63
 msgid "the other flight"
 msgstr "de andere vlucht"
 
-#: app/templates/partials/_data_check_row.html:62
+#: app/templates/partials/_data_check_row.html:64
 #, python-format
 msgid "Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct."
 msgstr "Open %(other_flight)s om de datums en tijden te vergelijken. Negeer deze waarschuwing als beide vluchten correct zijn."
 
-#: app/templates/partials/_data_check_row.html:64
+#: app/templates/partials/_data_check_row.html:66
 msgid "Open the flight to compare the airframe total with the day and night landings."
 msgstr "Open de vlucht om het vliegtuigtotaal met de dag- en nachtlandingen te vergelijken."
 
-#: app/templates/partials/_data_check_row.html:66
+#: app/templates/partials/_data_check_row.html:68
+msgid "The GPS track counts touch-and-goes too, but only at fields where it also stood on the ground. Open the flight to check its landings, or dismiss this if the logbook is right."
+msgstr "Het GPS-spoor telt ook touch-and-go’s, maar alleen op velden waar het ook op de grond stond. Open de vlucht om de landingen te controleren, of negeer dit als het logboek klopt."
+
+#: app/templates/partials/_data_check_row.html:70
 msgid "the flight before"
 msgstr "de vorige vlucht"
 
-#: app/templates/partials/_data_check_row.html:67
+#: app/templates/partials/_data_check_row.html:71
 #, python-format
 msgid "This airfield isn't in the airfield list, so it was compared with %(other_flight)s. Open both to correct the airfield or the track, or dismiss this if both are right."
 msgstr "Dit vliegveld staat niet in de lijst van vliegvelden en werd daarom vergeleken met %(other_flight)s. Open beide om het vliegveld of het spoor te corrigeren, of leg dit terzijde als beide kloppen."
 
-#: app/templates/partials/_data_check_row.html:69
+#: app/templates/partials/_data_check_row.html:73
 msgid "Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them."
 msgstr "Beide gelogde tijden liggen ongeveer evenveel voor op de GPS-tijden. Open de vlucht en controleer of de oorspronkelijke tijden in lokale tijd zijn genoteerd voordat je ze corrigeert."
 
-#: app/templates/partials/_data_check_row.html:71
+#: app/templates/partials/_data_check_row.html:75
 msgid "Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced."
 msgstr "Open de vlucht om de tellers te controleren — of negeer het als er vluchten in het logboek ontbreken of de teller vervangen is."
 
-#: app/templates/partials/_data_check_row.html:73
+#: app/templates/partials/_data_check_row.html:77
 msgid "Nothing to correct automatically — open the flight to check its times."
 msgstr "Niets automatisch te corrigeren — open de vlucht om de tijden na te kijken."
 

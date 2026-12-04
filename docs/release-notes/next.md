@@ -33,6 +33,11 @@
   strip, a microlight field, with its code, name and position). GPS imports
   then name them, and data checks measure flights to them like those to a
   listed airfield.
+- GPS imports now count touch-and-goes as landings, and the data checks
+  flag a flight whose logged landings differ from those its GPS track
+  shows. A touchdown is measured against the airfield's published
+  elevation (or, off the airfield list, where the recording also stood on
+  the ground); tracks imported earlier aren't compared.
 - Data checks refresh in the background and show the last completed results
   while a new check runs.
 - When reimporting a removed GPS file, you can choose which aircraft or
