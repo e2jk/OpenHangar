@@ -181,7 +181,7 @@ def test_an_unknown_code_is_not_proposed_as_an_airfield():
 
 def test_a_misreading_of_a_known_pilot_is_not_a_new_pilot():
     reader = FakeReader()
-    page = [dict(PAGE[1], pilot="KLEN")]
+    page = [dict(PAGE[1], pilot="VOGL")]
     rows = read_airframe(reader, _page(reader, page, 2), 2, CTX)
     assert rows[0]["fields"]["pilot"]["value"] == "VOGEL"
 

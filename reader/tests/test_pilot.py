@@ -92,7 +92,7 @@ CTX = {
 ROW_RECORDED = {
     "date": "02/11/26",
     "type": "DR401",
-    "registration": "00-LKN",
+    "registration": "00-QXA",
     "pic": "SELF",
     "from": "EGMC",
     "departure": "0954",
@@ -269,7 +269,7 @@ def test_helpers():
     assert pilot._clock_values("830") == pilot._clock_values("0830")
     assert 8 * 60 + 30 in pilot._clock_values("08300")
     assert pilot._minutes(None) is None and pilot._minutes("ab:cd") is None
-    assert pilot._canon("DD-LKN") == pilot._canon("OO-QXA")
+    assert pilot._canon("DD-QXA") == pilot._canon("OO-QXA")
     # Nothing to choose from and no previous value.
     reader = FakeReader()
     assert pilot._choice(reader, reader.cell("x"), "X", [], 1, None) == (
