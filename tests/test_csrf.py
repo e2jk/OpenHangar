@@ -10,10 +10,12 @@ Verifies that:
 """
 
 import re
+import shutil
 import tempfile
 
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pytest  # pyright: ignore[reportMissingImports]
+from extensions import cache  # pyright: ignore[reportMissingImports]
 from flask.testing import FlaskClient
 from init import create_app  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
@@ -24,14 +26,13 @@ from models import (  # pyright: ignore[reportMissingImports]
     db,
 )
 
+from tests.conftest import tables_holding_rows
 
-@pytest.fixture()
-def csrf_app():
-    """Minimal app with CSRF protection *enabled* — the opposite of the main suite.
 
-    A single owner user is created so the app is past the "fresh install" redirect
-    and routes like /login render a full HTML page rather than redirecting to /setup.
-    """
+@pytest.fixture(scope="module")
+def _csrf_app_once():
+    """The CSRF-enabled app, built once for this module: create_app() takes
+    ~0.4 s. csrf_app gives each test fresh data in it."""
     upload_dir = tempfile.mkdtemp()
     app = create_app()
     app.config["TESTING"] = True
@@ -42,6 +43,23 @@ def csrf_app():
     app.config["UPLOAD_FOLDER"] = upload_dir
     with app.app_context():
         db.create_all()
+    yield app
+    with app.app_context():
+        db.drop_all()
+        db.engine.dispose()
+    shutil.rmtree(upload_dir, ignore_errors=True)
+
+
+@pytest.fixture()
+def csrf_app(_csrf_app_once):
+    """Minimal app with CSRF protection *enabled* — the opposite of the main suite.
+
+    A single owner user is created so the app is past the "fresh install" redirect
+    and routes like /login render a full HTML page rather than redirecting to /setup.
+    Every row a test leaves (sessions, flights, …) is wiped after it.
+    """
+    app = _csrf_app_once
+    with app.app_context():
         tenant = Tenant(name="CSRF Test Hangar")
         db.session.add(tenant)
         db.session.flush()
@@ -57,8 +75,11 @@ def csrf_app():
         db.session.commit()
     yield app
     with app.app_context():
-        db.drop_all()
-        db.engine.dispose()
+        db.session.remove()
+        for table in tables_holding_rows():
+            db.session.execute(table.delete())
+        db.session.commit()
+        cache.clear()
 
 
 @pytest.fixture()
