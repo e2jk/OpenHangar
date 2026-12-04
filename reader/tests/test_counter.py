@@ -239,6 +239,11 @@ def test_readings_with_previous():
     assert counter.readings(lp, 1550.1)[0][1] == 1550.1
     # A leading drum not found: the value's last digits are compared.
     assert counter.readings(_lp("5561"), 1555.1)[0][1] == 1556.1
+    # A units drum read 9 more than 4: a flight's two hours beat seven.
+    lp = _lp("19749")
+    lp[3] = np.log(np.full(10, 1e-3))
+    lp[3, 4], lp[3, 9] = np.log(0.3), np.log(0.7)
+    assert counter.readings(lp, 1972.8)[0][1] == 1974.9
 
 
 def test_read_counter():
