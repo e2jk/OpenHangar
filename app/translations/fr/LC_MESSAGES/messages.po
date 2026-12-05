@@ -60,24 +60,24 @@ msgstr[1] "🎉 Cela fait %(n)s ans que vous avez obtenu votre PPL !"
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de l'obtention de votre PPL !"
 
-#: app/init.py:1253
+#: app/init.py:1255
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Cet envoi est trop volumineux (maximum %(mb)s Mo au total). Veuillez envoyer les fichiers en plusieurs fois."
 
-#: app/init.py:1280
+#: app/init.py:1282
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Un texte saisi est trop long, rien n’a donc été enregistré. Veuillez le raccourcir et réessayer."
 
-#: app/flights/form_parsing.py:467 app/init.py:1285
+#: app/flights/form_parsing.py:467 app/init.py:1287
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Un nombre saisi est beaucoup trop grand, rien n’a donc été enregistré. Veuillez vérifier les valeurs et réessayer."
 
-#: app/init.py:1338
+#: app/init.py:1340
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 
-#: app/logbook_photos/review.py:110 app/models.py:1019
+#: app/logbook_photos/review.py:110 app/models.py:1015
 #: app/templates/aircraft/flight_detail.html:125
 #: app/templates/flights/fleet.html:28
 #: app/templates/flights/flight_form.html:311
@@ -86,32 +86,32 @@ msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 #: app/templates/gps/import_review.html:75
 #: app/templates/offline/pilot_logbook.html:37
 #: app/templates/pilots/entry_detail.html:95
-#: app/templates/pilots/entry_form.html:283
+#: app/templates/pilots/entry_form.html:282
 #: app/templates/pilots/logbook.html:156 app/templates/pilots/logbook.html:189
 msgid "PIC"
 msgstr "PIC"
 
-#: app/models.py:1020 app/templates/pilots/entry_detail.html:98
-#: app/templates/pilots/entry_form.html:298
+#: app/models.py:1016 app/templates/pilots/entry_detail.html:98
+#: app/templates/pilots/entry_form.html:297
 #: app/templates/pilots/import_map.html:151
 #: app/templates/users/permissions.html:61
 #: app/templates/users/permissions.html:96 app/users/routes.py:75
 msgid "Instructor"
 msgstr "Instructeur"
 
-#: app/models.py:1021
+#: app/models.py:1017
 msgid "Safety Pilot"
 msgstr "Pilote de sécurité"
 
-#: app/models.py:1022
+#: app/models.py:1018
 msgid "Co-Pilot"
 msgstr "Copilote"
 
-#: app/models.py:1023 app/users/routes.py:74
+#: app/models.py:1019 app/users/routes.py:74
 msgid "Student"
 msgstr "Élève"
 
-#: app/models.py:2481 app/pilots/personal_minimums.py:55
+#: app/models.py:2477 app/pilots/personal_minimums.py:55
 #: app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
@@ -119,53 +119,53 @@ msgstr "Élève"
 msgid "Fuel"
 msgstr "Carburant"
 
-#: app/models.py:2482
+#: app/models.py:2478
 msgid "Parts & Maintenance"
 msgstr "Pièces et entretien"
 
-#: app/models.py:2483 app/pwa/routes.py:86 app/templates/dashboard.html:410
+#: app/models.py:2479 app/pwa/routes.py:86 app/templates/dashboard.html:410
 msgid "Insurance"
 msgstr "Assurance"
 
-#: app/models.py:2484 app/pwa/routes.py:91 app/templates/dashboard.html:168
+#: app/models.py:2480 app/pwa/routes.py:91 app/templates/dashboard.html:168
 #: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Other"
 msgstr "Autre"
 
-#: app/models.py:2485
+#: app/models.py:2481
 msgid "Landing fee"
 msgstr "Taxe d’atterrissage"
 
-#: app/models.py:2486
+#: app/models.py:2482
 msgid "Takeoff fee"
 msgstr "Taxe de décollage"
 
-#: app/models.py:2487
+#: app/models.py:2483
 msgid "Landing and takeoff fees"
 msgstr "Taxes d’atterrissage et de décollage"
 
-#: app/models.py:3551
+#: app/models.py:3547
 msgid "AD"
 msgstr "AD"
 
-#: app/models.py:3552
+#: app/models.py:3548
 msgid "Mandatory SB"
 msgstr "SB obligatoire"
 
-#: app/models.py:3553
+#: app/models.py:3549
 msgid "SB"
 msgstr "SB"
 
-#: app/models.py:3554
+#: app/models.py:3550
 msgid "SIB"
 msgstr "SIB"
 
-#: app/models.py:3555 app/templates/dashboard.html:421
+#: app/models.py:3551 app/templates/dashboard.html:421
 msgid "ARC"
 msgstr "ARC"
 
-#: app/models.py:3556
+#: app/models.py:3552
 msgid "Manual"
 msgstr "Manuel"
 
@@ -513,28 +513,28 @@ msgid_plural "Import undone: the flights it created are deleted and the GPS trac
 msgstr[0] "Import annulé : les vols qu’il a créés sont supprimés et les traces GPS qu’il a ajoutées retirées. Leurs fichiers sont conservés un jour dans les fichiers GPS retirés."
 msgstr[1] "Import annulé : les vols qu’il a créés sont supprimés et les traces GPS qu’il a ajoutées retirées. Leurs fichiers sont conservés %(n)s jours dans les fichiers GPS retirés."
 
-#: app/aircraft/routes.py:3696
+#: app/aircraft/routes.py:3691
 msgid "No files selected."
 msgstr "Aucun fichier sélectionné."
 
-#: app/aircraft/routes.py:3716
+#: app/aircraft/routes.py:3711
 #, python-format
 msgid "%(name)s: unsupported format (use JPEG, PNG or WEBP)."
 msgstr "%(name)s : format non pris en charge (utilisez JPEG, PNG ou WEBP)."
 
-#: app/aircraft/routes.py:3725 app/flights/routes.py:296
+#: app/aircraft/routes.py:3720 app/flights/routes.py:296
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s : %(error)s"
 
-#: app/aircraft/routes.py:3742
+#: app/aircraft/routes.py:3737
 #, python-format
 msgid "one photo uploaded."
 msgid_plural "%(n)s photos uploaded."
 msgstr[0] "une photo téléversée."
 msgstr[1] "%(n)s photos téléversées."
 
-#: app/aircraft/routes.py:3821
+#: app/aircraft/routes.py:3816
 msgid "Photo deleted."
 msgstr "Photo supprimée."
 
@@ -1003,7 +1003,7 @@ msgstr "Il n’y a aucune différence à ignorer."
 msgid "Licence"
 msgstr "Licence"
 
-#: app/documents/routes.py:86 app/services/notification_service.py:851
+#: app/documents/routes.py:86 app/services/notification_service.py:860
 msgid "Medical certificate"
 msgstr "Certificat médical"
 
@@ -1330,7 +1330,7 @@ msgstr "%(name)s a enregistré un vol avec vous à bord. Confirmez-le pour l’a
 #: app/templates/partials/_crew_invites.html:48
 #: app/templates/partials/_flight_tracks_map.html:131
 #: app/templates/pilots/entry_detail.html:52
-#: app/templates/pilots/entry_form.html:121
+#: app/templates/pilots/entry_form.html:120
 #: app/templates/pilots/import_history.html:32
 #: app/templates/pilots/logbook.html:167 app/templates/places/_visits.html:9
 #: app/templates/places/_visits.html:24 app/templates/refuels/list.html:130
@@ -1346,18 +1346,18 @@ msgstr "Date"
 #: app/templates/offline/pilot_logbook.html:29
 #: app/templates/partials/_crew_invites.html:49
 #: app/templates/partials/_flight_tracks_map.html:132
-#: app/templates/pilots/entry_form.html:158
+#: app/templates/pilots/entry_form.html:157
 msgid "Route"
 msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
 #: app/reservations/routes.py:858 app/reservations/routes.py:972
-#: app/reservations/routes.py:1293 app/services/notification_service.py:633
-#: app/services/notification_service.py:663
-#: app/services/notification_service.py:739
-#: app/services/notification_service.py:806
-#: app/services/notification_service.py:964
-#: app/services/notification_service.py:1031 app/snags/routes.py:267
+#: app/reservations/routes.py:1293 app/services/notification_service.py:642
+#: app/services/notification_service.py:672
+#: app/services/notification_service.py:748
+#: app/services/notification_service.py:815
+#: app/services/notification_service.py:973
+#: app/services/notification_service.py:1040 app/snags/routes.py:267
 #: app/snags/routes.py:317 app/templates/aircraft/wb_list.html:30
 #: app/templates/auth/setup.html:365 app/templates/base.html:223
 #: app/templates/base.html:347 app/templates/config/renter_form.html:33
@@ -1378,7 +1378,7 @@ msgstr "Route"
 #: app/templates/maintenance/fleet.html:277
 #: app/templates/maintenance/fleet.html:338
 #: app/templates/partials/_crew_invites.html:50
-#: app/templates/pilots/entry_form.html:131
+#: app/templates/pilots/entry_form.html:130
 #: app/templates/pilots/profile.html:172 app/templates/pwa/share_target.html:71
 #: app/templates/reservations/fleet.html:32
 msgid "Aircraft"
@@ -1839,7 +1839,7 @@ msgstr "Import non marqué comme historique : les modifications de ses vols so
 #: app/templates/flights/flight_form.html:266
 #: app/templates/maintenance/_amp_export_body.html:46
 #: app/templates/offline/pilot_logbook.html:28
-#: app/templates/pilots/entry_form.html:148
+#: app/templates/pilots/entry_form.html:147
 #: app/templates/pilots/import_review.html:46
 #: app/templates/pilots/logbook.html:169
 msgid "Registration"
@@ -1857,7 +1857,7 @@ msgstr "Type d'appareil"
 #: app/templates/flights/flight_form.html:418
 #: app/templates/flights/flight_form.html:456
 #: app/templates/pilots/entry_detail.html:56
-#: app/templates/pilots/entry_form.html:163
+#: app/templates/pilots/entry_form.html:162
 #: app/templates/pilots/import_review.html:48
 #: app/templates/pilots/logbook.html:170
 msgid "Departure"
@@ -1869,7 +1869,7 @@ msgstr "Départ"
 #: app/templates/flights/flight_form.html:429
 #: app/templates/flights/flight_form.html:461
 #: app/templates/pilots/entry_detail.html:69
-#: app/templates/pilots/entry_form.html:177
+#: app/templates/pilots/entry_form.html:176
 #: app/templates/pilots/import_review.html:49
 #: app/templates/pilots/logbook.html:171
 msgid "Arrival"
@@ -1942,7 +1942,7 @@ msgstr "Nature du vol"
 #: app/flights/shared_flight.py:160 app/templates/gps/import_review.html:356
 #: app/templates/offline/pilot_logbook.html:41
 #: app/templates/pilots/entry_detail.html:163
-#: app/templates/pilots/entry_form.html:306
+#: app/templates/pilots/entry_form.html:305
 #: app/templates/pilots/import_review.html:55
 #: app/templates/pilots/logbook.html:180
 msgid "Remarks"
@@ -2005,6 +2005,10 @@ msgstr "%(name)s a refusé votre correction"
 msgid "Your suggested correction for the flight %(route)s on %(date)s was not applied."
 msgstr "La correction que vous avez suggérée pour le vol %(route)s du %(date)s n’a pas été appliquée."
 
+#: app/logbook_photos/archive.py:75 app/logbook_photos/archive.py:96
+msgid "No photographed page of this logbook to put in a PDF."
+msgstr "Aucune page photographiée de ce carnet à mettre dans un PDF."
+
 #: app/logbook_photos/review.py:94 app/templates/base.html:234
 #: app/templates/base.html:358 app/templates/dashboard.html:758
 #: app/templates/landing.html:33 app/templates/landing.html:241
@@ -2018,7 +2022,7 @@ msgid "Pilot"
 msgstr "Pilote"
 
 #: app/logbook_photos/review.py:96 app/templates/expenses/fee_review.html:29
-#: app/templates/passports/detail.html:56 app/templates/passports/print.html:20
+#: app/templates/passports/detail.html:57 app/templates/passports/print.html:20
 #: app/templates/reports/utilization.html:44
 msgid "From"
 msgstr "De"
@@ -2048,7 +2052,7 @@ msgstr "Passagers"
 #: app/templates/maintenance/fleet.html:194
 #: app/templates/maintenance/list.html:145
 #: app/templates/maintenance/trigger_form.html:63
-#: app/templates/pilots/entry_form.html:229
+#: app/templates/pilots/entry_form.html:228
 #: app/templates/pilots/logbook.html:173
 #: app/templates/reports/utilization.html:99
 msgid "Landings"
@@ -2080,8 +2084,8 @@ msgstr "Compteur moteur"
 #: app/templates/aircraft/flight_detail.html:136
 #: app/templates/offline/pilot_logbook.html:34
 #: app/templates/pilots/entry_detail.html:131
-#: app/templates/pilots/entry_form.html:237
-#: app/templates/pilots/entry_form.html:268
+#: app/templates/pilots/entry_form.html:236
+#: app/templates/pilots/entry_form.html:267
 #: app/templates/pilots/logbook.html:186 app/templates/pilots/logbook.html:187
 #: app/templates/pilots/logbook.html:188
 msgid "Night"
@@ -2093,7 +2097,7 @@ msgstr "Monomoteur"
 
 #: app/logbook_photos/review.py:111 app/templates/offline/pilot_logbook.html:39
 #: app/templates/pilots/entry_detail.html:97
-#: app/templates/pilots/entry_form.html:293
+#: app/templates/pilots/entry_form.html:292
 #: app/templates/pilots/logbook.html:189
 msgid "Dual"
 msgstr "Double commande"
@@ -2532,6 +2536,10 @@ msgstr "La note de visite est trop longue."
 msgid "Choose a flight from your own logbook on the visit date."
 msgstr "Choisissez un vol de votre propre carnet à la date de la visite."
 
+#: app/passports/gps_stops.py:339
+msgid "This GPS stop is no longer suggested."
+msgstr "Cette escale GPS n’est plus suggérée."
+
 #: app/passports/groups.py:45
 msgid "This group is being updated. Please try again."
 msgstr "Ce groupe est en cours de mise à jour. Réessayez."
@@ -2828,47 +2836,47 @@ msgstr "Votre passeport %(title)s se termine le %(date)s. Ouvrez cette édition 
 msgid "Open passport"
 msgstr "Ouvrir le passeport"
 
-#: app/passports/routes.py:404
+#: app/passports/routes.py:412
 msgid "Small airfields"
 msgstr "Petits aérodromes"
 
-#: app/passports/routes.py:405
+#: app/passports/routes.py:413
 msgid "Medium airports"
 msgstr "Aéroports moyens"
 
-#: app/passports/routes.py:406
+#: app/passports/routes.py:414
 msgid "Large airports"
 msgstr "Grands aéroports"
 
-#: app/passports/routes.py:407
+#: app/passports/routes.py:415
 msgid "Heliports"
 msgstr "Héliports"
 
-#: app/passports/routes.py:408
+#: app/passports/routes.py:416
 msgid "Seaplane bases"
 msgstr "Hydrobases"
 
-#: app/passports/routes.py:409
+#: app/passports/routes.py:417
 msgid "Balloon ports"
 msgstr "Bases de ballons"
 
-#: app/passports/routes.py:410
+#: app/passports/routes.py:418
 msgid "Closed airfields"
 msgstr "Aérodromes fermés"
 
-#: app/passports/routes.py:520
+#: app/passports/routes.py:528
 msgid "Passport saved."
 msgstr "Passeport enregistré."
 
-#: app/passports/routes.py:561
+#: app/passports/routes.py:569
 msgid "An airfield code conflicts with an existing identity. Review or remove that selection."
 msgstr "Un code d’aérodrome entre en conflit avec une identité existante. Vérifiez ou retirez cette sélection."
 
-#: app/passports/routes.py:623
+#: app/passports/routes.py:631
 msgid "Passport deleted."
 msgstr "Passeport supprimé."
 
-#: app/passports/routes.py:645
+#: app/passports/routes.py:653
 msgid "Share your visits with this group before sharing photos."
 msgstr "Partagez vos visites avec ce groupe avant de partager des photos."
 
@@ -3682,8 +3690,8 @@ msgid "a former member"
 msgstr "un ancien membre"
 
 #: app/places/visits.py:106 app/places/visits.py:140
-#: app/templates/passports/detail.html:30
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:31
+#: app/templates/passports/detail.html:79
 #: app/templates/passports/series.html:32 app/templates/users/list.html:47
 msgid "you"
 msgstr "vous"
@@ -3755,7 +3763,7 @@ msgstr "Navigabilité"
 #: app/templates/pilots/entry_detail.html:5
 #: app/templates/pilots/entry_detail.html:7
 #: app/templates/pilots/entry_detail.html:44
-#: app/templates/pilots/entry_form.html:31
+#: app/templates/pilots/entry_form.html:30
 #: app/templates/pilots/flight_tracks.html:24
 #: app/templates/pilots/import_history.html:21
 #: app/templates/pilots/stats.html:16 app/templates/welcome.html:55
@@ -4354,30 +4362,30 @@ msgstr "Les photos ne doivent pas dépasser 10 Mo."
 msgid "Upload a valid JPEG, PNG or WebP photo (up to 20 megapixels)."
 msgstr "Téléversez une photo JPEG, PNG ou WebP valide (20 mégapixels maximum)."
 
-#: app/services/notification_service.py:421
-#: app/services/notification_service.py:1614
+#: app/services/notification_service.py:427
+#: app/services/notification_service.py:1643
 #: app/templates/email/notif/welcome.html:1 app/users/routes.py:271
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Bonjour %(name)s,"
 
-#: app/services/notification_service.py:615
+#: app/services/notification_service.py:624
 #, python-format
 msgid "Maintenance overdue: %(name)s on %(reg)s"
 msgstr "Maintenance en retard : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:622
+#: app/services/notification_service.py:631
 #, python-format
 msgid "Maintenance overdue: %(name)s"
 msgstr "Maintenance en retard : %(name)s"
 
-#: app/services/notification_service.py:626
+#: app/services/notification_service.py:635
 #, python-format
 msgid "%(name)s on %(reg)s is overdue."
 msgstr "%(name)s sur %(reg)s est en retard."
 
-#: app/services/notification_service.py:634
-#: app/services/notification_service.py:664
+#: app/services/notification_service.py:643
+#: app/services/notification_service.py:673
 #: app/templates/airworthiness/equipment_board.html:105
 #: app/templates/airworthiness/wishlist_form.html:21
 #: app/templates/maintenance/fleet.html:172
@@ -4387,44 +4395,44 @@ msgstr "%(name)s sur %(reg)s est en retard."
 msgid "Item"
 msgstr "Tâche"
 
-#: app/services/notification_service.py:645
+#: app/services/notification_service.py:654
 #, python-format
 msgid "Maintenance due soon: %(name)s on %(reg)s"
 msgstr "Maintenance à venir : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:652
+#: app/services/notification_service.py:661
 #, python-format
 msgid "Maintenance due soon: %(name)s"
 msgstr "Maintenance à venir : %(name)s"
 
-#: app/services/notification_service.py:656
+#: app/services/notification_service.py:665
 #, python-format
 msgid "%(name)s on %(reg)s is coming due."
 msgstr "%(name)s sur %(reg)s arrive à échéance."
 
-#: app/services/notification_service.py:718
+#: app/services/notification_service.py:727
 #, python-format
 msgid "Insurance expiring in one day: %(reg)s"
 msgid_plural "Insurance expiring in %(days)s days: %(reg)s"
 msgstr[0] "Assurance expirant dans un jour : %(reg)s"
 msgstr[1] "Assurance expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:726
+#: app/services/notification_service.py:735
 #, python-format
 msgid "Insurance expiring soon: %(reg)s"
 msgstr "Assurance bientôt expirée : %(reg)s"
 
-#: app/services/notification_service.py:730
+#: app/services/notification_service.py:739
 #, python-format
 msgid "The insurance for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The insurance for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'assurance de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:740
-#: app/services/notification_service.py:807
-#: app/services/notification_service.py:893
-#: app/services/notification_service.py:966
+#: app/services/notification_service.py:749
+#: app/services/notification_service.py:816
+#: app/services/notification_service.py:902
+#: app/services/notification_service.py:975
 #: app/templates/aircraft/detail.html:1189
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
@@ -4435,135 +4443,135 @@ msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 msgid "Expires"
 msgstr "Expire"
 
-#: app/services/notification_service.py:741
-#: app/services/notification_service.py:808
-#: app/services/notification_service.py:894
+#: app/services/notification_service.py:750
+#: app/services/notification_service.py:817
+#: app/services/notification_service.py:903
 msgid "Days left"
 msgstr "Jours restants"
 
-#: app/services/notification_service.py:787
+#: app/services/notification_service.py:796
 #, python-format
 msgid "ARC expiring in one day: %(reg)s"
 msgid_plural "ARC expiring in %(days)s days: %(reg)s"
 msgstr[0] "ARC expirant dans un jour : %(reg)s"
 msgstr[1] "ARC expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:794
+#: app/services/notification_service.py:803
 #, python-format
 msgid "ARC expiring soon: %(reg)s"
 msgstr "ARC bientôt expiré : %(reg)s"
 
-#: app/services/notification_service.py:797
+#: app/services/notification_service.py:806
 #, python-format
 msgid "The ARC for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The ARC for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'ARC de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'ARC de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:852
-#: app/services/notification_service.py:1094
+#: app/services/notification_service.py:861
+#: app/services/notification_service.py:1103
 msgid "medical certificate"
 msgstr "certificat médical"
 
-#: app/services/notification_service.py:860
-#: app/services/notification_service.py:861 app/templates/dashboard.html:308
+#: app/services/notification_service.py:869
+#: app/services/notification_service.py:870 app/templates/dashboard.html:308
 msgid "SEP endorsement"
 msgstr "Qualification SEP"
 
-#: app/services/notification_service.py:874
+#: app/services/notification_service.py:883
 #, python-format
 msgid "%(label)s expiring in one day"
 msgid_plural "%(label)s expiring in %(days)s days"
 msgstr[0] "%(label)s expirant dans un jour"
 msgstr[1] "%(label)s expirant dans %(days)s jours"
 
-#: app/services/notification_service.py:881
+#: app/services/notification_service.py:890
 #, python-format
 msgid "%(label)s expiring soon"
 msgstr "%(label)s bientôt expiré"
 
-#: app/services/notification_service.py:884
+#: app/services/notification_service.py:893
 #, python-format
 msgid "Your %(label_lower)s expires on %(date)s (one day remaining)."
 msgid_plural "Your %(label_lower)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "Votre %(label_lower)s expire le %(date)s (un jour restant)."
 msgstr[1] "Votre %(label_lower)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:942
+#: app/services/notification_service.py:951
 #, python-format
 msgid "Document expiring in one day: %(title)s"
 msgid_plural "Document expiring in %(days)s days: %(title)s"
 msgstr[0] "Document expirant dans un jour : %(title)s"
 msgstr[1] "Document expirant dans %(days)s jours : %(title)s"
 
-#: app/services/notification_service.py:950
+#: app/services/notification_service.py:959
 #, python-format
 msgid "Document expiring soon: %(title)s"
 msgstr "Document bientôt expiré : %(title)s"
 
-#: app/services/notification_service.py:954
+#: app/services/notification_service.py:963
 #, python-format
 msgid "'%(title)s' on %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "'%(title)s' on %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "« %(title)s » sur %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "« %(title)s » sur %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:965
-#: app/services/notification_service.py:1032
+#: app/services/notification_service.py:974
+#: app/services/notification_service.py:1041
 #: app/templates/documents/list.html:140
 msgid "Document"
 msgstr "Document"
 
-#: app/services/notification_service.py:1002
-#: app/services/notification_service.py:1099
+#: app/services/notification_service.py:1011
+#: app/services/notification_service.py:1108
 msgid "unknown"
 msgstr "inconnu"
 
-#: app/services/notification_service.py:1008
+#: app/services/notification_service.py:1017
 #, python-format
 msgid "Airworthiness review due in one day: %(ref)s on %(reg)s"
 msgid_plural "Airworthiness review due in %(days)s days: %(ref)s on %(reg)s"
 msgstr[0] "Révision de navigabilité dans un jour : %(ref)s sur %(reg)s"
 msgstr[1] "Révision de navigabilité dans %(days)s jours : %(ref)s sur %(reg)s"
 
-#: app/services/notification_service.py:1017
+#: app/services/notification_service.py:1026
 #, python-format
 msgid "Airworthiness review due: %(ref)s"
 msgstr "Révision de navigabilité : %(ref)s"
 
-#: app/services/notification_service.py:1021
+#: app/services/notification_service.py:1030
 #, python-format
 msgid "Document %(ref)s on %(reg)s requires review by %(date)s (one day)."
 msgid_plural "Document %(ref)s on %(reg)s requires review by %(date)s (%(days)s days)."
 msgstr[0] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (un jour)."
 msgstr[1] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (%(days)s jours)."
 
-#: app/services/notification_service.py:1033
+#: app/services/notification_service.py:1042
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
 #: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Échéance"
 
-#: app/services/notification_service.py:1093
+#: app/services/notification_service.py:1102
 msgid "authorization"
 msgstr "autorisation"
 
-#: app/services/notification_service.py:1105
+#: app/services/notification_service.py:1114
 #, python-format
 msgid "%(label)s expires %(date)s"
 msgstr "%(label)s expire le %(date)s"
 
-#: app/services/notification_service.py:1117
+#: app/services/notification_service.py:1126
 #, python-format
 msgid "One renter authorization"
 msgid_plural "%(n)s renter authorizations"
 msgstr[0] "Une autorisation de location"
 msgstr[1] "%(n)s autorisations de location"
 
-#: app/services/notification_service.py:1123
-#: app/services/notification_service.py:1411
-#: app/services/notification_service.py:1414 app/templates/dashboard.html:296
+#: app/services/notification_service.py:1132
+#: app/services/notification_service.py:1420
+#: app/services/notification_service.py:1423 app/templates/dashboard.html:296
 #: app/templates/dashboard.html:314 app/templates/pilots/profile.html:145
 #, python-format
 msgid "one day"
@@ -4571,129 +4579,129 @@ msgid_plural "%(n)s days"
 msgstr[0] "un jour"
 msgstr[1] "%(n)s jours"
 
-#: app/services/notification_service.py:1133
+#: app/services/notification_service.py:1142
 #, python-format
 msgid "One renter authorization expiring soon"
 msgid_plural "%(n)s renter authorizations expiring soon"
 msgstr[0] "Une autorisation de location arrivant bientôt à expiration"
 msgstr[1] "%(n)s autorisations de location arrivant bientôt à expiration"
 
-#: app/services/notification_service.py:1139
+#: app/services/notification_service.py:1148
 msgid "Renter authorizations expiring soon"
 msgstr "Autorisations de location bientôt expirées"
 
-#: app/services/notification_service.py:1142
+#: app/services/notification_service.py:1151
 #, python-format
 msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s ou dates de validité médicale expirent dans %(days)s."
 
-#: app/services/notification_service.py:1200
+#: app/services/notification_service.py:1209
 #: app/templates/pilots/logbook.html:95
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "aucun vol correspondant enregistré pour l'instant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1205
+#: app/services/notification_service.py:1214
 #: app/templates/pilots/logbook.html:97
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s jours depuis votre dernier vol correspondant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1216
+#: app/services/notification_service.py:1225
 #, python-format
 msgid "Personal minimums: one recency threshold exceeded"
 msgid_plural "Personal minimums: %(n)s recency thresholds exceeded"
 msgstr[0] "Minimums personnels : un seuil de récence dépassé"
 msgstr[1] "Minimums personnels : %(n)s seuils de récence dépassés"
 
-#: app/services/notification_service.py:1222
+#: app/services/notification_service.py:1231
 #: app/templates/config/notifications.html:47
 msgid "Personal minimums recency reminder"
 msgstr "Rappel de récence — minimums personnels"
 
-#: app/services/notification_service.py:1225
+#: app/services/notification_service.py:1234
 #, python-format
 msgid "You have exceeded one recency threshold in your personal minimums."
 msgid_plural "You have exceeded %(n)s recency thresholds in your personal minimums."
 msgstr[0] "Vous avez dépassé un seuil de récence dans vos minimums personnels."
 msgstr[1] "Vous avez dépassé %(n)s seuils de récence dans vos minimums personnels."
 
-#: app/services/notification_service.py:1314
+#: app/services/notification_service.py:1323
 #, python-format
 msgid "ARC expired on %(date)s"
 msgstr "ARC expiré le %(date)s"
 
-#: app/services/notification_service.py:1325
+#: app/services/notification_service.py:1334
 #, python-format
 msgid "ARC expires on %(date)s (one day remaining)"
 msgid_plural "ARC expires on %(date)s (%(days)s days remaining)"
 msgstr[0] "ARC expire le %(date)s (un jour restant)"
 msgstr[1] "ARC expire le %(date)s (%(days)s jours restants)"
 
-#: app/services/notification_service.py:1354
+#: app/services/notification_service.py:1363
 #, python-format
 msgid "One item pending review"
 msgid_plural "%(n)s items pending review"
 msgstr[0] "Un élément en attente de révision"
 msgstr[1] "%(n)s éléments en attente de révision"
 
-#: app/services/notification_service.py:1366
+#: app/services/notification_service.py:1375
 #, python-format
 msgid "One deferred item"
 msgid_plural "%(n)s deferred items"
 msgstr[0] "Un élément différé"
 msgstr[1] "%(n)s éléments différés"
 
-#: app/services/notification_service.py:1378
+#: app/services/notification_service.py:1387
 #, python-format
 msgid "Open question on %(ref)s, no update since %(date)s"
 msgstr "Question ouverte sur %(ref)s, sans mise à jour depuis le %(date)s"
 
-#: app/services/notification_service.py:1394
+#: app/services/notification_service.py:1403
 #, python-format
 msgid "Weekly airworthiness digest: one item needs attention"
 msgid_plural "Weekly airworthiness digest: %(n)s items need attention"
 msgstr[0] "Résumé hebdomadaire de navigabilité : un élément requiert votre attention"
 msgstr[1] "Résumé hebdomadaire de navigabilité : %(n)s éléments requièrent votre attention"
 
-#: app/services/notification_service.py:1400
+#: app/services/notification_service.py:1409
 #: app/templates/config/notifications.html:54
 msgid "Weekly airworthiness digest"
 msgstr "Résumé hebdomadaire de navigabilité"
 
-#: app/services/notification_service.py:1403
+#: app/services/notification_service.py:1412
 #, python-format
 msgid "These airworthiness items across the hangar's aircraft still need attention: items pending review or deferred, ARCs expiring within %(days)s, and open questions without an update for %(stale)s or more."
 msgstr "Ces éléments de navigabilité des aéronefs du hangar requièrent encore votre attention : éléments en attente de révision ou différés, ARC expirant d'ici %(days)s, et questions ouvertes sans mise à jour depuis %(stale)s ou plus."
 
-#: app/services/notification_service.py:1491
+#: app/services/notification_service.py:1501
 #, python-format
 msgid "%(kind)s: one new"
 msgid_plural "%(kind)s: %(n)s new"
 msgstr[0] "%(kind)s : un nouveau"
 msgstr[1] "%(kind)s : %(n)s nouveaux"
 
-#: app/services/notification_service.py:1505
+#: app/services/notification_service.py:1515
 #, python-format
 msgid "Data checks: one new difference to review"
 msgid_plural "Data checks: %(n)s new differences to review"
 msgstr[0] "Vérifications des données : un nouvel écart à examiner"
 msgstr[1] "Vérifications des données : %(n)s nouveaux écarts à examiner"
 
-#: app/services/notification_service.py:1511
+#: app/services/notification_service.py:1521
 #: app/templates/config/notifications.html:55
 msgid "Weekly data checks digest"
 msgstr "Résumé hebdomadaire des vérifications des données"
 
-#: app/services/notification_service.py:1514
+#: app/services/notification_service.py:1524
 msgid "Since the last digest, the daily data checks found new differences between logged flights and their GPS tracks or counters. Review them under Configuration → Data checks: use the GPS value, correct the logbook, or dismiss them."
 msgstr "Depuis le dernier résumé, les vérifications quotidiennes ont trouvé de nouveaux écarts entre les vols enregistrés et leurs traces GPS ou leurs compteurs. Examinez-les dans Configuration → Vérifications des données : utilisez la valeur GPS, corrigez le carnet ou écartez-les."
 
-#: app/services/notification_service.py:1613
+#: app/services/notification_service.py:1642
 msgid "Welcome to your OpenHangar instance"
 msgstr "Bienvenue dans votre instance OpenHangar"
 
-#: app/services/notification_service.py:1616
+#: app/services/notification_service.py:1645
 msgid ""
 "Welcome to OpenHangar! Your instance is set up and email delivery is working.\n"
 "\n"
@@ -5031,7 +5039,7 @@ msgstr "gestion d'avions open source"
 #: app/templates/maintenance/fleet.html:341
 #: app/templates/maintenance/list.html:122
 #: app/templates/partials/_record_integrity.html:38
-#: app/templates/passports/detail.html:75 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/series.html:19
 #: app/templates/pilots/minimums_history.html:25
 #: app/templates/reservations/charge.html:34
@@ -5085,7 +5093,7 @@ msgstr "Statut"
 #: app/templates/passports/link_series.html:11
 #: app/templates/passports/next_edition.html:14
 #: app/templates/passports/vouchers.html:22
-#: app/templates/pilots/entry_form.html:314
+#: app/templates/pilots/entry_form.html:313
 #: app/templates/pilots/import_map.html:170
 #: app/templates/pilots/minimums_edit.html:15
 #: app/templates/places/join_collection.html:5
@@ -5339,7 +5347,7 @@ msgstr "Visite médicale"
 #: app/templates/aircraft/detail.html:1239
 #: app/templates/config/renters_list.html:50 app/templates/dashboard.html:298
 #: app/templates/dashboard.html:316 app/templates/dashboard.html:414
-#: app/templates/dashboard.html:425 app/templates/passports/detail.html:57
+#: app/templates/dashboard.html:425 app/templates/passports/detail.html:58
 #: app/templates/passports/vouchers.html:12
 #: app/templates/reservations/fleet.html:111 app/templates/users/list.html:185
 msgid "Expired"
@@ -5525,7 +5533,7 @@ msgstr "Licence & médical"
 #: app/templates/flights/flight_form.html:160
 #: app/templates/flights/list.html:123 app/templates/flights/list.html:163
 #: app/templates/partials/_list_filters.html:49
-#: app/templates/pilots/entry_form.html:89
+#: app/templates/pilots/entry_form.html:88
 #: app/templates/pilots/logbook.html:152 app/templates/pilots/logbook.html:205
 msgid "GPS track"
 msgid_plural "GPS tracks"
@@ -6095,8 +6103,8 @@ msgstr "Réservoirs de carburant"
 #: app/templates/maintenance/trigger_form.html:165
 #: app/templates/maintenance/trigger_form.html:196
 #: app/templates/maintenance/trigger_form.html:210
-#: app/templates/pilots/entry_form.html:89
-#: app/templates/pilots/entry_form.html:149
+#: app/templates/pilots/entry_form.html:88
+#: app/templates/pilots/entry_form.html:148
 #: app/templates/pwa/share_target.html:85
 #: app/templates/pwa/share_target.html:103 app/templates/users/list.html:225
 #: app/templates/users/list.html:230
@@ -6214,7 +6222,7 @@ msgstr "Ajouter un composant"
 #: app/templates/maintenance/fleet.html:337
 #: app/templates/maintenance/list.html:118
 #: app/templates/maintenance/trigger_form.html:37
-#: app/templates/pilots/entry_form.html:137
+#: app/templates/pilots/entry_form.html:136
 msgid "Type"
 msgstr "Type"
 
@@ -7006,14 +7014,14 @@ msgstr "Bloc arrivée (UTC)"
 
 #: app/templates/aircraft/flight_detail.html:137
 #: app/templates/pilots/entry_detail.html:137
-#: app/templates/pilots/entry_form.html:273
+#: app/templates/pilots/entry_form.html:272
 msgid "Instrument"
 msgstr "Instruments"
 
 #: app/templates/aircraft/flight_detail.html:138
 #: app/templates/flights/flight_form.html:885
 #: app/templates/pilots/entry_detail.html:112
-#: app/templates/pilots/entry_form.html:257
+#: app/templates/pilots/entry_form.html:256
 #: app/templates/pilots/logbook.html:175
 msgid "Multi-pilot"
 msgstr "Multi-pilote"
@@ -7158,7 +7166,7 @@ msgid_plural "%(n)s components"
 msgstr[0] "un composant"
 msgstr[1] "%(n)s composants"
 
-#: app/templates/aircraft/list.html:73 app/templates/passports/detail.html:50
+#: app/templates/aircraft/list.html:73 app/templates/passports/detail.html:51
 #: app/templates/passports/print.html:19 app/templates/passports/series.html:10
 #: app/templates/passports/series.html:28
 #: app/templates/passports/vouchers.html:10
@@ -7378,7 +7386,7 @@ msgstr "Enregistrer le paiement"
 #: app/templates/aircraft/owners_billing.html:158
 #: app/templates/passports/record_visit.html:29
 #: app/templates/passports/target.html:57
-#: app/templates/passports/target.html:63 app/templates/places/_visits.html:10
+#: app/templates/passports/target.html:82 app/templates/places/_visits.html:10
 #: app/templates/places/_visits.html:25
 msgid "Note (optional)"
 msgstr "Note (facultatif)"
@@ -7695,9 +7703,9 @@ msgstr "Vérifier la référence pièce"
 #: app/templates/airworthiness/adsb_form.html:39
 #: app/templates/airworthiness/adsb_print.html:28
 #: app/templates/passports/builder.html:49
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:39
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:39
 #: app/templates/passports/print.html:27
 #: app/templates/passports/public_view.html:20
 #: app/templates/passports/record_visit.html:14
@@ -7892,7 +7900,7 @@ msgstr[1] "%(n)s documents au total"
 #: app/templates/documents/list.html:102 app/templates/documents/list.html:104
 #: app/templates/partials/_logbook_list_controls.html:68
 #: app/templates/partials/_logbook_list_controls.html:70
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/discussion.html:14
 #: app/templates/places/index.html:20 app/templates/users/list.html:86
 msgid "All"
@@ -8688,7 +8696,7 @@ msgstr[1] "%(n)d différences"
 #: app/templates/partials/_flight_corrections.html:15
 #: app/templates/partials/_pilot_data_checks.html:13
 #: app/templates/partials/_record_integrity.html:33
-#: app/templates/pilots/entry_form.html:49 app/templates/places/_visits.html:18
+#: app/templates/pilots/entry_form.html:48 app/templates/places/_visits.html:18
 #: app/templates/reservations/detail.html:76
 #: app/templates/reservations/detail.html:107
 msgid "Flight"
@@ -10413,7 +10421,7 @@ msgstr "Tous les avions"
 #: app/templates/expenses/fee_review.html:25
 #: app/templates/explore/where_next.html:141
 #: app/templates/passports/builder.html:62
-#: app/templates/passports/detail.html:68 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:69 app/templates/passports/print.html:24
 #: app/templates/passports/public_view.html:19
 #: app/templates/passports/record_visit.html:11
 #: app/templates/passports/series.html:19
@@ -10877,7 +10885,7 @@ msgid "This is a different flight — import it as a new entry"
 msgstr "Il s'agit d'un vol différent — l'importer comme une nouvelle entrée"
 
 #: app/templates/flights/airframe_import_review.html:150
-#: app/templates/passports/detail.html:33
+#: app/templates/passports/detail.html:34
 #: app/templates/passports/discussion.html:17
 #: app/templates/passports/series.html:14
 #: app/templates/pilots/import_review.html:158
@@ -10987,7 +10995,7 @@ msgstr "Votre nom sur ce vol"
 
 #: app/templates/flights/crew_entry.html:54
 #: app/templates/flights/flight_form.html:399
-#: app/templates/pilots/entry_form.html:71
+#: app/templates/pilots/entry_form.html:70
 msgid "Select…"
 msgstr "Sélectionner…"
 
@@ -11124,7 +11132,7 @@ msgid "GPS track attached: %(filename)s"
 msgstr "Trace GPS attachée : %(filename)s"
 
 #: app/templates/flights/flight_form.html:179
-#: app/templates/pilots/entry_form.html:93
+#: app/templates/pilots/entry_form.html:92
 msgid "GPS track linked"
 msgstr "Trace GPS liée"
 
@@ -11141,7 +11149,7 @@ msgid "Download GIF"
 msgstr "Télécharger le GIF"
 
 #: app/templates/flights/flight_form.html:202
-#: app/templates/pilots/entry_form.html:97
+#: app/templates/pilots/entry_form.html:96
 msgid "Upload a GPX, KML, or CSV track to auto-fill date, route and times."
 msgstr "Importez une trace GPX, KML ou CSV pour remplir automatiquement la date, le trajet et les horaires."
 
@@ -11937,10 +11945,47 @@ msgstr "L'étape suivante affichera les segments de vol détectés. Vous pouvez 
 msgid "View previous imports"
 msgstr "Voir les imports précédents"
 
+#: app/templates/logbook_photos/archive.html:3
+#: app/templates/logbook_photos/archive.html:9
+#: app/templates/logbook_photos/pending.html:13
+msgid "Logbook archive"
+msgstr "Archive des carnets"
+
+#: app/templates/logbook_photos/archive.html:10
+msgid "A scanned copy of each paper logbook, built from the photos of its pages, in the order they were taken."
+msgstr "Une copie scannée de chaque carnet papier, faite des photos de ses pages, dans l’ordre où elles ont été prises."
+
+#: app/templates/logbook_photos/archive.html:13
 #: app/templates/logbook_photos/detail.html:3
 #: app/templates/logbook_photos/detail.html:99
 msgid "Logbook photos"
 msgstr "Photos de carnet"
+
+#: app/templates/logbook_photos/archive.html:21
+msgid "My pilot logbook"
+msgstr "Mon carnet de vol pilote"
+
+#: app/templates/logbook_photos/archive.html:22
+#: app/templates/logbook_photos/archive.html:34
+#, python-format
+msgid "one page"
+msgid_plural "%(num)s pages"
+msgstr[0] "une page"
+msgstr[1] "%(num)s pages"
+
+#: app/templates/logbook_photos/archive.html:25
+#: app/templates/logbook_photos/archive.html:37
+#: app/templates/maintenance/amp_export.html:13
+msgid "Download PDF"
+msgstr "Télécharger le PDF"
+
+#: app/templates/logbook_photos/archive.html:32
+msgid "Airframe logbook"
+msgstr "Carnet de route de l’avion"
+
+#: app/templates/logbook_photos/archive.html:43
+msgid "No logbook page photographed yet. Photos added to update a logbook appear here."
+msgstr "Aucune page de carnet photographiée pour l’instant. Les photos ajoutées pour mettre un carnet à jour apparaissent ici."
 
 #: app/templates/logbook_photos/detail.html:14
 #: app/templates/logbook_photos/new.html:11
@@ -12155,18 +12200,18 @@ msgstr "Enregistrer les photos"
 msgid "Logbook photos to review"
 msgstr "Photos de carnet à vérifier"
 
-#: app/templates/logbook_photos/pending.html:12
+#: app/templates/logbook_photos/pending.html:16
 msgid "Add photos"
 msgstr "Ajouter des photos"
 
-#: app/templates/logbook_photos/pending.html:20
+#: app/templates/logbook_photos/pending.html:25
 #, python-format
 msgid "one photo of a page"
 msgid_plural "%(num)s photos of pages"
 msgstr[0] "une photo de page"
 msgstr[1] "%(num)s photos de pages"
 
-#: app/templates/logbook_photos/pending.html:26
+#: app/templates/logbook_photos/pending.html:31
 msgid "No logbook photos waiting for review."
 msgstr "Aucune photo de carnet en attente de vérification."
 
@@ -12538,10 +12583,6 @@ msgstr "Version initiale"
 #: app/templates/maintenance/amp_export.html:5
 msgid "AMP"
 msgstr "AMP"
-
-#: app/templates/maintenance/amp_export.html:13
-msgid "Download PDF"
-msgstr "Télécharger le PDF"
 
 #: app/templates/maintenance/amp_import_history.html:14
 msgid "Past AMP imports — you can roll back any import to remove all its maintenance items."
@@ -13068,7 +13109,7 @@ msgstr "Carnet de vol pilote hors ligne"
 
 #: app/templates/offline/pilot_logbook.html:31
 #: app/templates/pilots/entry_detail.html:157
-#: app/templates/pilots/entry_form.html:214
+#: app/templates/pilots/entry_form.html:213
 #: app/templates/pilots/import_review.html:54
 #: app/templates/pilots/logbook.html:172
 msgid "PIC name"
@@ -13407,12 +13448,12 @@ msgid "Since"
 msgstr "Depuis le"
 
 #: app/templates/partials/_list_filters.html:61
-#: app/templates/passports/detail.html:57 app/templates/passports/print.html:20
+#: app/templates/passports/detail.html:58 app/templates/passports/print.html:20
 msgid "Until"
 msgstr "Jusqu’au"
 
 #: app/templates/partials/_list_filters.html:65
-#: app/templates/pilots/entry_form.html:211
+#: app/templates/pilots/entry_form.html:210
 msgid "Crew"
 msgstr "Équipage"
 
@@ -13649,7 +13690,7 @@ msgid "Copy voucher quantities and personal/shared allocation settings. Validity
 msgstr "Copier les quantités de bons et les attributions personnelles ou partagées. La validité suivra les dates de la nouvelle édition ; les utilisations et les participants ne sont jamais copiés."
 
 #: app/templates/passports/builder.html:20
-#: app/templates/passports/detail.html:51
+#: app/templates/passports/detail.html:52
 #: app/templates/passports/next_edition.html:9
 msgid "Edition label"
 msgstr "Nom de l’édition"
@@ -13703,7 +13744,7 @@ msgid "Preview source import"
 msgstr "Prévisualiser l’import de la source"
 
 #: app/templates/passports/builder.html:33
-#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:53
 #: app/templates/passports/import_review.html:8
 #: app/templates/passports/next_edition.html:5
 #: app/templates/passports/review.html:8
@@ -13711,7 +13752,7 @@ msgid "Source"
 msgstr "Source"
 
 #: app/templates/passports/builder.html:33
-#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:53
 #: app/templates/passports/import_review.html:8
 #: app/templates/passports/review.html:8
 msgid "Retrieved"
@@ -13825,7 +13866,7 @@ msgid "Add a missing airfield"
 msgstr "Ajouter un aérodrome manquant"
 
 #: app/templates/passports/builder.html:56
-#: app/templates/passports/detail.html:72
+#: app/templates/passports/detail.html:73
 #: app/templates/places/airfield_links.html:52
 msgid "Airfield name"
 msgstr "Nom de l’aérodrome"
@@ -13856,7 +13897,7 @@ msgid "Manual classifications are shared with other passports in this organisati
 msgstr "Les classifications manuelles sont partagées avec les autres passeports de cette organisation."
 
 #: app/templates/passports/builder.html:63
-#: app/templates/passports/detail.html:76 app/templates/passports/print.html:30
+#: app/templates/passports/detail.html:77 app/templates/passports/print.html:30
 #: app/templates/passports/series.html:19
 msgid "No airfields selected yet."
 msgstr "Aucun aérodrome sélectionné pour le moment."
@@ -13879,17 +13920,17 @@ msgid "Archive this passport? You can still view it and reopen it later."
 msgstr "Archiver ce passeport ? Vous pourrez toujours le consulter et le rouvrir plus tard."
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:101
+#: app/templates/passports/detail.html:102
 msgid "Delete passport"
 msgstr "Supprimer le passeport"
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:88
+#: app/templates/passports/detail.html:89
 msgid "Reopen passport"
 msgstr "Rouvrir le passeport"
 
 #: app/templates/passports/confirm.html:8
-#: app/templates/passports/detail.html:88
+#: app/templates/passports/detail.html:89
 msgid "Archive passport"
 msgstr "Archiver le passeport"
 
@@ -13913,43 +13954,47 @@ msgstr "Votre progression"
 msgid "Closed unvisited targets excluded"
 msgstr "Terrains fermés non visités exclus"
 
-#: app/templates/passports/detail.html:20 app/templates/passports/print.html:23
+#: app/templates/passports/detail.html:20
+msgid "Your GPS tracks suggest stops to confirm at:"
+msgstr "Vos traces GPS suggèrent des escales à confirmer à :"
+
+#: app/templates/passports/detail.html:21 app/templates/passports/print.html:23
 msgid "No achievable targets yet."
 msgstr "Aucun objectif réalisable pour le moment."
 
-#: app/templates/passports/detail.html:20
+#: app/templates/passports/detail.html:21
 msgid "Passport complete!"
 msgstr "Passeport terminé !"
 
-#: app/templates/passports/detail.html:21
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:22
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/series.html:25
 msgid "Visited by anyone"
 msgstr "Visités par au moins un participant"
 
-#: app/templates/passports/detail.html:21
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:22
+#: app/templates/passports/detail.html:29
 #: app/templates/passports/series.html:25
 msgid "Visited by everyone"
 msgstr "Visités par tous les participants"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19
 msgid "Visited by friends"
 msgstr "Visité par des amis"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:19
 msgid "Visited by you"
 msgstr "Visité par vous"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:38
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:38
 #: app/templates/passports/print.html:27
 #: app/templates/passports/public_view.html:20
 #: app/templates/passports/record_visit.html:14
@@ -13959,171 +14004,171 @@ msgstr "Visité par vous"
 msgid "Visited"
 msgstr "Visité"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:28
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:38
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:38
 #: app/templates/passports/print.html:27 app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19 app/templates/passports/target.html:9
 msgid "Not visited"
 msgstr "Non visité"
 
-#: app/templates/passports/detail.html:22
-#: app/templates/passports/detail.html:75 app/templates/passports/index.html:39
+#: app/templates/passports/detail.html:23
+#: app/templates/passports/detail.html:76 app/templates/passports/index.html:39
 #: app/templates/passports/series.html:17
 #: app/templates/passports/series.html:19 app/templates/passports/target.html:9
 msgid "Recorded visits"
 msgstr "Visites enregistrées"
 
-#: app/templates/passports/detail.html:22 app/templates/passports/index.html:40
+#: app/templates/passports/detail.html:23 app/templates/passports/index.html:40
 #: app/templates/passports/series.html:17
 msgid "Passport visit map"
 msgstr "Carte des visites du passeport"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Show airfields"
 msgstr "Afficher les aérodromes"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Not visited by you"
 msgstr "Pas encore visité par vous"
 
-#: app/templates/passports/detail.html:28
+#: app/templates/passports/detail.html:29
 msgid "Not visited by anyone"
 msgstr "Visités par personne"
 
-#: app/templates/passports/detail.html:29
+#: app/templates/passports/detail.html:30
 #: app/templates/passports/series.html:14
 msgid "Show visit frequency"
 msgstr "Afficher la fréquence des visites"
 
-#: app/templates/passports/detail.html:30
+#: app/templates/passports/detail.html:31
 msgid "Visited by participant"
 msgstr "Visités par un participant"
 
-#: app/templates/passports/detail.html:30
+#: app/templates/passports/detail.html:31
 msgid "Any participant"
 msgstr "N’importe quel participant"
 
-#: app/templates/passports/detail.html:37
+#: app/templates/passports/detail.html:38
 #: app/templates/passports/series.html:16
 msgid "Strong outline: visited by you. Medium outline: visited by friends only. Muted: nobody visited. History access never grants stamps or vouchers in an edition you did not join."
 msgstr "Contour épais : visité par vous. Contour moyen : visité uniquement par des amis. Atténué : aucune visite. L’accès à l’historique n’attribue jamais de tampons ni de bons dans une édition à laquelle vous n’avez pas participé."
 
-#: app/templates/passports/detail.html:37
+#: app/templates/passports/detail.html:38
 msgid "Blue: visited by you. Grey: not visited."
 msgstr "Bleu : visité par vous. Gris : non visité."
 
-#: app/templates/passports/detail.html:38
+#: app/templates/passports/detail.html:39
 msgid "Dashed outline: closed."
 msgstr "Contour en pointillés : fermé."
 
-#: app/templates/passports/detail.html:39
+#: app/templates/passports/detail.html:40
 msgid "Marker radius: 6 px for no visits, 8 px for one, increasing to at most 18 px for frequent visits. Exact counts are in the list and map popups."
 msgstr "Rayon des marqueurs : 6 px sans visite, 8 px pour une visite, jusqu’à 18 px pour les visites fréquentes. Les nombres exacts figurent dans la liste et les fenêtres de la carte."
 
-#: app/templates/passports/detail.html:41
+#: app/templates/passports/detail.html:42
 msgid "Counts show your recorded full-stop visits in this passport. Repeat-visit data may be incomplete."
 msgstr "Les nombres correspondent à vos visites enregistrées avec arrêt complet dans ce passeport. Les visites répétées peuvent être incomplètes."
 
-#: app/templates/passports/detail.html:51
-#: app/templates/passports/detail.html:90 app/templates/passports/index.html:53
+#: app/templates/passports/detail.html:52
+#: app/templates/passports/detail.html:91 app/templates/passports/index.html:53
 msgid "Linked editions"
 msgstr "Éditions liées"
 
-#: app/templates/passports/detail.html:57
+#: app/templates/passports/detail.html:58
 msgid "Not expired"
 msgstr "Non expiré"
 
-#: app/templates/passports/detail.html:59
+#: app/templates/passports/detail.html:60
 msgid "Manage expiry reminders"
 msgstr "Gérer les rappels d’expiration"
 
-#: app/templates/passports/detail.html:69 app/templates/places/index.html:20
+#: app/templates/passports/detail.html:70 app/templates/places/index.html:20
 msgid "Sort by"
 msgstr "Trier par"
 
-#: app/templates/passports/detail.html:71
+#: app/templates/passports/detail.html:72
 msgid "Most visited"
 msgstr "Les plus visités"
 
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:76
 msgid "Your first visit"
 msgstr "Votre première visite"
 
-#: app/templates/passports/detail.html:75 app/templates/passports/print.html:24
+#: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/target.html:10
 msgid "First visit"
 msgstr "Première visite"
 
-#: app/templates/passports/detail.html:75
+#: app/templates/passports/detail.html:76
 #: app/templates/passports/series.html:19
 msgid "No coordinates — shown in the list only."
 msgstr "Sans coordonnées — affiché uniquement dans la liste."
 
-#: app/templates/passports/detail.html:76
+#: app/templates/passports/detail.html:77
 msgid "No airfields match this view."
 msgstr "Aucun aérodrome ne correspond à cette vue."
 
-#: app/templates/passports/detail.html:77
+#: app/templates/passports/detail.html:78
 msgid "Group progress"
 msgstr "Progression du groupe"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Rank"
 msgstr "Rang"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Participant name"
 msgstr "Nom du participant"
 
-#: app/templates/passports/detail.html:78 app/templates/pilots/stats.html:44
+#: app/templates/passports/detail.html:79 app/templates/pilots/stats.html:44
 msgid "Airfields visited"
 msgstr "Aérodromes visités"
 
-#: app/templates/passports/detail.html:78
+#: app/templates/passports/detail.html:79
 msgid "Completion"
 msgstr "Avancement"
 
-#: app/templates/passports/detail.html:79
+#: app/templates/passports/detail.html:80
 #: app/templates/passports/series.html:32
 msgid "Nobody is sharing visits in this edition yet, so there are no group figures."
 msgstr "Personne ne partage encore ses visites dans cette édition, il n’y a donc pas encore de chiffres de groupe."
 
-#: app/templates/passports/detail.html:80
+#: app/templates/passports/detail.html:81
 msgid "Group figures count the participants sharing their visits in this edition, and change straight away when someone leaves or is removed. Everyone is measured against the same airfields: all open ones, plus closed ones that someone visited."
 msgstr "Les chiffres du groupe comptent les participants qui partagent leurs visites dans cette édition et changent immédiatement quand quelqu’un part ou est retiré. Tout le monde est comparé aux mêmes aérodromes : tous ceux qui sont ouverts, plus les aérodromes fermés que quelqu’un a visités."
 
-#: app/templates/passports/detail.html:80
+#: app/templates/passports/detail.html:81
 #: app/templates/passports/series.html:33
 #, python-format
 msgid "Closed airfields nobody visited are left out: %(n)s."
 msgstr "Aérodromes fermés que personne n’a visités, non comptés : %(n)s."
 
-#: app/templates/passports/detail.html:85 app/templates/passports/print.html:3
+#: app/templates/passports/detail.html:86 app/templates/passports/print.html:3
 #: app/templates/passports/public_view.html:14
 msgid "Print passport"
 msgstr "Imprimer le passeport"
 
-#: app/templates/passports/detail.html:86
+#: app/templates/passports/detail.html:87
 #: app/templates/passports/vouchers.html:3
 #: app/templates/passports/vouchers.html:6
 msgid "Vouchers"
 msgstr "Bons"
 
-#: app/templates/passports/detail.html:91
+#: app/templates/passports/detail.html:92
 #: app/templates/passports/public_settings.html:3
 #: app/templates/passports/public_settings.html:6
 msgid "Public sharing"
 msgstr "Partage public"
 
-#: app/templates/passports/detail.html:92
+#: app/templates/passports/detail.html:93
 #: app/templates/passports/group_members.html:6
 #: app/templates/passports/invitation_settings.html:3
 #: app/templates/passports/invitation_settings.html:6
 msgid "Invite friends"
 msgstr "Inviter des amis"
 
-#: app/templates/passports/detail.html:93
+#: app/templates/passports/detail.html:94
 #: app/templates/passports/group_members.html:3
 #: app/templates/passports/group_members.html:4
 #: app/templates/passports/index.html:61
@@ -14132,20 +14177,20 @@ msgstr "Inviter des amis"
 msgid "Group members"
 msgstr "Membres du groupe"
 
-#: app/templates/passports/detail.html:94
+#: app/templates/passports/detail.html:95
 #: app/templates/passports/group_settings.html:3
 #: app/templates/passports/group_settings.html:4
 msgid "Group visit sharing"
 msgstr "Partage des visites du groupe"
 
-#: app/templates/passports/detail.html:98
+#: app/templates/passports/detail.html:99
 #: app/templates/passports/link_series.html:3
 #: app/templates/passports/link_series.html:5
 #: app/templates/passports/link_series.html:11
 msgid "Link editions"
 msgstr "Lier les éditions"
 
-#: app/templates/passports/detail.html:99
+#: app/templates/passports/detail.html:100
 #: app/templates/passports/next_edition.html:3
 #: app/templates/passports/next_edition.html:5
 msgid "Create next edition"
@@ -14214,7 +14259,7 @@ msgstr "Date de l’expérience (facultative)"
 
 #: app/templates/passports/discussion.html:31
 #: app/templates/passports/target.html:60
-#: app/templates/pilots/entry_form.html:312
+#: app/templates/pilots/entry_form.html:311
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
@@ -14454,7 +14499,7 @@ msgstr "Vous pilotez vous-même ? Tenez votre propre carnet de vol sur ce comp
 #: app/templates/passports/start_logbook.html:2
 #: app/templates/passports/start_logbook.html:6
 #: app/templates/passports/start_logbook.html:18
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Start my pilot logbook"
 msgstr "Commencer mon carnet de vol"
 
@@ -14588,8 +14633,8 @@ msgid "Photos do not count as visits."
 msgstr "Les photos ne comptent pas comme des visites."
 
 #: app/templates/passports/print.html:12 app/templates/passports/print.html:24
-#: app/templates/passports/print.html:29 app/templates/passports/target.html:65
-#: app/templates/passports/target.html:66
+#: app/templates/passports/print.html:29 app/templates/passports/target.html:84
+#: app/templates/passports/target.html:85
 msgid "Private stamp photo"
 msgstr "Photo privée du tampon"
 
@@ -14757,7 +14802,7 @@ msgstr "Lue uniquement pour suggérer l’aérodrome et la date ; la photo n�
 
 #: app/templates/passports/record_visit.html:27
 #: app/templates/passports/target.html:56
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Visit date"
 msgstr "Date de visite"
 
@@ -14766,7 +14811,7 @@ msgid "Only visits within the passport dates and not in the future count. You ca
 msgstr "Seules les visites comprises dans les dates du passeport et non futures sont prises en compte. Vous pourrez modifier ou supprimer une visite depuis la page de son aérodrome."
 
 #: app/templates/passports/record_visit.html:32
-#: app/templates/passports/target.html:63 app/templates/places/_visits.html:26
+#: app/templates/passports/target.html:82 app/templates/places/_visits.html:26
 msgid "Save visit"
 msgstr "Enregistrer la visite"
 
@@ -15056,6 +15101,7 @@ msgid "Excluded from credit"
 msgstr "Exclu du décompte"
 
 #: app/templates/passports/target.html:49
+#: app/templates/passports/target.html:77
 msgid "View flight"
 msgstr "Voir le vol"
 
@@ -15068,6 +15114,10 @@ msgid "Exclude this arrival"
 msgstr "Exclure cette arrivée"
 
 #: app/templates/passports/target.html:50
+msgid "Delete confirmed GPS visit"
+msgstr "Supprimer la visite GPS confirmée"
+
+#: app/templates/passports/target.html:50
 msgid "Delete manual visit"
 msgstr "Supprimer la visite manuelle"
 
@@ -15076,13 +15126,13 @@ msgid "Edit manual visit"
 msgstr "Modifier la visite manuelle"
 
 #: app/templates/passports/target.html:58
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 #: app/templates/passports/vouchers.html:21
 msgid "Supporting flight (optional, latest 200 eligible flights)"
 msgstr "Vol justificatif (facultatif, les 200 derniers vols admissibles)"
 
 #: app/templates/passports/target.html:59
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Independent manual visit"
 msgstr "Visite manuelle indépendante"
 
@@ -15094,48 +15144,79 @@ msgstr "Vol justificatif actuel"
 msgid "No qualifying visits recorded yet."
 msgstr "Aucune visite admissible enregistrée pour le moment."
 
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:65
+msgid "Possible stops in your GPS tracks"
+msgstr "Escales possibles dans vos traces GPS"
+
+#: app/templates/passports/target.html:66
+msgid "The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing."
+msgstr "Les traces GPS de ces vols montrent l’avion au sol ici entre deux parties du vol. Une suggestion ne compte pas tant que vous n’avez pas confirmé un atterrissage avec arrêt complet."
+
+#: app/templates/passports/target.html:70
+#, python-format
+msgid "On the ground for about %(minutes)s min"
+msgstr "Au sol pendant environ %(minutes)s min"
+
+#: app/templates/passports/target.html:71
+#, python-format
+msgid "Slowest: %(speed)s kt"
+msgstr "Vitesse la plus basse : %(speed)s kt"
+
+#: app/templates/passports/target.html:72
+#, python-format
+msgid "Within %(km)s km of this airfield"
+msgstr "À moins de %(km)s km de cet aérodrome"
+
+#: app/templates/passports/target.html:73
+msgid "The recording stopped and restarted here, as when the engine is shut down."
+msgstr "L’enregistrement s’est arrêté puis a repris ici, comme lorsque le moteur est coupé."
+
+#: app/templates/passports/target.html:76
+msgid "Confirm this stop"
+msgstr "Confirmer cette escale"
+
+#: app/templates/passports/target.html:82
 msgid "Record a manual visit"
 msgstr "Enregistrer une visite manuelle"
 
-#: app/templates/passports/target.html:63
+#: app/templates/passports/target.html:82
 msgid "Manual visits are kept with this passport and included in your passport data export."
 msgstr "Les visites manuelles sont conservées avec ce passeport et incluses dans l’export de vos données de passeport."
 
-#: app/templates/passports/target.html:64
-#: app/templates/passports/target.html:66
+#: app/templates/passports/target.html:83
+#: app/templates/passports/target.html:85
 msgid "Stamp photo shared with this group"
 msgstr "Photo du tampon partagée avec ce groupe"
 
-#: app/templates/passports/target.html:64
+#: app/templates/passports/target.html:83
 msgid "Participants of this edition who share their visits see this photo with your group display name. Sharing it with the group does not publish it on a public link. Uploading a new photo makes it private again."
 msgstr "Les participants de cette édition qui partagent leurs visites voient cette photo avec votre nom dans le groupe. La partager avec le groupe ne la publie pas sur un lien public. Téléverser une nouvelle photo la rend de nouveau privée."
 
-#: app/templates/passports/target.html:65
+#: app/templates/passports/target.html:84
 msgid "This photo is visible only to you. Uploading it does not earn a visit or publish it."
 msgstr "Cette photo n’est visible que par vous. Son téléversement ne valide aucune visite et ne la publie pas."
 
-#: app/templates/passports/target.html:67
+#: app/templates/passports/target.html:86
 msgid "Stop sharing with the group"
 msgstr "Ne plus partager avec le groupe"
 
-#: app/templates/passports/target.html:67
+#: app/templates/passports/target.html:86
 msgid "Share with this group"
 msgstr "Partager avec ce groupe"
 
-#: app/templates/passports/target.html:68
+#: app/templates/passports/target.html:87
 msgid "Delete photo"
 msgstr "Supprimer la photo"
 
-#: app/templates/passports/target.html:69
+#: app/templates/passports/target.html:88
 msgid "Participants of this edition who share their visits will see it with your group display name. You can stop sharing at any time. It appears on a public link only if you publish it there separately."
 msgstr "Les participants de cette édition qui partagent leurs visites la verront avec votre nom dans le groupe. Vous pouvez arrêter le partage à tout moment. Elle n’apparaît sur un lien public que si vous l’y publiez séparément."
 
-#: app/templates/passports/target.html:70
+#: app/templates/passports/target.html:89
 msgid "JPEG, PNG or WebP, up to 10 MB and 20 megapixels"
 msgstr "JPEG, PNG ou WebP, 10 Mo et 20 mégapixels maximum"
 
-#: app/templates/passports/target.html:70
+#: app/templates/passports/target.html:89
 msgid "Upload photo"
 msgstr "Téléverser la photo"
 
@@ -15319,12 +15400,12 @@ msgid "Delete unused allocation"
 msgstr "Supprimer l’attribution inutilisée"
 
 #: app/templates/pilots/entry_detail.html:19
-#: app/templates/pilots/entry_form.html:58
+#: app/templates/pilots/entry_form.html:57
 msgid "FSTD / Simulator"
 msgstr "FSTD / Simulateur"
 
 #: app/templates/pilots/entry_detail.html:96
-#: app/templates/pilots/entry_form.html:288
+#: app/templates/pilots/entry_form.html:287
 msgid "Co-pilot"
 msgstr "Co-pilote"
 
@@ -15343,104 +15424,104 @@ msgid "View aircraft log entry"
 msgstr "Voir l'entrée du carnet de vol cellule"
 
 #: app/templates/pilots/entry_form.html:3
-#: app/templates/pilots/entry_form.html:27
+#: app/templates/pilots/entry_form.html:26
 msgid "Edit / New Logbook Entry"
 msgstr "Modifier / Nouvelle entrée de carnet de vol"
 
-#: app/templates/pilots/entry_form.html:41
+#: app/templates/pilots/entry_form.html:40
 msgid "Entry type"
 msgstr "Type d'entrée"
 
-#: app/templates/pilots/entry_form.html:66
+#: app/templates/pilots/entry_form.html:65
 msgid "Simulator session"
 msgstr "Séance de simulateur"
 
-#: app/templates/pilots/entry_form.html:69
+#: app/templates/pilots/entry_form.html:68
 msgid "Device qualification"
 msgstr "Qualification du dispositif"
 
-#: app/templates/pilots/entry_form.html:76
+#: app/templates/pilots/entry_form.html:75
 msgid "EASA FSTD category. Leave empty for a device that is not qualified."
 msgstr "Catégorie FSTD EASA. Laisser vide pour un dispositif non qualifié."
 
-#: app/templates/pilots/entry_form.html:79
+#: app/templates/pilots/entry_form.html:78
 msgid "Duration (hours)"
 msgstr "Durée (heures)"
 
-#: app/templates/pilots/entry_form.html:82
+#: app/templates/pilots/entry_form.html:81
 msgid "Left empty, it is computed from the session start and end times."
 msgstr "Si laissée vide, elle est calculée à partir des heures de début et de fin de la séance."
 
-#: app/templates/pilots/entry_form.html:132
+#: app/templates/pilots/entry_form.html:131
 msgid "Simulator device"
 msgstr "Simulateur"
 
-#: app/templates/pilots/entry_form.html:138
+#: app/templates/pilots/entry_form.html:137
 msgid "Make and model"
 msgstr "Fabricant et modèle"
 
-#: app/templates/pilots/entry_form.html:149
+#: app/templates/pilots/entry_form.html:148
 msgid "Device identifier"
 msgstr "Identifiant du dispositif"
 
-#: app/templates/pilots/entry_form.html:159
+#: app/templates/pilots/entry_form.html:158
 msgid "Session"
 msgstr "Séance"
 
-#: app/templates/pilots/entry_form.html:170
+#: app/templates/pilots/entry_form.html:169
 msgid "Dep. UTC"
 msgstr "Départ UTC"
 
-#: app/templates/pilots/entry_form.html:171
+#: app/templates/pilots/entry_form.html:170
 msgid "Start UTC"
 msgstr "Début UTC"
 
-#: app/templates/pilots/entry_form.html:184
+#: app/templates/pilots/entry_form.html:183
 msgid "Arr. UTC"
 msgstr "Arrivée UTC"
 
-#: app/templates/pilots/entry_form.html:185
+#: app/templates/pilots/entry_form.html:184
 msgid "End UTC"
 msgstr "Fin UTC"
 
-#: app/templates/pilots/entry_form.html:195
+#: app/templates/pilots/entry_form.html:194
 msgid "Departure/arrival above are engine start/end (block-off/block-on). Takeoff/landing below are the actual flight segment, if different."
 msgstr "Départ/arrivée ci-dessus correspondent au démarrage/arrêt moteur (bloc départ/bloc arrivée). Décollage/atterrissage ci-dessous correspondent au segment de vol réel, si différent."
 
-#: app/templates/pilots/entry_form.html:199
+#: app/templates/pilots/entry_form.html:198
 msgid "Takeoff UTC"
 msgstr "Décollage UTC"
 
-#: app/templates/pilots/entry_form.html:204
+#: app/templates/pilots/entry_form.html:203
 msgid "Landing UTC"
 msgstr "Atterrissage UTC"
 
-#: app/templates/pilots/entry_form.html:232
+#: app/templates/pilots/entry_form.html:231
 #: app/templates/pilots/logbook.html:186
 msgid "Day"
 msgstr "Jour"
 
-#: app/templates/pilots/entry_form.html:244
+#: app/templates/pilots/entry_form.html:243
 msgid "Flight Time (hours)"
 msgstr "Temps de vol (heures)"
 
-#: app/templates/pilots/entry_form.html:247
+#: app/templates/pilots/entry_form.html:246
 msgid "Single-pilot S/E"
 msgstr "Mono-pilote M.E."
 
-#: app/templates/pilots/entry_form.html:252
+#: app/templates/pilots/entry_form.html:251
 msgid "Single-pilot M/E"
 msgstr "Mono-pilote M.M."
 
-#: app/templates/pilots/entry_form.html:265
+#: app/templates/pilots/entry_form.html:264
 msgid "Operational Conditions (hours)"
 msgstr "Conditions opérationnelles (heures)"
 
-#: app/templates/pilots/entry_form.html:280
+#: app/templates/pilots/entry_form.html:279
 msgid "Function (hours)"
 msgstr "Fonction (heures)"
 
-#: app/templates/pilots/entry_form.html:312
+#: app/templates/pilots/entry_form.html:311
 #: app/templates/pilots/logbook.html:21
 msgid "Add Entry"
 msgstr "Ajouter une entrée"
