@@ -1,6 +1,7 @@
 import os
 import secrets
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from typing import Any, BinaryIO
@@ -149,6 +150,47 @@ def _aviation_day_msgid(month: int, day: int) -> str | None:
         if m == month and d == day:
             return msgid
     return None
+
+
+class _LazyNavValue:
+    """A shared-template value worked out only when a template uses it,
+    once (base.html only asks for some of them in some cases: e.g.
+    has_passports after is_pilot is false). Behaves as its value does in a
+    template: tested, printed, compared or used as a number."""
+
+    __slots__ = ("_compute", "_value")
+    _UNSET: Any = object()
+
+    def __init__(self, compute: Callable[[], Any]) -> None:
+        self._compute = compute
+        self._value = self._UNSET
+
+    @property
+    def value(self) -> Any:
+        if self._value is self._UNSET:
+            self._value = self._compute()
+        return self._value
+
+    def __bool__(self) -> bool:
+        return bool(self.value)
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+    def __int__(self) -> int:
+        return int(self.value)
+
+    def __index__(self) -> int:
+        return int(self.value)
+
+    def __eq__(self, other: object) -> bool:
+        return bool(self.value == other)
+
+    def __hash__(self) -> int:
+        return hash(self.value)
+
+    def __repr__(self) -> str:
+        return repr(self.value)
 
 
 def _compute_banners(uid: int | None) -> dict[str, Any]:
@@ -1150,22 +1192,37 @@ def create_app() -> Flask:
         from datetime import date as _date
 
         _is_owner = role in (Role.ADMIN, Role.OWNER)
-        _nav_update_available = (
-            check_update_available()
-            if _is_owner and _in_request and flask_env == "production"
-            else False
-        )
-        _legacy_logbook_data_present = (
-            check_legacy_logbook_data() if _is_owner and _in_request else False
-        )
         if _is_owner and _in_request:
             from services.data_checks import (  # pyright: ignore[reportMissingImports]
                 open_count as _data_checks_open_count,
             )
+            from services.data_checks import open_count_key  # pyright: ignore[reportMissingImports]
+            from utils import prefetch_settings
 
-            _nav_data_checks_open = _data_checks_open_count(_nav_tenant_id)
+            # The settings the navigation reads (update check, legacy data
+            # flag, data checks count), in one query.
+            _nav_settings = prefetch_settings(
+                [
+                    "update_available",
+                    "latest_version",
+                    "legacy_logbook_data_present",
+                    open_count_key(_nav_tenant_id),
+                ]
+            )
+            _nav_data_checks_open = _data_checks_open_count(
+                _nav_tenant_id, _nav_settings
+            )
+            _legacy_logbook_data_present = check_legacy_logbook_data(_nav_settings)
+            _nav_update_available = (
+                check_update_available(_nav_settings)
+                if flask_env == "production"
+                else False
+            )
         else:
             _nav_data_checks_open = 0
+            _legacy_logbook_data_present = False
+            _nav_update_available = False
+        _nav_crew_invite_count: Any = 0
         if uid and not _restricted_account:
             from flights.crew_invites import (
                 pending_claims_to_review,
@@ -1173,17 +1230,20 @@ def create_app() -> Flask:
             )
             from flights.shared_flight import pending_suggestions_to_review
 
-            _nav_crew_invite_count = (
-                pending_invite_count(uid)
-                + len(pending_claims_to_review(uid))
-                + len(pending_suggestions_to_review(uid))
-            )
-        else:
-            _nav_crew_invite_count = 0
+            def _crew_invite_count(user_id: int = uid) -> int:
+                return (
+                    pending_invite_count(user_id)
+                    + len(pending_claims_to_review(user_id))
+                    + len(pending_suggestions_to_review(user_id))
+                )
+
+            _nav_crew_invite_count = _LazyNavValue(_crew_invite_count)
 
         from passports.access import has_accessible_passports
 
-        _has_passports = bool(_in_request and uid and has_accessible_passports())
+        _has_passports: Any = False
+        if _in_request and uid:
+            _has_passports = _LazyNavValue(lambda: bool(has_accessible_passports()))
 
         return {
             "has_passports": _has_passports,
