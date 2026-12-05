@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from functools import cache
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, cast
 from urllib.parse import urlparse
 
 import click  # pyright: ignore[reportMissingImports]
@@ -2132,19 +2132,9 @@ def create_app() -> Flask:
             )
             sys.exit(1)
 
-        print(
-            "Dropping existing schema and restoring from backup (this may take a minute)..."
-        )
-        try:
-            _drop_and_restore_schema(database_url, sql_bytes)
-        except RuntimeError as exc:
-            print(f"ERROR: psql restore failed:\n{exc}", file=sys.stderr)
-            sys.exit(1)
-
         # ── restore uploaded files ────────────────────────────────────────────
-        # The DB has just been replaced, so any files already on disk are now
-        # orphaned.  Before clearing, snapshot them into a dated zip in the
-        # backup folder so nothing is silently destroyed.
+        # Snapshot existing uploads with the current settings before replacing
+        # the database, which may itself restore a different recipient list.
         import shutil as _shutil
 
         upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
@@ -2157,39 +2147,85 @@ def create_app() -> Flask:
         # Links are left out: the snapshot never copies a file from outside.
         _existing = list(regular_files(upload_folder))
         if _existing:
-            from datetime import datetime
+            from config.routes import (
+                _backup_recipient_config,
+                _derive_key,
+                _encrypt_bytes,
+            )
+            from services.backup_age import encrypt, parse_recipients
 
-            _snap_ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-            _enc_key_raw = _env_or_file("BACKUP_ENCRYPTION_KEY")
-            _snap_ext = ".zip.enc" if _enc_key_raw else ".zip"
-            _snap_name = f"uploads_pre_restore_{_snap_ts}{_snap_ext}"
-            _snap_path = os.path.join(backup_folder, _snap_name)
+            recipient_config, _ = _backup_recipient_config()
+            legacy_key = (
+                "" if recipient_config else _env_or_file("BACKUP_ENCRYPTION_KEY")
+            )
+            extension = (
+                ".zip.age" if recipient_config else ".zip.enc" if legacy_key else ".zip"
+            )
+            timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+            snapshot = os.path.join(
+                backup_folder, f"uploads_pre_restore_{timestamp}{extension}"
+            )
 
-            _snap_buf = io.BytesIO()
-            with zipfile.ZipFile(_snap_buf, "w", zipfile.ZIP_DEFLATED) as _zf:
-                for _fp in _existing:
-                    _rel = os.path.relpath(_fp, upload_folder)
-                    _zf.write(_fp, arcname=_rel)
-            _snap_bytes = _snap_buf.getvalue()
-
-            if _enc_key_raw:
-                from config.routes import (  # pyright: ignore[reportMissingImports]
-                    _derive_key,
-                    _encrypt_bytes,
-                )
-
-                _snap_bytes = _encrypt_bytes(_snap_bytes, _derive_key(_enc_key_raw))
-
-            with open(_snap_path, "wb") as _fh:
-                _fh.write(_snap_bytes)
+            with tempfile.TemporaryFile(dir=backup_folder) as source:
+                with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for path in _existing:
+                        archive.write(
+                            path, arcname=os.path.relpath(path, upload_folder)
+                        )
+                source.seek(0)
+                if recipient_config:
+                    with zipfile.ZipFile(source) as archive:
+                        if archive.testzip() is not None:
+                            raise click.ClickException(
+                                "The pre-restore uploads snapshot failed validation."
+                            )
+                    source.seek(0)
+                with tempfile.NamedTemporaryFile(
+                    dir=backup_folder, prefix=".snapshot-", delete=False
+                ) as target:
+                    temporary_path = target.name
+                    try:
+                        if recipient_config:
+                            encrypt(
+                                source,
+                                cast(BinaryIO, target),
+                                parse_recipients(recipient_config),
+                            )
+                        elif legacy_key:
+                            target.write(
+                                _encrypt_bytes(source.read(), _derive_key(legacy_key))
+                            )
+                        else:
+                            _shutil.copyfileobj(source, target)
+                        target.flush()
+                        os.fsync(target.fileno())
+                        os.replace(temporary_path, snapshot)
+                    except BackupAgeError as exc:
+                        raise click.ClickException(
+                            "Could not encrypt the pre-restore uploads snapshot."
+                        ) from exc
+                    finally:
+                        if os.path.exists(temporary_path):
+                            os.unlink(temporary_path)
 
             print(
-                f"WARNING: {len(_existing)} pre-existing file(s) found in the upload folder.\n"
-                f"         They have been snapshotted to:\n"
-                f"         {_snap_path}\n"
-                f"         {'(encrypted with OPENHANGAR_BACKUP_ENCRYPTION_KEY) ' if _enc_key_raw else ''}"
-                f"The upload folder will now be cleared."
+                f"WARNING: {len(_existing)} pre-existing upload file(s) snapshotted to {snapshot}."
             )
+            if recipient_config:
+                print(
+                    "Restoring this snapshot requires the backup private key, which is not on the server."
+                )
+            elif legacy_key:
+                print("Snapshot encrypted with OPENHANGAR_BACKUP_ENCRYPTION_KEY.")
+
+        print(
+            "Dropping existing schema and restoring from backup (this may take a minute)..."
+        )
+        try:
+            _drop_and_restore_schema(database_url, sql_bytes)
+        except RuntimeError as exc:
+            print(f"ERROR: psql restore failed:\n{exc}", file=sys.stderr)
+            sys.exit(1)
 
         for _item in os.scandir(upload_folder):
             # A linked folder is removed as a link, never emptied through it.

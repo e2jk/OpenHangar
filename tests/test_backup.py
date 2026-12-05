@@ -1344,6 +1344,61 @@ class TestRestoreBackup:
         with zipfile.ZipFile(_io.BytesIO(zip_bytes)) as zf:
             assert "file.txt" in zf.namelist()
 
+    @pytest.mark.parametrize("failure", [None, "validation", "encryption"])
+    def test_restore_snapshot_uses_current_age_recipients(
+        self, app: Any, failure: str | None
+    ) -> None:
+        from services.backup_age import AGE_MAGIC, RECIPIENT_SETTING, BackupAgeError
+
+        public = "age1" + "q" * 58
+        with app.app_context():
+            db.session.add(AppSetting(key=RECIPIENT_SETTING, value=public))
+            db.session.commit()
+        archive = self._make_archive(app.config["BACKUP_FOLDER"])
+        old_upload = Path(app.config["UPLOAD_FOLDER"]) / "old.txt"
+        old_upload.write_text("snapshot data")
+
+        def encrypt(source: BinaryIO, target: BinaryIO, recipients: list[str]) -> None:
+            assert recipients == [public]
+            with zipfile.ZipFile(source) as uploaded:
+                assert uploaded.read("old.txt") == b"snapshot data"
+            target.write(AGE_MAGIC + b"ciphertext")
+            if failure == "encryption":
+                raise BackupAgeError("simulated failure")
+
+        with (
+            patch.dict(
+                app.config, {"SQLALCHEMY_DATABASE_URI": "postgresql://u:p@h/db"}
+            ),
+            patch("init._drop_and_restore_schema") as restore,
+            patch("services.backup_age.encrypt", side_effect=encrypt),
+            patch(
+                "zipfile.ZipFile.testzip",
+                side_effect=[None, "old.txt" if failure == "validation" else None],
+            ),
+        ):
+            result = app.test_cli_runner().invoke(args=["restore-backup", archive])
+        snapshots = list(
+            Path(app.config["BACKUP_FOLDER"]).glob("uploads_pre_restore_*.zip.age")
+        )
+        if failure:
+            expected = (
+                "failed validation" if failure == "validation" else "Could not encrypt"
+            )
+            assert expected in result.output
+            assert not list(Path(app.config["BACKUP_FOLDER"]).glob(".snapshot-*"))
+            assert not snapshots
+            assert old_upload.exists()
+            restore.assert_not_called()
+        else:
+            assert result.exit_code == 0, result.output
+            (snapshot,) = snapshots
+            assert snapshot.read_bytes().startswith(AGE_MAGIC)
+            assert str(snapshot) in result.output
+            assert "backup private key" in result.output
+            restore.assert_called_once()
+            assert not old_upload.exists()
+
     def test_restore_no_snapshot_when_upload_folder_empty(self, app):
         """No snapshot file is created when the upload folder is already empty."""
         backup_dir = app.config["BACKUP_FOLDER"]
