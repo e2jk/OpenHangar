@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, BinaryIO
 
 from flask import (
@@ -2114,6 +2114,27 @@ def data_checks() -> ResponseReturnValue:
         scan_status=scan_status,
         can_run=tid is not None,
         records=records,
+    )
+
+
+@config_bp.route("/data-checks/record/<aircraft_ref:aircraft_id>")
+@login_required
+def record_integrity_print(aircraft_id: int) -> ResponseReturnValue:
+    """One aircraft's record integrity summary as a page to print, for a
+    buyer or a new co-owner (#664)."""
+    from models import Aircraft, Tenant  # pyright: ignore[reportMissingImports]
+    from services.record_integrity import aircraft_record
+
+    tid = _data_checks_tenant_id()
+    aircraft = Aircraft.query.filter_by(id=aircraft_id, tenant_id=tid).first()
+    if aircraft is None:
+        abort(404)
+    return render_template(
+        "config/record_integrity_print.html",
+        aircraft=aircraft,
+        record=aircraft_record(aircraft),
+        hangar=db.session.get(Tenant, tid),
+        today=date.today(),
     )
 
 
