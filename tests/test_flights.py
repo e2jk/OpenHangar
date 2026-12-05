@@ -330,6 +330,76 @@ class TestFlightList:
         assert b"5 entries (all)" in resp.data
 
 
+class TestFleetFlightsPages:
+    """The fleet flight log is paged: a long history used to render in full."""
+
+    def _fleet(self, app, client, n=25):
+        _uid, tid = _create_user_and_tenant(app)
+        first = _add_aircraft(app, tid, registration="OO-AAA")
+        second = _add_aircraft(app, tid, registration="OO-BBB")
+        with app.app_context():
+            for i in range(n):
+                db.session.add(
+                    Flight(
+                        aircraft_id=first if i % 2 else second,
+                        date=date(2024, 1, 1 + i % 28),
+                        departure_icao=f"E{i:03d}",
+                        arrival_icao="EBBR",
+                        flight_time=Decimal("1.0"),
+                    )
+                )
+            db.session.commit()
+        _login(app, client)
+
+    def test_first_page_shows_the_default_page_size(self, app, client):
+        self._fleet(app, client)
+        page = client.get("/flights").data.decode()
+        assert page.count("clickable-row") == 20
+        assert "25 entries" in page
+        # The footer total covers every page, not just this one.
+        assert "25.0 h" in page
+        assert "page=2" in page
+
+    def test_second_page_shows_the_rest(self, app, client):
+        self._fleet(app, client)
+        page = client.get("/flights?page=2").data.decode()
+        assert page.count("clickable-row") == 5
+
+    def test_all_shows_every_flight(self, app, client):
+        self._fleet(app, client)
+        page = client.get("/flights?per_page=all").data.decode()
+        assert page.count("clickable-row") == 25
+        assert "data-oh-logbook-toggle" not in page
+
+    def test_all_is_capped(self, app, client, monkeypatch):
+        monkeypatch.setattr("utils.SHOW_ALL_LIMIT", 3)
+        self._fleet(app, client, n=5)
+        page = client.get("/flights?per_page=all").data.decode()
+        assert page.count("clickable-row") == 3
+        assert "data-oh-show-all-capped" in page
+        assert "5 entries" in page
+
+    def test_query_count_does_not_grow_with_the_fleet_log(self, app, client):
+        """A query-count ceiling: no per-flight or per-link lookups."""
+        from sqlalchemy import event
+
+        self._fleet(app, client, n=40)
+        statements: list[str] = []
+
+        def count(*_args: object) -> None:
+            statements.append("q")
+
+        with app.app_context():
+            engine = db.engine
+        event.listen(engine, "before_cursor_execute", count)
+        try:
+            resp = client.get("/flights?per_page=all")
+        finally:
+            event.remove(engine, "before_cursor_execute", count)
+        assert resp.status_code == 200
+        assert len(statements) <= 25, len(statements)
+
+
 # ── Log flight ─────────────────────────────────────────────────────────────────
 
 

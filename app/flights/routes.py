@@ -766,27 +766,43 @@ _INLINE_UPLOAD_TYPES = frozenset(
 @flights_bp.route("/flights")
 @login_required
 def fleet_flights() -> ResponseReturnValue:
+    """The fleet's flight log, a page at a time: a fleet with a long history
+    has thousands of flights, and rendering them all took seconds."""
     tid = _tenant_id()
     aircraft_list = accessible_aircraft(tid, include_archived=True).all()
     aircraft_map = {ac.id: ac for ac in aircraft_list}
-    flights = (
-        Flight.query.filter(Flight.aircraft_id.in_([ac.id for ac in aircraft_list]))
-        .order_by(
-            Flight.date.desc(),
-            Flight.departure_time.desc().nullslast(),
-            Flight.id.desc(),
-        )
-        .all()
+    aircraft_ids = list(aircraft_map)
+    page, per_page = logbook_pagination()
+    query = Flight.query.filter(Flight.aircraft_id.in_(aircraft_ids)).order_by(
+        *logbook_sort_columns("desc")
     )
+    show_all_truncated = False
+    pagination = None
+    if per_page is None:
+        flights, show_all_truncated = capped_rows(query)
+        total_count = query.count() if show_all_truncated else len(flights)
+    else:
+        pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+        flights = pagination.items
+        total_count = pagination.total or 0
     return render_template(
-        "flights/fleet.html", flights=flights, aircraft_map=aircraft_map
+        "flights/fleet.html",
+        flights=flights,
+        aircraft_map=aircraft_map,
+        pagination=pagination,
+        per_page="all" if per_page is None else str(per_page),  # validated
+        valid_per_page=PAGE_SIZES,
+        show_all_truncated=show_all_truncated,
+        show_all_limit=SHOW_ALL_LIMIT,
+        total_count=total_count,
+        total_hours=_flights_total_hours(*aircraft_ids),
     )
 
 
 # ── Airframe logbook ──────────────────────────────────────────────────────────
 
 
-def _flights_total_hours(aircraft_id: int) -> float:
+def _flights_total_hours(*aircraft_ids: int) -> float:
     """Sum of flight_time (falling back to the flight-counter delta when
     flight_time itself is unset) across ALL of this aircraft's flights --
     computed in SQL so the footer total in flights/list.html stays correct
@@ -804,7 +820,7 @@ def _flights_total_hours(aircraft_id: int) -> float:
     )
     total = (
         db.session.query(func.sum(duration))
-        .filter(Flight.aircraft_id == aircraft_id)
+        .filter(Flight.aircraft_id.in_(aircraft_ids))
         .scalar()
     )
     return float(total) if total is not None else 0.0
