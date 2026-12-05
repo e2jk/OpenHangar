@@ -17,7 +17,9 @@ from models import (
     HangarAirfield,
     Passport,
     PassportAirfield,
+    PassportGpsStopDismissal,
     PassportVisit,
+    User,
     db,
 )
 from passports import gps_stops
@@ -294,6 +296,54 @@ def test_a_suggested_stop_is_shown_and_confirmed_by_the_participant(
     assert "Possible stops in your GPS tracks" in client.get(path).text
 
 
+def test_a_dismissed_suggestion_is_gone_until_its_flight_or_user_is(
+    app: Flask, client: FlaskClient, tracked: dict[str, int]
+) -> None:
+    s = tracked
+    signin(client, s["user"])
+    path = f"/passports/{s['passport']}/airfields/{s['stop_target']}"
+    assert "Not a stop" in client.get(path).text
+    response = client.post(
+        path, data={"action": "dismiss_gps", "flight_id": str(s["flight"])}
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        dismissal = PassportGpsStopDismissal.query.one()
+        target = db.session.get(PassportAirfield, s["stop_target"])
+        assert (dismissal.user_id, dismissal.airfield_id, dismissal.flight_id) == (
+            s["user"],
+            target.airfield_id,
+            s["flight"],
+        )
+        assert PassportVisit.query.count() == 0  # dismissing records no visit
+    assert "Possible stops" not in client.get(path).text
+    assert "suggest stops" not in client.get(f"/passports/{s['passport']}/").text
+    # Neither confirmed nor dismissed again: no longer suggested.
+    for action in ("dismiss_gps", "confirm_gps"):
+        again = client.post(
+            path, data={"action": action, "flight_id": str(s["flight"])}
+        )
+        assert again.status_code == 409 and "no longer suggested" in again.text
+    with app.app_context():
+        assert PassportGpsStopDismissal.query.count() == 1
+        # Deleting the flight, or the user, takes the dismissal with it.
+        db.session.execute(db.delete(Flight).where(Flight.id == s["flight"]))
+        db.session.commit()
+        assert PassportGpsStopDismissal.query.count() == 0
+        flight = Flight(pic_user_id=s["user"], date=date(2025, 6, 1), flight_time=1)
+        db.session.add(flight)
+        db.session.flush()
+        db.session.add(
+            PassportGpsStopDismissal(
+                user_id=s["other"], airfield_id=target.airfield_id, flight_id=flight.id
+            )
+        )
+        db.session.commit()
+        db.session.execute(db.delete(User).where(User.id == s["other"]))
+        db.session.commit()
+        assert PassportGpsStopDismissal.query.count() == 0
+
+
 def test_no_suggestion_where_the_flight_is_already_evidence_or_out_of_scope(
     app: Flask, client: FlaskClient, tracked: dict[str, int]
 ) -> None:
@@ -371,7 +421,7 @@ def test_one_flight_stopping_twice_is_one_candidate_the_longest(
         db.session.get(GpsTrack, s["track"]).geojson = _geojson(_part(twice, T0))
         db.session.commit()
         passport = db.session.get(Passport, s["passport"])
-        rows = [_target(s["stop_target"], FIELD, "ZZFA") | {"events": []}]
+        rows = [_target(s["stop_target"], FIELD, "ZZFA") | {"id": 0, "events": []}]
         (candidate,) = gps_stops.candidates_for(passport, s["user"], rows)[
             s["stop_target"]
         ]
