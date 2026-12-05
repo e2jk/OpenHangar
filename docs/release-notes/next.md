@@ -23,6 +23,12 @@
   they differ.
 - Touch-and-goes counted from GPS tracks must now roll level along the
   runway, so a go-around or a low pass isn't counted as a landing.
+- The fleet's **All flights** log now shows 20 flights a page (10, 20, 50,
+  100 or All, like an aircraft's logbook), with the entry count and hours
+  total still covering every flight: on a long history it loads several
+  times faster.
+- Pages with many links to an aircraft (flight logs, GPS tracks) build
+  them faster: each aircraft is looked up once per page, not per link.
 
 **Maintenance**
 
