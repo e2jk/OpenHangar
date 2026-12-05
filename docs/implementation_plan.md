@@ -3232,7 +3232,15 @@ Goal: support the flight-school operating model, where instructors deliver dual-
 
 ---
 
-## Phase 45 — Pilot Logbook Auto-population
+## Phase 45 — Pilot Logbook Auto-population ✅ (superseded)
+
+> **Superseded by the logbook unification** (one `Flight` table for the
+> aircraft log and the pilot logbook): a flight logged on the aircraft form
+> is in its crew's logbooks by construction, the form's "My logbook" role
+> section sets the user's seat, single/multi-engine time follows the
+> aircraft's category, and pilot logbook rows link to the aircraft's flight.
+> The items below name models that no longer exist and are kept only as
+> history.
 
 Goal: auto-populate the pilot logbook from aircraft logbook entries so that
 logging a flight on the aircraft form fills both logbooks in one step.
