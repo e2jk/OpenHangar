@@ -19,16 +19,18 @@
   review** (French and Dutch showed a verb, "open", there).
 - Airfield passports: a GPS stop suggestion can now be dismissed with
   **Not a stop**; it then no longer shows in any of your passports.
-
 - AD and SB items can be linked to an installed component. The item keeps
   the recorded serial number if that component is later replaced or removed.
-
-- The flight tracks animation can be saved as WebM video at up to 1280 × 720 in compatible browsers.
+- GPS track maps: the flight animation can be saved as a video with
+  **Export WebM video** (up to 1280 × 720, in browsers that can record
+  WebM, such as Chrome, Edge and Firefox).
 
 **Maintenance**
 
 - Backups stream the database dump into the archive, reducing memory use.
 - Stabilized the GPS landing-count data-check test.
+- User guide: the Configuration section now says which pages
+  administrators and owners see, and which only administrators see.
 - Faster pages with track maps (dashboard, aircraft page, track maps): each
   GPS track now stores the box its map line covers, so the map's camera
   no longer walks every track's points on each visit. The aircraft page
