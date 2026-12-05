@@ -13,4 +13,6 @@
 - Stabilized the GPS landing-count data-check test.
 - Faster pages with track maps (dashboard, aircraft page, track maps): each
   GPS track now stores the box its map line covers, so the map's camera
-  no longer walks every track's points on each visit.
+  no longer walks every track's points on each visit. The aircraft page
+  also reuses the data checks' saved counter gaps and reads only its
+  latest refuels.
