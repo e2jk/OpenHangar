@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Record integrity') }} — {{ aircraft.registration }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="record-integrity-print">
+  <div class="d-flex justify-content-between align-items-start mb-3 record-integrity-print-actions">
+    <a href="{{ url_for('config.data_checks') }}#record-{{ aircraft.id }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+    <button type="button" class="btn btn-ac-primary" data-oh-print>
+      <i class="bi bi-printer me-1"></i>{{ _('Print / download as PDF') }}
+    </button>
+  </div>
+
+  <h1 class="h3 mb-1">{{ _('Record integrity') }} — <span class="oh-reg-plate">{{ aircraft.registration }}</span></h1>
+  <p class="text-muted mb-3">
+    {{ aircraft.make }} {{ aircraft.model }}{% if hangar %} · {{ hangar.name }}{% endif %} · {{ _('Generated %(date)s', date=today.isoformat()) }}
+  </p>
+
+  {% if record %}
+  {% set printing = true %}
+  {% include 'partials/_record_integrity_card.html' %}
+  {% else %}
+  <p>{{ _('No flights logged for this aircraft yet.') }}</p>
+  {% endif %}
+
+  <h2 class="h6 mt-4">{{ _('What these figures mean') }}</h2>
+  <ul class="small mb-0">
+    <li>{{ _('Computed from the flight and engine counter readings logged for each flight, on the day this page was generated.') }}</li>
+    <li>{{ _('A counter gap is a flight whose counter doesn\'t start where the previous flight\'s ended. A positive difference is counter time with no flight logged; a negative one means the counter went back (time counted twice, or flights logged out of order).') }}</li>
+    <li>{{ _('Flights with no counter reading can\'t be checked against the flights around them.') }}</li>
+    <li>{{ _('Acknowledged: the gap was looked at and dismissed by the hangar, which doesn\'t mean the hours are accounted for. Open: not reviewed yet.') }}</li>
+  </ul>
+</div>
+{% endblock %}

@@ -5,54 +5,8 @@
   <p class="text-muted oh-fs-09">
     {{ _('How complete each aircraft\'s logbook is, to show at a handoff or a sale. Every counter gap is listed, including the ones dismissed above: those are shown as acknowledged, since dismissing a gap says it was looked at, not that the hours are accounted for.') }}
   </p>
+  {% set printing = false %}
   {% for record in records %}
-  {% set ac = record.aircraft %}
-  <div class="ac-form-card mb-3 oh-fs-09" id="record-{{ ac.id }}">
-    <h3 class="h6 mb-2"><span class="oh-reg-plate">{{ ac.registration }}</span></h3>
-    <ul class="list-unstyled mb-2">
-      <li>{{ ngettext('one flight logged', '%(n)d flights logged', record.flights, n=record.flights) }}{% if record.first_date %}, {{ _('from %(first)s to %(last)s', first=record.first_date.isoformat(), last=record.last_date.isoformat()) }}{% endif %}</li>
-      {% if record.without_counters %}
-      <li>{{ ngettext('one flight has no counter reading, so it can\'t be checked against the flights around it', '%(n)d flights have no counter reading, so they can\'t be checked against the flights around them', record.without_counters, n=record.without_counters) }}</li>
-      {% endif %}
-      {% if not record.gaps %}
-      <li class="text-success"><i class="bi bi-check-circle me-1"></i>{{ _('No counter gaps: each counter reading starts where the previous flight\'s ended.') }}</li>
-      {% endif %}
-      {% for k in record.kinds %}
-      <li>
-        <strong>{{ _('Flight counter') if k == 'flight_counter' else _('Engine counter') }}</strong> —
-        {% if record.unlogged(k) %}{{ _('%(hours)s h counted with no flight logged', hours='%.1f'|format(record.unlogged(k))) }}{% endif %}{% if record.unlogged(k) and record.backwards(k) %}; {% endif %}
-        {% if record.backwards(k) %}{{ _('went back %(hours)s h between flights', hours='%.1f'|format(record.backwards(k))) }}{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-    {% if record.gaps %}
-    <div class="table-responsive">
-      <table class="table table-sm mb-0" aria-label="{{ _('Counter gaps of %(registration)s', registration=ac.registration) }}">
-        <thead>
-          <tr>
-            <th scope="col">{{ _('Flight') }}</th>
-            <th scope="col">{{ _('Counter') }}</th>
-            <th scope="col" class="text-end">{{ _('Previous flight ended at') }}</th>
-            <th scope="col" class="text-end">{{ _('This flight started at') }}</th>
-            <th scope="col" class="text-end">{{ _('Difference') }}</th>
-            <th scope="col">{{ _('Status') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for g in record.gaps %}
-          <tr>
-            <td><a href="{{ url_for('aircraft.flight_detail', aircraft_id=ac.id, flight_id=g.flight_id) }}">{{ g.flight_date }}</a></td>
-            <td>{{ _('Flight counter') if g.kind == 'flight_counter' else _('Engine counter') }}</td>
-            <td class="text-end">{{ '%.1f'|format(g.previous_end) }}</td>
-            <td class="text-end">{{ '%.1f'|format(g.start) }}</td>
-            <td class="text-end">{{ '%+.1f'|format(g.difference) }} h</td>
-            <td>{% if g.acknowledged %}<span class="badge text-bg-secondary">{{ _('Acknowledged') }}</span>{% else %}<span class="badge text-bg-warning">{{ _('Open') }}</span>{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endif %}
-  </div>
+  {% include 'partials/_record_integrity_card.html' %}
   {% endfor %}
 </section>

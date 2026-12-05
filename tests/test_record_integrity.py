@@ -106,3 +106,52 @@ class TestRecordIntegrity:
         ) == (2.0, 0.5)
         assert record.backwards("flight_counter") == 0
         assert record.acknowledged == 1
+
+
+class TestRecordIntegrityPrint:
+    def test_print_page(self, client, app):
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        with app.app_context():
+            _log(ac_id, 1, flight=(10.0, 11.0))
+            _log(ac_id, 2, flight=(12.5, 13.0))
+            other = Aircraft(tenant_id=tid, registration="OO-NIL", make="X", model="Y")
+            db.session.add(other)
+            db.session.commit()
+            later = Flight.query.filter_by(date=date(2025, 3, 2)).one().id
+            other_id = other.id
+
+        url = "/config/data-checks/record/OO-GPS"
+        assert f'href="{url}"' in _page(client)  # linked from the summary
+        client.post(
+            f"/config/data-checks/{later}/dismiss", data={"key": "flight_counter:11.0"}
+        )
+        page = client.get(url).text
+        assert 'id="record-integrity-print"' in page and "data-oh-print" in page
+        assert "GPS Test Hangar" in page and "Cessna 172" in page
+        assert "OO-GPS" in page and "Generated " in page
+        assert "2 flights logged" in page and "+1.5 h" in page
+        assert "Acknowledged" in page and "What these figures mean" in page
+        assert f'href="{url}"' not in page  # no Print link on the print page
+        # By id too, like other aircraft pages.
+        assert client.get(f"/config/data-checks/record/{ac_id}").status_code == 200
+
+        empty = client.get(f"/config/data-checks/record/{other_id}").text
+        assert "No flights logged for this aircraft yet." in empty
+
+    def test_other_hangars_aircraft_is_not_found(self, client, app):
+        uid, _tid, _ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        with app.app_context():
+            from models import Tenant  # pyright: ignore[reportMissingImports]
+
+            tenant = Tenant(name="Elsewhere")
+            db.session.add(tenant)
+            db.session.flush()
+            foreign = Aircraft(
+                tenant_id=tenant.id, registration="OO-FAR", make="X", model="Y"
+            )
+            db.session.add(foreign)
+            db.session.commit()
+            foreign_id = foreign.id
+        assert client.get(f"/config/data-checks/record/{foreign_id}").status_code == 404
