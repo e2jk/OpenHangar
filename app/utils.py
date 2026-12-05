@@ -1695,7 +1695,25 @@ def current_user_role() -> str | None:
     return tu.role if tu else None
 
 
-def check_update_available() -> bool:
+def read_setting(key: str, prefetched: dict[str, Any] | None = None) -> Any:
+    """The AppSetting *key* (None when absent) — from *prefetched* (the
+    settings a caller loaded together, absent ones simply not in it) when
+    given."""
+    from models import AppSetting, db  # pyright: ignore[reportMissingImports]
+
+    if prefetched is not None:
+        return prefetched.get(key)
+    return db.session.get(AppSetting, key)
+
+
+def prefetch_settings(keys: list[str]) -> dict[str, Any]:
+    """These AppSettings by key, in one query (absent ones left out)."""
+    from models import AppSetting  # pyright: ignore[reportMissingImports]
+
+    return {s.key: s for s in AppSetting.query.filter(AppSetting.key.in_(keys))}
+
+
+def check_update_available(prefetched: dict[str, Any] | None = None) -> bool:
     """Return True when a newer release is available than the running instance.
 
     Reads the ``update_available`` AppSetting written by the background
@@ -1703,12 +1721,10 @@ def check_update_available() -> bool:
     Falls back to a live comparison against ``latest_version`` if the flag has
     not been written yet (fresh install before the first background check).
     Returns False on any error.  Must be called inside a request (or
-    application) context.
+    application) context. *prefetched*: see read_setting.
     """
     try:
-        from models import AppSetting, db  # pyright: ignore[reportMissingImports]
-
-        flag = db.session.get(AppSetting, "update_available")
+        flag = read_setting("update_available", prefetched)
         if flag is not None:
             return bool(flag.value == "true")
 
@@ -1718,14 +1734,14 @@ def check_update_available() -> bool:
         current = os.environ.get("OPENHANGAR_VERSION", "development")
         if current == "development":
             return False
-        latest_s = db.session.get(AppSetting, "latest_version")
+        latest_s = read_setting("latest_version", prefetched)
         latest = latest_s.value if latest_s else None
         return bool(latest and Version(latest) > Version(current))
     except Exception:  # noqa: BLE001 -- cosmetic nav-badge hint, degrade to "no update" on any error
         return False
 
 
-def check_legacy_logbook_data() -> bool:
+def check_legacy_logbook_data(prefetched: dict[str, Any] | None = None) -> bool:
     """Return True when pre-unification logbook/crew data was preserved
     but not migrated during the ``flight_crew``/``pilot_logbook_entries``
     table removal.
@@ -1735,11 +1751,10 @@ def check_legacy_logbook_data() -> bool:
     table still had rows at upgrade time (both tables are dropped outright,
     with no flag set, when they were already empty). Returns False on any
     error. Must be called inside a request (or application) context.
+    *prefetched*: see read_setting.
     """
     try:
-        from models import AppSetting, db  # pyright: ignore[reportMissingImports]
-
-        flag = db.session.get(AppSetting, "legacy_logbook_data_present")
+        flag = read_setting("legacy_logbook_data_present", prefetched)
         return bool(flag is not None and flag.value == "true")
     except Exception:  # noqa: BLE001 -- cosmetic nav-badge hint, degrade to "no legacy data" on any error
         return False

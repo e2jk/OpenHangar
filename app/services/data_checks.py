@@ -1084,11 +1084,19 @@ def _store_open_count(tenant_id: int, groups: list[tuple[Any, list[Finding]]]) -
     return count
 
 
-def open_count(tenant_id: int | None) -> int:
-    """The stored count of open findings (as of the last refresh)."""
+def open_count_key(tenant_id: int | None) -> str:
+    """The AppSetting holding the hangar's count of open findings."""
+    return f"{_COUNT_PREFIX}{tenant_id}"
+
+
+def open_count(tenant_id: int | None, prefetched: dict[str, Any] | None = None) -> int:
+    """The stored count of open findings (as of the last refresh).
+    *prefetched*: see utils.read_setting."""
     if tenant_id is None:
         return 0
-    setting = db.session.get(AppSetting, f"{_COUNT_PREFIX}{tenant_id}")
+    from utils import read_setting  # pyright: ignore[reportMissingImports]
+
+    setting = read_setting(open_count_key(tenant_id), prefetched)
     try:
         return int(setting.value) if setting and setting.value else 0
     except ValueError:

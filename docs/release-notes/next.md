@@ -15,4 +15,5 @@
   GPS track now stores the box its map line covers, so the map's camera
   no longer walks every track's points on each visit. The aircraft page
   also reuses the data checks' saved counter gaps and reads only its
-  latest refuels.
+  latest refuels, and every page's navigation makes fewer database
+  queries.
