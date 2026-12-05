@@ -1,7 +1,8 @@
 # Public-key backups
 
 - Backups can use age public keys so the server can create backups without
-  holding the key that restores them. Set a public key in Configuration.
+  holding the key that restores them. Create a key in Configuration or paste
+  a public key generated elsewhere.
   Legacy AES-GCM backup support is due to end about one month after this
   release (tracked in #764). Keep an image from this release if you need
   to restore older archives after that transition.
