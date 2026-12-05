@@ -4,7 +4,7 @@ Adds gps_tracks.overview_bounds (services.track_overview) and fills it from
 each track's stored overview; new and changed tracks get theirs when saved.
 
 Revision ID: 9ae538697bac
-Revises: bd7c822805f9
+Revises: 161432d8147d
 Create Date: 2026-12-05 00:00:00.000000
 """
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "9ae538697bac"
-down_revision = "bd7c822805f9"
+down_revision = "161432d8147d"
 branch_labels = None
 depends_on = None
 
