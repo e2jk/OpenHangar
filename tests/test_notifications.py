@@ -608,6 +608,79 @@ class TestNotificationPreferencesRoute:
         assert "Reservation confirmed" not in html
 
 
+class TestNotificationPreferencesQueries:
+    """The preferences page reads every type's preference at once: its
+    query count doesn't grow with the number of notification types."""
+
+    def test_batched_preferences_match_one_by_one(self, app):
+        from datetime import datetime
+
+        uid, tid = _make_user(app, "batch@prefs.com", role=Role.OWNER)
+        with app.app_context():
+            from services.notification_service import (
+                get_effective_preference,
+                get_effective_preferences,
+            )
+
+            db.session.add_all(
+                [
+                    TenantNotificationDefault(
+                        tenant_id=tid,
+                        notification_type=NotificationType.MAINTENANCE_DUE_SOON,
+                        enabled=True,
+                        threshold_days=7,
+                        updated_at=datetime.now(UTC),
+                    ),
+                    TenantNotificationDefault(
+                        tenant_id=tid,
+                        notification_type=NotificationType.GROUNDING_SNAG_OPENED,
+                        enabled=False,
+                        threshold_days=None,
+                        updated_at=datetime.now(UTC),
+                    ),
+                    NotificationPreference(
+                        user_id=uid,
+                        tenant_id=tid,
+                        notification_type=NotificationType.GROUNDING_SNAG_OPENED,
+                        enabled=True,
+                        threshold_days=None,
+                    ),
+                ]
+            )
+            db.session.commit()
+            types = [*NotificationType.ALL, "not_a_type"]
+            assert get_effective_preferences(uid, tid, types) == {
+                t: get_effective_preference(uid, tid, t) for t in types
+            }
+
+    def test_page_queries_do_not_grow_with_types(self, app, client):
+        from sqlalchemy import event
+
+        uid, _tid = _make_user(app, "queries@prefs.com", role=Role.OWNER)
+        _login(client, uid)
+        client.get("/config/notifications/")  # warm up
+        statements = []
+
+        def record(_conn, _cursor, statement, *_args):
+            statements.append(statement.lstrip().upper().startswith("SELECT"))
+
+        with app.app_context():
+            event.listen(db.engine, "before_cursor_execute", record)
+            try:
+                response = client.get("/config/notifications/")
+                get_count = len(statements)
+                statements.clear()
+                client.post("/config/notifications/", data={"csrf_token": "test"})
+                post_selects = sum(statements)
+            finally:
+                event.remove(db.engine, "before_cursor_execute", record)
+        assert response.status_code == 200
+        # One query per type (twice for the page's two lists) was ~96.
+        assert get_count < 25, get_count
+        # Saving reads the user's saved preferences once, not once per type.
+        assert post_selects < 12, post_selects
+
+
 # ── Welcome email ──────────────────────────────────────────────────────────────
 
 
