@@ -775,7 +775,7 @@ def set_backup_recipients() -> ResponseReturnValue:
         db.session.add(setting)
     setting.value = "\n".join(recipients)
     db.session.commit()
-    if generated:
+    if identity:
         return (
             render_template("config/backup_key.html", identity=identity),
             {"Cache-Control": "no-store"},
