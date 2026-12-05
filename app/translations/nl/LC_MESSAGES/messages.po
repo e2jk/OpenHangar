@@ -2544,7 +2544,7 @@ msgstr "De bezoeknotitie is te lang."
 msgid "Choose a flight from your own logbook on the visit date."
 msgstr "Kies een vlucht uit je eigen logboek op de bezoekdatum."
 
-#: app/passports/gps_stops.py:339
+#: app/passports/gps_stops.py:347
 msgid "This GPS stop is no longer suggested."
 msgstr "Deze GPS-tussenstop wordt niet meer voorgesteld."
 
@@ -7394,7 +7394,7 @@ msgstr "Betaling registreren"
 #: app/templates/aircraft/owners_billing.html:158
 #: app/templates/passports/record_visit.html:29
 #: app/templates/passports/target.html:57
-#: app/templates/passports/target.html:82 app/templates/places/_visits.html:10
+#: app/templates/passports/target.html:83 app/templates/places/_visits.html:10
 #: app/templates/places/_visits.html:25
 msgid "Note (optional)"
 msgstr "Notitie (optioneel)"
@@ -14543,7 +14543,7 @@ msgstr "Vlieg je zelf? Houd je eigen pilootlogboek bij op dit account en je gelo
 #: app/templates/passports/start_logbook.html:2
 #: app/templates/passports/start_logbook.html:6
 #: app/templates/passports/start_logbook.html:18
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:83
 msgid "Start my pilot logbook"
 msgstr "Mijn pilootlogboek starten"
 
@@ -14677,8 +14677,8 @@ msgid "Photos do not count as visits."
 msgstr "Foto’s tellen niet als bezoeken."
 
 #: app/templates/passports/print.html:12 app/templates/passports/print.html:24
-#: app/templates/passports/print.html:29 app/templates/passports/target.html:84
-#: app/templates/passports/target.html:85
+#: app/templates/passports/print.html:29 app/templates/passports/target.html:85
+#: app/templates/passports/target.html:86
 msgid "Private stamp photo"
 msgstr "Privéfoto van de stempel"
 
@@ -14846,7 +14846,7 @@ msgstr "Alleen gelezen om het vliegveld en de datum voor te stellen; de foto wor
 
 #: app/templates/passports/record_visit.html:27
 #: app/templates/passports/target.html:56
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:83
 msgid "Visit date"
 msgstr "Bezoekdatum"
 
@@ -14855,7 +14855,7 @@ msgid "Only visits within the passport dates and not in the future count. You ca
 msgstr "Alleen bezoeken binnen de paspoortdata en niet in de toekomst tellen mee. Je kunt een bezoek later wijzigen of verwijderen op de pagina van het vliegveld."
 
 #: app/templates/passports/record_visit.html:32
-#: app/templates/passports/target.html:82 app/templates/places/_visits.html:26
+#: app/templates/passports/target.html:83 app/templates/places/_visits.html:26
 msgid "Save visit"
 msgstr "Bezoek opslaan"
 
@@ -15145,7 +15145,7 @@ msgid "Excluded from credit"
 msgstr "Telt niet mee"
 
 #: app/templates/passports/target.html:49
-#: app/templates/passports/target.html:77
+#: app/templates/passports/target.html:78
 msgid "View flight"
 msgstr "Vlucht bekijken"
 
@@ -15170,13 +15170,13 @@ msgid "Edit manual visit"
 msgstr "Handmatig bezoek bewerken"
 
 #: app/templates/passports/target.html:58
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:83
 #: app/templates/passports/vouchers.html:21
 msgid "Supporting flight (optional, latest 200 eligible flights)"
 msgstr "Ondersteunende vlucht (optioneel, laatste 200 geldige vluchten)"
 
 #: app/templates/passports/target.html:59
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:83
 msgid "Independent manual visit"
 msgstr "Onafhankelijk handmatig bezoek"
 
@@ -15195,6 +15195,10 @@ msgstr "Mogelijke tussenstops in je GPS-tracks"
 #: app/templates/passports/target.html:66
 msgid "The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing."
 msgstr "De GPS-tracks van deze vluchten tonen het toestel hier aan de grond tussen twee delen van de vlucht. Een voorstel telt pas mee als je bevestigt dat het een landing met volledige stop was."
+
+#: app/templates/passports/target.html:66
+msgid "“Not a stop” hides a suggestion for good, in all your passports."
+msgstr "“Geen tussenstop” verbergt een suggestie voorgoed, in al je paspoorten."
 
 #: app/templates/passports/target.html:70
 #, python-format
@@ -15219,48 +15223,52 @@ msgstr "De opname stopte hier en begon opnieuw, zoals wanneer de motor wordt uit
 msgid "Confirm this stop"
 msgstr "Deze tussenstop bevestigen"
 
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:77
+msgid "Not a stop"
+msgstr "Geen tussenstop"
+
+#: app/templates/passports/target.html:83
 msgid "Record a manual visit"
 msgstr "Handmatig bezoek vastleggen"
 
-#: app/templates/passports/target.html:82
+#: app/templates/passports/target.html:83
 msgid "Manual visits are kept with this passport and included in your passport data export."
 msgstr "Handmatige bezoeken blijven bij dit paspoort en zitten in de export van je paspoortgegevens."
 
-#: app/templates/passports/target.html:83
-#: app/templates/passports/target.html:85
+#: app/templates/passports/target.html:84
+#: app/templates/passports/target.html:86
 msgid "Stamp photo shared with this group"
 msgstr "Stempelfoto gedeeld met deze groep"
 
-#: app/templates/passports/target.html:83
+#: app/templates/passports/target.html:84
 msgid "Participants of this edition who share their visits see this photo with your group display name. Sharing it with the group does not publish it on a public link. Uploading a new photo makes it private again."
 msgstr "Deelnemers aan deze editie die hun bezoeken delen, zien deze foto met je weergavenaam in de groep. Delen met de groep publiceert de foto niet via een openbare link. Als je een nieuwe foto uploadt, is die weer privé."
 
-#: app/templates/passports/target.html:84
+#: app/templates/passports/target.html:85
 msgid "This photo is visible only to you. Uploading it does not earn a visit or publish it."
 msgstr "Deze foto is alleen voor jou zichtbaar. Uploaden telt niet als bezoek en maakt de foto niet openbaar."
 
-#: app/templates/passports/target.html:86
+#: app/templates/passports/target.html:87
 msgid "Stop sharing with the group"
 msgstr "Niet meer delen met de groep"
 
-#: app/templates/passports/target.html:86
+#: app/templates/passports/target.html:87
 msgid "Share with this group"
 msgstr "Delen met deze groep"
 
-#: app/templates/passports/target.html:87
+#: app/templates/passports/target.html:88
 msgid "Delete photo"
 msgstr "Foto verwijderen"
 
-#: app/templates/passports/target.html:88
+#: app/templates/passports/target.html:89
 msgid "Participants of this edition who share their visits will see it with your group display name. You can stop sharing at any time. It appears on a public link only if you publish it there separately."
 msgstr "Deelnemers aan deze editie die hun bezoeken delen, zien de foto met je weergavenaam in de groep. Je kunt het delen op elk moment stoppen. De foto verschijnt alleen via een openbare link als je hem daar apart publiceert."
 
-#: app/templates/passports/target.html:89
+#: app/templates/passports/target.html:90
 msgid "JPEG, PNG or WebP, up to 10 MB and 20 megapixels"
 msgstr "JPEG, PNG of WebP, maximaal 10 MB en 20 megapixels"
 
-#: app/templates/passports/target.html:89
+#: app/templates/passports/target.html:90
 msgid "Upload photo"
 msgstr "Foto uploaden"
 

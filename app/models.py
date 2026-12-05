@@ -4974,6 +4974,34 @@ class PassportArrivalExclusion(db.Model):
     )
 
 
+class PassportGpsStopDismissal(db.Model):
+    """A GPS stop suggestion the pilot said was not a stop: that flight is no
+    longer suggested at that airfield to that user, in any passport."""
+
+    __tablename__ = "passport_gps_stop_dismissals"
+    __table_args__ = (db.UniqueConstraint("user_id", "airfield_id", "flight_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    airfield_id = db.Column(
+        db.Integer,
+        db.ForeignKey("passport_airfield_identities.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    flight_id = db.Column(
+        db.Integer,
+        db.ForeignKey("flights.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+
 class PassportStampPhoto(db.Model):
     """Attached to participant/target, never to whichever flight earns a stamp."""
 

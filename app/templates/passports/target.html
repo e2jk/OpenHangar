@@ -63,7 +63,7 @@
 {% if gps_candidates %}
 <section id="gps-stops" class="mb-4" aria-labelledby="gps-stops-heading">
 <h2 id="gps-stops-heading">{{ _('Possible stops in your GPS tracks') }}</h2>
-<p>{{ _('The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing.') }}</p>
+<p>{{ _('The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing.') }} {{ _('“Not a stop” hides a suggestion for good, in all your passports.') }}</p>
 {% for stop in gps_candidates %}<div class="card mb-3"><div class="card-body">
 <p class="mb-1"><strong>{{ stop.date }}</strong> · {{ stop.flight.departure_icao or '—' }} → {{ stop.flight.arrival_icao or '—' }}{% if stop.flight.aircraft %} · {{ stop.flight.aircraft.registration }}{% elif stop.flight.other_aircraft_registration %} · {{ stop.flight.other_aircraft_registration }}{% endif %}</p>
 <ul class="mb-2">
@@ -74,6 +74,7 @@
 </ul>
 <div class="d-flex flex-wrap gap-2 align-items-center">
 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="confirm_gps"><input type="hidden" name="flight_id" value="{{ stop.flight_id }}"><button class="btn btn-ac-primary">{{ _('Confirm this stop') }}</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="dismiss_gps"><input type="hidden" name="flight_id" value="{{ stop.flight_id }}"><button class="btn btn-ac-ghost">{{ _('Not a stop') }}</button></form>
 {% if is_pilot or personal_logbook %}<a href="{{ url_for('pilots.view_entry', entry_id=stop.flight_id) }}">{{ _('View flight') }}</a>{% endif %}
 </div>
 </div></div>{% endfor %}

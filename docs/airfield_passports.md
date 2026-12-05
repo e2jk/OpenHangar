@@ -154,7 +154,11 @@ airfield *between* two airborne stretches, that airfield's page lists it under
 that have one), with its evidence: about how long it stood there, its slowest
 speed and its distance from the airfield. Nothing is awarded until you choose
 **Confirm this stop**, which records a confirmed GPS visit supported by the flight;
-deleting it brings the suggestion back. A stop needs at least 3 minutes on the
+deleting it brings the suggestion back. **Not a stop** dismisses a suggestion
+instead: that flight is no longer suggested at that airfield to you, in any of
+your passports (a `passport_gps_stop_dismissals` row per user, airfield and flight,
+deleted with the flight or the user). There is no undo yet; a dismissed stop can
+still be recorded as a manual visit supported by the flight. A stop needs at least 3 minutes on the
 ground with a standstill (5 kt or less), all within 3 km of the airfield, and no
 other known airfield (the airfield list, your hangars' own fields, the passport's
 other airfields) about as close. Touch-and-goes, taxiing before departure or after

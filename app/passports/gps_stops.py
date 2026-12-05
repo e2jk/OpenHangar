@@ -43,6 +43,7 @@ from flask_babel import gettext as _
 from models import (
     Flight,
     Passport,
+    PassportGpsStopDismissal,
     PassportParticipant,
     PassportVisit,
     db,
@@ -271,12 +272,21 @@ def stop_candidates(
     """{target_id: [candidate, newest first]} for the viewer's own tracked
     flights. A flight already among an airfield's evidence (its logged
     arrival — excluded or not — or a visit it supports) isn't suggested
-    there again; one flight's several stops at one airfield are one
-    candidate, the longest."""
+    there again, nor one the viewer dismissed there; one flight's several
+    stops at one airfield are one candidate, the longest."""
     known = {
         row["target_id"]: {e["flight_id"] for e in row["events"] if e["flight_id"]}
         for row in rows
     }
+    dismissed: dict[int, set[int]] = {}
+    for airfield_id, flight_id in db.session.execute(
+        db.select(
+            PassportGpsStopDismissal.airfield_id, PassportGpsStopDismissal.flight_id
+        ).where(PassportGpsStopDismissal.user_id == user_id)
+    ):
+        dismissed.setdefault(airfield_id, set()).add(flight_id)
+    for row in rows:
+        known[row["target_id"]] |= dismissed.get(row["id"], set())
     found: dict[int, dict[int, dict[str, Any]]] = {}
     for flight in _own_tracked_flights(user_id, passport.start_date, passport.end_date):
         for run in ground_stops(track_points(flight.gps_track)):
@@ -316,15 +326,13 @@ def candidates_for(
     return stop_candidates(passport, user_id, rows, airfields_for_user(user_id))
 
 
-def confirm(
+def _suggested(
     passport: Passport,
     participant: PassportParticipant,
     rows: list[dict[str, Any]],
     target_id: int,
     flight_id: int | None,
-) -> None:
-    """Record a suggested stop as the participant's confirmed GPS visit.
-    Only a flight still suggested for this airfield can be confirmed."""
+) -> dict[str, Any]:
     candidate = next(
         (
             candidate
@@ -337,6 +345,39 @@ def confirm(
     )
     if candidate is None:
         raise BuilderError(_("This GPS stop is no longer suggested."), 409)
+    return candidate
+
+
+def dismiss(
+    passport: Passport,
+    participant: PassportParticipant,
+    rows: list[dict[str, Any]],
+    target_id: int,
+    flight_id: int | None,
+) -> None:
+    """Record that a suggested stop was not a stop: that flight is no longer
+    suggested at this airfield to this pilot, in any of their passports."""
+    candidate = _suggested(passport, participant, rows, target_id, flight_id)
+    airfield_id = next(row["id"] for row in rows if row["target_id"] == target_id)
+    db.session.add(
+        PassportGpsStopDismissal(
+            user_id=participant.user_id,
+            airfield_id=airfield_id,
+            flight_id=candidate["flight_id"],
+        )
+    )
+
+
+def confirm(
+    passport: Passport,
+    participant: PassportParticipant,
+    rows: list[dict[str, Any]],
+    target_id: int,
+    flight_id: int | None,
+) -> None:
+    """Record a suggested stop as the participant's confirmed GPS visit.
+    Only a flight still suggested for this airfield can be confirmed."""
+    candidate = _suggested(passport, participant, rows, target_id, flight_id)
     values = visit_values(
         passport,
         participant,
