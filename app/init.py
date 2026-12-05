@@ -1589,7 +1589,7 @@ def create_app() -> Flask:
             _dash_tracks = {
                 t.id: t
                 for t in GpsTrack.query.options(
-                    load_only(GpsTrack.id, GpsTrack.overview)
+                    load_only(GpsTrack.id, GpsTrack.overview, GpsTrack.overview_bounds)
                 ).filter(GpsTrack.id.in_({e.gps_track_id for e in track_entries}))
             }
             dash_track_rows = [

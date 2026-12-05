@@ -87,22 +87,55 @@ def overview_coords(geojson: Any) -> list[list[float]] | None:
     return [[round(lon, _DECIMALS), round(lat, _DECIMALS)] for lon, lat in simplified]
 
 
+def overview_bounds(coords: Any) -> list[float] | None:
+    """[west, south, east, north] of an overview line, its finite points only
+    — the box services.track_camera would find in the line itself — or None
+    when fewer than two points are left."""
+    import math
+
+    from services.track_camera import (  # pyright: ignore[reportMissingImports]
+        track_bounds,
+    )
+
+    points = []
+    for c in coords or []:
+        lon, lat = float(c[0]), float(c[1])
+        if math.isfinite(lon) and math.isfinite(lat):
+            points.append((lon, lat))
+    box = track_bounds(points)
+    return list(box) if box else None
+
+
+class OverviewFeature(dict[str, Any]):
+    """An overview GeoJSON Feature that also carries its line's bounds for
+    the camera plan (services.track_camera), outside the JSON sent to the
+    browser."""
+
+    bounds: tuple[float, float, float, float] | None
+
+
 def overview_geojson(track: Any) -> dict[str, Any] | None:
     """A track's overview as a GeoJSON Feature (a LineString), for the maps of many
     flights (computed on the fly for a track not saved since overviews
     exist)."""
     if track is None:
         return None
-    coords = (
-        track.overview if track.overview is not None else overview_coords(track.geojson)
-    )
+    stored = track.overview is not None
+    coords = track.overview if stored else overview_coords(track.geojson)
     if not coords:
         return None
-    return {
-        "type": "Feature",
-        "geometry": {"type": "LineString", "coordinates": coords},
-        "properties": {},
-    }
+    feature = OverviewFeature(
+        type="Feature",
+        geometry={"type": "LineString", "coordinates": coords},
+        properties={},
+    )
+    box = track.overview_bounds if stored else None
+    if box is None:
+        box = overview_bounds(coords)
+    feature.bounds = (
+        (float(box[0]), float(box[1]), float(box[2]), float(box[3])) if box else None
+    )
+    return feature
 
 
 def _start(flight: Any) -> datetime:
