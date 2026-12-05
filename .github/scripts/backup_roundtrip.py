@@ -146,6 +146,7 @@ def _populate_passports(tenant_id: int, pilot: Any, upload_folder: Path) -> None
         PassportAirfield,
         PassportAirfieldComment,
         PassportArrivalExclusion,
+        PassportGpsStopDismissal,
         PassportParticipant,
         PassportStampPhoto,
         PassportVisit,
@@ -235,6 +236,11 @@ def _populate_passports(tenant_id: int, pilot: Any, upload_folder: Path) -> None
     db.session.add(
         PassportArrivalExclusion(
             participant_id=pilot_participant.id, flight_id=landing.id
+        )
+    )
+    db.session.add(
+        PassportGpsStopDismissal(
+            user_id=pilot.id, airfield_id=field.id, flight_id=landing.id
         )
     )
     allocation = PassportVoucherAllocation(
