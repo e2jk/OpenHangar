@@ -1064,6 +1064,18 @@ class GpsTrack(db.Model):
     landing_count = db.Column(db.Integer, nullable=True)
 
 
+@event.listens_for(Aircraft.registration, "set")
+def _forget_aircraft_url_refs(_target: Any, _value: Any, _old: Any, _init: Any) -> None:
+    """A renamed aircraft's links must use its new registration: drop the
+    request's cache of aircraft URL segments (utils.AircraftRefConverter)."""
+    from flask import g, has_app_context
+
+    if has_app_context():
+        from utils import AIRCRAFT_URL_REFS
+
+        g.pop(AIRCRAFT_URL_REFS, None)
+
+
 @event.listens_for(GpsTrack, "before_insert")
 @event.listens_for(GpsTrack, "before_update")
 def _refresh_track_overview(_mapper: Any, _connection: Any, track: GpsTrack) -> None:
