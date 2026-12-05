@@ -363,6 +363,44 @@ class TestAircraftRefConverter:
             converter = AircraftRefConverter(app.url_map)
             assert converter.to_url(999999) == "999999"
 
+    def test_to_url_looks_each_aircraft_up_once_per_request(self, app):
+        """A page with hundreds of links to one aircraft loads it once."""
+        from sqlalchemy import event
+        from utils import AircraftRefConverter  # pyright: ignore[reportMissingImports]
+
+        _uid, tid = _create_user_and_tenant(app)
+        ac_id = _add_aircraft(app, tid, registration="OO-PNH")
+        with app.app_context(), app.test_request_context():
+            converter = AircraftRefConverter(app.url_map)
+            statements: list[str] = []
+
+            def count(*_args: object) -> None:
+                statements.append("q")
+
+            event.listen(db.engine, "before_cursor_execute", count)
+            try:
+                links = {converter.to_url(ac_id) for _ in range(50)}
+            finally:
+                event.remove(db.engine, "before_cursor_execute", count)
+            assert links == {"OO-PNH"}
+            assert len(statements) <= 1
+
+    def test_links_after_a_rename_use_the_new_registration(self, app):
+        from utils import AircraftRefConverter  # pyright: ignore[reportMissingImports]
+
+        _uid, tid = _create_user_and_tenant(app)
+        ac_id = _add_aircraft(app, tid, registration="OO-PNH")
+        with app.app_context(), app.test_request_context():
+            converter = AircraftRefConverter(app.url_map)
+            assert converter.to_url(ac_id) == "OO-PNH"
+            db.session.get(Aircraft, ac_id).registration = "OO-NEW"
+            assert converter.to_url(ac_id) == "OO-NEW"
+
+    def test_registration_set_outside_a_request_is_harmless(self, app):
+        """Building an aircraft with no app context (scripts) skips the cache."""
+        ac = Aircraft(registration="OO-OFF", make="X", model="Y")
+        assert ac.registration == "OO-OFF"
+
 
 # ── Edit aircraft ─────────────────────────────────────────────────────────────
 
