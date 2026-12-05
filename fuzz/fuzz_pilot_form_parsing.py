@@ -1,8 +1,8 @@
-"""Fuzz the PilotLogbookEntry form-field parsers (pilots/form_parsing.py).
+"""Fuzz the pilot logbook form-field parser (pilots/form_parsing.py).
 
-parse_pilot_fields()/parse_linked_pilot_fields() are the shared validators
-behind the online pilot-logbook form and the offline sync API — neither
-should ever raise on arbitrary HTTP form data, only return (values, errors).
+parse_pilot_fields() is the shared validator behind the online pilot-logbook
+form and the offline sync API: it should never raise on arbitrary HTTP form
+data, only return (values, errors).
 """
 
 import math
@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 # fuzz_flight_form_parsing.py for the measured setup-time win.
 with atheris.instrument_imports(include=["pilots.form_parsing"]):
     from pilots.form_parsing import (
-        parse_linked_pilot_fields,
         parse_pilot_fields,
     )
 
@@ -47,17 +46,6 @@ _STANDALONE_KEYS = (
     "function_dual",
     "function_instructor",
     "remarks",
-)
-
-_LINKED_KEYS = (
-    "night_time",
-    "instrument_time",
-    "landings_day",
-    "landings_night",
-    "multi_pilot",
-    "pic_name",
-    "departure_time",
-    "arrival_time",
 )
 
 _DECIMAL_FIELDS = (
@@ -95,14 +83,8 @@ def _assert_common_invariants(values: dict) -> None:
 @atheris.instrument_func
 def TestOneInput(data: bytes) -> None:
     fdp = atheris.FuzzedDataProvider(data)
-    linked = fdp.ConsumeBool()
-    keys = _LINKED_KEYS if linked else _STANDALONE_KEYS
-    form = {key: fdp.ConsumeUnicodeNoSurrogates(24) for key in keys}
-
-    if linked:
-        values, errors = parse_linked_pilot_fields(form)
-    else:
-        values, errors = parse_pilot_fields(form)
+    form = {key: fdp.ConsumeUnicodeNoSurrogates(24) for key in _STANDALONE_KEYS}
+    values, errors = parse_pilot_fields(form)
 
     assert isinstance(values, dict)
     assert isinstance(errors, list)

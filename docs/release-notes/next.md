@@ -40,3 +40,5 @@
 - The test suite runs about a quarter faster: after each test only the
   tables it wrote to are emptied, and a few slow tests seed, parse or build
   less.
+- Removed an unused pilot logbook form parser (left over from before the
+  logbook merge) and pointed its fuzz test at the parser in use.
