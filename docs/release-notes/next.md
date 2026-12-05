@@ -17,7 +17,8 @@
   flight logged as one entry), the airfield's page shows it with how long
   the aircraft stood there, its slowest speed and its distance. Confirm it
   to record the visit; touch-and-goes and recording gaps in flight are never
-  suggested, and nothing counts until you confirm.
+  suggested, and nothing counts until you confirm. **Not a stop** dismisses
+  a suggestion for good.
 - The GPS import review shows the landings each segment's track counts
   (touch-and-goes included), and the matched flight's logged landings when
   they differ.

@@ -705,8 +705,11 @@ def target_detail(passport_id: int, target_id: int) -> ResponseReturnValue:
                     target_id=target_id,
                 ).first_or_404()
                 db.session.delete(visit)
-            elif action == "confirm_gps":
-                gps_stops.confirm(
+            elif action in ("confirm_gps", "dismiss_gps"):
+                record = (
+                    gps_stops.confirm if action == "confirm_gps" else gps_stops.dismiss
+                )
+                record(
                     passport,
                     participant,
                     progress["rows"],
