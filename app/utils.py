@@ -16,6 +16,7 @@ from typing import Any
 
 from flask import (  # pyright: ignore[reportMissingImports]
     abort,
+    g,
     redirect,
     request,
     session,
@@ -1557,6 +1558,10 @@ def _converter_tenant_id() -> int | None:
     return int(membership.tenant_id) if membership is not None else None
 
 
+# Name of the per-request cache of AircraftRefConverter.to_url results on g.
+AIRCRAFT_URL_REFS = "_aircraft_url_refs"
+
+
 class AircraftRefConverter(BaseConverter):
     """URL converter for the ``aircraft_id`` slot: accepts either the numeric
     primary key (unchanged, always works) or the aircraft's registration
@@ -1610,12 +1615,19 @@ class AircraftRefConverter(BaseConverter):
         if isinstance(value, str) and not value.isdigit():
             return super().to_url(value)
 
-        from models import Aircraft, db
+        # A page links to the same few aircraft hundreds of times (the fleet
+        # log: several links per flight), so each id's URL segment is built
+        # once per request. models drops this cache whenever a registration
+        # changes, so a link made after a rename uses the new one.
+        cache: dict[int, str] = g.setdefault(AIRCRAFT_URL_REFS, {})
+        key = int(value)
+        if key not in cache:
+            from models import Aircraft, db
 
-        ac = db.session.get(Aircraft, int(value))
-        reg = ac.registration if ac and ac.registration else str(value)
-        safe_reg = reg.replace("/", "-").replace(" ", "-")
-        return super().to_url(safe_reg)
+            ac = db.session.get(Aircraft, key)
+            reg = ac.registration if ac and ac.registration else str(value)
+            cache[key] = super().to_url(reg.replace("/", "-").replace(" ", "-"))
+        return cache[key]
 
 
 def login_required(f: Callable[..., Any]) -> Callable[..., Any]:
