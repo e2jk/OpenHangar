@@ -5392,7 +5392,6 @@ msgid "Details →"
 msgstr "Détails →"
 
 #: app/templates/dashboard.html:379 app/templates/documents/edit_form.html:30
-#: app/templates/partials/_record_integrity_card.html:50
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -9031,8 +9030,8 @@ msgid "Flights with no counter reading can't be checked against the flights arou
 msgstr "Les vols sans relevé de compteur ne peuvent pas être comparés aux vols qui les entourent."
 
 #: app/templates/config/record_integrity_print.html:33
-msgid "Acknowledged: the gap was looked at and dismissed by the hangar, which doesn't mean the hours are accounted for. Open: not reviewed yet."
-msgstr "Reconnu : l’écart a été examiné et écarté par le hangar, ce qui ne veut pas dire que les heures sont justifiées. Ouvert : pas encore examiné."
+msgid "Acknowledged: the gap was looked at and dismissed by the hangar, which doesn't mean the hours are accounted for. To review: not looked at yet."
+msgstr "Reconnu : l’écart a été examiné et écarté par le hangar, ce qui ne veut pas dire que les heures sont justifiées. À examiner : pas encore examiné."
 
 #: app/templates/config/renter_account.html:3
 #: app/templates/config/renter_account.html:12
@@ -13608,6 +13607,10 @@ msgstr "Différence"
 #: app/templates/partials/_record_integrity_card.html:50
 msgid "Acknowledged"
 msgstr "Reconnu"
+
+#: app/templates/partials/_record_integrity_card.html:50
+msgid "To review"
+msgstr "À examiner"
 
 #: app/templates/partials/_share_button.html:9
 msgid "Share…"

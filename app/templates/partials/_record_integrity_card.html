@@ -47,7 +47,7 @@
           <td class="text-end">{{ '%.1f'|format(g.previous_end) }}</td>
           <td class="text-end">{{ '%.1f'|format(g.start) }}</td>
           <td class="text-end">{{ '%+.1f'|format(g.difference) }} h</td>
-          <td>{% if g.acknowledged %}<span class="badge text-bg-secondary">{{ _('Acknowledged') }}</span>{% else %}<span class="badge text-bg-warning">{{ _('Open') }}</span>{% endif %}</td>
+          <td>{% if g.acknowledged %}<span class="badge text-bg-secondary">{{ _('Acknowledged') }}</span>{% else %}<span class="badge text-bg-warning">{{ _('To review') }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

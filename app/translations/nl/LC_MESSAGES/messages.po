@@ -5392,7 +5392,6 @@ msgid "Details →"
 msgstr "Details →"
 
 #: app/templates/dashboard.html:379 app/templates/documents/edit_form.html:30
-#: app/templates/partials/_record_integrity_card.html:50
 msgid "Open"
 msgstr "Openen"
 
@@ -9031,8 +9030,8 @@ msgid "Flights with no counter reading can't be checked against the flights arou
 msgstr "Vluchten zonder tellerstand kunnen niet worden vergeleken met de vluchten ervoor en erna."
 
 #: app/templates/config/record_integrity_print.html:33
-msgid "Acknowledged: the gap was looked at and dismissed by the hangar, which doesn't mean the hours are accounted for. Open: not reviewed yet."
-msgstr "Erkend: het verschil is bekeken en weggezet door de hangar, wat niet betekent dat de uren verantwoord zijn. Open: nog niet bekeken."
+msgid "Acknowledged: the gap was looked at and dismissed by the hangar, which doesn't mean the hours are accounted for. To review: not looked at yet."
+msgstr "Erkend: het verschil is bekeken en weggezet door de hangar, wat niet betekent dat de uren verantwoord zijn. Te beoordelen: nog niet bekeken."
 
 #: app/templates/config/renter_account.html:3
 #: app/templates/config/renter_account.html:12
@@ -13608,6 +13607,10 @@ msgstr "Verschil"
 #: app/templates/partials/_record_integrity_card.html:50
 msgid "Acknowledged"
 msgstr "Erkend"
+
+#: app/templates/partials/_record_integrity_card.html:50
+msgid "To review"
+msgstr "Te beoordelen"
 
 #: app/templates/partials/_share_button.html:9
 msgid "Share…"
