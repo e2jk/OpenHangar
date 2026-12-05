@@ -1264,7 +1264,6 @@ def notification_preferences() -> ResponseReturnValue:
         NotificationPreference,
         NotificationType,
         Role,
-        TenantNotificationDefault,
         TenantProfile,
         User,
     )
@@ -1316,6 +1315,12 @@ def notification_preferences() -> ResponseReturnValue:
             flash(_("Cannot save: no tenant associated."), "danger")
             return redirect(url_for("config.notification_preferences"))
 
+        saved = {
+            p.notification_type: p
+            for p in NotificationPreference.query.filter_by(
+                user_id=user.id, tenant_id=tenant_id
+            )
+        }
         for notif_type in visible_types:
             enabled = bool(request.form.get(f"enabled_{notif_type}"))
             threshold_raw = request.form.get(f"threshold_{notif_type}", "").strip()
@@ -1326,9 +1331,7 @@ def notification_preferences() -> ResponseReturnValue:
                 except ValueError:
                     threshold_days = None
 
-            existing = NotificationPreference.query.filter_by(
-                user_id=user.id, tenant_id=tenant_id, notification_type=notif_type
-            ).first()
+            existing = saved.get(notif_type)
             # Only save if the user's preference differs from the effective default
             system_default = NotificationType.SYSTEM_DEFAULTS.get(notif_type, {})
             same_as_default = enabled == system_default.get(
@@ -1357,23 +1360,22 @@ def notification_preferences() -> ResponseReturnValue:
     # Build current effective preferences for display
     # Without a hangar membership no type is visible (role and flags both
     # come from the membership), so every visible type has a tenant here.
+    from services.notification_service import (  # pyright: ignore[reportMissingImports]
+        get_effective_preferences,
+        tenant_notification_defaults,
+    )
+
     prefs: dict[str, dict[str, object]] = {}
     if tenant_id is not None:
-        from services.notification_service import (
-            get_effective_preference,  # pyright: ignore[reportMissingImports]
-        )
-
-        for notif_type in visible_types:
-            prefs[notif_type] = get_effective_preference(user.id, tenant_id, notif_type)
+        prefs = dict(get_effective_preferences(user.id, tenant_id, visible_types))
 
     # Tenant defaults visible only to admins/owners
     tenant_defaults: dict[str, dict[str, object]] | None = None
     if is_owner and tenant_id:
         tenant_defaults = {}
+        saved_defaults = tenant_notification_defaults(tenant_id)
         for notif_type in NotificationType.ALL:
-            td = TenantNotificationDefault.query.filter_by(
-                tenant_id=tenant_id, notification_type=notif_type
-            ).first()
+            td = saved_defaults.get(notif_type)
             if td:
                 tenant_defaults[notif_type] = {
                     "enabled": td.enabled,

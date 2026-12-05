@@ -66,6 +66,51 @@ def get_effective_preference(
     )
 
 
+def get_effective_preferences(
+    user_id: int, tenant_id: int, notification_types: list[str]
+) -> dict[str, dict[str, Any]]:
+    """get_effective_preference for each of *notification_types*, in two
+    queries (the user's preferences, the hangar's defaults) instead of up to
+    two per type."""
+    from models import (  # pyright: ignore[reportMissingImports]
+        NotificationPreference as NP,
+    )
+    from models import NotificationType
+
+    user_prefs = {
+        p.notification_type: p
+        for p in NP.query.filter_by(user_id=user_id, tenant_id=tenant_id)
+    }
+    defaults = tenant_notification_defaults(tenant_id)
+    result: dict[str, dict[str, Any]] = {}
+    for notification_type in notification_types:
+        chosen: Any = user_prefs.get(notification_type)
+        if chosen is None:
+            chosen = defaults.get(notification_type)
+        result[notification_type] = (
+            {"enabled": chosen.enabled, "threshold_days": chosen.threshold_days}
+            if chosen is not None
+            else dict(
+                NotificationType.SYSTEM_DEFAULTS.get(
+                    notification_type, {"enabled": False, "threshold_days": None}
+                )
+            )
+        )
+    return result
+
+
+def tenant_notification_defaults(tenant_id: int) -> dict[str, Any]:
+    """The hangar's TenantNotificationDefault rows by notification type."""
+    from models import (  # pyright: ignore[reportMissingImports]
+        TenantNotificationDefault,
+    )
+
+    return {
+        d.notification_type: d
+        for d in TenantNotificationDefault.query.filter_by(tenant_id=tenant_id)
+    }
+
+
 # ── Recipient resolution ───────────────────────────────────────────────────────
 
 
