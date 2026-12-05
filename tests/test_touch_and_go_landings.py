@@ -34,6 +34,7 @@ from services.gps_removal import (  # pyright: ignore[reportMissingImports]
 from tests.test_data_checks import (  # pyright: ignore[reportMissingImports]
     EBAW,
     EDBK,
+    _finish_jobs,  # noqa: F401 -- pytest fixture
     _line,
     _results_page,
 )

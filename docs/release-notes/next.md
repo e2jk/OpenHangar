@@ -9,3 +9,4 @@
 **Maintenance**
 
 - Backups stream the database dump into the archive, reducing memory use.
+- Stabilized the GPS landing-count data-check test.
