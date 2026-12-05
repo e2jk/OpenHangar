@@ -74,3 +74,36 @@ class TestParsePilotFieldsErrors:
         assert any("Night landings" in e for e in errors)
         assert any("Multi-pilot time" in e for e in errors)
         assert any("Departure time" in e for e in errors)
+
+
+class TestParseIntNegative:
+    def test_negative_landings_rejected(self):
+        values, errors = parse_pilot_fields({"landings_day": "-1"})
+        assert values["landings_day"] is None
+        assert any("Day landings" in e for e in errors)
+
+
+class TestParseIntOversized:
+    """Signed-in ZAP scan, "Integer Overflow Error": a whole number beyond
+    the database's INTEGER range is refused with a message rather than
+    failing the save."""
+
+    def test_landings_beyond_the_database_range_rejected(self):
+        values, errors = parse_pilot_fields({"landings_day": "9" * 20})
+        assert values["landings_day"] is None
+        assert any("Day landings" in e for e in errors)
+
+
+def test_pilot_durations_round_half_up() -> None:
+    values, errors = parse_pilot_fields(
+        {
+            "date": "2026-06-01",
+            "entry_type": "fstd",
+            "departure_time": "23:45",
+            "arrival_time": "01:00",
+            "instrument_time": "1.25",
+        }
+    )
+    assert errors == []
+    assert values["fstd_duration"] == 1.3
+    assert values["instrument_time"] == 1.3
