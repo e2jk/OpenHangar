@@ -222,51 +222,6 @@ def parse_pilot_fields(f: Mapping[str, str]) -> tuple[dict[str, Any], list[str]]
     return values, errors
 
 
-def parse_linked_pilot_fields(f: Mapping[str, str]) -> tuple[dict[str, Any], list[str]]:
-    """Parse + validate the user-entered subset of a *linked* PilotLogbookEntry.
-
-    An empty ``departure_time``/``arrival_time`` parses to ``None``, meaning
-    "mirror the flight's corresponding time" — resolved by the caller
-    (``flights.routes.apply_linked_pilot_entry``) against the current flight.
-    """
-    errors: list[str] = []
-    night_time, err = _parse_decimal(f.get("night_time", ""), "Night time")
-    if err:
-        errors.append(err)
-    instrument_time, err = _parse_decimal(
-        f.get("instrument_time", ""), "Instrument time"
-    )
-    if err:
-        errors.append(err)
-    landings_day, err = _parse_int(f.get("landings_day", ""), "Day landings")
-    if err:
-        errors.append(err)
-    landings_night, err = _parse_int(f.get("landings_night", ""), "Night landings")
-    if err:
-        errors.append(err)
-    multi_pilot, err = _parse_decimal(f.get("multi_pilot", ""), "Multi-pilot time")
-    if err:
-        errors.append(err)
-    dep_time, err = _parse_time(f.get("departure_time", ""), "Departure time")
-    if err:
-        errors.append(err)
-    arr_time, err = _parse_time(f.get("arrival_time", ""), "Arrival time")
-    if err:
-        errors.append(err)
-
-    values: dict[str, Any] = {
-        "night_time": night_time,
-        "instrument_time": instrument_time,
-        "landings_day": landings_day,
-        "landings_night": landings_night,
-        "multi_pilot": multi_pilot,
-        "pic_name": (f.get("pic_name") or "").strip() or None,
-        "departure_time": dep_time,
-        "arrival_time": arr_time,
-    }
-    return values, errors
-
-
 def apply_pilot_fields(entry: Flight, values: dict[str, Any]) -> None:
     """Assign parsed editable-field values onto ``entry`` (a standalone
     Flight row, aircraft_id NULL).
