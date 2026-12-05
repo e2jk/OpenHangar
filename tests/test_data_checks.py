@@ -852,6 +852,42 @@ class TestCounterGaps:
             assert dc.find(db.session.get(Flight, later), "flight_counter:11.0") is None
             assert dc.find(db.session.get(Flight, later), "arrival:EDRK") is None
 
+    def test_aircraft_page_reads_current_cached_gaps(self, app, monkeypatch):
+        """The aircraft page takes its counter gaps from the aircraft's
+        cached findings while they are current, and finds them from its
+        counters otherwise."""
+        _uid, _tid, ac_id = _make_user_and_aircraft(app)
+        with app.app_context():
+            for day, start, end in ((1, 10.0, 11.0), (2, 12.0, 13.0)):
+                db.session.add(
+                    Flight(
+                        aircraft_id=ac_id,
+                        date=date(2025, 3, day),
+                        departure_icao="EBAW",
+                        arrival_icao="EBAW",
+                        engine_time_counter_start=start,
+                        engine_time_counter_end=end,
+                    )
+                )
+            db.session.commit()
+            computed = dc.open_counter_gaps(ac_id)  # no cache yet
+            assert [(f.kind, f.gps) for f in computed] == [(dc.ENGINE_COUNTER, "11.0")]
+            dc.aircraft_findings(ac_id)
+            db.session.commit()
+
+            def counted(_aircraft_id):
+                raise AssertionError("counters read again")
+
+            with monkeypatch.context() as patched:
+                patched.setattr(dc, "counter_gaps", counted)
+                assert dc.open_counter_gaps(ac_id) == computed
+            # A changed flight makes the cache stale: counted again.
+            Flight.query.filter_by(
+                date=date(2025, 3, 2)
+            ).one().engine_time_counter_start = 11.0
+            db.session.commit()
+            assert dc.open_counter_gaps(ac_id) == []
+
 
 class TestGpsReviewHints:
     """The GPS import review page runs the same checks on a segment about to

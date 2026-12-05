@@ -160,6 +160,37 @@ def build_fuel_log(
     return events
 
 
+def recent_fuel_log(aircraft_id: int, period_end: date, count: int) -> list[FuelEvent]:
+    """The *count* newest refuels of build_fuel_log(aircraft_id, None,
+    period_end), reading only the days they can be on: every refuel of
+    those days is still matched as in the full log, so the result is the
+    same."""
+    from models import db  # pyright: ignore[reportMissingImports]
+
+    flight_days = db.session.scalars(
+        db.select(Flight.date)
+        .where(
+            Flight.aircraft_id == aircraft_id,
+            Flight.date <= period_end,
+            (Flight.fuel_added_before_qty.isnot(None))
+            | (Flight.fuel_added_after_qty.isnot(None)),
+        )
+        .order_by(Flight.date.desc())
+        .limit(count)
+    ).all()
+    refuel_days = db.session.scalars(
+        db.select(Refuel.date)
+        .where(Refuel.aircraft_id == aircraft_id, Refuel.date <= period_end)
+        .order_by(Refuel.date.desc())
+        .limit(count)
+    ).all()
+    # A flight gives one or two refuels: the *count*-th newest of these days
+    # is never after the day of the *count*-th newest refuel.
+    days = sorted([*flight_days, *refuel_days], reverse=True)
+    start = days[count - 1] if len(days) >= count else None
+    return build_fuel_log(aircraft_id, start, period_end)[:count]
+
+
 @dataclass
 class FuelSummary:
     litres_added: float = 0.0

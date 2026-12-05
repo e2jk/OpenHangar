@@ -1046,8 +1046,16 @@ def counter_gaps(aircraft_id: int) -> list[Finding]:
 
 
 def open_counter_gaps(aircraft_id: int) -> list[Finding]:
-    """The aircraft's counter gaps not dismissed, for its own page."""
-    gaps = counter_gaps(aircraft_id)
+    """The aircraft's counter gaps not dismissed, for its own page — taken
+    from the aircraft's cached findings while they are current (the same
+    check made them), else found from its counters."""
+    cached = _cached_aircraft(
+        db.session.get(AppSetting, f"{_CACHE_PREFIX}{aircraft_id}")
+    )
+    if cached is not None and cached[0] == _fingerprint(aircraft_id):
+        gaps = [f for f in cached[1] if f.kind in (FLIGHT_COUNTER, ENGINE_COUNTER)]
+    else:
+        gaps = counter_gaps(aircraft_id)
     dismissed = _dismissed(sorted({f.flight_id for f in gaps}))
     return [f for f in gaps if (f.flight_id, f.key) not in dismissed]
 

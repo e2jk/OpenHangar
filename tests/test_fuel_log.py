@@ -32,6 +32,7 @@ from refuels.fuel_log import (  # pyright: ignore[reportMissingImports]
     STANDALONE,
     FuelEvent,
     build_fuel_log,
+    recent_fuel_log,
     summarize,
     to_litres,
 )
@@ -449,6 +450,44 @@ class TestBuildFuelLog:
                 for e in build_fuel_log(acid, date(2026, 1, 1), date(2026, 12, 31))
             ] == [50.0]
             assert len(build_fuel_log(acid, None, date(2026, 12, 31))) == 3
+
+
+class TestRecentFuelLog:
+    """The aircraft page's latest refuels read only the days they can be
+    on, and match the full log's first ones."""
+
+    def test_same_as_the_full_log(self, app):
+        acid = _aircraft(app, "fl3@example.com")
+        end = date(2026, 12, 31)
+        with app.app_context():
+            assert recent_fuel_log(acid, end, 3) == []
+            _flight(acid, date(2026, 5, 1), fuel_added_after_qty=Decimal(40))
+            assert recent_fuel_log(acid, end, 3) == build_fuel_log(acid, None, end)
+            # A flight with two refuels, standalone refuels on its day and
+            # the day before, costs on the day and on the flight.
+            two = _flight(
+                acid,
+                date(2026, 6, 2),
+                departure_time=time(9, 0),
+                fuel_added_before_qty=Decimal(20),
+                fuel_added_after_qty=Decimal(30),
+            )
+            for day, qty in ((date(2026, 6, 2), 7), (date(2026, 6, 1), 8)):
+                db.session.add(
+                    Refuel(aircraft_id=acid, date=day, quantity=Decimal(qty), unit="L")
+                )
+            _fuel_expense(acid, date(2026, 6, 2), 15, quantity=7)
+            _fuel_expense(acid, date(2026, 6, 2), 60, quantity=30, flight=two)
+            _flight(acid, date(2027, 1, 1), fuel_added_after_qty=Decimal(9))  # later
+            db.session.commit()
+            full = build_fuel_log(acid, None, end)
+            for count in (1, 3, 4, 10):
+                assert recent_fuel_log(acid, end, count) == full[:count]
+            assert [e.quantity for e in recent_fuel_log(acid, end, 3)] == [
+                30.0,
+                20.0,
+                7.0,
+            ]
 
 
 class TestSummarize:

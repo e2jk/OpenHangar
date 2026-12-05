@@ -331,11 +331,11 @@ def detail(aircraft_id: int) -> ResponseReturnValue:
     from datetime import date as _date
 
     from refuels.fuel_log import (  # pyright: ignore[reportMissingImports]
-        build_fuel_log,
         current_fuel_on_board,
+        recent_fuel_log,
     )
 
-    recent_refuels = build_fuel_log(ac.id, None, _date.today())[:3]
+    recent_refuels = recent_fuel_log(ac.id, _date.today(), 3)
     fuel_on_board = current_fuel_on_board(ac)
     from documents.routes import (  # pyright: ignore[reportMissingImports]
         visible_documents,
