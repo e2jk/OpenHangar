@@ -76,7 +76,7 @@ The navbar provides access to:
 | **Maintenance** | Fleet-wide maintenance overview and per-aircraft triggers |
 | **Pilot** | Personal logbook, pilot profile & documents, logbook import |
 | **Airfield passports** | Build and manage personal airfield collections with a selection map; view passports you own or have accepted membership in |
-| **Configuration** | Users & permissions, notifications, data checks, the hangar's own airfields, backups, email, tenants *(administrators)* |
+| **Configuration** | Users & permissions, notifications, data checks, the hangar's own airfields *(administrators and owners)*; backups, email, upgrades, map tiles, tenants *(administrators)* |
 
 The per-aircraft booking calendar (**Reservations**) is reached from the
 dashboard and aircraft pages when rental is enabled in your usage profile.
