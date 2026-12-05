@@ -1020,6 +1020,7 @@ class TestTracksVideo:
         self,
         logged_in_page: Page,
         live_server_url: str,
+        live_app: Flask | None,
         seed: dict,
         owner: str,
     ) -> None:
@@ -1045,6 +1046,11 @@ class TestTracksVideo:
         )
         try:
             page.goto(f"{live_server_url}{path}")
+            if live_app is None and page.locator("#anim-play").count() == 0:
+                # The Docker seed may give this user no tracks of their own
+                # (as TestAnimateMapExpand allows); the aircraft case covers
+                # the same export code.
+                pytest.skip(f"No GPS track map on {path}")
             try:
                 with page.expect_download(timeout=90_000) as event:
                     page.get_by_role("button", name="Export WebM video").click()
