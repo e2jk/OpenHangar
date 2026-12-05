@@ -7,6 +7,8 @@
   release (tracked in #764). Keep an image from this release if you need
   to restore older archives after that transition.
 - Manual backups run in the background and show their status on the settings page.
+- Restore encrypts its safety snapshot of existing uploads when age
+  recipients are configured.
 - The fleet's **All flights** log now shows 20 flights a page (10, 20, 50,
   100 or All, like an aircraft's logbook), with the entry count and hours
   total still covering every flight: on a long history it loads several
