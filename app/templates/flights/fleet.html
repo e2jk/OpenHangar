@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "partials/_logbook_list_controls.html" as lc with context %}
 
 {% block title %}{{ _('All flights') }} — OpenHangar{% endblock %}
 
@@ -16,7 +17,8 @@
     </a>
   </div>
 
-  {% if flights %}
+  {% if flights or total_count > 0 %}
+  {% call(p) lc.pager(pagination, top=true) %}{{ url_for('flights.fleet_flights', page=p, per_page=per_page) }}{% endcall %}
   <div class="ac-form-card p-0">
     <div class="table-responsive">
       <table class="table table-hover mb-0 oh-fs-09">
@@ -94,24 +96,21 @@
       <tfoot class="oh-bg-light">
         <tr>
           <td colspan="6" class="ps-3 text-muted oh-fs-08">
-            {{ ngettext('one entry', '%(n)s entries', flights | length, n=flights | length) }}
+            {{ ngettext('one entry', '%(n)s entries', total_count, n=total_count) }}
           </td>
           <td class="text-end fw-bold oh-text-navy">
-            {% set total = namespace(val=0.0) %}
-            {% for f in flights %}
-              {% if f.flight_time is not none %}
-                {% set total.val = total.val + (f.flight_time | float) %}
-              {% elif f.flight_time_counter_end is not none and f.flight_time_counter_start is not none %}
-                {% set total.val = total.val + (f.flight_time_counter_end | float) - (f.flight_time_counter_start | float) %}
-              {% endif %}
-            {% endfor %}
-            {{ "%.1f"|format(total.val) }} h
+            {{ "%.1f"|format(total_hours) }} h
           </td>
           <td></td>
         </tr>
       </tfoot>
       </table>
     </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+    {% call(p) lc.pager(pagination) %}{{ url_for('flights.fleet_flights', page=p, per_page=per_page) }}{% endcall %}
+    {% call(n) lc.display_options(per_page, valid_per_page, compact_toggle=false) %}{{ url_for('flights.fleet_flights', per_page=n) }}{% endcall %}
   </div>
 
   {% else %}

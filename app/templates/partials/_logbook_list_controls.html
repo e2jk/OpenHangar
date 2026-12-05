@@ -52,7 +52,7 @@
 {% endif %}
 {% endmacro %}
 
-{% macro display_options(per_page, valid_per_page) %}
+{% macro display_options(per_page, valid_per_page, compact_toggle=true) %}
 <div class="d-flex align-items-center gap-3 flex-wrap" data-oh-logbook-display-options>
   <div class="d-flex align-items-center gap-1 small">
     <span class="text-muted me-1">{{ _('Show:') }}</span>
@@ -73,9 +73,11 @@
       <span class="text-muted ms-2" data-oh-show-all-capped>{{ _('Only the first %(n)s rows: download the export for all of them.', n=show_all_limit) }}</span>
     {% endif %}
   </div>
+  {% if compact_toggle %}
   <div class="form-check form-switch mb-0">
     <input class="form-check-input" type="checkbox" id="oh-logbook-compact-toggle" data-oh-logbook-toggle>
     <label class="form-check-label small text-muted" for="oh-logbook-compact-toggle">{{ _('Compact view') }}</label>
   </div>
+  {% endif %}
 </div>
 {% endmacro %}
