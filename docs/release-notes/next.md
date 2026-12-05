@@ -7,7 +7,9 @@
 - Data checks: a new **Record integrity** summary per aircraft, to show at
   a handoff or a sale: flights logged and their dates, flights with no
   counter reading, and every counter gap with the hours it represents —
-  dismissed gaps stay listed, marked as acknowledged.
+  dismissed gaps stay listed, marked as acknowledged. Each aircraft's summary
+  has a **Print** page (or save as PDF) with the hangar's name, the date and
+  what the figures mean.
 - Logbook archive: the photos of your paper logbooks' pages can now be
   downloaded as one PDF per logbook (your pilot logbook, and each
   aircraft's airframe logbook), in the order the pages were photographed.

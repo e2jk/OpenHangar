@@ -967,35 +967,35 @@ msgstr "Aérodrome %(code)s enregistré."
 msgid "Airfield %(code)s deleted."
 msgstr "Aérodrome %(code)s supprimé."
 
-#: app/config/routes.py:2047
+#: app/config/routes.py:2068
 msgid "Data checks started in the background."
 msgstr "Les contrôles des données ont démarré en arrière-plan."
 
-#: app/config/routes.py:2049
+#: app/config/routes.py:2070
 msgid "Data checks are already running."
 msgstr "Les contrôles des données sont déjà en cours."
 
-#: app/config/routes.py:2079 app/pilots/routes.py:1123
+#: app/config/routes.py:2100 app/pilots/routes.py:1123
 msgid "This difference no longer applies."
 msgstr "Cette différence ne s’applique plus."
 
-#: app/config/routes.py:2090 app/pilots/routes.py:1134
+#: app/config/routes.py:2111 app/pilots/routes.py:1134
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vol corrigé : %(old)s → %(new)s. Rien d’autre n’a été modifié ; les notes du vol indiquent la valeur du carnet papier."
 
-#: app/config/routes.py:2118 app/pilots/routes.py:1157
+#: app/config/routes.py:2139 app/pilots/routes.py:1157
 msgid "Difference dismissed."
 msgstr "Différence écartée."
 
-#: app/config/routes.py:2150
+#: app/config/routes.py:2171
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Une différence ignorée."
 msgstr[1] "%(n)d différences ignorées."
 
-#: app/config/routes.py:2158
+#: app/config/routes.py:2179
 msgid "There are no open differences to dismiss."
 msgstr "Il n’y a aucune différence à ignorer."
 
@@ -2062,8 +2062,8 @@ msgstr "Atterrissages"
 #: app/templates/flights/flight_form.html:637
 #: app/templates/flights/flight_form.html:668
 #: app/templates/offline/aircraft_logbook.html:32
-#: app/templates/partials/_record_integrity.html:22
-#: app/templates/partials/_record_integrity.html:45
+#: app/templates/partials/_record_integrity_card.html:23
+#: app/templates/partials/_record_integrity_card.html:46
 #: app/templates/reservations/checkin.html:34
 #: app/templates/reservations/checkout.html:56
 msgid "Flight counter"
@@ -2073,8 +2073,8 @@ msgstr "Compteur de vol"
 #: app/templates/flights/flight_form.html:650
 #: app/templates/flights/flight_form.html:681
 #: app/templates/offline/aircraft_logbook.html:33
-#: app/templates/partials/_record_integrity.html:22
-#: app/templates/partials/_record_integrity.html:45
+#: app/templates/partials/_record_integrity_card.html:23
+#: app/templates/partials/_record_integrity_card.html:46
 #: app/templates/reservations/checkin.html:30
 #: app/templates/reservations/checkout.html:50
 msgid "Engine counter"
@@ -2758,7 +2758,7 @@ msgid "Choose a public-sharing action."
 msgstr "Choisissez une action de partage public."
 
 #: app/passports/registration.py:49 app/places/sharing.py:42
-#: app/templates/base.html:470
+#: app/templates/base.html:471
 msgid "Enter a valid email address."
 msgstr "Saisissez une adresse e-mail valide."
 
@@ -4932,7 +4932,7 @@ msgid "The demo environment is being reset. Please wait — the page will reload
 msgstr "L'environnement de démonstration est en cours de réinitialisation. Veuillez patienter — la page se rechargera automatiquement dès qu'elle sera prête."
 
 #: app/templates/base.html:184 app/templates/base.html:186
-#: app/templates/base.html:462
+#: app/templates/base.html:463
 msgid "Install app"
 msgstr "Installer l'application"
 
@@ -4944,7 +4944,7 @@ msgstr "Ajoutez OpenHangar à votre écran d'accueil pour un accès rapide."
 msgid "Not now"
 msgstr "Pas maintenant"
 
-#: app/templates/base.html:195 app/templates/base.html:461
+#: app/templates/base.html:195 app/templates/base.html:462
 msgid "Offline"
 msgstr "Hors ligne"
 
@@ -5038,7 +5038,7 @@ msgstr "gestion d'avions open source"
 #: app/templates/maintenance/fleet.html:281
 #: app/templates/maintenance/fleet.html:341
 #: app/templates/maintenance/list.html:122
-#: app/templates/partials/_record_integrity.html:38
+#: app/templates/partials/_record_integrity_card.html:39
 #: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/series.html:19
 #: app/templates/pilots/minimums_history.html:25
@@ -5120,55 +5120,55 @@ msgstr "Annuler"
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: app/templates/base.html:463
+#: app/templates/base.html:464
 msgid "You're offline — this can't be saved right now. Reconnect and try again."
 msgstr "Vous êtes hors ligne — cela ne peut pas être enregistré pour le moment. Reconnectez-vous et réessayez."
 
-#: app/templates/base.html:466
+#: app/templates/base.html:467
 msgid "Please fill out this field."
 msgstr "Veuillez renseigner ce champ."
 
-#: app/templates/base.html:467
+#: app/templates/base.html:468
 msgid "Please select an item in the list."
 msgstr "Veuillez sélectionner un élément dans la liste."
 
-#: app/templates/base.html:468
+#: app/templates/base.html:469
 msgid "Please check this box if you want to proceed."
 msgstr "Veuillez cocher cette case pour continuer."
 
-#: app/templates/base.html:469
+#: app/templates/base.html:470
 msgid "Please select one of these options."
 msgstr "Veuillez sélectionner une de ces options."
 
-#: app/templates/base.html:471
+#: app/templates/base.html:472
 msgid "Please enter a valid URL."
 msgstr "Veuillez saisir une URL valide."
 
-#: app/templates/base.html:472
+#: app/templates/base.html:473
 msgid "Please match the requested format."
 msgstr "Veuillez respecter le format demandé."
 
-#: app/templates/base.html:473
+#: app/templates/base.html:474
 #, python-brace-format
 msgid "Please use at least {min} characters (currently {n})."
 msgstr "Veuillez utiliser au moins {min} caractères (actuellement {n})."
 
-#: app/templates/base.html:474
+#: app/templates/base.html:475
 #, python-brace-format
 msgid "Please use no more than {max} characters (currently {n})."
 msgstr "Veuillez utiliser au maximum {max} caractères (actuellement {n})."
 
-#: app/templates/base.html:475
+#: app/templates/base.html:476
 #, python-brace-format
 msgid "Value must be {min} or more."
 msgstr "La valeur doit être supérieure ou égale à {min}."
 
-#: app/templates/base.html:476
+#: app/templates/base.html:477
 #, python-brace-format
 msgid "Value must be {max} or less."
 msgstr "La valeur doit être inférieure ou égale à {max}."
 
-#: app/templates/base.html:477
+#: app/templates/base.html:478
 msgid "Please enter a valid value."
 msgstr "Veuillez saisir une valeur valide."
 
@@ -5392,7 +5392,7 @@ msgid "Details →"
 msgstr "Détails →"
 
 #: app/templates/dashboard.html:379 app/templates/documents/edit_form.html:30
-#: app/templates/partials/_record_integrity.html:49
+#: app/templates/partials/_record_integrity_card.html:50
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -5814,6 +5814,7 @@ msgstr "Cette fonctionnalité n’est pas encore disponible — elle est prévue
 #: app/templates/auth/setup.html:117 app/templates/auth/setup.html:198
 #: app/templates/auth/setup.html:236 app/templates/auth/setup.html:271
 #: app/templates/auth/setup.html:320 app/templates/auth/setup.html:408
+#: app/templates/config/record_integrity_print.html:9
 #: app/templates/config/tenant_create.html:16 app/templates/errors/403.html:23
 #: app/templates/errors/404.html:23 app/templates/gps/import_upload.html:25
 #: app/templates/logbook_photos/detail.html:103
@@ -7781,6 +7782,7 @@ msgid "e.g. AD 2023-0048 or SB 480F"
 msgstr "p. ex. AD 2023-0048 ou SB 480F"
 
 #: app/templates/airworthiness/adsb_print.html:10
+#: app/templates/config/record_integrity_print.html:12
 #: app/templates/passports/print.html:7
 #: app/templates/pilots/minimums_print.html:11
 msgid "Print / download as PDF"
@@ -8695,7 +8697,7 @@ msgstr[1] "%(n)d différences"
 #: app/templates/partials/_crew_claims.html:48
 #: app/templates/partials/_flight_corrections.html:15
 #: app/templates/partials/_pilot_data_checks.html:13
-#: app/templates/partials/_record_integrity.html:33
+#: app/templates/partials/_record_integrity_card.html:34
 #: app/templates/pilots/entry_form.html:48 app/templates/places/_visits.html:18
 #: app/templates/reservations/detail.html:76
 #: app/templates/reservations/detail.html:107
@@ -8996,6 +8998,41 @@ msgstr "non défini"
 #: app/templates/config/notifications.html:198
 msgid "Edit in Configuration"
 msgstr "Modifier dans la configuration"
+
+#: app/templates/config/record_integrity_print.html:3
+#: app/templates/config/record_integrity_print.html:16
+#: app/templates/partials/_record_integrity.html:4
+msgid "Record integrity"
+msgstr "Intégrité des registres"
+
+#: app/templates/config/record_integrity_print.html:18
+#, python-format
+msgid "Generated %(date)s"
+msgstr "Généré le %(date)s"
+
+#: app/templates/config/record_integrity_print.html:25
+msgid "No flights logged for this aircraft yet."
+msgstr "Aucun vol enregistré pour cet aéronef pour l’instant."
+
+#: app/templates/config/record_integrity_print.html:28
+msgid "What these figures mean"
+msgstr "Ce que signifient ces chiffres"
+
+#: app/templates/config/record_integrity_print.html:30
+msgid "Computed from the flight and engine counter readings logged for each flight, on the day this page was generated."
+msgstr "Calculé à partir des relevés des compteurs de vol et moteur enregistrés pour chaque vol, le jour où cette page a été générée."
+
+#: app/templates/config/record_integrity_print.html:31
+msgid "A counter gap is a flight whose counter doesn't start where the previous flight's ended. A positive difference is counter time with no flight logged; a negative one means the counter went back (time counted twice, or flights logged out of order)."
+msgstr "Un écart de compteur est un vol dont le compteur ne commence pas là où celui du vol précédent s’est arrêté. Une différence positive est du temps compté sans vol enregistré ; une différence négative signifie que le compteur a reculé (temps compté deux fois, ou vols enregistrés dans le désordre)."
+
+#: app/templates/config/record_integrity_print.html:32
+msgid "Flights with no counter reading can't be checked against the flights around them."
+msgstr "Les vols sans relevé de compteur ne peuvent pas être comparés aux vols qui les entourent."
+
+#: app/templates/config/record_integrity_print.html:33
+msgid "Acknowledged: the gap was looked at and dismissed by the hangar, which doesn't mean the hours are accounted for. Open: not reviewed yet."
+msgstr "Reconnu : l’écart a été examiné et écarté par le hangar, ce qui ne veut pas dire que les heures sont justifiées. Ouvert : pas encore examiné."
 
 #: app/templates/config/renter_account.html:3
 #: app/templates/config/renter_account.html:12
@@ -11463,7 +11500,7 @@ msgid "Ldg"
 msgstr "Att."
 
 #: app/templates/flights/list.html:147
-#: app/templates/partials/_record_integrity.html:34
+#: app/templates/partials/_record_integrity_card.html:35
 msgid "Counter"
 msgstr "Compteur"
 
@@ -12819,6 +12856,7 @@ msgid "Hangar sheet"
 msgstr "Fiche hangar"
 
 #: app/templates/maintenance/hangar_sheet.html:12
+#: app/templates/partials/_record_integrity_card.html:9
 msgid "Print"
 msgstr "Imprimer"
 
@@ -13513,65 +13551,61 @@ msgstr "MEP (terre)"
 msgid "MEP (sea)"
 msgstr "MEP (mer)"
 
-#: app/templates/partials/_record_integrity.html:4
-msgid "Record integrity"
-msgstr "Intégrité des registres"
-
 #: app/templates/partials/_record_integrity.html:6
 msgid "How complete each aircraft's logbook is, to show at a handoff or a sale. Every counter gap is listed, including the ones dismissed above: those are shown as acknowledged, since dismissing a gap says it was looked at, not that the hours are accounted for."
 msgstr "L’état de complétude du carnet de route de chaque aéronef, à présenter lors d’une passation ou d’une vente. Chaque écart de compteur est listé, y compris ceux ignorés ci-dessus : ils apparaissent comme reconnus, car ignorer un écart indique qu’il a été examiné, pas que les heures sont justifiées."
 
-#: app/templates/partials/_record_integrity.html:13
+#: app/templates/partials/_record_integrity_card.html:14
 #, python-format
 msgid "one flight logged"
 msgid_plural "%(n)d flights logged"
 msgstr[0] "un vol enregistré"
 msgstr[1] "%(n)d vols enregistrés"
 
-#: app/templates/partials/_record_integrity.html:13
+#: app/templates/partials/_record_integrity_card.html:14
 #, python-format
 msgid "from %(first)s to %(last)s"
 msgstr "du %(first)s au %(last)s"
 
-#: app/templates/partials/_record_integrity.html:15
+#: app/templates/partials/_record_integrity_card.html:16
 #, python-format
 msgid "one flight has no counter reading, so it can't be checked against the flights around it"
 msgid_plural "%(n)d flights have no counter reading, so they can't be checked against the flights around them"
 msgstr[0] "un vol n’a aucun relevé de compteur et ne peut donc pas être comparé aux vols qui l’entourent"
 msgstr[1] "%(n)d vols n’ont aucun relevé de compteur et ne peuvent donc pas être comparés aux vols qui les entourent"
 
-#: app/templates/partials/_record_integrity.html:18
+#: app/templates/partials/_record_integrity_card.html:19
 msgid "No counter gaps: each counter reading starts where the previous flight's ended."
 msgstr "Aucun écart de compteur : chaque relevé commence là où celui du vol précédent s’est arrêté."
 
-#: app/templates/partials/_record_integrity.html:23
+#: app/templates/partials/_record_integrity_card.html:24
 #, python-format
 msgid "%(hours)s h counted with no flight logged"
 msgstr "%(hours)s h comptées sans vol enregistré"
 
-#: app/templates/partials/_record_integrity.html:24
+#: app/templates/partials/_record_integrity_card.html:25
 #, python-format
 msgid "went back %(hours)s h between flights"
 msgstr "a reculé de %(hours)s h entre deux vols"
 
-#: app/templates/partials/_record_integrity.html:30
+#: app/templates/partials/_record_integrity_card.html:31
 #, python-format
 msgid "Counter gaps of %(registration)s"
 msgstr "Écarts de compteur de %(registration)s"
 
-#: app/templates/partials/_record_integrity.html:35
+#: app/templates/partials/_record_integrity_card.html:36
 msgid "Previous flight ended at"
 msgstr "Fin du vol précédent"
 
-#: app/templates/partials/_record_integrity.html:36
+#: app/templates/partials/_record_integrity_card.html:37
 msgid "This flight started at"
 msgstr "Début de ce vol"
 
-#: app/templates/partials/_record_integrity.html:37
+#: app/templates/partials/_record_integrity_card.html:38
 msgid "Difference"
 msgstr "Différence"
 
-#: app/templates/partials/_record_integrity.html:49
+#: app/templates/partials/_record_integrity_card.html:50
 msgid "Acknowledged"
 msgstr "Reconnu"
 
