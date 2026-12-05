@@ -100,16 +100,14 @@ class TestOverviewBounds:
             assert overview_bounds(nothing) is None
 
     def test_stored_refreshed_and_carried_to_the_camera(self, app):
+        import utils  # pyright: ignore[reportMissingImports]
         from services.track_camera import (  # pyright: ignore[reportMissingImports]
             _row_bounds,
             track_bounds,
         )
-        from utils import (  # pyright: ignore[reportMissingImports]
-            _coords_from_geojson,
-        )
 
         def walked(feature):
-            return track_bounds(_coords_from_geojson(feature))
+            return track_bounds(utils._coords_from_geojson(feature))
 
         with app.app_context():
             track = GpsTrack(geojson=_feature([[4, 51], [5, 52]]))
@@ -129,7 +127,7 @@ class TestOverviewBounds:
                 raise AssertionError("points walked")
 
             assert _row_bounds({"geojson": feature}, boom) == feature.bounds
-            assert _row_bounds({"geojson": None}, _coords_from_geojson) is None
+            assert _row_bounds({"geojson": None}, utils._coords_from_geojson) is None
 
             track.overview_bounds = None  # not saved since bounds exist
             assert overview_geojson(track).bounds == (6.0, 48.0, 7.0, 50.0)
