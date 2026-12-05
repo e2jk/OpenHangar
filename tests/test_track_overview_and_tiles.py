@@ -15,6 +15,7 @@ from unittest.mock import patch
 from models import GpsTrack, db  # pyright: ignore[reportMissingImports]
 from services.track_overview import (  # pyright: ignore[reportMissingImports]
     MAX_POINTS,
+    overview_bounds,
     overview_coords,
     overview_geojson,
 )
@@ -81,6 +82,96 @@ class TestOverview:
             assert overview_geojson(track)["type"] == "Feature"
             track.geojson = None
             assert overview_geojson(track) is None
+
+
+class TestOverviewBounds:
+    """The overview's box is stored with the track, so a map's camera plan
+    doesn't walk every track's points on each page load."""
+
+    def test_bounds_of_the_finite_points(self):
+        assert overview_bounds([[4, 51], [6, 50], [5, 53]]) == [4.0, 50.0, 6.0, 53.0]
+        assert overview_bounds([[4, 51], [float("nan"), 0], [5, 52]]) == [
+            4.0,
+            51.0,
+            5.0,
+            52.0,
+        ]
+        for nothing in (None, [], [[4, 51]], [[4, 51], [float("inf"), 2]]):
+            assert overview_bounds(nothing) is None
+
+    def test_stored_refreshed_and_carried_to_the_camera(self, app):
+        from services.track_camera import (  # pyright: ignore[reportMissingImports]
+            _row_bounds,
+            track_bounds,
+        )
+        from utils import (  # pyright: ignore[reportMissingImports]
+            _coords_from_geojson,
+        )
+
+        def walked(feature):
+            return track_bounds(_coords_from_geojson(feature))
+
+        with app.app_context():
+            track = GpsTrack(geojson=_feature([[4, 51], [5, 52]]))
+            db.session.add(track)
+            db.session.commit()
+            assert track.overview_bounds == [4, 51, 5, 52]
+            track.geojson = _feature([[6, 50], [7, 49], [6.5, 48]])
+            db.session.commit()
+            assert track.overview_bounds == [6, 48, 7, 50]
+
+            feature = overview_geojson(track)
+            assert feature.bounds == walked(feature) == (6.0, 48.0, 7.0, 50.0)
+            # The box stays out of the JSON sent to the browser.
+            assert set(feature) == {"type", "geometry", "properties"}
+
+            def boom(_geojson):
+                raise AssertionError("points walked")
+
+            assert _row_bounds({"geojson": feature}, boom) == feature.bounds
+            assert _row_bounds({"geojson": None}, _coords_from_geojson) is None
+
+            track.overview_bounds = None  # not saved since bounds exist
+            assert overview_geojson(track).bounds == (6.0, 48.0, 7.0, 50.0)
+            track.overview = None  # not saved since overviews exist
+            assert overview_geojson(track).bounds == (6.0, 48.0, 7.0, 50.0)
+            track.overview = [[4, 51], [float("nan"), 2]]
+            assert overview_geojson(track).bounds is None
+
+    def test_migration_fills_existing_tracks(self, app):
+        import importlib.util
+        from pathlib import Path
+
+        from alembic.migration import MigrationContext
+        from alembic.operations import Operations
+        from sqlalchemy import text
+
+        path = next(Path("app/migrations/versions").glob("9ae538697bac_*.py"))
+        spec = importlib.util.spec_from_file_location("overview_bounds_mig", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
+        with app.app_context():
+            track = GpsTrack(geojson=_feature([[4, 51], [5, 52]]))
+            empty = GpsTrack(geojson=None)
+            db.session.add_all([track, empty])
+            db.session.commit()
+            track_id, empty_id = track.id, empty.id
+            db.session.close()
+            for step in (module.downgrade, module.upgrade):
+                with (
+                    db.engine.begin() as conn,
+                    Operations.context(MigrationContext.configure(conn)),
+                ):
+                    step()
+            with db.engine.connect() as conn:
+                rows = {
+                    row[0]: row[1]
+                    for row in conn.execute(
+                        text("SELECT id, overview_bounds FROM gps_tracks")
+                    )
+                }
+            assert rows[track_id] == "[4.0, 51.0, 5.0, 52.0]"
+            assert rows[empty_id] in (None, "null")
 
 
 class TestTileCache:

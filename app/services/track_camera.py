@@ -23,6 +23,9 @@ _KM_PER_DEGREE = 111.2
 _REGIONAL_PAUSE_MS = 1200
 
 
+_UNKNOWN: Any = object()
+
+
 class CameraFrame(NamedTuple):
     track: Bounds | None
     view: Bounds | None
@@ -181,6 +184,16 @@ def _decode_bounds(raw: Any) -> Bounds | None:
     return west, south, east, north
 
 
+def _row_bounds(row: dict[str, Any], coords: Any) -> Bounds | None:
+    """A row's track box: the one its overview carries (stored with the
+    track), else found by walking the line's points."""
+    geojson = row.get("geojson")
+    bounds: Bounds | None = getattr(geojson, "bounds", _UNKNOWN)
+    if bounds is not _UNKNOWN:
+        return bounds
+    return track_bounds(coords(geojson))
+
+
 def camera_for_rows(
     rows: list[dict[str, Any]], owner: str, *, refresh: bool = False
 ) -> list[CameraFrame]:
@@ -188,7 +201,7 @@ def camera_for_rows(
     from flask import current_app
     from utils import _coords_from_geojson
 
-    boxes = [track_bounds(_coords_from_geojson(row.get("geojson"))) for row in rows]
+    boxes = [_row_bounds(row, _coords_from_geojson) for row in rows]
     folder = os.path.join(
         current_app.config.get("UPLOAD_FOLDER", "/data/uploads"),
         TRACKS_GIF_CACHE_DIRNAME,

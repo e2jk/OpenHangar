@@ -1055,6 +1055,10 @@ class GpsTrack(db.Model):
     # The track's simplified line for maps of many flights
     # (services.track_overview), kept up to date by the listener below.
     overview = db.Column(db.JSON, nullable=True)
+    # The overview's [west, south, east, north] (services.track_overview),
+    # so a map's camera plan needn't walk every track's points on each
+    # page load; kept up to date with the overview by the listener below.
+    overview_bounds = db.Column(db.JSON, nullable=True)
     # Landings the track shows, touch-and-goes included
     # (services.gps_link.track_landings), compared with the logbook by the
     # data checks; kept up to date by the listener below. None when it
@@ -1083,6 +1087,7 @@ def _refresh_track_overview(_mapper: Any, _connection: Any, track: GpsTrack) -> 
         track_landings,
     )
     from services.track_overview import (  # pyright: ignore[reportMissingImports]
+        overview_bounds,
         overview_coords,
     )
     from sqlalchemy import inspect as _inspect  # pyright: ignore[reportMissingImports]
@@ -1090,6 +1095,7 @@ def _refresh_track_overview(_mapper: Any, _connection: Any, track: GpsTrack) -> 
     geojson_changed = _inspect(track).attrs.geojson.history.has_changes()
     if geojson_changed or track.overview is None:
         track.overview = overview_coords(track.geojson)
+        track.overview_bounds = overview_bounds(track.overview)
     if geojson_changed:
         track.landing_count = track_landings(track.geojson)
 
