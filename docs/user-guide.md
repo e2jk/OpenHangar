@@ -309,8 +309,10 @@ before the right one. Photos you discard leave the archive. A page
 photographed again as it filled up appears once, from its latest photo:
 the logbook reader recognises it by the same first flight. When the logbook
 reader has read a photo, the PDF shows the page as the reader straightened
-it (cropped to the logbook, perspective corrected, upright), else the photo
-as taken.
+and cleaned it, else the photo as taken: cropped to the paper, perspective
+corrected, upright, flattened where it bulged near the spine, and with a
+finger holding the page open painted over. A finger over handwriting hides
+it in the photo too, so keep fingers on the margin.
 
 ---
 

@@ -33,7 +33,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from . import joint
+from . import cleanup, joint
 from .airframe import read_airframe
 from .counter import read_counter
 from .model import Reader, ensure_model
@@ -138,8 +138,10 @@ def _snippet(strip: np.ndarray) -> str:
 
 
 def _page_image(page: np.ndarray) -> str:
-    """A straightened photo for the logbook archive: JPEG, base64, its
-    longest side at most PAGE_MAX_SIDE."""
+    """A straightened photo for the logbook archive, cleaned to look like a
+    flat scan (cleanup.py): JPEG, base64, its longest side at most
+    PAGE_MAX_SIDE."""
+    page = cleanup.clean(page)
     scale = PAGE_MAX_SIDE / max(page.shape[:2])
     if scale < 1:
         page = cv2.resize(
