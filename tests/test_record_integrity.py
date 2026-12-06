@@ -1,7 +1,7 @@
 """Record integrity: each aircraft's logbook chain on the Data checks page,
 with dismissed counter gaps still listed as acknowledged (#664)."""
 
-from datetime import date
+from datetime import date, time
 
 import pytest
 from models import Aircraft, Flight, db  # pyright: ignore[reportMissingImports]
@@ -155,3 +155,80 @@ class TestRecordIntegrityPrint:
             db.session.commit()
             foreign_id = foreign.id
         assert client.get(f"/config/data-checks/record/{foreign_id}").status_code == 404
+
+
+def test_airborne_and_overlap_findings_in_screen_and_print(app, client) -> None:
+    uid, _tid, ac_id = _make_user_and_aircraft(app)
+    _login(client, uid)
+    with app.app_context():
+        ac = db.session.get(Aircraft, ac_id)
+        flights = [
+            Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 6, 1),
+                takeoff_time=time(10),
+                landing_time=time(11),
+                flight_time_counter_start=100,
+                flight_time_counter_end=102,
+                flight_time=2,
+            ),
+            Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 6, 1),
+                takeoff_time=time(10, 30),
+                landing_time=time(11, 30),
+                flight_time_counter_start=102,
+                flight_time_counter_end=103.1,
+            ),
+            Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 6, 2),
+                takeoff_time=time(23, 45),
+                landing_time=time(0, 15),
+                flight_time_counter_start=103.1,
+                flight_time_counter_end=103.6,
+            ),
+            Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 6, 3),
+                departure_time=time(9),
+                arrival_time=time(10),
+                flight_time_counter_start=103.6,
+                flight_time_counter_end=105.6,
+            ),
+            Flight(
+                aircraft_id=ac_id,
+                date=date(2025, 6, 4),
+                takeoff_time=time(9),
+                landing_time=time(9),
+                flight_time_counter_start=105.6,
+                flight_time_counter_end=107.6,
+            ),
+        ]
+        db.session.add_all(flights)
+        db.session.commit()
+        record = ri.aircraft_record(ac)
+        assert record is not None
+        assert [
+            (f.flight_id, f.counter_hours, f.airborne_hours)
+            for f in record.airborne_mismatches
+        ] == [(flights[0].id, 2.0, 1.0)]
+        assert len(record.overlaps) == 1
+        overlap = record.overlaps[0]
+        assert (overlap.flight_id, overlap.other_flight_id) == (
+            flights[1].id,
+            flights[0].id,
+        )
+        registration = ac.registration
+
+    page = _page(client)
+    assert "Overlapping flights" in page and "High" in page
+    assert "Flight counter and airborne time disagree" in page and "Medium" in page
+    assert "Counter change: 2.0 h. Takeoff to landing: 1.00 h." in page
+    client.post(
+        f"/config/data-checks/{overlap.flight_id}/dismiss", data={"key": overlap.key}
+    )
+    printed = client.get(f"/config/data-checks/record/{registration}").text
+    assert "Overlapping flights" in printed and "Acknowledged" in printed
+    assert 'class="mt-2" open' in printed
+    assert "Check the original dates and times for both flights." in printed

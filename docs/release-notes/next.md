@@ -27,6 +27,9 @@
 - The pilot logbook can calculate paper-page totals. Choose the page size
   or the first and last entries to see what to bring forward and carry forward.
 
+- Record integrity now shows overlapping flights and discrepancies between the
+  flight counter and recorded airborne time, with guidance for reviewing each.
+
 **Maintenance**
 
 - The local code-scanning check now also catches a module imported both
