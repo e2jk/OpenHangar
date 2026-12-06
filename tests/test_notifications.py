@@ -1565,7 +1565,7 @@ class TestRecomputeAllExpiryFields:
         -- simulated here with a valid_from already in the past, since this
         test suite has no date-mocking convention (see notes elsewhere in
         this file)."""
-        import datetime
+        from datetime import date, timedelta
 
         from models import (  # pyright: ignore[reportMissingImports]
             Aircraft,
@@ -1589,15 +1589,15 @@ class TestRecomputeAllExpiryFields:
                 filename="old.pdf",
                 original_filename="old.pdf",
                 doc_type=DocType.ARC,
-                valid_until=datetime.date.today() - datetime.timedelta(days=1),
+                valid_until=date.today() - timedelta(days=1),
             )
             new = Document(
                 aircraft_id=ac.id,
                 filename="new.pdf",
                 original_filename="new.pdf",
                 doc_type=DocType.ARC,
-                valid_from=datetime.date.today() - datetime.timedelta(days=1),
-                valid_until=datetime.date.today() + datetime.timedelta(days=300),
+                valid_from=date.today() - timedelta(days=1),
+                valid_until=date.today() + timedelta(days=300),
             )
             db.session.add_all([old, new])
             db.session.flush()

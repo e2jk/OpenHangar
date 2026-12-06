@@ -433,13 +433,11 @@ class TestLogFlight:
         assert b"987.6" not in resp.data
 
     def test_get_defaults_date_to_today(self, app, client):
-        import datetime
-
         _create_user_and_tenant(app)
         _login(app, client)
         resp = client.get("/flights/new")
         assert resp.status_code == 200
-        today = datetime.date.today().isoformat().encode()
+        today = date.today().isoformat().encode()
         assert today in resp.data
 
     def test_post_creates_flight(self, app, client):
@@ -4167,7 +4165,6 @@ class TestGenerateSingleTrackImage:
         assert result[:4] == b"\x89PNG"
 
     def test_portrait_orientation(self, app):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
         from utils import (
@@ -4178,7 +4175,7 @@ class TestGenerateSingleTrackImage:
             result = generate_single_track_image(
                 _SAMPLE_GEOJSON, canvas_w=480, canvas_h=800
             )
-        img = _Img.open(_io.BytesIO(result))
+        img = _Img.open(BytesIO(result))
         assert img.size == (480, 800)
 
     def test_no_label_when_fields_empty(self, app):
@@ -4257,7 +4254,6 @@ class TestGenerateSingleTrackGif:
         assert result[:3] == b"GIF"
 
     def test_sparse_track_falls_back_to_single_frame(self, app):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
         from utils import (
@@ -4267,7 +4263,7 @@ class TestGenerateSingleTrackGif:
         with app.app_context():
             result = generate_single_track_gif(_SPARSE_GEOJSON)
         assert result[:3] == b"GIF"
-        img = _Img.open(_io.BytesIO(result))
+        img = _Img.open(BytesIO(result))
         assert not getattr(img, "is_animated", False)
 
     def test_none_geojson_returns_gif(self, app):
@@ -4280,7 +4276,6 @@ class TestGenerateSingleTrackGif:
         assert result[:3] == b"GIF"
 
     def test_animated_gif_has_multiple_frames(self, app):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
         from utils import (
@@ -4289,7 +4284,7 @@ class TestGenerateSingleTrackGif:
 
         with app.app_context():
             result = generate_single_track_gif(_SAMPLE_GEOJSON)
-        img = _Img.open(_io.BytesIO(result))
+        img = _Img.open(BytesIO(result))
         assert getattr(img, "n_frames", 1) > 1
 
     def test_plain_bg_when_tiles_unavailable(self, app):
@@ -4304,7 +4299,6 @@ class TestGenerateSingleTrackGif:
         assert result[:3] == b"GIF"
 
     def test_portrait_canvas(self, app):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
         from utils import (
@@ -4315,7 +4309,7 @@ class TestGenerateSingleTrackGif:
             result = generate_single_track_gif(
                 _SAMPLE_GEOJSON, canvas_w=480, canvas_h=800
             )
-        img = _Img.open(_io.BytesIO(result))
+        img = _Img.open(BytesIO(result))
         assert img.size == (480, 800)
 
     def test_font_fallback_on_ioerror(self, app):
@@ -4506,7 +4500,6 @@ class TestFlightTrackImageRoute:
         assert resp.status_code == 404
 
     def test_portrait_orientation(self, app, client):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
 
@@ -4517,7 +4510,7 @@ class TestFlightTrackImageRoute:
 
         resp = client.get(f"/flights/{flight_id}/track/image.png?orientation=portrait")
         assert resp.status_code == 200
-        img = _Img.open(_io.BytesIO(resp.data))
+        img = _Img.open(BytesIO(resp.data))
         assert img.size == (480, 800)
 
     def test_requires_login(self, app, client):
@@ -4632,7 +4625,6 @@ class TestFlightTrackGifRoute:
         assert resp.data[:3] == b"GIF"
 
     def test_portrait_orientation(self, app, client):
-        import io as _io
 
         from PIL import Image as _Img  # pyright: ignore[reportMissingImports]
 
@@ -4645,7 +4637,7 @@ class TestFlightTrackGifRoute:
             f"/flights/{flight_id}/track/animation.gif?orientation=portrait"
         )
         assert resp.status_code == 200
-        img = _Img.open(_io.BytesIO(resp.data))
+        img = _Img.open(BytesIO(resp.data))
         assert img.size == (480, 800)
 
     def test_requires_login(self, app, client):
