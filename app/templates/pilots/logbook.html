@@ -46,6 +46,9 @@
       <a href="{{ url_for('pilots.pilot_stats') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-bar-chart-line me-1"></i>{{ _('Statistics') }}
       </a>
+      <a href="{{ url_for('pilots.paper_logbook_totals') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
+        <i class="bi bi-journal-check me-1"></i>{{ _('Paper logbook totals') }}
+      </a>
       {% call(o) lc.sort_toggle(order) %}{{ url_for('pilots.logbook', order=o, per_page=per_page, **filters) }}{% endcall %}
       {% if not personal_logbook %}<a href="{{ url_for('pilots.profile') }}" class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-person-badge me-1"></i>{{ _('Pilot Profile') }}
@@ -73,6 +76,8 @@
             <i class="bi bi-map me-2"></i>{{ _('Tracks') }}</a></li>{% endif %}
           <li><a class="dropdown-item" href="{{ url_for('pilots.pilot_stats') }}">
             <i class="bi bi-bar-chart-line me-2"></i>{{ _('Statistics') }}</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('pilots.paper_logbook_totals') }}">
+            <i class="bi bi-journal-check me-2"></i>{{ _('Paper logbook totals') }}</a></li>
           {% call(o) lc.sort_toggle(order, menu=true) %}{{ url_for('pilots.logbook', order=o, per_page=per_page, **filters) }}{% endcall %}
           {% if not personal_logbook %}<li><a class="dropdown-item" href="{{ url_for('pilots.profile') }}">
             <i class="bi bi-person-badge me-2"></i>{{ _('Pilot Profile') }}</a></li>

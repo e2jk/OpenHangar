@@ -14,6 +14,9 @@
   expiry, overdue and currency checks follow the hangar’s local date.
   Existing bookings keep their stored times.
 
+- The pilot logbook can calculate paper-page totals. Choose the page size
+  or the first and last entries to see what to bring forward and carry forward.
+
 **Maintenance**
 
 - The local code-scanning check now also catches a module imported both
