@@ -9,6 +9,11 @@
   rows). The archive page says how many earlier photos were left out;
   nothing is deleted. The pages of an update with several spreads now come
   in their spread order.
+- Logbook archive: with the logbook reader, the PDF now shows each page as
+  the reader straightened it (cropped to the logbook, perspective
+  corrected, upright) instead of the photo as taken. Photos read from now
+  on get it, with the new reader image; photos read before keep their
+  original photo.
 
 - Set the hangar time zone in Configuration. Booking times and daily
   expiry, overdue and currency checks follow the hangar’s local date.

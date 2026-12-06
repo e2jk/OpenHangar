@@ -305,8 +305,12 @@ logbook, built from the photos of its pages: your own pilot logbook (only
 you see it) and the airframe logbook of each aircraft you can access (with
 the pages every pilot photographed). **Download PDF** puts all of a
 logbook's pages into one PDF, in the order they were taken, the left page
-before the right one. Photos you discard leave the archive. For now, every
-photo is a page: a page photographed again appears twice.
+before the right one. Photos you discard leave the archive. A page
+photographed again as it filled up appears once, from its latest photo:
+the logbook reader recognises it by the same first flight. When the logbook
+reader has read a photo, the PDF shows the page as the reader straightened
+it (cropped to the logbook, perspective corrected, upright), else the photo
+as taken.
 
 ---
 

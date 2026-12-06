@@ -5522,3 +5522,7 @@ class LogbookPhoto(db.Model):
     # where the previous one ends.
     spread = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     filename = db.Column(db.String(64), nullable=False)
+    # The page as the logbook reader straightened it (cropped, perspective
+    # corrected, upright), kept for the logbook archive (#690); None until
+    # it is read, or when the reader couldn't straighten it.
+    page_filename = db.Column(db.String(64), nullable=True)

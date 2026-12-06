@@ -397,6 +397,7 @@ def photo(update_id: int, photo_id: int) -> ResponseReturnValue:
 def discard(update_id: int) -> ResponseReturnValue:
     update = _own_update(update_id)
     names = [p.filename for p in _photos(update)]
+    names += [p.page_filename for p in _photos(update) if p.page_filename]
     names += _snippets(update)
     db.session.delete(update)
     db.session.commit()

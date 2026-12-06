@@ -143,9 +143,24 @@ def test_read_a_spread_in_two_photos():
         _payload(_jpeg(spread[:, :mid]), _jpeg(spread[:, mid:])), _NoText()
     )
     # Two half-page photos are rejoined; with no handwriting nothing is proposed.
-    assert (status, body) == (200, {"rows": []})
+    assert status == 200 and body["rows"] == []
+    # One straightened image per photo, for the logbook archive.
+    assert len(body["pages"]) == 2
     status, body = service.read(_payload(_jpeg(spread)), _NoText())
     assert status == 200 and isinstance(body["rows"], list)
+    (page,) = body["pages"]
+    with Image.open(io.BytesIO(base64.b64decode(page))) as img:
+        assert img.format == "JPEG"
+        assert max(img.size) <= service.PAGE_MAX_SIDE
+
+
+def test_page_images_are_scaled_down_to_the_archive_size():
+    big = np.full((100, service.PAGE_MAX_SIDE * 2, 3), 255, np.uint8)
+    with Image.open(io.BytesIO(base64.b64decode(service._page_image(big)))) as img:
+        assert img.size == (service.PAGE_MAX_SIDE, 50)
+    small = np.full((100, 300, 3), 255, np.uint8)
+    with Image.open(io.BytesIO(base64.b64decode(service._page_image(small)))) as img:
+        assert img.size == (300, 100)
 
 
 def test_rows_come_with_a_snippet(monkeypatch):
