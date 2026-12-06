@@ -14,6 +14,11 @@
   corrected, upright) instead of the photo as taken. Photos read from now
   on get it, with the new reader image; photos read before keep their
   original photo.
+- Logbook archive: those pages now look like flat scans. A page that
+  bulges near the spine is flattened along its printed lines, the desk
+  around it is cropped away, and a finger holding the page open at its
+  edge is painted over with the paper around it. Each page of a two-page
+  photo is cleaned on its own. What the reader reads is unchanged.
 
 - Set the hangar time zone in Configuration. Booking times and daily
   expiry, overdue and currency checks follow the hangar’s local date.
