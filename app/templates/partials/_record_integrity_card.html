@@ -36,6 +36,7 @@
           <th scope="col" class="text-end">{{ _('Previous flight ended at') }}</th>
           <th scope="col" class="text-end">{{ _('This flight started at') }}</th>
           <th scope="col" class="text-end">{{ _('Difference') }}</th>
+          <th scope="col">{{ _('Severity') }}</th>
           <th scope="col">{{ _('Status') }}</th>
         </tr>
       </thead>
@@ -47,11 +48,56 @@
           <td class="text-end">{{ '%.1f'|format(g.previous_end) }}</td>
           <td class="text-end">{{ '%.1f'|format(g.start) }}</td>
           <td class="text-end">{{ '%+.1f'|format(g.difference) }} h</td>
+          <td><span class="badge text-bg-warning">{{ _('Medium') }}</span></td>
           <td>{% if g.acknowledged %}<span class="badge text-bg-secondary">{{ _('Acknowledged') }}</span>{% else %}<span class="badge text-bg-warning">{{ _('To review') }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% endif %}
+  {% if record.overlaps %}
+  <h4 class="h6 mt-3">{{ _('Overlapping flights') }} <span class="badge text-bg-danger">{{ _('High') }}</span></h4>
+  <ul class="mb-2">
+    {% for f in record.overlaps %}
+    <li>
+      <a href="{{ url_for('aircraft.flight_detail', aircraft_id=ac.id, flight_id=f.flight_id) }}">#{{ f.flight_id }} · {{ f.flight_date }} · {{ f.logged }}</a>
+      {{ _('overlaps') }}
+      <a href="{{ url_for('aircraft.flight_detail', aircraft_id=ac.id, flight_id=f.other_flight_id) }}">#{{ f.other_flight_id }} · {{ f.gps }}</a>
+      {% if (f.flight_id, f.key) in record.acknowledged_overlaps %}
+      <span class="badge text-bg-secondary">{{ _('Acknowledged') }}</span>
+      {% else %}
+      <span class="badge text-bg-warning">{{ _('To review') }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if record.airborne_mismatches %}
+  <h4 class="h6 mt-3">{{ _('Flight counter and airborne time disagree') }} <span class="badge text-bg-warning">{{ _('Medium') }}</span></h4>
+  <ul class="mb-2">
+    {% for f in record.airborne_mismatches %}
+    <li>
+      <a href="{{ url_for('aircraft.flight_detail', aircraft_id=ac.id, flight_id=f.flight_id) }}">#{{ f.flight_id }} · {{ f.flight_date }}</a>
+      {{ _('Counter change: %(counter)s h. Takeoff to landing: %(airborne)s h.', counter='%.1f'|format(f.counter_hours), airborne='%.2f'|format(f.airborne_hours)) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if record.gaps or record.overlaps or record.airborne_mismatches %}
+  <details class="mt-2"{% if printing %} open{% endif %}>
+    <summary>{{ _('What to check') }}</summary>
+    <ul class="mb-1">
+      {% if record.gaps %}
+      <li>{{ _('Counter gaps interrupt the recorded hours. Compare adjacent readings with meter photos and check for missing flights or a meter replacement.') }}</li>
+      {% endif %}
+      {% if record.overlaps %}
+      <li>{{ _('Overlapping flights make the sequence uncertain. Check the original dates and times for both flights.') }}</li>
+      {% endif %}
+      {% if record.airborne_mismatches %}
+      <li>{{ _('A counter difference can affect the aircraft hours. Check the flight-counter readings and the recorded takeoff and landing times.') }}</li>
+      {% endif %}
+    </ul>
+  </details>
   {% endif %}
 </div>

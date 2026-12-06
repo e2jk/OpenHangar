@@ -1039,6 +1039,16 @@ def dismiss_findings(findings: list[Finding], user_id: int) -> int:
     return dismissed
 
 
+def record_findings(aircraft_id: int) -> tuple[list[Finding], list[Finding], list[Any]]:
+    """Read the recorded flight fields once for the integrity report, without GPS."""
+    flights = _flight_check_rows(aircraft_id)
+    return (
+        _aircraft_counter_gaps(aircraft_id, flights),
+        _aircraft_overlaps(aircraft_id, flights),
+        flights,
+    )
+
+
 def counter_gaps(aircraft_id: int) -> list[Finding]:
     """The aircraft's counter gaps (check_counters), dismissed ones included
     — counters only, so no GPS track is read and nothing cached."""

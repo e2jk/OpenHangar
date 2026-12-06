@@ -2084,7 +2084,7 @@ msgstr "Atterrissages"
 #: app/templates/flights/flight_form.html:668
 #: app/templates/offline/aircraft_logbook.html:32
 #: app/templates/partials/_record_integrity_card.html:23
-#: app/templates/partials/_record_integrity_card.html:46
+#: app/templates/partials/_record_integrity_card.html:47
 #: app/templates/reservations/checkin.html:34
 #: app/templates/reservations/checkout.html:56
 msgid "Flight counter"
@@ -2095,7 +2095,7 @@ msgstr "Compteur de vol"
 #: app/templates/flights/flight_form.html:681
 #: app/templates/offline/aircraft_logbook.html:33
 #: app/templates/partials/_record_integrity_card.html:23
-#: app/templates/partials/_record_integrity_card.html:46
+#: app/templates/partials/_record_integrity_card.html:47
 #: app/templates/reservations/checkin.html:30
 #: app/templates/reservations/checkout.html:50
 msgid "Engine counter"
@@ -2196,7 +2196,7 @@ msgstr "Certaines valeurs doivent être corrigées : rien n’a été enregist
 msgid "Flights added: %(added)s. Recorded flights completed: %(completed)s."
 msgstr "Vols ajoutés : %(added)s. Vols enregistrés complétés : %(completed)s."
 
-#: app/logbook_photos/routes.py:405
+#: app/logbook_photos/routes.py:406
 msgid "Logbook photos discarded."
 msgstr "Photos de carnet supprimées."
 
@@ -4328,17 +4328,17 @@ msgstr "Nombre d’atterrissages différent de la trace GPS"
 msgid "Airfield not in the list"
 msgstr "Aérodrome absent de la liste"
 
-#: app/services/data_checks.py:1161
+#: app/services/data_checks.py:1171
 #, python-format
 msgid "Departure airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome de départ corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:1167
+#: app/services/data_checks.py:1177
 #, python-format
 msgid "Arrival airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome d’arrivée corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:1173
+#: app/services/data_checks.py:1183
 #, python-format
 msgid "Date corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Date corrigée d’après la trace GPS ; le carnet papier indique %(value)s."
@@ -5066,7 +5066,7 @@ msgstr "gestion d'avions open source"
 #: app/templates/maintenance/fleet.html:281
 #: app/templates/maintenance/fleet.html:341
 #: app/templates/maintenance/list.html:122
-#: app/templates/partials/_record_integrity_card.html:39
+#: app/templates/partials/_record_integrity_card.html:40
 #: app/templates/passports/detail.html:76 app/templates/passports/print.html:24
 #: app/templates/passports/series.html:19
 #: app/templates/pilots/minimums_history.html:25
@@ -9089,8 +9089,8 @@ msgid "What these figures mean"
 msgstr "Ce que signifient ces chiffres"
 
 #: app/templates/config/record_integrity_print.html:30
-msgid "Computed from the flight and engine counter readings logged for each flight, on the day this page was generated."
-msgstr "Calculé à partir des relevés des compteurs de vol et moteur enregistrés pour chaque vol, le jour où cette page a été générée."
+msgid "Computed from the times and counter readings in the logbook on the day this page was generated."
+msgstr "Calculé à partir des horaires et des relevés des compteurs inscrits dans le carnet de route à la date de génération de cette page."
 
 #: app/templates/config/record_integrity_print.html:31
 msgid "A counter gap is a flight whose counter doesn't start where the previous flight's ended. A positive difference is counter time with no flight logged; a negative one means the counter went back (time counted twice, or flights logged out of order)."
@@ -13724,13 +13724,61 @@ msgstr "Début de ce vol"
 msgid "Difference"
 msgstr "Différence"
 
-#: app/templates/partials/_record_integrity_card.html:50
+#: app/templates/partials/_record_integrity_card.html:39
+msgid "Severity"
+msgstr "Gravité"
+
+#: app/templates/partials/_record_integrity_card.html:51
+#: app/templates/partials/_record_integrity_card.html:77
+msgid "Medium"
+msgstr "Moyenne"
+
+#: app/templates/partials/_record_integrity_card.html:52
+#: app/templates/partials/_record_integrity_card.html:68
 msgid "Acknowledged"
 msgstr "Reconnu"
 
-#: app/templates/partials/_record_integrity_card.html:50
+#: app/templates/partials/_record_integrity_card.html:52
+#: app/templates/partials/_record_integrity_card.html:70
 msgid "To review"
 msgstr "À examiner"
+
+#: app/templates/partials/_record_integrity_card.html:60
+msgid "Overlapping flights"
+msgstr "Chevauchements de vols"
+
+#: app/templates/partials/_record_integrity_card.html:60
+msgid "High"
+msgstr "Élevée"
+
+#: app/templates/partials/_record_integrity_card.html:65
+msgid "overlaps"
+msgstr "chevauche"
+
+#: app/templates/partials/_record_integrity_card.html:77
+msgid "Flight counter and airborne time disagree"
+msgstr "Écart entre le compteur de vol et le temps en vol"
+
+#: app/templates/partials/_record_integrity_card.html:82
+#, python-format
+msgid "Counter change: %(counter)s h. Takeoff to landing: %(airborne)s h."
+msgstr "Variation du compteur : %(counter)s h. Du décollage à l’atterrissage : %(airborne)s h."
+
+#: app/templates/partials/_record_integrity_card.html:89
+msgid "What to check"
+msgstr "Points à vérifier"
+
+#: app/templates/partials/_record_integrity_card.html:92
+msgid "Counter gaps interrupt the recorded hours. Compare adjacent readings with meter photos and check for missing flights or a meter replacement."
+msgstr "Les écarts interrompent la continuité des heures enregistrées. Comparez les relevés successifs aux photos du compteur et vérifiez s’il manque des vols ou si le compteur a été remplacé."
+
+#: app/templates/partials/_record_integrity_card.html:95
+msgid "Overlapping flights make the sequence uncertain. Check the original dates and times for both flights."
+msgstr "Le chevauchement rend l’ordre des vols incertain. Vérifiez les dates et heures d’origine des deux vols."
+
+#: app/templates/partials/_record_integrity_card.html:98
+msgid "A counter difference can affect the aircraft hours. Check the flight-counter readings and the recorded takeoff and landing times."
+msgstr "Un écart de compteur peut fausser le total des heures de l’aéronef. Vérifiez les relevés du compteur de vol et les heures de décollage et d’atterrissage."
 
 #: app/templates/partials/_share_button.html:9
 msgid "Share…"
