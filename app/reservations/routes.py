@@ -42,6 +42,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     TenantUser,
     db,
 )
+from services.hangar_time import booking_time, hangar_local, hangar_today, hangar_zone
 from sqlalchemy import CursorResult, update  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     calendar_month,
@@ -181,10 +182,13 @@ def _out_of_reach(*moments: datetime | None) -> bool:
 def _days_in_month(
     start: datetime, end: datetime, month_start: datetime, month_end: datetime
 ) -> list[_date]:
-    """The days of [start, end] that fall in the displayed month: a long
-    booking or downtime costs one step per shown day, never per day it lasts."""
-    first = max(start.date(), month_start.date())
-    last = min(end.date(), month_end.date())
+    """Local days touched by a booking, clipped to one displayed month."""
+    first = max(hangar_local(start).date(), month_start.date())
+    local_end = hangar_local(end)
+    last = min(
+        local_end.date() - timedelta(days=local_end.time() == time.min),
+        month_end.date() - timedelta(days=1),
+    )
     return [first + timedelta(days=n) for n in range((last - first).days + 1)]
 
 
@@ -197,14 +201,6 @@ def _date_reach_error() -> str:
             n=_DATE_REACH_YEARS,
         )
     )
-
-
-def _parse_datetime(s: str) -> datetime | None:
-    """Parse 'YYYY-MM-DDTHH:MM' (HTML datetime-local) → UTC-aware datetime."""
-    try:
-        return datetime.fromisoformat(s).replace(tzinfo=UTC)
-    except (ValueError, AttributeError):
-        return None
 
 
 def _computed_rate(ac: Aircraft) -> float | None:
@@ -305,16 +301,15 @@ def _rate_divergence_warning(
 
 def _chargeable_days(start_dt: datetime, end_dt: datetime) -> int:
     """Number of distinct calendar dates touched by the half-open interval
-    [start_dt, end_dt) (tenant-local = UTC dates; the app runs in UTC).
+    [start_dt, end_dt) (in the hangar time zone).
 
     A booking ending exactly at midnight does not touch that calendar date
     (the interval is half-open), so e.g. 23:00 day1 → 00:00 day2 touches
     only day1, while 23:00 day1 → 00:01 day2 touches both.
     """
-    last_day = end_dt.date()
-    if end_dt.time() == time(0, 0):
-        last_day -= timedelta(days=1)
-    return (last_day - start_dt.date()).days + 1
+    end = hangar_local(end_dt)
+    last_day = end.date() - timedelta(days=end.time() == time.min)
+    return (last_day - hangar_local(start_dt).date()).days + 1
 
 
 def _estimated_hours(
@@ -396,8 +391,8 @@ def _past_reservations_without_flight(past: list[Any]) -> set[int]:
         db.session.query(Flight.aircraft_id, Flight.date)
         .filter(
             Flight.aircraft_id.in_({r.aircraft_id for r in past}),
-            Flight.date >= min(r.start_dt for r in past).date(),
-            Flight.date <= max(r.end_dt for r in past).date(),
+            Flight.date >= hangar_local(min(r.start_dt for r in past)).date(),
+            Flight.date <= hangar_local(max(r.end_dt for r in past)).date(),
         )
         .distinct()
         .all()
@@ -410,8 +405,8 @@ def _past_reservations_without_flight(past: list[Any]) -> set[int]:
     missing: set[int] = set()
     for r in past:
         days = dates.get(r.aircraft_id, [])
-        i = bisect_left(days, r.start_dt.date())
-        if i == len(days) or days[i] > r.end_dt.date():
+        i = bisect_left(days, hangar_local(r.start_dt).date())
+        if i == len(days) or days[i] > hangar_local(r.end_dt).date():
             missing.add(r.id)
     return missing
 
@@ -515,7 +510,7 @@ def fleet_reservations():
 @login_required
 def calendar_view(aircraft_id: int):
     ac = _get_aircraft_or_404(aircraft_id)
-    today = datetime.now(UTC).date()
+    today = hangar_today()
 
     year = request.args.get("year", today.year, type=calendar_year)
     month = request.args.get("month", today.month, type=calendar_month)
@@ -528,16 +523,18 @@ def calendar_view(aircraft_id: int):
         year += 1
         month = 1
 
-    # Month boundaries in UTC
-    month_start = datetime(year, month, 1, tzinfo=UTC)
+    zone = hangar_zone()
+    month_start = datetime(year, month, 1, tzinfo=zone)
     last_day = calendar.monthrange(year, month)[1]
-    month_end = datetime(year, month, last_day, 23, 59, 59, tzinfo=UTC)
+    month_end = datetime(year, month, last_day, tzinfo=zone) + timedelta(days=1)
+    storage_start = month_start.astimezone(UTC)
+    storage_end = month_end.astimezone(UTC)
 
     reservations = (
         Reservation.query.filter(
             Reservation.aircraft_id == ac.id,
-            Reservation.start_dt <= month_end,
-            Reservation.end_dt >= month_start,
+            Reservation.start_dt < storage_end,
+            Reservation.end_dt > storage_start,
         )
         .order_by(Reservation.start_dt)
         .all()
@@ -546,8 +543,8 @@ def calendar_view(aircraft_id: int):
     downtimes = (
         MaintenanceDowntime.query.filter(
             MaintenanceDowntime.aircraft_id == ac.id,
-            MaintenanceDowntime.start_dt <= month_end,
-            MaintenanceDowntime.end_dt >= month_start,
+            MaintenanceDowntime.start_dt < storage_end,
+            MaintenanceDowntime.end_dt > storage_start,
         )
         .order_by(MaintenanceDowntime.start_dt)
         .all()
@@ -608,14 +605,22 @@ def _save_downtime(ac: Aircraft, d: MaintenanceDowntime | None):
     start_raw = request.form.get("start_dt", "").strip()
     end_raw = request.form.get("end_dt", "").strip()
     reason = request.form.get("reason", "").strip() or None
-    start_dt = _parse_datetime(start_raw)
-    end_dt = _parse_datetime(end_raw)
+    start_dt = booking_time(start_raw, d.start_dt if d else None)
+    end_dt = booking_time(end_raw, d.end_dt if d else None)
 
     errors = []
     if not start_dt:
-        errors.append(_("Start date/time is required."))
+        errors.append(
+            _("Start date/time is required.")
+            if not start_raw
+            else _("Enter a valid local date and time outside the clock-change period.")
+        )
     if not end_dt:
-        errors.append(_("End date/time is required."))
+        errors.append(
+            _("End date/time is required.")
+            if not end_raw
+            else _("Enter a valid local date and time outside the clock-change period.")
+        )
     if start_dt and end_dt and end_dt <= start_dt:
         errors.append(_("End must be after start."))
     if _out_of_reach(start_dt, end_dt):
@@ -1115,8 +1120,8 @@ def _save_reservation(
     end_raw = request.form.get("end_dt", "").strip()
     notes = request.form.get("notes", "").strip() or None
 
-    start_dt = _parse_datetime(start_raw)
-    end_dt = _parse_datetime(end_raw)
+    start_dt = booking_time(start_raw, r.start_dt if r else None)
+    end_dt = booking_time(end_raw, r.end_dt if r else None)
 
     # Renter authorization guard — only for a brand-new booking made by a
     # non-owner renter (an owner/admin booking on someone's behalf, or
@@ -1195,9 +1200,17 @@ def _save_reservation(
 
     errors = []
     if not start_dt:
-        errors.append(_("Start date/time is required."))
+        errors.append(
+            _("Start date/time is required.")
+            if not start_raw
+            else _("Enter a valid local date and time outside the clock-change period.")
+        )
     if not end_dt:
-        errors.append(_("End date/time is required."))
+        errors.append(
+            _("End date/time is required.")
+            if not end_raw
+            else _("Enter a valid local date and time outside the clock-change period.")
+        )
     if _out_of_reach(start_dt, end_dt):
         errors.append(_date_reach_error())
     if start_dt and end_dt:
@@ -1406,8 +1419,8 @@ def reservation_detail(aircraft_id: int, res_id: int):
         abort(403)
 
     today_start = datetime.combine(
-        r.start_dt.astimezone(UTC).date(), time.min, tzinfo=UTC
-    )
+        hangar_local(r.start_dt).date(), time.min, tzinfo=hangar_zone()
+    ).astimezone(UTC)
     can_checkout = (
         _can_dispatch(r, uid)
         and r.status == ReservationStatus.CONFIRMED
@@ -1452,8 +1465,8 @@ def checkout(aircraft_id: int, res_id: int):
             url_for("reservations.reservation_detail", aircraft_id=ac.id, res_id=r.id)
         )
     reservation_day = datetime.combine(
-        r.start_dt.astimezone(UTC).date(), time.min, tzinfo=UTC
-    )
+        hangar_local(r.start_dt).date(), time.min, tzinfo=hangar_zone()
+    ).astimezone(UTC)
     if datetime.now(UTC) < reservation_day:
         # The detail page offers check-out from the booking's day only.
         flash(_("A reservation can be checked out from its day on."), "warning")

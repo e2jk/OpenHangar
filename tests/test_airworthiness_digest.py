@@ -136,9 +136,8 @@ class TestDigestContent:
         with (
             app.app_context(),
             patch("services.notification_service.dispatch") as m,
-            patch("services.notification_service.date") as fake_date,
+            patch("services.notification_service.hangar_today", return_value=TUESDAY),
         ):
-            fake_date.today.return_value = TUESDAY
             from services.notification_service import (
                 _check_airworthiness_digest,  # pyright: ignore[reportMissingImports]
             )

@@ -14,6 +14,8 @@ import threading
 from datetime import date
 from typing import Any
 
+from services.hangar_time import hangar_today
+
 log = logging.getLogger(__name__)
 
 _REPO_URL = "https://github.com/e2jk/OpenHangar"
@@ -241,7 +243,7 @@ def _already_sent_today(
             tenant_id=tenant_id,
             notification_type=notification_type,
             subject_ref=subject_ref,
-            sent_date=date.today(),
+            sent_date=hangar_today(),
         ).first()
         is not None
     )
@@ -262,7 +264,7 @@ def _record_sent(
                 tenant_id=tenant_id,
                 notification_type=notification_type,
                 subject_ref=subject_ref,
-                sent_date=date.today(),
+                sent_date=hangar_today(),
             )
         )
         db.session.commit()
@@ -739,7 +741,7 @@ def _check_insurance(app: Any) -> None:
     )
     from models import NotificationType as NT
 
-    today = date.today()
+    today = hangar_today()
     for tenant in Tenant.query.filter_by(is_active=True).all():
         for ac in Aircraft.query.filter_by(tenant_id=tenant.id, archived_at=None).all():
             if ac.insurance_expiry is None:
@@ -817,7 +819,7 @@ def _check_arc(app: Any) -> None:
     )
     from models import NotificationType as NT
 
-    today = date.today()
+    today = hangar_today()
     for tenant in Tenant.query.filter_by(is_active=True).all():
         for ac in Aircraft.query.filter_by(tenant_id=tenant.id, archived_at=None).all():
             if ac.arc_expiry is None:
@@ -881,7 +883,7 @@ def _check_medical_and_sep(app: Any) -> None:
         medical_covered_until,
     )
 
-    today = date.today()
+    today = hangar_today()
     for profile in PilotProfile.query.all():
         user = db.session.get(User, profile.user_id)
         if user is None or not user.is_active:
@@ -971,7 +973,7 @@ def _check_documents(app: Any) -> None:
     )
     from models import NotificationType as NT
 
-    today = date.today()
+    today = hangar_today()
     threshold = NT.SYSTEM_DEFAULTS[NT.DOCUMENT_EXPIRING]["threshold_days"] or 30
     for tenant in Tenant.query.filter_by(is_active=True).all():
         for ac in Aircraft.query.filter_by(tenant_id=tenant.id, archived_at=None).all():
@@ -1041,7 +1043,7 @@ def _check_airworthiness_reviews(app: Any) -> None:
         NotificationType as NT,
     )
 
-    today = date.today()
+    today = hangar_today()
     threshold = NT.SYSTEM_DEFAULTS[NT.AIRWORTHINESS_REVIEW_DUE]["threshold_days"] or 30
     for tenant in Tenant.query.filter_by(is_active=True).all():
         for ac in Aircraft.query.filter_by(tenant_id=tenant.id, archived_at=None).all():
@@ -1111,7 +1113,7 @@ def _check_renter_authorizations(app: Any) -> None:
         Tenant,
     )
 
-    today = date.today()
+    today = hangar_today()
     threshold = (
         NT.SYSTEM_DEFAULTS[NT.RENTER_AUTHORIZATION_EXPIRY]["threshold_days"] or 30
     )
@@ -1340,7 +1342,7 @@ def _check_airworthiness_digest(app: Any, today: date | None = None) -> None:
     )
     from models import NotificationType as NT
 
-    today = today or date.today()
+    today = today or hangar_today()
     if today.weekday() != 0:  # Mondays only
         return
     stale_before = today - timedelta(days=STALE_QUESTION_DAYS)
@@ -1519,7 +1521,7 @@ def _check_data_checks_digest(today: date | None = None) -> None:
         category_labels,
     )
 
-    today = today or date.today()
+    today = today or hangar_today()
     if today.weekday() != 0:  # Mondays only
         return
     labels = category_labels()

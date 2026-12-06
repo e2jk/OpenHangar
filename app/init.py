@@ -23,6 +23,7 @@ from flask_babel import Babel  # pyright: ignore[reportMissingImports]
 from flask_babel import get_locale as _babel_get_locale
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFError, CSRFProtect  # pyright: ignore[reportMissingImports]
+from services.hangar_time import hangar_today
 from sqlalchemy import event  # pyright: ignore[reportMissingImports]
 from sqlalchemy.engine import Engine  # pyright: ignore[reportMissingImports]
 from werkzeug.middleware.proxy_fix import (
@@ -206,7 +207,6 @@ def _compute_banners(uid: int | None) -> dict[str, Any]:
     sites hits this first on a given day is the one that gets confetti:True
     for that request.
     """
-    from datetime import date as _date
 
     # babel.cfg's extraction keywords list "_"/"ngettext" specifically (not
     # arbitrary aliases) -- importing these "as _gt"/"as _ngt" instead meant
@@ -215,7 +215,7 @@ def _compute_banners(uid: int | None) -> dict[str, Any]:
     from flask_babel import gettext as _
     from flask_babel import ngettext
 
-    _today = _date.today()
+    _today = hangar_today() if uid else datetime.now(UTC).date()
     _avi_msgid = _aviation_day_msgid(_today.month, _today.day)
     _aviation_banner = _(_avi_msgid) if _avi_msgid else None
 
@@ -1111,6 +1111,11 @@ def create_app() -> Flask:
                 return str(t)
         return "system"
 
+    from services.hangar_time import hangar_local, hangar_zone
+
+    app.add_template_filter(hangar_local)
+    app.add_template_global(hangar_zone, "hangar_time_zone")
+
     @app.context_processor
     def inject_globals() -> dict[str, Any]:
         from models import DemoSlot, Role, TenantProfile, User
@@ -1189,7 +1194,6 @@ def create_app() -> Flask:
 
         # EE-09/EE-10: aviation history day + personal anniversary banners
         _banners = _compute_banners(uid if not _restricted_account else None)
-        from datetime import date as _date
 
         _is_owner = role in (Role.ADMIN, Role.OWNER)
         if _is_owner and _in_request:
@@ -1281,7 +1285,7 @@ def create_app() -> Flask:
             "aviation_day_banner": _banners["aviation_day_banner"],
             "pilot_anniversary": _banners["pilot_anniversary"],
             "pilot_anniversary_confetti": _banners["pilot_anniversary_confetti"],
-            "today": _date.today(),
+            "today": hangar_today() if uid else datetime.now(UTC).date(),
             "current_theme": _current_theme(_user_flags, _in_request, session, is_demo),
             "nav_update_available": _nav_update_available,
             "nav_data_checks_open": _nav_data_checks_open,
@@ -1441,8 +1445,6 @@ def create_app() -> Flask:
         if User.query.count() == 0:
             return render_template("landing.html")
         if session.get("user_id"):
-            from datetime import date as _date
-
             from models import (
                 Aircraft,
                 AircraftPhoto,
@@ -1499,7 +1501,7 @@ def create_app() -> Flask:
                 add_months,
             )
 
-            today = _date.today()
+            today = hangar_today()
             month_ago = add_months(today, -1)
             month_flights = (
                 (

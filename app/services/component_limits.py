@@ -18,6 +18,8 @@ from datetime import date as _date
 from datetime import timedelta
 from typing import Any
 
+from services.hangar_time import hangar_today
+
 CALENDAR_WARN_DAYS = 90
 HOURS_WARN_FRACTION = 0.1
 
@@ -69,7 +71,7 @@ def component_limit_info(
     if tbo is None and limit_date is None:
         return None
     if today is None:
-        today = _date.today()
+        today = hangar_today()
 
     statuses = []
     if total_hours is None:

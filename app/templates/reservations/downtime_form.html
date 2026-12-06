@@ -27,7 +27,7 @@
     <ul class="mb-0 mt-2">
       {% for r in conflicts %}
       <li>
-        {{ r.start_dt.strftime('%Y-%m-%d %H:%M') }}–{{ r.end_dt.strftime('%Y-%m-%d %H:%M') }} UTC
+        {{ (r.start_dt|hangar_local).strftime('%Y-%m-%d %H:%M') }}–{{ (r.end_dt|hangar_local).strftime('%Y-%m-%d %H:%M') }} {{ hangar_time_zone() }}
         {% if r.pilot %} — {{ r.pilot.display_name }}{% endif %}
       </li>
       {% endfor %}
@@ -40,15 +40,15 @@
 
       <div class="row g-3 mb-3">
         <div class="col-sm-6">
-          <label for="start_dt" class="form-label fw-semibold">{{ _('Start') }} <span class="text-danger">*</span></label>
+          <label for="start_dt" class="form-label fw-semibold">{{ _('Start') }} ({{ hangar_time_zone() }}) <span class="text-danger">*</span></label>
           <input type="datetime-local" class="form-control" id="start_dt" name="start_dt"
-                 value="{{ request.form.get('start_dt', downtime.start_dt.strftime('%Y-%m-%dT%H:%M') if downtime else '') }}"
+                 value="{{ request.form.get('start_dt', (downtime.start_dt|hangar_local).strftime('%Y-%m-%dT%H:%M') if downtime else '') }}"
                  required>
         </div>
         <div class="col-sm-6">
-          <label for="end_dt" class="form-label fw-semibold">{{ _('End') }} <span class="text-danger">*</span></label>
+          <label for="end_dt" class="form-label fw-semibold">{{ _('End') }} ({{ hangar_time_zone() }}) <span class="text-danger">*</span></label>
           <input type="datetime-local" class="form-control" id="end_dt" name="end_dt"
-                 value="{{ request.form.get('end_dt', downtime.end_dt.strftime('%Y-%m-%dT%H:%M') if downtime else '') }}"
+                 value="{{ request.form.get('end_dt', (downtime.end_dt|hangar_local).strftime('%Y-%m-%dT%H:%M') if downtime else '') }}"
                  required>
         </div>
       </div>

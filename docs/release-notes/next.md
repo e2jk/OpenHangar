@@ -10,6 +10,10 @@
   nothing is deleted. The pages of an update with several spreads now come
   in their spread order.
 
+- Set the hangar time zone in Configuration. Booking times and daily
+  expiry, overdue and currency checks follow the hangar’s local date.
+  Existing bookings keep their stored times.
+
 **Maintenance**
 
 - The local code-scanning check now also catches a module imported both

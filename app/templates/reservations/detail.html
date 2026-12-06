@@ -30,10 +30,10 @@
       <dd class="col-sm-9">{{ reservation.pilot.display_name if reservation.pilot else '—' }}</dd>
 
       <dt class="col-sm-3">{{ _('Start') }}</dt>
-      <dd class="col-sm-9">{{ reservation.start_dt.strftime('%Y-%m-%d %H:%M') }} UTC</dd>
+      <dd class="col-sm-9">{{ (reservation.start_dt|hangar_local).strftime('%Y-%m-%d %H:%M') }} {{ hangar_time_zone() }}</dd>
 
       <dt class="col-sm-3">{{ _('End') }}</dt>
-      <dd class="col-sm-9">{{ reservation.end_dt.strftime('%Y-%m-%d %H:%M') }} UTC</dd>
+      <dd class="col-sm-9">{{ (reservation.end_dt|hangar_local).strftime('%Y-%m-%d %H:%M') }} {{ hangar_time_zone() }}</dd>
 
       <dt class="col-sm-3">{{ _('Status') }}</dt>
       <dd class="col-sm-9">
@@ -67,7 +67,7 @@
       <dl class="row mb-3 oh-fs-09">
         <dt class="col-sm-3">{{ _('Checked out') }}</dt>
         <dd class="col-sm-9">
-          {{ dispatch.out_at.strftime('%Y-%m-%d %H:%M') }} UTC
+          {{ dispatch.out_at.strftime('%Y-%m-%d %H:%M') }} {{ hangar_time_zone() }}
           {% if dispatch.out_by %} — {{ dispatch.out_by.display_name }}{% endif %}
         </dd>
         <dt class="col-sm-3">{{ _('Counters at check-out') }}</dt>
@@ -98,7 +98,7 @@
         <dl class="row mb-0 oh-fs-09">
           <dt class="col-sm-3">{{ _('Checked in') }}</dt>
           <dd class="col-sm-9">
-            {{ dispatch.in_at.strftime('%Y-%m-%d %H:%M') }} UTC
+            {{ dispatch.in_at.strftime('%Y-%m-%d %H:%M') }} {{ hangar_time_zone() }}
             {% if dispatch.in_by %} — {{ dispatch.in_by.display_name }}{% endif %}
           </dd>
           <dt class="col-sm-3">{{ _('Counters on return') }}</dt>

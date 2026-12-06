@@ -100,12 +100,11 @@ def test_defaults_to_today(app):
     _make_tenant(app)
     with (
         app.app_context(),
-        patch.object(ns, "date") as fake_date,
+        patch.object(ns, "hangar_today", return_value=TUESDAY) as today,
         patch.object(data_checks, "cached_open_findings", return_value=([], False)),
     ):
-        fake_date.today.return_value = TUESDAY
         ns._check_data_checks_digest()
-        fake_date.today.assert_called_once()
+        today.assert_called_once()
 
 
 def test_new_findings_are_sent_once(app):

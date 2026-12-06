@@ -8,9 +8,6 @@ from datetime import (
     UTC,
 )
 from datetime import (
-    date as _date,
-)
-from datetime import (
     datetime as _datetime,
 )
 from datetime import (
@@ -83,6 +80,7 @@ from services import document_lifecycle as lc  # pyright: ignore[reportMissingIm
 from services.gps_archive import (  # pyright: ignore[reportMissingImports]
     resolve_pilot_archive_name,
 )
+from services.hangar_time import hangar_today
 from services.track_overview import (  # pyright: ignore[reportMissingImports]
     in_flight_order,
     overview_geojson,
@@ -344,7 +342,7 @@ def _pilot_doc_context(uid: int) -> dict[str, Any]:
         "doc_states": doc_states,
         "covered_until": covered_until,
         "medical_from_documents": _medical_from_documents(uid),
-        "today": _date.today(),
+        "today": hangar_today(),
     }
 
 
@@ -394,7 +392,7 @@ def _get_own_draft_item_or_404(item_id: int, uid: int) -> PersonalMinimumsItem:
 
 
 def _flew_or_reserved_today(uid: int) -> bool:
-    today = _date.today()
+    today = hangar_today()
     if _my_entries_query(uid).filter(Flight.date == today).first():
         return True
     reservation = Reservation.query.filter(
@@ -792,7 +790,7 @@ def minimums_publish() -> ResponseReturnValue:
             active.status = PersonalMinimumsStatus.SUPERSEDED
         totals = _compute_totals_sql(uid)
         draft.status = PersonalMinimumsStatus.ACTIVE
-        draft.published_on = _date.today()
+        draft.published_on = hangar_today()
         draft.experience_hours = totals["total_flight_time"]
         db.session.commit()
         flash(_("Personal minimums published."), "success")

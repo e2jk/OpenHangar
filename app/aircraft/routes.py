@@ -82,6 +82,7 @@ from services.gps_removal import (  # pyright: ignore[reportMissingImports]
     remove_batch_parts,
     remove_whole_track,
 )
+from services.hangar_time import hangar_today
 from services.track_overview import (  # pyright: ignore[reportMissingImports]
     in_flight_order,
     overview_geojson,
@@ -351,7 +352,6 @@ def detail(aircraft_id: int) -> ResponseReturnValue:
         .all()
     )
     document_count = role_docs.count()
-    from datetime import date as _cert_date
 
     from documents.routes import (  # pyright: ignore[reportMissingImports]
         active_document_for,
@@ -380,7 +380,7 @@ def detail(aircraft_id: int) -> ResponseReturnValue:
             Document.aircraft_id == ac.id,
             Document.doc_type == DocType.INSURANCE_CERT,
             Document.component_id.is_(None),
-            Document.valid_from > _cert_date.today(),
+            Document.valid_from > hangar_today(),
         )
         .order_by(Document.valid_from.asc())
         .first()
@@ -390,7 +390,7 @@ def detail(aircraft_id: int) -> ResponseReturnValue:
             Document.aircraft_id == ac.id,
             Document.doc_type == DocType.ARC,
             Document.component_id.is_(None),
-            Document.valid_from > _cert_date.today(),
+            Document.valid_from > hangar_today(),
         )
         .order_by(Document.valid_from.asc())
         .first()
