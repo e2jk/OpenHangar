@@ -3257,3 +3257,98 @@ def test_base_map_tiles_are_toned_down():
     assert r > g == b and r - g < 120  # some colour kept, much less of it
     white = _tone_down(Image.new("RGB", (4, 4), (255, 255, 255))).getpixel((0, 0))
     assert all(_LEAFLET_BG[i] <= white[i] < 255 for i in range(3))
+
+
+def test_paper_logbook_page_boundaries(app, client) -> None:
+    uid, _ = _create_user_and_tenant(app)
+    other_uid, _ = _create_user_and_tenant(app, "other@example.com")
+    _login(app, client)
+    opening = _add_logbook_entry(
+        app,
+        uid,
+        source="import",
+        notes="Opening balance (imported)",
+        date=date(2025, 1, 1),
+        single_pilot_se=2.0,
+        landings_day=4,
+    )
+    ids = [_add_logbook_entry(app, uid, single_pilot_se=1.0) for _ in range(22)]
+    other = _add_logbook_entry(app, other_uid)
+    path = "/pilot/logbook/paper-totals"
+
+    page = client.get(path, query_string={"order": "desc", "per_page": 1})
+    assert page.status_code == 200
+    assert b'data-paper-column="total_flight_time">13:00<' in page.data
+    assert b'data-paper-column="landings_day">15<' in page.data
+    assert f'data-paper-entry="{opening}"'.encode() not in page.data
+    assert f'data-paper-entry="{other}"'.encode() not in page.data
+    for entry_id in ids[:11]:
+        assert f'data-paper-entry="{entry_id}"'.encode() in page.data
+    assert f'data-paper-entry="{ids[11]}"'.encode() not in page.data
+
+    second = client.get(path, query_string={"first": ids[11]})
+    assert b'data-paper-column="total_flight_time">13:00<' in second.data
+    assert b'data-paper-column="total_flight_time">24:00<' in second.data
+    assert f'data-paper-entry="{ids[-1]}"'.encode() in second.data
+    assert f'data-paper-entry="{ids[10]}"'.encode() not in second.data
+
+    manual = client.get(path, query_string={"first": ids[4], "last": ids[5]})
+    assert b'data-paper-column="total_flight_time">8:00<' in manual.data
+    assert manual.data.count(b"data-paper-entry=") == 2
+
+    previous = client.get(path, query_string={"first": ids[0], "last": ids[3]})
+    assert previous.data.count(b"data-paper-entry=") == 4
+    for first, last in ((other, ids[-1]), (ids[4], ids[3]), (ids[0], ids[11])):
+        invalid = client.get(path, query_string={"first": first, "last": last})
+        assert b"Select entries in order" in invalid.data
+        assert b"data-paper-total=" not in invalid.data
+
+
+def test_paper_logbook_empty_and_crew_totals(app, client) -> None:
+    uid, tid = _create_user_and_tenant(app)
+    _login(app, client)
+    path = "/pilot/logbook/paper-totals"
+    assert b"There are no entries" in client.get(path).data
+    with app.app_context():
+        other_crew = User(
+            email="second@example.com", password_hash="unused", is_active=True
+        )
+        db.session.add(other_crew)
+        db.session.flush()
+        db.session.add(
+            TenantUser(user_id=other_crew.id, tenant_id=tid, role=Role.PILOT)
+        )
+        db.session.add(
+            Flight(
+                date=date(2025, 1, 1),
+                pic_user_id=other_crew.id,
+                second_crew_user_id=uid,
+                single_pilot_se=1.5,
+                function_pic=1.5,
+                function_dual=1.5,
+                landings_day=2,
+            )
+        )
+        db.session.add(
+            Flight(
+                date=date(2025, 1, 2),
+                pic_user_id=uid,
+                entry_type=LogbookEntryType.FSTD,
+                fstd_duration=1.2,
+                night_time=4,
+                function_pic=4,
+            )
+        )
+        db.session.commit()
+
+    page = client.get(path)
+    for key, value in {
+        "function_pic": "0:00",
+        "function_dual": "1:30",
+        "total_flight_time": "1:30",
+        "fstd_duration": "1:12",
+        "night_time": "0:00",
+        "landings_day": "2",
+    }.items():
+        assert f'data-paper-column="{key}">{value}<'.encode() in page.data
+    assert page.data.count(b"data-paper-entry=") == 2

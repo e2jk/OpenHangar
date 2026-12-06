@@ -130,6 +130,7 @@ var NOT_CACHED_ROUTES = {
   '/flights/removed-gps-files': 'short-lived trash list; a cached copy would offer to restore files already restored or purged',
   '/pilot/minimums/history': 'revision history list, infrequent access',
   '/pilot/minimums/print': 'printable snapshot, no repeat-visit value',
+  '/pilot/logbook/paper-totals': 'paper page boundaries and totals reflect the current logbook entries',
   '/my/account': 'shows live account balance — staleness here is about money, not a badge',
   '/hangar/secret': 'easter egg',
   '/not-yet-implemented': 'stub page for unshipped features',

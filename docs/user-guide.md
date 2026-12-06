@@ -167,6 +167,16 @@ Your offline pilot logbook shows all your flights: in fleet aircraft, in other a
 
 Forms can't be saved offline: a form you fill in while offline shows a plain "you're offline" message instead of failing silently, so reconnect and submit it again. Firefox in a regular browser tab works fine; installing OpenHangar as an app is optional and only changes how it looks, not what works offline. A browser profile set to permanently private browsing (e.g. Firefox's "Always use private browsing mode") disables offline access entirely, since browsers block Service Workers outright in that mode — use a regular profile if you need offline access. Offline copies live unencrypted in the browser's local storage, so avoid reading logbooks offline on a shared or public device.
 
+### Calculating paper pilot logbook totals
+
+Open **Paper logbook totals** from your pilot logbook. Set the number of
+lines in your paper book and select a first entry. For a partial page or a
+different page break, also select its last entry. Review the listed flights
+before copying **Brought forward**, **Total this page**, and **Carried
+forward**. An imported opening balance counts toward brought-forward totals
+and takes up no lines on the page. Changing a flight's date can change which
+entries fall on a page. Filters on the main logbook list have no effect.
+
 ### Importing an existing pilot logbook
 
 If you have a previous logbook in a spreadsheet (CSV or Excel), OpenHangar can import it in a few steps:

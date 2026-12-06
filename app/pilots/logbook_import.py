@@ -32,6 +32,9 @@ from services.spreadsheet_limits import (  # pyright: ignore[reportMissingImport
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
+OPENING_BALANCE_NOTE = "Opening balance (imported)"
+
+
 TARGET_FIELDS: list[str] = [
     "date",
     "aircraft_type",
@@ -1363,7 +1366,7 @@ def execute_import(
     if opening_balance and any(v for v in opening_balance.values() if v):
         ob_exists = (
             db.session.query(Flight.id)
-            .filter_by(pic_user_id=pilot_user_id, notes="Opening balance (imported)")
+            .filter_by(pic_user_id=pilot_user_id, notes=OPENING_BALANCE_NOTE)
             .first()
             is not None
         )
@@ -1391,7 +1394,7 @@ def execute_import(
                         import_batch_id=batch_id,
                         source="import",
                         date=balance_date,
-                        notes="Opening balance (imported)",
+                        notes=OPENING_BALANCE_NOTE,
                         **values,
                     )
                 )

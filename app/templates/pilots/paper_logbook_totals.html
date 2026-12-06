@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Paper logbook totals') }} — OpenHangar{% endblock %}
+
+{% macro entry_label(entry) -%}
+  {{ format_date(entry.date, format="dd MMM y") }}
+  {% if entry.departure_time %}{{ entry.departure_time.strftime('%H:%M') }}{% endif %} ·
+  {% if entry.registration %}{{ entry.registration }} ·{% endif %}
+  {% if entry.entry_type == LogbookEntryType.FSTD %}{{ _('Simulator') }}
+  {% else %}{{ entry.departure_icao or '—' }} → {{ entry.arrival_icao or '—' }}{% endif %}
+  · #{{ entry.id }}
+{%- endmacro %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ _('Paper logbook totals') }}</h1>
+    <a class="btn btn-ac-ghost" href="{{ url_for('pilots.logbook') }}">{{ _('Pilot logbook') }}</a>
+  </div>
+
+  {% if not choices %}
+  <p>{{ _('There are no entries to place on a paper page.') }}</p>
+  {% else %}
+  <form method="get" action="{{ url_for('pilots.paper_logbook_totals') }}" class="row g-3 align-items-end mb-4">
+    <div class="col-sm-2">
+      <label for="paper-size" class="form-label">{{ _('Lines per page') }}</label>
+      <input type="number" class="form-control" id="paper-size" name="size" min="1" max="200" value="{{ size }}" required>
+    </div>
+    <div class="col-sm-4">
+      <label for="paper-first" class="form-label">{{ _('First entry on the page') }}</label>
+      <select class="form-select" id="paper-first" name="first">
+        <option value="">{{ _('Earliest entry') }}</option>
+        {% for entry in choices %}
+        <option value="{{ entry.id }}"{% if entry.id == first_id %} selected{% endif %}>{{ entry_label(entry) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-4">
+      <label for="paper-last" class="form-label">{{ _('Last entry on the page') }}</label>
+      <select class="form-select" id="paper-last" name="last">
+        <option value="">{{ _('Use page size') }}</option>
+        {% for entry in choices %}
+        <option value="{{ entry.id }}"{% if entry.id == last_id %} selected{% endif %}>{{ entry_label(entry) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-ac-primary">{{ _('Calculate') }}</button>
+    </div>
+  </form>
+
+  {% if invalid %}
+  <div class="alert alert-warning" role="alert">{{ _('Select entries in order that fit on one page of your logbook.') }}</div>
+  {% else %}
+  {% set columns = [
+    ('single_pilot_se', _('Single-pilot SE')),
+    ('single_pilot_me', _('Single-pilot ME')),
+    ('multi_pilot', _('Multi-pilot')),
+    ('total_flight_time', _('Total flight time')),
+    ('landings_day', _('Day landings')),
+    ('landings_night', _('Night landings')),
+    ('night_time', _('Night time')),
+    ('instrument_time', _('Instrument time')),
+    ('function_pic', _('PIC')),
+    ('function_copilot', _('Co-pilot')),
+    ('function_dual', _('Dual')),
+    ('function_instructor', _('Instructor')),
+    ('fstd_duration', _('Simulator'))
+  ] %}
+  {% set rows = [_('Brought forward'), _('Total this page'), _('Carried forward')] %}
+  <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr><th scope="col">{{ _('Totals') }}</th>
+          {% for key, label in columns %}<th scope="col">{{ label }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for total in totals %}
+        <tr data-paper-total="{{ loop.index0 }}">
+          <th scope="row">{{ rows[loop.index0] }}</th>
+          {% for key, label in columns %}<td class="text-end" data-paper-column="{{ key }}">{{ total[key] }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="h5">{{ _('Entries on this page') }}</h2>
+  <ol class="mb-4">
+    {% for entry in entries %}
+    <li data-paper-entry="{{ entry.id }}">{{ entry_label(entry) }}</li>
+    {% endfor %}
+  </ol>
+  <div class="d-flex gap-2">
+    {% if previous_id %}
+    <a class="btn btn-ac-ghost" rel="prev" href="{{ url_for('pilots.paper_logbook_totals', first=previous_id, last=previous_last_id, size=size) }}">{{ _('Previous page') }}</a>
+    {% endif %}
+    {% if next_id %}
+    <a class="btn btn-ac-ghost" rel="next" href="{{ url_for('pilots.paper_logbook_totals', first=next_id, size=size) }}">{{ _('Next page') }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

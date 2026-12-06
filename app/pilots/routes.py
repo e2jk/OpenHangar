@@ -88,8 +88,9 @@ from services.track_overview import (  # pyright: ignore[reportMissingImports]
 from services.upload_layout import (  # pyright: ignore[reportMissingImports]
     IMPORT_TMP_DIRNAME,
 )
-from sqlalchemy import case, func, or_  # pyright: ignore[reportMissingImports]
-from sqlalchemy.orm import selectinload  # pyright: ignore[reportMissingImports]
+from sqlalchemy import and_, case, func, or_, tuple_  # pyright: ignore[reportMissingImports]
+from sqlalchemy.orm import selectinload
+from sqlalchemy.sql import ColumnElement  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     SHOW_ALL_LIMIT,
     accessible_aircraft,
@@ -97,6 +98,7 @@ from utils import (  # pyright: ignore[reportMissingImports]
     capped_rows,
     current_user_role,
     db_id,
+    int_in,
     login_required,
     require_pilot_access,
     tenant_pilot_names,
@@ -110,6 +112,7 @@ from pilots.form_parsing import (  # pyright: ignore[reportMissingImports]
     parse_pilot_fields,
 )
 from pilots.logbook_import import (  # pyright: ignore[reportMissingImports]
+    OPENING_BALANCE_NOTE,
     TARGET_FIELDS,
     ConflictRow,
     _assign_pilot_identity,
@@ -1082,6 +1085,89 @@ def logbook() -> ResponseReturnValue:
     )
 
 
+_PAPER_LANDING_KEYS = frozenset({"landings_day", "landings_night"})
+_paper_size = int_in(1, 200)
+
+
+def _paper_cells(totals: dict[str, int | float]) -> dict[str, str]:
+    cells = {}
+    for key, value in totals.items():
+        if key in _PAPER_LANDING_KEYS:
+            cells[key] = str(value)
+        else:
+            hours, minutes = divmod(round(value * 60), 60)
+            cells[key] = f"{hours}:{minutes:02d}"
+    return cells
+
+
+@pilots_bp.get("/pilot/logbook/paper-totals")
+@login_required
+@require_pilot_access
+def paper_logbook_totals() -> ResponseReturnValue:
+    uid = _current_user_id()
+    size = request.args.get("size", 11, type=_paper_size)
+    first_id = request.args.get("first", type=db_id)
+    last_id = request.args.get("last", type=db_id)
+
+    opening = and_(
+        Flight.source.is_not_distinct_from("import"),
+        Flight.notes.is_not_distinct_from(OPENING_BALANCE_NOTE),
+    )
+    choices = (
+        _my_entries_query(uid)
+        .with_entities(
+            Flight.id,
+            Flight.date,
+            Flight.departure_icao,
+            Flight.arrival_icao,
+            Flight.departure_time,
+            Flight.entry_type,
+            func.coalesce(
+                Aircraft.registration, Flight.other_aircraft_registration
+            ).label("registration"),
+        )
+        .outerjoin(Aircraft, Aircraft.id == Flight.aircraft_id)
+        .filter(~opening)
+        .order_by(Flight.date, Flight.id)
+        .all()
+    )
+    positions = {entry.id: index for index, entry in enumerate(choices)}
+    start = positions.get(first_id, 0)
+    end = positions.get(last_id, min(start + size, len(choices)) - 1)
+    invalid = (
+        (bool(request.args.get("first")) and first_id not in positions)
+        or (bool(request.args.get("last")) and last_id not in positions)
+        or (bool(choices) and (end < start or end - start + 1 > size))
+    )
+
+    entries = choices[start : end + 1] if not invalid else []
+    totals = []
+    if entries:
+        first, last = entries[0], entries[-1]
+        key = tuple_(Flight.date, Flight.id)
+        start_key = (first.date, first.id)
+        end_key = (last.date, last.id)
+        brought = _compute_totals_sql(uid, or_(opening, key < start_key))
+        page = _compute_totals_sql(uid, ~opening, key >= start_key, key <= end_key)
+        carried = {key: brought[key] + value for key, value in page.items()}
+        totals = [_paper_cells(row) for row in (brought, page, carried)]
+
+    return render_template(
+        "pilots/paper_logbook_totals.html",
+        choices=choices,
+        entries=entries,
+        totals=totals,
+        invalid=invalid,
+        size=size,
+        first_id=first_id,
+        last_id=last_id,
+        previous_id=choices[max(0, start - size)].id if entries and start else None,
+        previous_last_id=choices[start - 1].id if entries and start else None,
+        next_id=choices[end + 1].id if entries and end + 1 < len(choices) else None,
+        LogbookEntryType=LogbookEntryType,
+    )
+
+
 def _my_data_check(flight_id: int) -> tuple[Any, Any]:
     """The flight, one the current pilot is crew on, and its open finding
     named by the form's key (None when it no longer applies); 404 for
@@ -1157,8 +1243,10 @@ def data_check_dismiss(flight_id: int) -> ResponseReturnValue:
     return redirect(url_for("pilots.logbook", _anchor="data-checks"))
 
 
-def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:
-    """Aggregate totals over ALL entries for the pilot via SQL queries.
+def _compute_totals_sql(
+    pilot_user_id: int, *scope: ColumnElement[bool]
+) -> dict[str, int | float]:
+    """Aggregate pilot totals, optionally restricted to a paper page range.
 
     FSTD/simulator sessions only count towards the Sim (fstd_duration)
     total: their night/instrument and function (PIC/co-pilot/dual/
@@ -1174,8 +1262,6 @@ def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:
     so a flight where this pilot was PIC doesn't accidentally credit them
     with the other occupant's dual/instructor time, or vice versa.
     """
-    from sqlalchemy import and_, or_  # pyright: ignore[reportMissingImports]
-
     mine = or_(
         Flight.pic_user_id == pilot_user_id,
         Flight.second_crew_user_id == pilot_user_id,
@@ -1196,7 +1282,7 @@ def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:
             flight_sum(Flight.multi_pilot),
             func.sum(Flight.fstd_duration),
         )
-        .filter(mine)
+        .filter(mine, *scope)
         .one()
     )
     # On a flight with no other pilot linked, every function column is this
@@ -1211,7 +1297,9 @@ def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:
     )
     fn_pic = (
         db.session.query(func.sum(Flight.function_pic))
-        .filter(or_(Flight.pic_user_id == pilot_user_id, alone_as_second), not_fstd)
+        .filter(
+            or_(Flight.pic_user_id == pilot_user_id, alone_as_second), not_fstd, *scope
+        )
         .scalar()
     )
     fn_second = (
@@ -1221,7 +1309,9 @@ def _compute_totals_sql(pilot_user_id: int) -> dict[str, object]:
             func.sum(Flight.function_instructor),
         )
         .filter(
-            or_(Flight.second_crew_user_id == pilot_user_id, alone_as_pic), not_fstd
+            or_(Flight.second_crew_user_id == pilot_user_id, alone_as_pic),
+            not_fstd,
+            *scope,
         )
         .one()
     )
