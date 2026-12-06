@@ -428,3 +428,21 @@ class TestOnePhotoPerPage:
             _points((200, 100)),
             _points((300, 100)),
         ]
+
+
+class TestStraightenedPages:
+    def test_the_pdf_uses_the_straightened_page_when_there_is_one(self, app, client):
+        uid, tid, _ac = _world(app)
+        photo = _page(app, (100, 300), "raw-photo")
+        straight = _page(app, (300, 100), "straightened")
+        gone_photo = _page(app, (200, 200), "raw-other")
+        _update(app, uid, tid, None, 0, [("pilot", "left", photo)])
+        _update(app, uid, tid, None, 5, [("pilot", "left", gone_photo)])
+        with app.app_context():
+            first, second = LogbookPhoto.query.order_by(LogbookPhoto.id).all()
+            first.page_filename = straight
+            second.page_filename = "missing.jpg"  # its file is gone: the photo
+            db.session.commit()
+        _login(client, uid)
+        pdf = client.get("/logbook-photos/archive/pilot.pdf")
+        assert _media_boxes(pdf.data) == [_points((300, 100)), _points((200, 200))]

@@ -3,8 +3,9 @@
 The pages are the photos kept from the logbook-photo updates (#689), in
 the order they were taken: a book fills from front to back, so the most
 recent photo comes last. The PDF is assembled on demand, one page per
-photo, with Pillow (already used for every photo), so nothing is stored
-twice.
+photo, with Pillow (already used for every photo), from the page as the
+logbook reader straightened it (cropped, perspective corrected, upright)
+when it read the photo, else from the photo itself.
 
 A page is often photographed several times as it fills (3 lines, then 7,
 then all of them). Only its latest photo goes in the book, in the place of
@@ -154,9 +155,12 @@ def current_pages(pages: list[LogbookPhoto]) -> tuple[list[LogbookPhoto], int]:
 
 
 def _images(folder: Path, pages: list[LogbookPhoto]) -> Iterator[Image.Image]:
-    """Each page that is still on disk and readable, scaled for the PDF."""
+    """Each page that is still on disk and readable, scaled for the PDF: as
+    the logbook reader straightened it when it did, else the photo."""
     for page in pages:
-        path = folder / page.filename
+        path = folder / (page.page_filename or page.filename)
+        if page.page_filename and not path.is_file():
+            path = folder / page.filename
         if not path.is_file():
             continue
         try:

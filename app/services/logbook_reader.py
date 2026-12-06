@@ -247,6 +247,29 @@ def _keep_snippets(rows: list[dict[str, Any]], folder: Path) -> None:
         )
 
 
+def _keep_pages(photos: list[Any], pages: Any, folder: Path) -> None:
+    """The straightened image of each photo, for the logbook archive (#690).
+    The reader returns them in its own order of the photos: the left page
+    first. A photo read again gets its new image; an image the reader
+    couldn't make leaves the photo without one."""
+    if not isinstance(pages, list):
+        return
+    ordered = sorted(photos, key=lambda p: p.slot != "left")
+    for photo, encoded in zip(ordered, pages, strict=False):
+        if not isinstance(encoded, str) or not encoded:
+            continue
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            continue
+        if not data.startswith(b"\xff\xd8\xff"):  # a JPEG, nothing else
+            continue
+        old = photo.page_filename
+        photo.page_filename = images.store(folder, data)
+        if old:
+            (folder / old).unlink(missing_ok=True)
+
+
 # Rows of a later spread are numbered after this (spread 2: 1001, ...), so
 # a row number stays unique across the spreads of an update (#725).
 SPREAD_ROWS = 1000
@@ -358,11 +381,13 @@ def read_update(update_id: int) -> None:
         / "logbook-photos"
     )
     spreads: dict[int, dict[str, list[dict[str, str]]]] = {}
+    sent: dict[tuple[int, str], list[Any]] = {}  # the photos, as the reader orders them
     for p in (
         LogbookPhoto.query.filter_by(update_id=update.id)
         .order_by(LogbookPhoto.spread, LogbookPhoto.id)
         .all()
     ):
+        sent.setdefault((p.spread, p.book), []).append(p)
         spreads.setdefault(p.spread, {}).setdefault(p.book, []).append(
             {
                 "slot": p.slot,
@@ -410,6 +435,7 @@ def read_update(update_id: int) -> None:
             if isinstance(got, dict) and isinstance(got.get("rows"), list):
                 rows = [r for r in got["rows"] if not _duplicate(r)]
                 _keep_snippets(rows, folder)
+                _keep_pages(sent.get((number, book), []), got.get("pages"), folder)
                 result.setdefault(book, []).extend(rows)
                 _chain(book, rows, context[book])
                 if book == "airframe" and "pilot" in context:

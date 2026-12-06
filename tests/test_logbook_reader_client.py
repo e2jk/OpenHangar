@@ -11,6 +11,7 @@ import pytest
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     Flight,
+    LogbookPhoto,
     LogbookPhotoUpdate,
     User,
     db,
@@ -40,6 +41,10 @@ def _upload(app, client, data=None):
     )
     with app.app_context():
         return uid, ac, LogbookPhotoUpdate.query.one().id
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode()
 
 
 def _set(app, update_id, **values):
@@ -278,6 +283,64 @@ class TestReading:
         assert book["layout"] == "airframe-be"
         assert [p["slot"] for p in book["photos"]] == ["left"]
         assert "pilot" not in sent["body"]["books"]
+
+    def test_straightened_pages_are_kept_for_the_archive(
+        self, app, client, reader_on, monkeypatch
+    ):
+        uid, _tid, ac = _world(app)
+        _login(client, uid)
+        client.post(
+            "/logbook-photos/new",
+            data={
+                "aircraft_id": ac,
+                "airframe_left": _photo(),
+                "airframe_right": _photo(),
+            },
+            content_type="multipart/form-data",
+        )
+        with app.app_context():
+            update_id = LogbookPhotoUpdate.query.one().id
+        jpeg = b"\xff\xd8\xff page"
+        answers = [
+            # The reader answers in its own order: the left page first.
+            [_b64(jpeg + b" left"), _b64(jpeg + b" right")],
+            # Read again: the left page gets its new image; a bad image, a
+            # non-JPEG or a missing one leave the photo as it was.
+            [_b64(jpeg + b" left again"), "not base64!"],
+        ]
+
+        def urlopen(request, timeout):
+            body = {"airframe": {"rows": [], "pages": answers.pop(0)}, "links": []}
+            return _Response(json.dumps(body).encode())
+
+        monkeypatch.setattr(logbook_reader.urllib.request, "urlopen", urlopen)
+
+        def pages():
+            with app.app_context():
+                photos = LogbookPhoto.query.filter_by(update_id=update_id).all()
+                return {p.slot: p.page_filename for p in photos}
+
+        self._read(app, update_id)
+        first = pages()
+        assert (_folder(app) / first["left"]).read_bytes() == jpeg + b" left"
+        assert (_folder(app) / first["right"]).read_bytes() == jpeg + b" right"
+        self._read(app, update_id)
+        second = pages()
+        assert (_folder(app) / second["left"]).read_bytes() == jpeg + b" left again"
+        assert not (_folder(app) / first["left"]).exists()  # the old one is gone
+        assert second["right"] == first["right"]
+        with app.app_context():
+            logbook_reader._keep_pages(
+                LogbookPhoto.query.filter_by(update_id=update_id).all(),
+                [_b64(b"GIF89a"), "", None],
+                _folder(app),
+            )
+            logbook_reader._keep_pages([], "not a list", _folder(app))
+        assert pages() == second
+        # Discarding the update removes the page images with the photos.
+        client.post(f"/logbook-photos/{update_id}/discard")
+        assert not (_folder(app) / second["left"]).exists()
+        assert not (_folder(app) / second["right"]).exists()
 
     def test_both_books_read_together(self, app, client, reader_on, monkeypatch):
         uid, _tid, ac = _world(app)

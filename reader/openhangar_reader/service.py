@@ -44,6 +44,7 @@ log = logging.getLogger("openhangar_reader")
 MAX_BODY = 64 * 1024 * 1024
 MAX_PHOTOS = 2
 SNIPPET_WIDTH = 2400  # px: rows stay readable, a page's snippets ~0.5 MB
+PAGE_MAX_SIDE = 2400  # px: the archive page, about 250 dpi on an A4/A5 logbook
 
 
 class State:
@@ -87,11 +88,12 @@ def _cells(
     layout: Any,
     strips: dict[int, np.ndarray],
     columns: dict[str, tuple[int, int]],
-) -> dict[Any, np.ndarray] | None:
-    """The cells of the spread (and each row's strip). One photo: the
-    straightened spread, or, for a photo already cropped to the spread
-    (where straightening would crop further), the photo as it is. Two
-    photos: each page straightened on its own, joined where they meet."""
+) -> tuple[dict[Any, np.ndarray], list[np.ndarray]] | None:
+    """The cells of the spread (and each row's strip), and the straightened
+    image of each photo they were cut from. One photo: the straightened
+    spread, or, for a photo already cropped to the spread (where
+    straightening would crop further), the photo as it is. Two photos: each
+    page straightened on its own, joined where they meet."""
     attempts: list[tuple[list[np.ndarray], bool]] = []
     if len(images) == 2:
         with contextlib.suppress(ValueError):
@@ -112,7 +114,7 @@ def _cells(
         # The left page sets the height, so it keeps its width.
         split = pages[0].shape[1] if separate else None
         try:
-            return cut_cells(joined, layout, strips, columns, split=split)
+            return cut_cells(joined, layout, strips, columns, split=split), pages
         except ValueError:
             continue
     return None
@@ -135,6 +137,20 @@ def _snippet(strip: np.ndarray) -> str:
     return base64.b64encode(data.tobytes()).decode() if ok else ""
 
 
+def _page_image(page: np.ndarray) -> str:
+    """A straightened photo for the logbook archive: JPEG, base64, its
+    longest side at most PAGE_MAX_SIDE."""
+    scale = PAGE_MAX_SIDE / max(page.shape[:2])
+    if scale < 1:
+        page = cv2.resize(
+            page,
+            (round(page.shape[1] * scale), round(page.shape[0] * scale)),
+            interpolation=cv2.INTER_AREA,
+        )
+    ok, data = cv2.imencode(".jpg", page, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return base64.b64encode(data.tobytes()).decode() if ok else ""
+
+
 def _book(
     payload: dict[str, Any], reader: Any, context: dict[str, Any]
 ) -> tuple[int, dict[str, Any], dict[Any, np.ndarray]]:
@@ -153,9 +169,10 @@ def _book(
         return 422, {"error": "bad-photo"}, {}
     strips: dict[int, np.ndarray] = {}
     columns: dict[str, tuple[int, int]] = {}
-    cells = _cells(images, layout, strips, columns)
-    if cells is None:
+    found = _cells(images, layout, strips, columns)
+    if found is None:
         return 422, {"error": "logbook-not-found"}, {}
+    cells, pages = found
     read_rows = read_pilot if layout.name.startswith("pilot") else read_airframe
     rows = read_rows(reader, cells, layout.rows, context)
     for row in rows:
@@ -167,7 +184,8 @@ def _book(
             field: [round(x0 * scale), round(x1 * scale)]
             for field, (x0, x1) in columns.items()
         }
-    return 200, {"rows": rows}, cells
+    # One straightened image per photo, in the photos' order (left first).
+    return 200, {"rows": rows, "pages": [_page_image(p) for p in pages]}, cells
 
 
 def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:
