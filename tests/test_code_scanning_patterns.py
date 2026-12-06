@@ -51,15 +51,17 @@ def _nodes(tree: ast.Module) -> tuple[ast.AST, ...]:
 
 
 def mixed_imports(tree: ast.Module) -> list[str]:
+    # The whole tree, not only module level: CodeQL also counts imports
+    # made inside functions (#800).
     imported = {
         alias.name
-        for node in tree.body
+        for node in _nodes(tree)
         if isinstance(node, ast.Import)
         for alias in node.names
     }
     from_imported = {
         node.module
-        for node in tree.body
+        for node in _nodes(tree)
         if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module
     }
     return sorted(imported & from_imported)
@@ -165,7 +167,7 @@ def test_the_raise_in_a_with_check() -> None:
     ("source", "mixed", "silent", "aborts"),
     [
         ("import os\nfrom os import path\n", ["os"], [], []),
-        ("import os\ndef f():\n    from os import path\n", [], [], []),
+        ("import os\ndef f():\n    from os import path\n", ["os"], [], []),
         ("try:\n    x = 1\nexcept ValueError:\n    pass\n", [], [3], []),
         ("try:\n    x = 1\nexcept ValueError:\n    # fine\n    pass\n", [], [], []),
         (

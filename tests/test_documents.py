@@ -1295,7 +1295,7 @@ class TestActiveDocumentFor:
             assert active.id == future.id
 
     def test_two_undated_docs_most_recently_uploaded_wins(self, app):
-        from datetime import UTC, datetime, timedelta
+        import datetime
 
         from documents.routes import (  # pyright: ignore[reportMissingImports]
             active_document_for,
@@ -1310,14 +1310,15 @@ class TestActiveDocumentFor:
                 filename="o.pdf",
                 original_filename="o.pdf",
                 doc_type=DocType.INSURANCE_CERT,
-                uploaded_at=datetime.now(UTC) - timedelta(days=1),
+                uploaded_at=datetime.datetime.now(datetime.UTC)
+                - datetime.timedelta(days=1),
             )
             newer = Document(
                 aircraft_id=ac_id,
                 filename="n.pdf",
                 original_filename="n.pdf",
                 doc_type=DocType.INSURANCE_CERT,
-                uploaded_at=datetime.now(UTC),
+                uploaded_at=datetime.datetime.now(datetime.UTC),
             )
             db.session.add_all([older, newer])
             db.session.commit()
@@ -2022,11 +2023,11 @@ class TestScanEdgeCases:
         )
         assert rv.status_code == 302
         with app.app_context():
-            from datetime import date
+            import datetime
 
             doc = Document.query.filter_by(aircraft_id=ac_id).first()
             assert doc is not None
-            assert doc.valid_until == date(2025, 12, 31)
+            assert doc.valid_until == datetime.date(2025, 12, 31)
 
     def test_import_reconcile_invalid_valid_until_ignored(self, app, client, tmp_path):
         from models import PendingReconcile  # pyright: ignore[reportMissingImports]
