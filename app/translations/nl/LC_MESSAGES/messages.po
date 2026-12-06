@@ -8606,7 +8606,7 @@ msgstr "Vliegvelden"
 
 #: app/templates/config/airfields_list.html:12
 msgid "Fields this hangar uses that are not in the airfield list: a private strip, a microlight field. Data checks then measure flights to them like those to a listed field."
-msgstr "Velden die deze hangar gebruikt en die niet in de lijst van vliegvelden staan: een privéstrip, een ULM-veld. De gegevenscontroles meten dan vluchten naar die velden zoals die naar een vliegveld uit de lijst."
+msgstr "Velden die deze hangar gebruikt en die niet in de lijst van vliegvelden staan: een privéstrip, een veld voor ultralichte vliegtuigen. De gegevenscontroles meten dan vluchten naar die velden zoals die naar een vliegveld uit de lijst."
 
 #: app/templates/config/airfields_list.html:47
 msgid "Delete this airfield? Flights logged to it are kept; data checks no longer measure them."
@@ -11338,6 +11338,7 @@ msgstr "Vertrek/aankomst zijn motor start/stop (blokstart/blokeinde) — gebruik
 
 #: app/templates/flights/flight_form.html:491
 #: app/templates/flights/list.html:14
+#: app/templates/logbook_photos/archive.html:32
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/detail.html:150
 #: app/templates/logbook_photos/new.html:48
@@ -12083,10 +12084,6 @@ msgstr[1] "%(num)s pagina's"
 #: app/templates/maintenance/amp_export.html:13
 msgid "Download PDF"
 msgstr "PDF downloaden"
-
-#: app/templates/logbook_photos/archive.html:32
-msgid "Airframe logbook"
-msgstr "Vliegtuiglogboek"
 
 #: app/templates/logbook_photos/archive.html:43
 msgid "No logbook page photographed yet. Photos added to update a logbook appear here."
