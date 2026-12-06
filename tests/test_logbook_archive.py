@@ -1,6 +1,7 @@
 """The logbook archive (#690): the photographed pages of each paper logbook,
 downloaded as one PDF in page order. Synthetic images only."""
 
+import json
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -57,24 +58,47 @@ def _page(app, size, name) -> str:
     return filename
 
 
-def _update(app, uid, tid, ac, minutes, photos):
-    """An update taken `minutes` after _T0 with (book, slot, filename) photos."""
+def _update(app, uid, tid, ac, minutes, photos, reading=None):
+    """An update taken `minutes` after _T0 with (book, slot, filename[, spread])
+    photos, and what the logbook reader read on them (stored as JSON)."""
     with app.app_context():
         update = LogbookPhotoUpdate(
             tenant_id=tid,
             created_by_user_id=uid,
             aircraft_id=ac,
             created_at=_T0 + timedelta(minutes=minutes),
+            reading_result=None if reading is None else json.dumps(reading),
         )
         db.session.add(update)
         db.session.flush()
-        for book, slot, filename in photos:
+        for book, slot, filename, *spread in photos:
             db.session.add(
                 LogbookPhoto(
-                    update_id=update.id, book=book, slot=slot, filename=filename
+                    update_id=update.id,
+                    book=book,
+                    slot=slot,
+                    filename=filename,
+                    spread=spread[0] if spread else 1,
                 )
             )
         db.session.commit()
+
+
+def _rows(count, date="2026-03-01", place="EBAW", time="10:00", spread=None):
+    """`count` read rows of one spread, the first one identifying the page."""
+    rows = []
+    for n in range(count):
+        fields = {
+            "date": {"value": date if n == 0 else "2026-03-09"},
+            "from": {"value": place if n == 0 else "EBGB"},
+            "takeoff": {"value": time if n == 0 else "14:00"},
+            "departure": {"value": time if n == 0 else "14:00"},
+        }
+        row = {"row": n + 1, "status": "new", "fields": fields}
+        if spread is not None:
+            row["spread"] = spread
+        rows.append(row)
+    return rows
 
 
 def _media_boxes(pdf: bytes) -> list[tuple[int, int]]:
@@ -270,3 +294,137 @@ class TestArchivePage:
         _login(client, uid)
         html = client.get("/logbook-photos/").get_data(as_text=True)
         assert 'href="/logbook-photos/archive/"' in html
+
+
+class TestOnePhotoPerPage:
+    """A page photographed again as it fills up is kept once, from its
+    latest photo, at the place of its first one."""
+
+    def test_a_page_photographed_again_replaces_its_earlier_photo(self, app, client):
+        uid, tid, _ac = _world(app)
+        first = _page(app, (100, 200), "same-first")
+        other = _page(app, (300, 100), "same-other")
+        fuller = _page(app, (120, 240), "same-fuller")
+        _update(app, uid, tid, None, 0, [("pilot", "left", first)], {"pilot": _rows(3)})
+        _update(
+            app,
+            uid,
+            tid,
+            None,
+            10,
+            [("pilot", "left", other)],
+            {"pilot": _rows(2, date="2026-02-01")},
+        )
+        _update(
+            app, uid, tid, None, 20, [("pilot", "left", fuller)], {"pilot": _rows(7)}
+        )
+        _login(client, uid)
+        pdf = client.get("/logbook-photos/archive/pilot.pdf")
+        # The fuller photo takes the first one's place, before the other page.
+        assert _media_boxes(pdf.data) == [_points((120, 240)), _points((300, 100))]
+        page = client.get("/logbook-photos/archive/").get_data(as_text=True)
+        assert "2 pages" in page
+        assert "one earlier photo of the same page left out" in page
+
+    def test_an_airframe_spread_of_two_photos_is_replaced_whole(self, app, client):
+        uid, tid, ac = _world(app)
+        old_left = _page(app, (100, 100), "af-old-left")
+        old_right = _page(app, (110, 100), "af-old-right")
+        new_left = _page(app, (200, 100), "af-new-left")
+        reading = {"airframe": _rows(2)}
+        _update(
+            app,
+            uid,
+            tid,
+            ac,
+            0,
+            [("airframe", "left", old_left), ("airframe", "right", old_right)],
+            reading,
+        )
+        _update(
+            app,
+            uid,
+            tid,
+            ac,
+            5,
+            [("airframe", "left", new_left)],
+            {"airframe": _rows(2)},
+        )
+        _login(client, uid)
+        pdf = client.get(f"/logbook-photos/archive/aircraft/{ac}.pdf")
+        assert _media_boxes(pdf.data) == [_points((200, 100))]
+        page = client.get("/logbook-photos/archive/").get_data(as_text=True)
+        assert "2 earlier photos of the same pages left out" in page
+
+    def test_photos_that_differ_or_were_not_read_are_all_kept(self, app):
+        uid, tid, _ac = _world(app)
+        cases = [
+            ({"pilot": _rows(5)}, "kept-a"),
+            ({"pilot": _rows(3)}, "kept-fewer-rows"),  # fewer rows: not the same
+            (None, "kept-unread"),
+            ({"pilot": _rows(4, place="", time="")}, "kept-no-place"),
+            ({"pilot": _rows(4, date="")}, "kept-no-date"),
+            ({"pilot": []}, "kept-no-rows"),
+            ({"pilot": [{"fields": "?"}]}, "kept-bad-fields"),
+            ({"pilot": {"rows": 1}}, "kept-bad-rows"),
+            (7, "kept-not-a-reading"),
+        ]
+        for minutes, (reading, name) in enumerate(cases):
+            filename = _page(app, (100, 100), name)
+            _update(
+                app, uid, tid, None, minutes, [("pilot", "left", filename)], reading
+            )
+        with app.app_context():
+            update = LogbookPhotoUpdate.query.order_by(LogbookPhotoUpdate.id).first()
+            update.reading_result = "not json"  # replaces kept-a's own reading
+            db.session.commit()
+            pages, replaced = logbook_archive.current_pages(
+                logbook_archive.pilot_pages(tid, uid)
+            )
+            assert replaced == 0
+            assert len(pages) == len(cases)
+
+    def test_readings_stored_as_a_list_of_airframe_rows(self, app):
+        uid, tid, ac = _world(app)
+        for minutes, name in enumerate(("list-old", "list-new")):
+            filename = _page(app, (100, 100), name)
+            _update(app, uid, tid, ac, minutes, [("airframe", "left", filename)])
+            with app.app_context():
+                update = LogbookPhotoUpdate.query.order_by(
+                    LogbookPhotoUpdate.id.desc()
+                ).first()
+                update.reading_result = json.dumps(_rows(2))
+                db.session.commit()
+        with app.app_context():
+            pages, replaced = logbook_archive.current_pages(
+                logbook_archive.airframe_pages(tid, ac)
+            )
+            assert [p.filename for p in pages] == ["archive-list-new.jpg"]
+            assert replaced == 1
+
+    def test_an_updates_spreads_come_in_reading_order(self, app, client):
+        uid, tid, _ac = _world(app)
+        s2 = _page(app, (300, 100), "spread-2")
+        s1_right = _page(app, (200, 100), "spread-1-right")
+        s1_left = _page(app, (100, 100), "spread-1-left")
+        reading = {"pilot": _rows(2, spread=1) + _rows(2, date="2026-04-01", spread=2)}
+        _update(
+            app,
+            uid,
+            tid,
+            None,
+            0,
+            [
+                ("pilot", "left", s2, 2),
+                ("pilot", "right", s1_right, 1),
+                ("pilot", "left", s1_left, 1),
+            ],
+            reading,
+        )
+        _login(client, uid)
+        pdf = client.get("/logbook-photos/archive/pilot.pdf")
+        assert _media_boxes(pdf.data) == [
+            _points((100, 100)),
+            _points((200, 100)),
+            _points((300, 100)),
+        ]

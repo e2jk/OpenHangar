@@ -2012,7 +2012,7 @@ msgstr "%(name)s a refusé votre correction"
 msgid "Your suggested correction for the flight %(route)s on %(date)s was not applied."
 msgstr "La correction que vous avez suggérée pour le vol %(route)s du %(date)s n’a pas été appliquée."
 
-#: app/logbook_photos/archive.py:75 app/logbook_photos/archive.py:96
+#: app/logbook_photos/archive.py:86 app/logbook_photos/archive.py:107
 msgid "No photographed page of this logbook to put in a PDF."
 msgstr "Aucune page photographiée de ce carnet à mettre dans un PDF."
 
@@ -11338,7 +11338,7 @@ msgstr "Départ/arrivée correspondent au démarrage/arrêt moteur (bloc départ
 
 #: app/templates/flights/flight_form.html:491
 #: app/templates/flights/list.html:14
-#: app/templates/logbook_photos/archive.html:32
+#: app/templates/logbook_photos/archive.html:33
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/detail.html:150
 #: app/templates/logbook_photos/new.html:48
@@ -12058,8 +12058,8 @@ msgid "Logbook archive"
 msgstr "Archive des carnets"
 
 #: app/templates/logbook_photos/archive.html:10
-msgid "A scanned copy of each paper logbook, built from the photos of its pages, in the order they were taken."
-msgstr "Une copie scannée de chaque carnet papier, faite des photos de ses pages, dans l’ordre où elles ont été prises."
+msgid "A scanned copy of each paper logbook, built from the photos of its pages, in the order they were taken. A page photographed again as it filled up appears once, from its latest photo."
+msgstr "Une copie scannée de chaque carnet papier, faite des photos de ses pages, dans l’ordre où elles ont été prises. Une page photographiée à nouveau en se remplissant n’y figure qu’une fois, d’après sa photo la plus récente."
 
 #: app/templates/logbook_photos/archive.html:13
 #: app/templates/logbook_photos/detail.html:3
@@ -12072,20 +12072,28 @@ msgid "My pilot logbook"
 msgstr "Mon carnet de vol pilote"
 
 #: app/templates/logbook_photos/archive.html:22
-#: app/templates/logbook_photos/archive.html:34
+#: app/templates/logbook_photos/archive.html:35
 #, python-format
 msgid "one page"
 msgid_plural "%(num)s pages"
 msgstr[0] "une page"
 msgstr[1] "%(num)s pages"
 
-#: app/templates/logbook_photos/archive.html:25
-#: app/templates/logbook_photos/archive.html:37
+#: app/templates/logbook_photos/archive.html:23
+#: app/templates/logbook_photos/archive.html:36
+#, python-format
+msgid "one earlier photo of the same page left out"
+msgid_plural "%(num)s earlier photos of the same pages left out"
+msgstr[0] "une photo plus ancienne de la même page laissée de côté"
+msgstr[1] "%(num)s photos plus anciennes des mêmes pages laissées de côté"
+
+#: app/templates/logbook_photos/archive.html:26
+#: app/templates/logbook_photos/archive.html:39
 #: app/templates/maintenance/amp_export.html:13
 msgid "Download PDF"
 msgstr "Télécharger le PDF"
 
-#: app/templates/logbook_photos/archive.html:43
+#: app/templates/logbook_photos/archive.html:45
 msgid "No logbook page photographed yet. Photos added to update a logbook appear here."
 msgstr "Aucune page de carnet photographiée pour l’instant. Les photos ajoutées pour mettre un carnet à jour apparaissent ici."
 

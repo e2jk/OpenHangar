@@ -1,6 +1,7 @@
 """The scanned copy of each paper logbook, as one PDF (#690).
 
-A page listing the logbooks with photographed pages, and the PDF of each:
+A page listing the logbooks with photographed pages, and the PDF of each
+(each page once, from its latest photo):
 the signed-in pilot's own logbook (private to them), and the airframe
 logbook of each aircraft they may access. Built from the logbook-photo
 updates' photos (logbook_photos.routes), kept apart from them.
@@ -38,7 +39,8 @@ logbook_archive_bp = Blueprint("logbook_archive", __name__)
 def _pdf_response(
     pages: list[LogbookPhoto], filename: str
 ) -> ResponseReturnValue | None:
-    data = logbook_archive.build_pdf(_folder(), pages)
+    current, _replaced = logbook_archive.current_pages(pages)
+    data = logbook_archive.build_pdf(_folder(), current)
     if data is None:
         return None
     response = make_response(data)
@@ -55,12 +57,21 @@ def index() -> ResponseReturnValue:
     membership = current_membership()  # present: require_pilot_access checked it
     airframes: list[dict[str, Any]] = []
     for aircraft in accessible_aircraft(membership.tenant_id, include_archived=True):
-        count = len(logbook_archive.airframe_pages(membership.tenant_id, aircraft.id))
-        if count:
-            airframes.append({"aircraft": aircraft, "pages": count})
-    pilot = len(logbook_archive.pilot_pages(membership.tenant_id, session["user_id"]))
+        pages, replaced = logbook_archive.current_pages(
+            logbook_archive.airframe_pages(membership.tenant_id, aircraft.id)
+        )
+        if pages:
+            airframes.append(
+                {"aircraft": aircraft, "pages": len(pages), "replaced": replaced}
+            )
+    pilot, pilot_replaced = logbook_archive.current_pages(
+        logbook_archive.pilot_pages(membership.tenant_id, session["user_id"])
+    )
     return render_template(
-        "logbook_photos/archive.html", pilot_pages=pilot, airframes=airframes
+        "logbook_photos/archive.html",
+        pilot_pages=len(pilot),
+        pilot_replaced=pilot_replaced,
+        airframes=airframes,
     )
 
 

@@ -1,8 +1,14 @@
-# Consistent logbook naming and clearer airfield wording
+# One photo per logbook page in the archive, consistent logbook naming
 
 - The logbook archive page now calls an aircraft's logbook "Aircraft
   logbook", like the other logbook pages. The airfields settings page in
   French and Dutch spells out microlight fields instead of using "ULM".
+- Logbook archive: a page photographed again as it filled up now appears
+  once in the logbook's PDF, from its latest photo, in the place of the
+  first one (recognised by the same first flight and at least as many
+  rows). The archive page says how many earlier photos were left out;
+  nothing is deleted. The pages of an update with several spreads now come
+  in their spread order.
 
 **Maintenance**
 

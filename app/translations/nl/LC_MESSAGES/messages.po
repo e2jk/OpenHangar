@@ -2012,7 +2012,7 @@ msgstr "%(name)s heeft uw correctie geweigerd"
 msgid "Your suggested correction for the flight %(route)s on %(date)s was not applied."
 msgstr "De correctie die u voorstelde voor de vlucht %(route)s van %(date)s is niet toegepast."
 
-#: app/logbook_photos/archive.py:75 app/logbook_photos/archive.py:96
+#: app/logbook_photos/archive.py:86 app/logbook_photos/archive.py:107
 msgid "No photographed page of this logbook to put in a PDF."
 msgstr "Geen gefotografeerde pagina van dit logboek om in een pdf te zetten."
 
@@ -11338,7 +11338,7 @@ msgstr "Vertrek/aankomst zijn motor start/stop (blokstart/blokeinde) — gebruik
 
 #: app/templates/flights/flight_form.html:491
 #: app/templates/flights/list.html:14
-#: app/templates/logbook_photos/archive.html:32
+#: app/templates/logbook_photos/archive.html:33
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/detail.html:150
 #: app/templates/logbook_photos/new.html:48
@@ -12058,8 +12058,8 @@ msgid "Logbook archive"
 msgstr "Logboekarchief"
 
 #: app/templates/logbook_photos/archive.html:10
-msgid "A scanned copy of each paper logbook, built from the photos of its pages, in the order they were taken."
-msgstr "Een gescande kopie van elk papieren logboek, gemaakt van de foto's van zijn pagina's, in de volgorde waarin ze zijn genomen."
+msgid "A scanned copy of each paper logbook, built from the photos of its pages, in the order they were taken. A page photographed again as it filled up appears once, from its latest photo."
+msgstr "Een gescande kopie van elk papieren logboek, gemaakt van de foto's van zijn pagina's, in de volgorde waarin ze zijn genomen. Een pagina die opnieuw is gefotografeerd naarmate ze voller werd, staat er één keer in, van haar laatste foto."
 
 #: app/templates/logbook_photos/archive.html:13
 #: app/templates/logbook_photos/detail.html:3
@@ -12072,20 +12072,28 @@ msgid "My pilot logbook"
 msgstr "Mijn pilootlogboek"
 
 #: app/templates/logbook_photos/archive.html:22
-#: app/templates/logbook_photos/archive.html:34
+#: app/templates/logbook_photos/archive.html:35
 #, python-format
 msgid "one page"
 msgid_plural "%(num)s pages"
 msgstr[0] "één pagina"
 msgstr[1] "%(num)s pagina's"
 
-#: app/templates/logbook_photos/archive.html:25
-#: app/templates/logbook_photos/archive.html:37
+#: app/templates/logbook_photos/archive.html:23
+#: app/templates/logbook_photos/archive.html:36
+#, python-format
+msgid "one earlier photo of the same page left out"
+msgid_plural "%(num)s earlier photos of the same pages left out"
+msgstr[0] "één oudere foto van dezelfde pagina weggelaten"
+msgstr[1] "%(num)s oudere foto's van dezelfde pagina's weggelaten"
+
+#: app/templates/logbook_photos/archive.html:26
+#: app/templates/logbook_photos/archive.html:39
 #: app/templates/maintenance/amp_export.html:13
 msgid "Download PDF"
 msgstr "PDF downloaden"
 
-#: app/templates/logbook_photos/archive.html:43
+#: app/templates/logbook_photos/archive.html:45
 msgid "No logbook page photographed yet. Photos added to update a logbook appear here."
 msgstr "Nog geen logboekpagina gefotografeerd. Foto's die zijn toegevoegd om een logboek bij te werken, verschijnen hier."
 
