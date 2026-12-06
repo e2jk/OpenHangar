@@ -315,6 +315,7 @@ _EXCLUDED_ENDPOINTS = {
     "config.trigger_upgrade": "require_instance_admin, not a tenant role",
     "config.set_backup_recipients": "require_instance_admin, not a tenant role",
     "config.update_map_tiles": "require_instance_admin, not a tenant role",
+    "config.update_time_zone": "require_instance_admin, not a tenant role",
     "config.tenant_create": "require_instance_admin, not a tenant role",
     "config.tenant_toggle_active": "require_instance_admin, not a tenant role",
     "config.tenant_reset_owner_password": "require_instance_admin, not a tenant role",

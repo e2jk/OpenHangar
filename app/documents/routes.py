@@ -39,6 +39,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     db,
 )
 from services import document_lifecycle as lifecycle  # pyright: ignore[reportMissingImports]
+from services.hangar_time import hangar_today
 from services.images import strip_metadata  # pyright: ignore[reportMissingImports]
 from services.safe_paths import (  # pyright: ignore[reportMissingImports]
     regular_files,
@@ -332,7 +333,7 @@ def _save_upload_canonical(
     """
     original = secure_filename(file.filename or "unnamed")
     ext = os.path.splitext(original)[1].lower()
-    today = _date.today().isoformat()
+    today = hangar_today().isoformat()
     safe_title = _safe_path_component(title or os.path.splitext(original)[0])[:100]
     fname = f"{today} - {safe_title}{ext}"
 

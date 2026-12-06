@@ -1716,3 +1716,80 @@ def test_a_booking_cannot_be_checked_out_before_its_day(app, client):
     assert b"checked out from its day on" in resp.data
     with app.app_context():
         assert DispatchRecord.query.filter_by(reservation_id=res_id).count() == 0
+
+
+def test_hangar_zone_booking_round_trip(app, client) -> None:
+    from models import AppSetting
+
+    uid, tid = _make_user(app, "hangar-time@example.com")
+    aircraft_id = _make_aircraft(app, tid)
+    _login(app, client, uid)
+    denied = client.post("/config/time-zone", data={"hangar_time_zone": "UTC"})
+    assert denied.status_code == 403
+    with app.app_context():
+        db.session.get(User, uid).is_instance_admin = True
+        db.session.commit()
+
+    invalid = client.post(
+        "/config/time-zone", data={"hangar_time_zone": "../bad"}, follow_redirects=True
+    )
+    assert b"Enter a valid IANA time zone" in invalid.data
+    saved = client.post(
+        "/config/time-zone",
+        data={"hangar_time_zone": "Europe/Brussels"},
+        follow_redirects=True,
+    )
+    assert b"Hangar time zone saved" in saved.data
+    url = f"/aircraft/{aircraft_id}/reservations"
+    gap = client.post(
+        f"{url}/new",
+        data={"start_dt": "2027-03-28T02:30", "end_dt": "2027-03-28T04:30"},
+    )
+    assert b"outside the clock-change period" in gap.data
+    assert b"2027-03-28T02:30" in gap.data
+
+    booked = client.post(
+        f"{url}/new",
+        data={"start_dt": "2027-06-01T00:30", "end_dt": "2027-06-01T01:30"},
+    )
+    assert booked.status_code == 302
+    with app.app_context():
+        assert db.session.get(AppSetting, "hangar_time_zone").value == "Europe/Brussels"
+        reservation = Reservation.query.filter_by(aircraft_id=aircraft_id).one()
+        reservation_id = reservation.id
+        assert reservation.start_dt.replace(tzinfo=UTC) == datetime(
+            2027, 5, 31, 22, 30, tzinfo=UTC
+        )
+    edit = client.get(f"{url}/{reservation_id}/edit")
+    assert b"2027-06-01T00:30" in edit.data
+    may = client.get(f"{url}/?year=2027&month=5")
+    june = client.get(f"{url}/?year=2027&month=6")
+    assert b"00:30" not in may.data
+    assert b"00:30" in june.data
+
+
+def test_hangar_today_and_dst_edge_cases(app, monkeypatch) -> None:
+    from models import AppSetting
+    from services import hangar_time
+
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 31, 23, 30, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(hangar_time, "datetime", FixedClock)
+    assert hangar_time.hangar_today().isoformat() == "2026-12-31"
+    with app.app_context():
+        db.session.add(AppSetting(key="hangar_time_zone", value="Europe/Brussels"))
+        db.session.commit()
+        assert hangar_time.hangar_today().isoformat() == "2027-01-01"
+        assert hangar_time.booking_time("not a time") is None
+        assert hangar_time.booking_time("2026-10-25T02:30+02:00") is None
+        assert hangar_time.booking_time("2026-10-25T02:30") is None
+        recorded = datetime(2026, 10, 25, 1, 30, tzinfo=UTC)
+        assert hangar_time.booking_time("2026-10-25T02:30", recorded) == recorded
+        assert hangar_time.booking_time("0001-01-01T00:00") is None
+        db.session.get(AppSetting, "hangar_time_zone").value = "invalid"
+        db.session.commit()
+    with app.app_context():
+        assert hangar_time.hangar_zone().key == "UTC"

@@ -18,23 +18,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:117
+#: app/init.py:118
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Eerste vlucht van de Concorde — André Turcat aan de besturing, Toulouse (1969)"
 
-#: app/init.py:123
+#: app/init.py:124
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh landt op Le Bourget — eerste solo transatlantische vlucht (1927)"
 
-#: app/init.py:130
+#: app/init.py:131
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot steekt het Kanaal over — eerste oversteek per vliegtuig (1909)"
 
-#: app/init.py:137
+#: app/init.py:138
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier en d'Arlandes — eerste bemande vrije ballonvlucht, Parijs (1783)"
 
-#: app/init.py:143
+#: app/init.py:144
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Eerste vlucht: 17 december 1903 — 12 seconden, 37 meter. (gebroeders Wright)"
 
@@ -60,20 +60,20 @@ msgstr[1] "🎉 Het is vandaag %(n)s jaar geleden dat u uw PPL behaalde!"
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Vandaag is het de verjaardag van uw PPL!"
 
-#: app/init.py:1315
+#: app/init.py:1319
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Deze upload is te groot (maximaal %(mb)s MB in totaal). Upload de bestanden in kleinere delen."
 
-#: app/init.py:1342
+#: app/init.py:1346
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Een ingevoerde tekst is te lang, dus er is niets opgeslagen. Maak hem korter en probeer het opnieuw."
 
-#: app/flights/form_parsing.py:467 app/init.py:1347
+#: app/flights/form_parsing.py:467 app/init.py:1351
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Een ingevoerd getal is veel te groot, dus er is niets opgeslagen. Controleer de waarden en probeer het opnieuw."
 
-#: app/init.py:1400
+#: app/init.py:1404
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 
@@ -111,7 +111,7 @@ msgstr "Copiloot"
 msgid "Student"
 msgstr "Student"
 
-#: app/models.py:2495 app/pilots/personal_minimums.py:55
+#: app/models.py:2494 app/pilots/personal_minimums.py:55
 #: app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
@@ -119,53 +119,53 @@ msgstr "Student"
 msgid "Fuel"
 msgstr "Brandstof"
 
-#: app/models.py:2496
+#: app/models.py:2495
 msgid "Parts & Maintenance"
 msgstr "Onderdelen en onderhoud"
 
-#: app/models.py:2497 app/pwa/routes.py:86 app/templates/dashboard.html:410
+#: app/models.py:2496 app/pwa/routes.py:86 app/templates/dashboard.html:410
 msgid "Insurance"
 msgstr "Verzekering"
 
-#: app/models.py:2498 app/pwa/routes.py:91 app/templates/dashboard.html:168
+#: app/models.py:2497 app/pwa/routes.py:91 app/templates/dashboard.html:168
 #: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Other"
 msgstr "Overig"
 
-#: app/models.py:2499
+#: app/models.py:2498
 msgid "Landing fee"
 msgstr "Landingsgeld"
 
-#: app/models.py:2500
+#: app/models.py:2499
 msgid "Takeoff fee"
 msgstr "Startgeld"
 
-#: app/models.py:2501
+#: app/models.py:2500
 msgid "Landing and takeoff fees"
 msgstr "Landings- en startgeld"
 
-#: app/models.py:3565
+#: app/models.py:3561
 msgid "AD"
 msgstr "AD"
 
-#: app/models.py:3566
+#: app/models.py:3562
 msgid "Mandatory SB"
 msgstr "Verplichte SB"
 
-#: app/models.py:3567
+#: app/models.py:3563
 msgid "SB"
 msgstr "SB"
 
-#: app/models.py:3568
+#: app/models.py:3564
 msgid "SIB"
 msgstr "SIB"
 
-#: app/models.py:3569 app/templates/dashboard.html:421
+#: app/models.py:3565 app/templates/dashboard.html:421
 msgid "ARC"
 msgstr "ARC"
 
-#: app/models.py:3570
+#: app/models.py:3566
 msgid "Manual"
 msgstr "Handleiding"
 
@@ -273,15 +273,15 @@ msgstr "%(reg)s opgeslagen."
 msgid "Ownership updated."
 msgstr "Eigendom bijgewerkt."
 
-#: app/aircraft/routes.py:1011 app/config/routes.py:1833
+#: app/aircraft/routes.py:1011 app/config/routes.py:1853
 msgid "Payment amount must be positive."
 msgstr "Het betalingsbedrag moet positief zijn."
 
-#: app/aircraft/routes.py:1014 app/config/routes.py:1836
+#: app/aircraft/routes.py:1014 app/config/routes.py:1856
 msgid "Invalid payment amount."
 msgstr "Ongeldig betalingsbedrag."
 
-#: app/aircraft/routes.py:1021 app/config/routes.py:1843
+#: app/aircraft/routes.py:1021 app/config/routes.py:1863
 msgid "Invalid payment date."
 msgstr "Ongeldige betalingsdatum."
 
@@ -294,7 +294,7 @@ msgstr "Betaling — %(note)s"
 msgid "Payment"
 msgstr "Betaling"
 
-#: app/aircraft/routes.py:1043 app/config/routes.py:1866
+#: app/aircraft/routes.py:1043 app/config/routes.py:1886
 msgid "Payment recorded."
 msgstr "Betaling geregistreerd."
 
@@ -407,11 +407,11 @@ msgstr "W&B-berekening opgeslagen."
 msgid "W&B calculation deleted."
 msgstr "W&B-berekening verwijderd."
 
-#: app/aircraft/routes.py:2196 app/pilots/routes.py:2554
+#: app/aircraft/routes.py:2196 app/pilots/routes.py:2552
 msgid "Please select at least one GPS log file."
 msgstr "Selecteer ten minste één GPS-logbestand."
 
-#: app/aircraft/routes.py:2204 app/pilots/routes.py:2573
+#: app/aircraft/routes.py:2204 app/pilots/routes.py:2571
 msgid "No valid GPS files to import."
 msgstr "Geen geldige GPS-bestanden om te importeren."
 
@@ -437,7 +437,7 @@ msgstr[1] "%(n)s bestanden overgeslagen — geen beweging gedetecteerd."
 msgid "%(fn)s: %(err)s"
 msgstr "%(fn)s: %(err)s"
 
-#: app/aircraft/routes.py:2336 app/pilots/routes.py:2656
+#: app/aircraft/routes.py:2336 app/pilots/routes.py:2654
 #, python-format
 msgid "Could not read %(fn)s — please upload again."
 msgstr "Kan %(fn)s niet lezen — upload het bestand opnieuw."
@@ -452,27 +452,27 @@ msgstr "Kies een UTC-tijdstip binnen de opname met GPS-punten aan beide kanten."
 
 #: app/aircraft/routes.py:2772 app/aircraft/routes.py:3031
 #: app/aircraft/routes.py:3185 app/aircraft/routes.py:3253
-#: app/pilots/routes.py:2861 app/pilots/routes.py:2962
-#: app/pilots/routes.py:3091
+#: app/pilots/routes.py:2859 app/pilots/routes.py:2960
+#: app/pilots/routes.py:3089
 msgid "Session expired — please upload your GPS files again."
 msgstr "Sessie verlopen — upload uw GPS-bestanden opnieuw."
 
-#: app/aircraft/routes.py:3037 app/pilots/routes.py:3097
+#: app/aircraft/routes.py:3037 app/pilots/routes.py:3095
 msgid "No segments to import."
 msgstr "Geen segmenten om te importeren."
 
 #: app/aircraft/routes.py:3043 app/aircraft/routes.py:3047
-#: app/aircraft/routes.py:3259 app/pilots/routes.py:3103
-#: app/pilots/routes.py:3107
+#: app/aircraft/routes.py:3259 app/pilots/routes.py:3101
+#: app/pilots/routes.py:3105
 msgid "Invalid segment index."
 msgstr "Ongeldig segmentindex."
 
-#: app/aircraft/routes.py:3052 app/pilots/routes.py:3112
+#: app/aircraft/routes.py:3052 app/pilots/routes.py:3110
 msgid "This segment has already been confirmed."
 msgstr "Dit segment is al bevestigd."
 
 #: app/aircraft/routes.py:3071 app/aircraft/routes.py:3144
-#: app/pilots/routes.py:3132 app/pilots/routes.py:3176
+#: app/pilots/routes.py:3130 app/pilots/routes.py:3174
 #, python-format
 msgid "one flight imported successfully."
 msgid_plural "%(n)s flights imported successfully."
@@ -480,22 +480,22 @@ msgstr[0] "één vlucht succesvol geïmporteerd."
 msgstr[1] "%(n)s vluchten succesvol geïmporteerd."
 
 #: app/aircraft/routes.py:3080 app/aircraft/routes.py:3155
-#: app/pilots/routes.py:3141
+#: app/pilots/routes.py:3139
 #, python-format
 msgid "one segment skipped."
 msgid_plural "%(n)s segments skipped."
 msgstr[0] "één segment overgeslagen."
 msgstr[1] "%(n)s segmenten overgeslagen."
 
-#: app/aircraft/routes.py:3093 app/pilots/routes.py:3151
+#: app/aircraft/routes.py:3093 app/pilots/routes.py:3149
 msgid "Segment skipped."
 msgstr "Segment overgeslagen."
 
-#: app/aircraft/routes.py:3166 app/pilots/routes.py:3185
+#: app/aircraft/routes.py:3166 app/pilots/routes.py:3183
 msgid "Flight confirmed."
 msgstr "Vlucht bevestigd."
 
-#: app/aircraft/routes.py:3225 app/pilots/routes.py:2992
+#: app/aircraft/routes.py:3225 app/pilots/routes.py:2990
 #, python-format
 msgid "One flight linked to its GPS track."
 msgid_plural "%(n)d flights linked to their GPS tracks."
@@ -538,76 +538,76 @@ msgstr[1] "%(n)s foto's geüpload."
 msgid "Photo deleted."
 msgstr "Foto verwijderd."
 
-#: app/airworthiness/routes.py:236
+#: app/airworthiness/routes.py:237
 msgid "EASA sync started. New documents appear on this page as they are found, within a few minutes."
 msgstr "EASA-synchronisatie gestart. Nieuwe documenten verschijnen op deze pagina zodra ze gevonden zijn, binnen enkele minuten."
 
-#: app/airworthiness/routes.py:274
+#: app/airworthiness/routes.py:275
 msgid "EASA source node added."
 msgstr "EASA-knooppunt toegevoegd."
 
-#: app/airworthiness/routes.py:297
+#: app/airworthiness/routes.py:298
 msgid "EASA source node removed."
 msgstr "EASA-knooppunt verwijderd."
 
-#: app/airworthiness/routes.py:367
+#: app/airworthiness/routes.py:368
 msgid "Document added."
 msgstr "Document toegevoegd."
 
-#: app/airworthiness/routes.py:388
+#: app/airworthiness/routes.py:389
 msgid "Only manually added documents can be deleted."
 msgstr "Alleen handmatig toegevoegde documenten kunnen worden verwijderd."
 
-#: app/airworthiness/routes.py:392 app/documents/routes.py:767
-#: app/documents/routes.py:1007
+#: app/airworthiness/routes.py:393 app/documents/routes.py:768
+#: app/documents/routes.py:1008
 msgid "Document deleted."
 msgstr "Document verwijderd."
 
-#: app/airworthiness/routes.py:429
+#: app/airworthiness/routes.py:430
 msgid "Status updated."
 msgstr "Status bijgewerkt."
 
-#: app/airworthiness/routes.py:465
+#: app/airworthiness/routes.py:466
 msgid "Installed STC added."
 msgstr "Geïnstalleerde STC toegevoegd."
 
-#: app/airworthiness/routes.py:482
+#: app/airworthiness/routes.py:483
 msgid "Installed STC removed."
 msgstr "Geïnstalleerde STC verwijderd."
 
-#: app/airworthiness/routes.py:577
+#: app/airworthiness/routes.py:578
 msgid "AD/SB item added."
 msgstr "AD/SB-item toegevoegd."
 
-#: app/airworthiness/routes.py:603
+#: app/airworthiness/routes.py:604
 msgid "AD/SB item updated."
 msgstr "AD/SB-item bijgewerkt."
 
-#: app/airworthiness/routes.py:620
+#: app/airworthiness/routes.py:621
 msgid "AD/SB item removed."
 msgstr "AD/SB-item verwijderd."
 
-#: app/airworthiness/routes.py:687
+#: app/airworthiness/routes.py:688
 msgid "Equipment unit added."
 msgstr "Uitrustingsonderdeel toegevoegd."
 
-#: app/airworthiness/routes.py:724
+#: app/airworthiness/routes.py:725
 msgid "Equipment unit updated."
 msgstr "Uitrustingsonderdeel bijgewerkt."
 
-#: app/airworthiness/routes.py:748
+#: app/airworthiness/routes.py:749
 msgid "Equipment unit removed."
 msgstr "Uitrustingsonderdeel verwijderd."
 
-#: app/airworthiness/routes.py:770
+#: app/airworthiness/routes.py:771
 msgid "Estimated cost must be a non-negative number."
 msgstr "Geschatte kosten moeten een niet-negatief getal zijn."
 
-#: app/airworthiness/routes.py:781
+#: app/airworthiness/routes.py:782
 msgid "Wish-list item added."
 msgstr "Verlanglijst-item toegevoegd."
 
-#: app/airworthiness/routes.py:800
+#: app/airworthiness/routes.py:801
 msgid "Wish-list item removed."
 msgstr "Verlanglijst-item verwijderd."
 
@@ -786,328 +786,336 @@ msgstr "Dit hangar-ID is al in gebruik. Kies een ander."
 msgid "Hangar ID saved."
 msgstr "Hangar-ID opgeslagen."
 
-#: app/config/routes.py:742
+#: app/config/routes.py:741
+msgid "Enter a valid IANA time zone, such as Europe/Brussels."
+msgstr "Voer een geldige IANA-tijdzone in, zoals Europe/Brussels."
+
+#: app/config/routes.py:745
+msgid "Hangar time zone saved."
+msgstr "De tijdzone van de hangar is opgeslagen."
+
+#: app/config/routes.py:762
 msgid "OpenAIP API key saved."
 msgstr "OpenAIP API-sleutel opgeslagen."
 
-#: app/config/routes.py:747
+#: app/config/routes.py:767
 msgid "OpenAIP API key removed."
 msgstr "OpenAIP API-sleutel verwijderd."
 
-#: app/config/routes.py:776
+#: app/config/routes.py:796
 msgid "Could not set the age backup key. Check the public key and try again."
 msgstr "De age-back-upsleutel kon niet worden ingesteld. Controleer de openbare sleutel en probeer opnieuw."
 
-#: app/config/routes.py:791
+#: app/config/routes.py:811
 msgid "Backup public keys saved."
 msgstr "Openbare sleutels voor back-ups opgeslagen."
 
-#: app/config/routes.py:802
+#: app/config/routes.py:822
 msgid "Backup started in the background."
 msgstr "De back-up is op de achtergrond gestart."
 
-#: app/config/routes.py:804
+#: app/config/routes.py:824
 msgid "A backup is already running or could not be started."
 msgstr "Er loopt al een back-up of de back-up kon niet worden gestart."
 
-#: app/config/routes.py:839
+#: app/config/routes.py:859
 msgid "Invalid operating model."
 msgstr "Ongeldig exploitatiemodel."
 
-#: app/config/routes.py:875
+#: app/config/routes.py:895
 msgid "Usage profile updated."
 msgstr "Gebruiksprofiel bijgewerkt."
 
-#: app/config/routes.py:902
+#: app/config/routes.py:922
 #, python-format
 msgid "Test email sent to %(email)s."
 msgstr "Test-e-mail verzonden naar %(email)s."
 
-#: app/config/routes.py:904
+#: app/config/routes.py:924
 #, python-format
 msgid "Email not configured: %(error)s"
 msgstr "E-mail niet geconfigureerd: %(error)s"
 
-#: app/config/routes.py:909
+#: app/config/routes.py:929
 msgid "Email send failed. The server log has the details."
 msgstr "Verzenden van de e-mail mislukt. Het serverlogboek bevat de details."
 
-#: app/config/routes.py:941
+#: app/config/routes.py:961
 msgid "Version check refreshed."
 msgstr "Versiecontrole vernieuwd."
 
-#: app/config/routes.py:1032
+#: app/config/routes.py:1052
 msgid "An upgrade is already in progress."
 msgstr "Er is al een update bezig."
 
-#: app/config/routes.py:1035
+#: app/config/routes.py:1055
 msgid "Upgrade already triggered."
 msgstr "Update al geactiveerd."
 
-#: app/config/routes.py:1049
+#: app/config/routes.py:1069
 msgid "Pre-upgrade backup failed, upgrade not triggered. The server log has the details."
 msgstr "Back-up vóór de upgrade mislukt, upgrade niet gestart. Het serverlogboek bevat de details."
 
-#: app/config/routes.py:1062
+#: app/config/routes.py:1082
 #, python-format
 msgid "Backup created (%(filename)s). Upgrade triggered — the service will restart shortly."
 msgstr "Backup aangemaakt (%(filename)s). Upgrade gestart — de service wordt binnenkort opnieuw gestart."
 
-#: app/config/routes.py:1161
+#: app/config/routes.py:1181
 msgid "Tenant name is required."
 msgstr "Naam van de huurder is verplicht."
 
-#: app/config/routes.py:1164
+#: app/config/routes.py:1184
 msgid "Admin email is required."
 msgstr "E-mail van de beheerder is verplicht."
 
-#: app/config/routes.py:1195
+#: app/config/routes.py:1215
 #, python-format
 msgid "Tenant '%(name)s' created. Share this invite link with the owner: %(url)s"
 msgstr "Omgeving '%(name)s' aangemaakt. Deel deze uitnodigingslink met de eigenaar: %(url)s"
 
-#: app/config/routes.py:1219
+#: app/config/routes.py:1239
 #, python-format
 msgid "Tenant '%(name)s' reactivated."
 msgstr "Huurder '%(name)s' geheractiveerd."
 
-#: app/config/routes.py:1221
+#: app/config/routes.py:1241
 #, python-format
 msgid "Tenant '%(name)s' deactivated."
 msgstr "Huurder '%(name)s' gedeactiveerd."
 
-#: app/config/routes.py:1247
+#: app/config/routes.py:1267
 msgid "No user selected."
 msgstr "Geen gebruiker geselecteerd."
 
-#: app/config/routes.py:1331
+#: app/config/routes.py:1351
 msgid "Cannot save: no tenant associated."
 msgstr "Kan niet opslaan: geen groep gekoppeld."
 
-#: app/config/routes.py:1373
+#: app/config/routes.py:1393
 msgid "Notification preferences saved."
 msgstr "Meldingsvoorkeuren opgeslagen."
 
-#: app/config/routes.py:1451
+#: app/config/routes.py:1471
 #, python-format
 msgid "Back-fill complete: one of %(total)d entry resolved."
 msgid_plural "Back-fill complete: %(updated)d of %(total)d entries resolved."
 msgstr[0] "Aanvulling voltooid: één van %(total)d vermelding opgelost."
 msgstr[1] "Aanvulling voltooid: %(updated)d van %(total)d vermeldingen opgelost."
 
-#: app/config/routes.py:1487
+#: app/config/routes.py:1507
 #, python-format
 msgid "Back-fill complete: %(count)d entry linked to a managed aircraft."
 msgid_plural "Back-fill complete: %(count)d entries linked to a managed aircraft."
 msgstr[0] "Aanvulling voltooid: %(count)d vermelding gekoppeld aan een beheerd vliegtuig."
 msgstr[1] "Aanvulling voltooid: %(count)d vermeldingen gekoppeld aan een beheerd vliegtuig."
 
-#: app/config/routes.py:1619
+#: app/config/routes.py:1639
 msgid "Select a valid renter."
 msgstr "Selecteer een geldige huurder."
 
-#: app/config/routes.py:1626 app/config/routes.py:1631
+#: app/config/routes.py:1646 app/config/routes.py:1651
 msgid "Invalid aircraft selection."
 msgstr "Ongeldige toestelselectie."
 
-#: app/config/routes.py:1634
+#: app/config/routes.py:1654
 msgid "Granted date is required and must be a valid date."
 msgstr "De toekenningsdatum is verplicht en moet een geldige datum zijn."
 
-#: app/config/routes.py:1636
+#: app/config/routes.py:1656
 msgid "Expiry date cannot be before the granted date."
 msgstr "De vervaldatum mag niet vóór de toekenningsdatum liggen."
 
-#: app/config/routes.py:1650
+#: app/config/routes.py:1670
 msgid "This file type is not allowed for the rental agreement."
 msgstr "Dit bestandstype is niet toegestaan voor het huurcontract."
 
-#: app/config/routes.py:1694
+#: app/config/routes.py:1714
 msgid "Rental agreement"
 msgstr "Huurcontract"
 
-#: app/config/routes.py:1700
+#: app/config/routes.py:1720
 msgid "Renter authorization saved."
 msgstr "Huurautorisatie opgeslagen."
 
-#: app/config/routes.py:1746
+#: app/config/routes.py:1766
 msgid "Renter authorization revoked."
 msgstr "Huurautorisatie ingetrokken."
 
-#: app/config/routes.py:1860
+#: app/config/routes.py:1880
 msgid "Payment received"
 msgstr "Betaling ontvangen"
 
-#: app/config/routes.py:1968
+#: app/config/routes.py:1988
 msgid "The code is 2 to 8 letters or digits."
 msgstr "De code bestaat uit 2 tot 8 letters of cijfers."
 
-#: app/config/routes.py:1972
+#: app/config/routes.py:1992
 #, python-format
 msgid "%(code)s is already in the airfield list: only a field that isn't can be added."
 msgstr "%(code)s staat al in de lijst van vliegvelden: alleen een veld dat er niet in staat kan worden toegevoegd."
 
-#: app/config/routes.py:1982
+#: app/config/routes.py:2002
 #, python-format
 msgid "This hangar already has an airfield %(code)s."
 msgstr "Deze hangar heeft al een vliegveld %(code)s."
 
-#: app/config/routes.py:1984
+#: app/config/routes.py:2004
 msgid "Enter the airfield's name."
 msgstr "Vul de naam van het vliegveld in."
 
-#: app/config/routes.py:1986
+#: app/config/routes.py:2006
 msgid "The name is too long."
 msgstr "De naam is te lang."
 
-#: app/config/routes.py:1991 app/places/coordinates.py:43
+#: app/config/routes.py:2011 app/places/coordinates.py:43
 msgid "Enter valid latitude and longitude coordinates."
 msgstr "Voer een geldige breedtegraad en lengtegraad in."
 
-#: app/config/routes.py:2010
+#: app/config/routes.py:2030
 #, python-format
 msgid "Airfield %(code)s saved."
 msgstr "Vliegveld %(code)s opgeslagen."
 
-#: app/config/routes.py:2066
+#: app/config/routes.py:2086
 #, python-format
 msgid "Airfield %(code)s deleted."
 msgstr "Vliegveld %(code)s verwijderd."
 
-#: app/config/routes.py:2169
+#: app/config/routes.py:2189
 msgid "Data checks started in the background."
 msgstr "De gegevenscontroles zijn op de achtergrond gestart."
 
-#: app/config/routes.py:2171
+#: app/config/routes.py:2191
 msgid "Data checks are already running."
 msgstr "De gegevenscontroles zijn al bezig."
 
-#: app/config/routes.py:2201 app/pilots/routes.py:1123
+#: app/config/routes.py:2221 app/pilots/routes.py:1121
 msgid "This difference no longer applies."
 msgstr "Dit verschil is niet meer van toepassing."
 
-#: app/config/routes.py:2212 app/pilots/routes.py:1134
+#: app/config/routes.py:2232 app/pilots/routes.py:1132
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vlucht gecorrigeerd: %(old)s → %(new)s. Verder is niets gewijzigd; de notities van de vlucht vermelden de waarde uit het papieren logboek."
 
-#: app/config/routes.py:2240 app/pilots/routes.py:1157
+#: app/config/routes.py:2260 app/pilots/routes.py:1155
 msgid "Difference dismissed."
 msgstr "Verschil terzijde gelegd."
 
-#: app/config/routes.py:2272
+#: app/config/routes.py:2292
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Eén verschil genegeerd."
 msgstr[1] "%(n)d verschillen genegeerd."
 
-#: app/config/routes.py:2280
+#: app/config/routes.py:2300
 msgid "There are no open differences to dismiss."
 msgstr "Er zijn geen openstaande verschillen om te negeren."
 
-#: app/documents/routes.py:85 app/templates/pilots/profile.html:234
+#: app/documents/routes.py:86 app/templates/pilots/profile.html:234
 msgid "Licence"
 msgstr "Bewijs"
 
-#: app/documents/routes.py:86 app/services/notification_service.py:905
+#: app/documents/routes.py:87 app/services/notification_service.py:907
 msgid "Medical certificate"
 msgstr "Medisch certificaat"
 
-#: app/documents/routes.py:90 app/documents/routes.py:893
+#: app/documents/routes.py:91 app/documents/routes.py:894
 msgid "Insurance Certificate"
 msgstr "Verzekeringscertificaat"
 
-#: app/documents/routes.py:91
+#: app/documents/routes.py:92
 msgid "Airworthiness Review Certificate (ARC)"
 msgstr "Certificaat van beoordeling van luchtwaardigheid (ARC)"
 
-#: app/documents/routes.py:100
+#: app/documents/routes.py:101
 msgid "No type set"
 msgstr "Geen type ingesteld"
 
-#: app/documents/routes.py:596 app/documents/routes.py:845
-#: app/documents/routes.py:950 app/flights/routes.py:2732
-#: app/maintenance/routes.py:1032 app/pilots/routes.py:1541
+#: app/documents/routes.py:597 app/documents/routes.py:846
+#: app/documents/routes.py:951 app/flights/routes.py:2732
+#: app/maintenance/routes.py:1033 app/pilots/routes.py:1539
 msgid "Please select a file to upload."
 msgstr "Selecteer een bestand om te uploaden."
 
-#: app/documents/routes.py:602 app/documents/routes.py:851
-#: app/documents/routes.py:957
+#: app/documents/routes.py:603 app/documents/routes.py:852
+#: app/documents/routes.py:958
 #, python-format
 msgid "File type '%(ext)s' is not allowed."
 msgstr "Bestandstype '%(ext)s' is niet toegestaan."
 
-#: app/documents/routes.py:606 app/documents/routes.py:714
-#: app/documents/routes.py:857 app/documents/routes.py:961
+#: app/documents/routes.py:607 app/documents/routes.py:715
+#: app/documents/routes.py:858 app/documents/routes.py:962
 msgid "'Valid from' must not be after 'Valid until'."
 msgstr "'Geldig vanaf' mag niet later zijn dan 'Geldig tot'."
 
-#: app/documents/routes.py:653 app/documents/routes.py:985
+#: app/documents/routes.py:654 app/documents/routes.py:986
 #: app/pwa/routes.py:289
 msgid "Document uploaded."
 msgstr "Document geüpload."
 
-#: app/documents/routes.py:731
+#: app/documents/routes.py:732
 msgid "Document updated."
 msgstr "Document bijgewerkt."
 
-#: app/documents/routes.py:879
+#: app/documents/routes.py:880
 msgid "Certificate uploaded."
 msgstr "Certificaat geüpload."
 
-#: app/documents/routes.py:907
+#: app/documents/routes.py:908
 msgid "Airworthiness Review Certificate"
 msgstr "Certificaat van beoordeling van luchtwaardigheid"
 
-#: app/documents/routes.py:1069
+#: app/documents/routes.py:1070
 msgid "Set a Hangar ID in Settings before scanning for files."
 msgstr "Stel een hangar-ID in via Instellingen voor het scannen van bestanden."
 
-#: app/documents/routes.py:1076
+#: app/documents/routes.py:1077
 #, python-format
 msgid "No files found in '%(slug)s/'. Mount your Syncthing folder and try again."
 msgstr "Geen bestanden gevonden in '%(slug)s/'. Koppel uw Syncthing-map en probeer opnieuw."
 
-#: app/documents/routes.py:1157
+#: app/documents/routes.py:1158
 #, python-format
 msgid "one new file queued for review"
 msgid_plural "%(n)s new files queued for review"
 msgstr[0] "één nieuw bestand in wachtrij voor beoordeling"
 msgstr[1] "%(n)s nieuwe bestanden in wachtrij voor beoordeling"
 
-#: app/documents/routes.py:1166
+#: app/documents/routes.py:1167
 #, python-format
 msgid "one missing file removed from queue"
 msgid_plural "%(n)s missing files removed from queue"
 msgstr[0] "één ontbrekend bestand uit de wachtrij verwijderd"
 msgstr[1] "%(n)s ontbrekende bestanden uit de wachtrij verwijderd"
 
-#: app/documents/routes.py:1174
+#: app/documents/routes.py:1175
 #, python-format
 msgid "Scan complete — %(details)s."
 msgstr "Scan voltooid — %(details)s."
 
-#: app/documents/routes.py:1177
+#: app/documents/routes.py:1178
 msgid "Scan complete — no new files found."
 msgstr "Scan voltooid — geen nieuwe bestanden gevonden."
 
-#: app/documents/routes.py:1198
+#: app/documents/routes.py:1199
 msgid "Invalid category."
 msgstr "Ongeldige categorie."
 
-#: app/documents/routes.py:1307
+#: app/documents/routes.py:1308
 #, python-format
 msgid "Folder renamed to '%(cat)s' — one file processed."
 msgid_plural "Folder renamed to '%(cat)s' — %(n)s files processed."
 msgstr[0] "Map hernoemd naar '%(cat)s' — één bestand verwerkt."
 msgstr[1] "Map hernoemd naar '%(cat)s' — %(n)s bestanden verwerkt."
 
-#: app/documents/routes.py:1370
+#: app/documents/routes.py:1371
 msgid "Document imported."
 msgstr "Document geïmporteerd."
 
-#: app/documents/routes.py:1384
+#: app/documents/routes.py:1385
 msgid "File ignored."
 msgstr "Bestand genegeerd."
 
@@ -1358,13 +1366,13 @@ msgid "Route"
 msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
-#: app/reservations/routes.py:858 app/reservations/routes.py:972
-#: app/reservations/routes.py:1293 app/services/notification_service.py:687
-#: app/services/notification_service.py:717
-#: app/services/notification_service.py:793
-#: app/services/notification_service.py:860
-#: app/services/notification_service.py:1018
-#: app/services/notification_service.py:1085 app/snags/routes.py:267
+#: app/reservations/routes.py:863 app/reservations/routes.py:977
+#: app/reservations/routes.py:1306 app/services/notification_service.py:689
+#: app/services/notification_service.py:719
+#: app/services/notification_service.py:795
+#: app/services/notification_service.py:862
+#: app/services/notification_service.py:1020
+#: app/services/notification_service.py:1087 app/snags/routes.py:267
 #: app/snags/routes.py:317 app/templates/aircraft/wb_list.html:30
 #: app/templates/auth/setup.html:365 app/templates/base.html:223
 #: app/templates/base.html:347 app/templates/config/renter_form.html:33
@@ -1618,7 +1626,7 @@ msgstr "GPS-bestand %(filename)s verwerkt — velden zijn vooraf ingevuld. Contr
 msgid "GPS file parsed — fields pre-filled. Review and save."
 msgstr "GPS-bestand verwerkt — velden zijn vooraf ingevuld. Controleer en sla op."
 
-#: app/flights/routes.py:2170 app/pilots/routes.py:2579 app/pwa/routes.py:225
+#: app/flights/routes.py:2170 app/pilots/routes.py:2577 app/pwa/routes.py:225
 msgid "Please select an aircraft."
 msgstr "Selecteer een vliegtuig."
 
@@ -1680,32 +1688,32 @@ msgstr "Vlucht %(label)s verwijderd uit het vliegtuiglogboek. Ze blijft in het p
 msgid "Flight %(label)s deleted."
 msgstr "Vlucht %(label)s verwijderd."
 
-#: app/flights/routes.py:2739 app/pilots/routes.py:1547
+#: app/flights/routes.py:2739 app/pilots/routes.py:1545
 msgid "Unsupported format. Please upload a .csv or .xlsx file."
 msgstr "Ongeldig formaat. Upload een .csv- of .xlsx-bestand."
 
-#: app/flights/routes.py:2746 app/maintenance/routes.py:1042
-#: app/pilots/routes.py:1554
+#: app/flights/routes.py:2746 app/maintenance/routes.py:1043
+#: app/pilots/routes.py:1552
 msgid "File too large (maximum 10 MB)."
 msgstr "Bestand te groot (maximaal 10 MB)."
 
 #: app/flights/routes.py:2807 app/flights/routes.py:3184
 #: app/flights/routes.py:3262 app/flights/routes.py:3398
-#: app/maintenance/routes.py:1105 app/pilots/routes.py:1609
-#: app/pilots/routes.py:2015 app/pilots/routes.py:2077
-#: app/pilots/routes.py:2196
+#: app/maintenance/routes.py:1106 app/pilots/routes.py:1607
+#: app/pilots/routes.py:2013 app/pilots/routes.py:2075
+#: app/pilots/routes.py:2194
 msgid "Import session expired. Please upload the file again."
 msgstr "Importsessie verlopen. Upload het bestand opnieuw."
 
 #: app/flights/routes.py:2816 app/flights/routes.py:3189
 #: app/flights/routes.py:3280 app/flights/routes.py:3408
-#: app/maintenance/routes.py:1111 app/pilots/routes.py:1618
-#: app/pilots/routes.py:2020 app/pilots/routes.py:2095
-#: app/pilots/routes.py:2206
+#: app/maintenance/routes.py:1112 app/pilots/routes.py:1616
+#: app/pilots/routes.py:2018 app/pilots/routes.py:2093
+#: app/pilots/routes.py:2204
 msgid "Temporary file not found. Please upload the file again."
 msgstr "Tijdelijk bestand niet gevonden. Upload het bestand opnieuw."
 
-#: app/flights/routes.py:2837 app/pilots/routes.py:1630
+#: app/flights/routes.py:2837 app/pilots/routes.py:1628
 msgid "You must map at least one column to 'Date'."
 msgstr "U moet ten minste één kolom aan 'Datum' koppelen."
 
@@ -1716,7 +1724,7 @@ msgid_plural "Fuel figures were added to %(n)d flights already in the log."
 msgstr[0] "Brandstofgegevens werden toegevoegd aan één vlucht die al in het logboek stond."
 msgstr[1] "Brandstofgegevens werden toegevoegd aan %(n)d vluchten die al in het logboek stonden."
 
-#: app/flights/routes.py:2947 app/pilots/routes.py:1907
+#: app/flights/routes.py:2947 app/pilots/routes.py:1905
 #, python-format
 msgid "One cell value could not be parsed and was imported as blank: %(examples)s"
 msgid_plural "%(n)d cell values could not be parsed and were imported as blank: %(examples)s"
@@ -1749,7 +1757,7 @@ msgid "Rows already in this aircraft's log, skipped: %(detail)s"
 msgstr "Rijen die al in het logboek van dit toestel staan, overgeslagen: %(detail)s"
 
 #: app/flights/routes.py:3032 app/flights/routes.py:3114
-#: app/pilots/routes.py:1802 app/pilots/routes.py:1895
+#: app/pilots/routes.py:1800 app/pilots/routes.py:1893
 #, python-format
 msgid "Skipped rows: %(detail)s"
 msgstr "Overgeslagen rijen: %(detail)s"
@@ -1804,24 +1812,24 @@ msgid "Review complete: %(overwritten)d flights updated, %(new)d imported as new
 msgstr "Controle voltooid: %(overwritten)d vluchten bijgewerkt, %(new)d als nieuw geïmporteerd, %(kept)d ongewijzigd gelaten."
 
 #: app/flights/routes.py:3272 app/flights/routes.py:3300
-#: app/pilots/routes.py:2087 app/pilots/routes.py:2115
+#: app/pilots/routes.py:2085 app/pilots/routes.py:2113
 msgid "Invalid row number."
 msgstr "Ongeldig rijnummer."
 
-#: app/flights/routes.py:3276 app/pilots/routes.py:2091
+#: app/flights/routes.py:3276 app/pilots/routes.py:2089
 msgid "This row has already been resolved."
 msgstr "Deze rij is al verwerkt."
 
-#: app/flights/routes.py:3314 app/pilots/routes.py:2129
+#: app/flights/routes.py:3314 app/pilots/routes.py:2127
 msgid "Invalid selection."
 msgstr "Ongeldige keuze."
 
 #: app/flights/routes.py:3354 app/flights/routes.py:3403
-#: app/pilots/routes.py:2168 app/pilots/routes.py:2201
+#: app/pilots/routes.py:2166 app/pilots/routes.py:2199
 msgid "Invalid decision."
 msgstr "Ongeldige beslissing."
 
-#: app/flights/routes.py:3452 app/pilots/routes.py:2248
+#: app/flights/routes.py:3452 app/pilots/routes.py:2246
 #, python-format
 msgid "One row's best match was already used by another row — please decide on it below."
 msgid_plural "%(n)d rows' best matches were already used by other rows — please decide on them below."
@@ -1900,7 +1908,7 @@ msgstr "Opstijgtijd"
 msgid "Landing time"
 msgstr "Landingstijd"
 
-#: app/flights/shared_flight.py:151 app/reservations/routes.py:247
+#: app/flights/shared_flight.py:151 app/reservations/routes.py:243
 #: app/templates/aircraft/flight_detail.html:73
 #: app/templates/flights/flight_form.html:563
 #: app/templates/reservations/settings.html:84
@@ -2189,7 +2197,7 @@ msgstr "Logboekfoto’s verwijderd."
 msgid "Trigger type must be 'calendar', 'hours', or 'landings'."
 msgstr "Onderhoudsitemtype moet 'calendar', 'hours' of 'landings' zijn."
 
-#: app/maintenance/form_parsing.py:102 app/maintenance/routes.py:562
+#: app/maintenance/form_parsing.py:102 app/maintenance/routes.py:563
 msgid "Component selection is invalid."
 msgstr "De componentselectie is ongeldig."
 
@@ -2265,76 +2273,76 @@ msgstr "Landingen bij onderhoud zijn verplicht voor landingen-onderhoudsitems."
 msgid "Landings at service must be a positive number."
 msgstr "Landingen bij onderhoud moeten een positief getal zijn."
 
-#: app/maintenance/routes.py:603
+#: app/maintenance/routes.py:604
 #, python-format
 msgid "Maintenance item '%(name)s' saved."
 msgstr "Onderhoudsitem '%(name)s' opgeslagen."
 
-#: app/maintenance/routes.py:622
+#: app/maintenance/routes.py:623
 #, python-format
 msgid "'%(name)s' deleted."
 msgstr "'%(name)s' verwijderd."
 
-#: app/maintenance/routes.py:715
+#: app/maintenance/routes.py:716
 msgid "The shared file was saved with the aircraft's maintenance documents."
 msgstr "Het gedeelde bestand is bewaard bij de onderhoudsdocumenten van het vliegtuig."
 
-#: app/maintenance/routes.py:726
+#: app/maintenance/routes.py:727
 #, python-format
 msgid "'%(name)s' marked as serviced."
 msgstr "'%(name)s' gemarkeerd als onderhouden."
 
-#: app/maintenance/routes.py:758
+#: app/maintenance/routes.py:759
 #, python-format
 msgid "%(item)s, serviced %(date)s"
 msgstr "%(item)s, onderhouden op %(date)s"
 
-#: app/maintenance/routes.py:822
+#: app/maintenance/routes.py:823
 msgid "Invalid programme basis selected."
 msgstr "Ongeldige programmabasis geselecteerd."
 
-#: app/maintenance/routes.py:824
+#: app/maintenance/routes.py:825
 msgid "Invalid declaration type selected."
 msgstr "Ongeldig verklaringstype geselecteerd."
 
-#: app/maintenance/routes.py:826
+#: app/maintenance/routes.py:827
 msgid "Invalid certifying party selected."
 msgstr "Ongeldige certificerende partij geselecteerd."
 
-#: app/maintenance/routes.py:865
+#: app/maintenance/routes.py:866
 msgid "AMP declaration saved."
 msgstr "AMP-verklaring opgeslagen."
 
-#: app/maintenance/routes.py:886
+#: app/maintenance/routes.py:887
 msgid "Revision number is required."
 msgstr "Revisienummer is verplicht."
 
-#: app/maintenance/routes.py:892
+#: app/maintenance/routes.py:893
 msgid "Revision date must be a valid date (YYYY-MM-DD)."
 msgstr "Revisiedatum moet een geldige datum zijn (JJJJ-MM-DD)."
 
-#: app/maintenance/routes.py:932
+#: app/maintenance/routes.py:933
 msgid "Revision added."
 msgstr "Revisie toegevoegd."
 
-#: app/maintenance/routes.py:958
+#: app/maintenance/routes.py:959
 #, python-format
 msgid "Revision '%(number)s' deleted."
 msgstr "Revisie '%(number)s' verwijderd."
 
-#: app/maintenance/routes.py:1037
+#: app/maintenance/routes.py:1038
 msgid "Unsupported format. Please upload a .xlsx file."
 msgstr "Ongeldig formaat. Upload een .xlsx-bestand."
 
-#: app/maintenance/routes.py:1059
+#: app/maintenance/routes.py:1060
 msgid "This file is not a readable .xlsx workbook."
 msgstr "Dit bestand is geen leesbare .xlsx-werkmap."
 
-#: app/maintenance/routes.py:1063
+#: app/maintenance/routes.py:1064
 msgid "No task rows found in the uploaded file."
 msgstr "Geen taakregels gevonden in het geüploade bestand."
 
-#: app/maintenance/routes.py:1182
+#: app/maintenance/routes.py:1183
 #: app/templates/maintenance/amp_import_review.html:18
 #, python-format
 msgid "one flagged for review"
@@ -2342,30 +2350,30 @@ msgid_plural "%(n)s flagged for review"
 msgstr[0] "één gemarkeerd voor controle"
 msgstr[1] "%(n)s gemarkeerd voor controle"
 
-#: app/maintenance/routes.py:1189
+#: app/maintenance/routes.py:1190
 #, python-format
 msgid "Imported %(count)d maintenance item — %(review_phrase)s."
 msgid_plural "Imported %(count)d maintenance items — %(review_phrase)s."
 msgstr[0] "%(count)d onderhoudsitem geïmporteerd — %(review_phrase)s."
 msgstr[1] "%(count)d onderhoudsitems geïmporteerd — %(review_phrase)s."
 
-#: app/maintenance/routes.py:1234
+#: app/maintenance/routes.py:1235
 #, python-format
 msgid "Import rolled back: %(count)d item removed."
 msgid_plural "Import rolled back: %(count)d items removed."
 msgstr[0] "Import teruggedraaid: %(count)d item verwijderd."
 msgstr[1] "Import teruggedraaid: %(count)d items verwijderd."
 
-#: app/maintenance/routes.py:1434 app/maintenance/routes.py:1451
+#: app/maintenance/routes.py:1435 app/maintenance/routes.py:1452
 msgid "Fill in the AMP declaration profile before exporting the AMP document."
 msgstr "Vul het AMP-verklaringsprofiel in voordat u het AMP-document exporteert."
 
-#: app/maintenance/routes.py:1512
+#: app/maintenance/routes.py:1513
 #, python-format
 msgid "No saved PDF for revision '%(number)s' — it was never downloaded while current."
 msgstr "Geen opgeslagen PDF voor revisie '%(number)s' — deze is nooit gedownload terwijl ze actueel was."
 
-#: app/maintenance/routes.py:1525
+#: app/maintenance/routes.py:1526
 #, python-format
 msgid "The saved PDF for revision '%(number)s' is missing on disk."
 msgstr "De opgeslagen PDF voor revisie '%(number)s' ontbreekt op de schijf."
@@ -3229,207 +3237,207 @@ msgstr "Aanpassingen"
 msgid "If fatigued / unfamiliar aircraft / unfamiliar airport"
 msgstr "Bij vermoeidheid / onbekend toestel / onbekend veld"
 
-#: app/pilots/routes.py:180
+#: app/pilots/routes.py:178
 msgid "🎉 100th logbook entry — congratulations!"
 msgstr "🎉 100ste vluchtenboekregistratie — gefeliciteerd!"
 
-#: app/pilots/routes.py:193
+#: app/pilots/routes.py:191
 msgid "🌙 First night flight logged — well done!"
 msgstr "🌙 Eerste nachtvlucht geregistreerd — goed gedaan!"
 
-#: app/pilots/routes.py:214
+#: app/pilots/routes.py:212
 msgid "✈️ First cross-country flight logged — congratulations!"
 msgstr "✈️ Eerste navigatievlucht geregistreerd — gefeliciteerd!"
 
-#: app/pilots/routes.py:264
+#: app/pilots/routes.py:262
 msgid "First solo date"
 msgstr "Datum eerste solovlucht"
 
-#: app/pilots/routes.py:271 app/templates/pilots/profile.html:56
+#: app/pilots/routes.py:269 app/templates/pilots/profile.html:56
 msgid "PPL issue date"
 msgstr "Datum afgifte PPL"
 
-#: app/pilots/routes.py:295
+#: app/pilots/routes.py:293
 msgid "Profile saved."
 msgstr "Profiel opgeslagen."
 
-#: app/pilots/routes.py:432 app/pilots/routes.py:508
+#: app/pilots/routes.py:430 app/pilots/routes.py:506
 msgid "You already have a draft in progress."
 msgstr "U heeft al een concept in bewerking."
 
-#: app/pilots/routes.py:468
+#: app/pilots/routes.py:466
 msgid "Draft created."
 msgstr "Concept aangemaakt."
 
-#: app/pilots/routes.py:505
+#: app/pilots/routes.py:503
 msgid "No active revision to revise yet."
 msgstr "Nog geen actieve revisie om te herzien."
 
-#: app/pilots/routes.py:541
+#: app/pilots/routes.py:539
 msgid "Draft created from your active revision."
 msgstr "Concept aangemaakt op basis van uw actieve revisie."
 
-#: app/pilots/routes.py:564
+#: app/pilots/routes.py:562
 msgid "Unrecognized tag."
 msgstr "Niet-herkende tag."
 
-#: app/pilots/routes.py:571
+#: app/pilots/routes.py:569
 msgid "This tag requires a numeric value."
 msgstr "Deze tag vereist een numerieke waarde."
 
-#: app/pilots/routes.py:586 app/pilots/routes.py:612
+#: app/pilots/routes.py:584 app/pilots/routes.py:610
 msgid "Section title is required."
 msgstr "Sectietitel is verplicht."
 
-#: app/pilots/routes.py:600
+#: app/pilots/routes.py:598
 msgid "Section added."
 msgstr "Sectie toegevoegd."
 
-#: app/pilots/routes.py:616
+#: app/pilots/routes.py:614
 msgid "Section updated."
 msgstr "Sectie bijgewerkt."
 
-#: app/pilots/routes.py:628
+#: app/pilots/routes.py:626
 msgid "Section removed."
 msgstr "Sectie verwijderd."
 
-#: app/pilots/routes.py:689 app/pilots/routes.py:727
+#: app/pilots/routes.py:687 app/pilots/routes.py:725
 msgid "Item label is required."
 msgstr "Label van item is verplicht."
 
-#: app/pilots/routes.py:712
+#: app/pilots/routes.py:710
 msgid "Item added."
 msgstr "Item toegevoegd."
 
-#: app/pilots/routes.py:738
+#: app/pilots/routes.py:736
 msgid "Item updated."
 msgstr "Item bijgewerkt."
 
-#: app/pilots/routes.py:750
+#: app/pilots/routes.py:748
 msgid "Item removed."
 msgstr "Item verwijderd."
 
-#: app/pilots/routes.py:783
+#: app/pilots/routes.py:781
 msgid "No draft to publish."
 msgstr "Geen concept om te publiceren."
 
-#: app/pilots/routes.py:786
+#: app/pilots/routes.py:784
 msgid "Add at least one section before publishing."
 msgstr "Voeg minstens één sectie toe voor u publiceert."
 
-#: app/pilots/routes.py:798
+#: app/pilots/routes.py:796
 msgid "Personal minimums published."
 msgstr "Persoonlijke minima gepubliceerd."
 
-#: app/pilots/routes.py:818
+#: app/pilots/routes.py:816
 msgid "Draft discarded."
 msgstr "Concept verwijderd."
 
-#: app/pilots/routes.py:829
+#: app/pilots/routes.py:827
 msgid "No active personal minimums to print yet."
 msgstr "Nog geen actieve persoonlijke minima om af te drukken."
 
-#: app/pilots/routes.py:1285
+#: app/pilots/routes.py:1283
 msgid "Logbook entry saved."
 msgstr "Logboekvermelding opgeslagen."
 
-#: app/pilots/routes.py:1346
+#: app/pilots/routes.py:1344
 msgid "Logbook entry updated."
 msgstr "Logboekvermelding bijgewerkt."
 
-#: app/pilots/routes.py:1392
+#: app/pilots/routes.py:1390
 msgid "Flight removed from your logbook. It stays in the other pilot's logbook."
 msgstr "Vlucht verwijderd uit uw logboek. Ze blijft in het logboek van de andere piloot staan."
 
-#: app/pilots/routes.py:1413
+#: app/pilots/routes.py:1411
 msgid "Logbook entry deleted."
 msgstr "Logboekvermelding verwijderd."
 
-#: app/pilots/routes.py:1751
+#: app/pilots/routes.py:1749
 #, python-format
 msgid "One row matched a flight already in the aircraft log and was merged into it."
 msgid_plural "%(n)d rows matched a flight already in the aircraft log and were merged into it."
 msgstr[0] "Eén rij kwam overeen met een vlucht die al in het logboek van het toestel stond en is ermee samengevoegd."
 msgstr[1] "%(n)d rijen kwamen overeen met vluchten die al in het logboek van het toestel stonden en zijn ermee samengevoegd."
 
-#: app/pilots/routes.py:1779
+#: app/pilots/routes.py:1777
 #, python-format
 msgid "%(imported)d entries imported so far. %(n)d rows look like they might already be in your logbook with different data — please review them below."
 msgstr "%(imported)d vermeldingen tot nu toe geïmporteerd. %(n)d rijen lijken al met andere gegevens in uw logboek te staan — controleer ze hieronder."
 
-#: app/pilots/routes.py:1795 app/pilots/routes.py:1888
+#: app/pilots/routes.py:1793 app/pilots/routes.py:1886
 #, python-format
 msgid "Rows already in your logbook, skipped: %(detail)s"
 msgstr "Rijen die al in uw logboek staan, overgeslagen: %(detail)s"
 
-#: app/pilots/routes.py:1834
+#: app/pilots/routes.py:1832
 msgid "All entries in this file were already in your logbook — nothing new was imported."
 msgstr "Alle vermeldingen in dit bestand stonden al in uw logboek — er is niets nieuws geïmporteerd."
 
-#: app/pilots/routes.py:1846
+#: app/pilots/routes.py:1844
 #, python-format
 msgid "Import complete: one new entry imported."
 msgid_plural "Import complete: %(n)d new entries imported."
 msgstr[0] "Import voltooid: één nieuwe vermelding geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d nieuwe vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:1852
+#: app/pilots/routes.py:1850
 #, python-format
 msgid "One row was already in your logbook and was skipped."
 msgid_plural "%(n)d rows were already in your logbook and were skipped."
 msgstr[0] "Eén rij stond al in uw logboek en werd overgeslagen."
 msgstr[1] "%(n)d rijen stonden al in uw logboek en werden overgeslagen."
 
-#: app/pilots/routes.py:1861
+#: app/pilots/routes.py:1859
 #, python-format
 msgid "Import complete: one entry imported."
 msgid_plural "Import complete: %(n)d entries imported."
 msgstr[0] "Import voltooid: één vermelding geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:1868
+#: app/pilots/routes.py:1866
 msgid "Import complete: no entries imported."
 msgstr "Import voltooid: geen vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:1873 app/pilots/routes.py:1997
+#: app/pilots/routes.py:1871 app/pilots/routes.py:1995
 #, python-format
 msgid "%(n)d aircraft log entry was also created for your managed aircraft."
 msgid_plural "%(n)d aircraft log entries were also created for your managed aircraft."
 msgstr[0] "%(n)d vliegtuiglogboekvermelding werd ook aangemaakt voor uw beheerd vliegtuig."
 msgstr[1] "%(n)d vliegtuiglogboekvermeldingen werden ook aangemaakt voor uw beheerd vliegtuig."
 
-#: app/pilots/routes.py:1920
+#: app/pilots/routes.py:1918
 #, python-format
 msgid "row %(row)d (source %(src).1f h, computed %(comp).1f h)"
 msgstr "rij %(row)d (bron: %(src).1f u, berekend: %(comp).1f u)"
 
-#: app/pilots/routes.py:1931
+#: app/pilots/routes.py:1929
 #, python-format
 msgid "One row has a total flight time that doesn't match the sum of its components — please review: %(examples)s"
 msgid_plural "%(n)d rows have a total flight time that doesn't match the sum of their components — please review: %(examples)s"
 msgstr[0] "Één rij heeft een totale vluchttijd die niet overeenkomt met de som van de onderdelen — controleer dit: %(examples)s"
 msgstr[1] "%(n)d rijen hebben een totale vluchttijd die niet overeenkomt met de som van de onderdelen — controleer dit: %(examples)s"
 
-#: app/pilots/routes.py:1986
+#: app/pilots/routes.py:1984
 #, python-format
 msgid "Review complete: %(overwritten)d entries updated, %(new)d imported as new, %(kept)d left unchanged."
 msgstr "Controle voltooid: %(overwritten)d vermeldingen bijgewerkt, %(new)d als nieuw geïmporteerd, %(kept)d ongewijzigd gelaten."
 
-#: app/pilots/routes.py:2307
+#: app/pilots/routes.py:2305
 #, python-format
 msgid "Import deleted: one entry removed."
 msgid_plural "Import deleted: all %(count)d entries removed."
 msgstr[0] "Importatie verwijderd: één vermelding verwijderd."
 msgstr[1] "Importatie verwijderd: %(count)d vermeldingen verwijderd."
 
-#: app/pilots/routes.py:2317
+#: app/pilots/routes.py:2315
 #, python-format
 msgid "One flight stays in another pilot's logbook; it was only removed from yours."
 msgid_plural "%(count)d flights stay in other pilots' logbooks; they were only removed from yours."
 msgstr[0] "Eén vlucht blijft in het logboek van een andere piloot staan; ze is alleen uit het uwe verwijderd."
 msgstr[1] "%(count)d vluchten blijven in de logboeken van andere piloten staan; ze zijn alleen uit het uwe verwijderd."
 
-#: app/pilots/routes.py:2519
+#: app/pilots/routes.py:2517
 msgid "No original GPS files are kept for your logbook yet."
 msgstr "Voor je logboek zijn nog geen originele gps-bestanden bewaard."
 
@@ -3887,81 +3895,86 @@ msgstr "Brandstof toegevoegd"
 msgid "Oil added (L)"
 msgstr "Toegevoegde olie (L)"
 
-#: app/reservations/routes.py:194
+#: app/reservations/routes.py:198
 #, python-format
 msgid "Dates must be within one year of today."
 msgid_plural "Dates must be within %(n)s years of today."
 msgstr[0] "Datums moeten binnen één jaar van vandaag liggen."
 msgstr[1] "Datums moeten binnen %(n)s jaar van vandaag liggen."
 
-#: app/reservations/routes.py:245 app/templates/reservations/settings.html:70
+#: app/reservations/routes.py:241 app/templates/reservations/settings.html:70
 msgid "Wet"
 msgstr "Inclusief brandstof"
 
-#: app/reservations/routes.py:245 app/templates/reservations/settings.html:75
+#: app/reservations/routes.py:241 app/templates/reservations/settings.html:75
 msgid "Dry"
 msgstr "Exclusief brandstof"
 
-#: app/reservations/routes.py:247 app/templates/aircraft/flight_detail.html:79
+#: app/reservations/routes.py:243 app/templates/aircraft/flight_detail.html:79
 #: app/templates/flights/flight_form.html:531
 #: app/templates/reservations/settings.html:83
 msgid "Engine time"
 msgstr "Motortijd"
 
-#: app/reservations/routes.py:296
+#: app/reservations/routes.py:292
 #, python-format
 msgid "Your manual rate (%(manual)s EUR/h) differs from the computed cost-dashboard rate (%(computed)s EUR/h) by more than %(pct)s%% — consider reviewing it."
 msgstr "Uw handmatige tarief (%(manual)s EUR/u) wijkt meer dan %(pct)s%% af van het door het kostendashboard berekende tarief (%(computed)s EUR/u) — overweeg het bij te werken."
 
-#: app/reservations/routes.py:616 app/reservations/routes.py:1198
+#: app/reservations/routes.py:614 app/reservations/routes.py:1204
 msgid "Start date/time is required."
 msgstr "Begindatum/-tijd is verplicht."
 
-#: app/reservations/routes.py:618 app/reservations/routes.py:1200
+#: app/reservations/routes.py:616 app/reservations/routes.py:622
+#: app/reservations/routes.py:1206 app/reservations/routes.py:1212
+msgid "Enter a valid local date and time outside the clock-change period."
+msgstr "Voer een geldige lokale datum en tijd in buiten de periode van de klokverzetting."
+
+#: app/reservations/routes.py:620 app/reservations/routes.py:1210
 msgid "End date/time is required."
 msgstr "Einddatum/-tijd is verplicht."
 
-#: app/reservations/routes.py:620 app/reservations/routes.py:1205
+#: app/reservations/routes.py:625 app/reservations/routes.py:1218
 msgid "End must be after start."
 msgstr "Het einde moet na het begin zijn."
 
-#: app/reservations/routes.py:661
+#: app/reservations/routes.py:666
 msgid "Downtime saved."
 msgstr "Uitvaltijd opgeslagen."
 
-#: app/reservations/routes.py:661
+#: app/reservations/routes.py:666
 msgid "Downtime updated."
 msgstr "Uitvaltijd bijgewerkt."
 
-#: app/reservations/routes.py:708
+#: app/reservations/routes.py:713
 msgid "Downtime removed."
 msgstr "Uitvaltijd verwijderd."
 
-#: app/reservations/routes.py:816
+#: app/reservations/routes.py:821
 msgid "Reservation is already cancelled."
 msgstr "De reservering is al geannuleerd."
 
-#: app/reservations/routes.py:821
+#: app/reservations/routes.py:826
 msgid "Cannot cancel: this reservation has already been checked out."
 msgstr "Kan niet annuleren: deze reservering is al uitgecheckt."
 
-#: app/reservations/routes.py:844
+#: app/reservations/routes.py:849
 #, python-format
 msgid "Reservation cancelled — %(reg)s"
 msgstr "Reservering geannuleerd — %(reg)s"
 
-#: app/reservations/routes.py:846
+#: app/reservations/routes.py:851
 #, python-format
 msgid "Reservation cancelled: %(reg)s"
 msgstr "Reservering geannuleerd: %(reg)s"
 
-#: app/reservations/routes.py:849
+#: app/reservations/routes.py:854
 #, python-format
 msgid "Your reservation for %(reg)s from %(start)s to %(end)s UTC has been cancelled."
 msgstr "Uw reservering voor %(reg)s van %(start)s tot %(end)s UTC is geannuleerd."
 
-#: app/reservations/routes.py:859 app/reservations/routes.py:973
-#: app/reservations/routes.py:1294 app/templates/dashboard.html:759
+#: app/reservations/routes.py:864 app/reservations/routes.py:978
+#: app/reservations/routes.py:1307 app/templates/dashboard.html:759
 #: app/templates/reservations/calendar.html:137
 #: app/templates/reservations/calendar.html:194
 #: app/templates/reservations/detail.html:32
@@ -3971,8 +3984,8 @@ msgstr "Uw reservering voor %(reg)s van %(start)s tot %(end)s UTC is geannuleerd
 msgid "Start"
 msgstr "Begin"
 
-#: app/reservations/routes.py:860 app/reservations/routes.py:974
-#: app/reservations/routes.py:1295 app/templates/dashboard.html:760
+#: app/reservations/routes.py:865 app/reservations/routes.py:979
+#: app/reservations/routes.py:1308 app/templates/dashboard.html:760
 #: app/templates/reservations/calendar.html:138
 #: app/templates/reservations/calendar.html:195
 #: app/templates/reservations/detail.html:35
@@ -3982,252 +3995,252 @@ msgstr "Begin"
 msgid "End"
 msgstr "Einde"
 
-#: app/reservations/routes.py:871
+#: app/reservations/routes.py:876
 msgid "Reservation cancelled."
 msgstr "Reservering geannuleerd."
 
-#: app/reservations/routes.py:892
+#: app/reservations/routes.py:897
 msgid "Only pending reservations can be confirmed."
 msgstr "Alleen in behandeling zijnde reserveringen kunnen worden bevestigd."
 
-#: app/reservations/routes.py:898
+#: app/reservations/routes.py:903
 msgid "Cannot confirm: overlaps an existing confirmed reservation or maintenance downtime."
 msgstr "Kan niet bevestigen: overlapt met een bestaande bevestigde reservering of onderhoudsuitvaltijd."
 
-#: app/reservations/routes.py:913
+#: app/reservations/routes.py:918
 msgid "Cannot confirm: this renter does not have a valid rental authorization for this aircraft."
 msgstr "Kan niet bevestigen: deze huurder heeft geen geldige huurautorisatie voor dit toestel."
 
-#: app/reservations/routes.py:927
+#: app/reservations/routes.py:932
 msgid "Cannot confirm: this aircraft is currently grounded."
 msgstr "Kan niet bevestigen: dit toestel heeft momenteel een vliegverbod."
 
-#: app/reservations/routes.py:937
+#: app/reservations/routes.py:942
 msgid "Aircraft is currently grounded — reservation confirmed, but verify airworthiness status before dispatch."
 msgstr "Het toestel heeft momenteel een vliegverbod — reservering bevestigd, maar controleer de luchtwaardigheidsstatus voor vertrek."
 
-#: app/reservations/routes.py:958
+#: app/reservations/routes.py:963
 #, python-format
 msgid "Reservation confirmed — %(reg)s"
 msgstr "Reservering bevestigd — %(reg)s"
 
-#: app/reservations/routes.py:960
+#: app/reservations/routes.py:965
 #, python-format
 msgid "Reservation confirmed: %(reg)s"
 msgstr "Reservering bevestigd: %(reg)s"
 
-#: app/reservations/routes.py:963
+#: app/reservations/routes.py:968
 #, python-format
 msgid "Your reservation for %(reg)s from %(start)s to %(end)s UTC has been confirmed."
 msgstr "Uw reservering voor %(reg)s van %(start)s tot %(end)s UTC is bevestigd."
 
-#: app/reservations/routes.py:985
+#: app/reservations/routes.py:990
 msgid "Reservation confirmed."
 msgstr "Reservering bevestigd."
 
-#: app/reservations/routes.py:1003
+#: app/reservations/routes.py:1008
 msgid "Only pending reservations can be declined."
 msgstr "Alleen in behandeling zijnde reserveringen kunnen worden geweigerd."
 
-#: app/reservations/routes.py:1008
+#: app/reservations/routes.py:1013
 msgid "Reservation declined."
 msgstr "Reservering geweigerd."
 
-#: app/reservations/routes.py:1053 app/reservations/routes.py:1070
+#: app/reservations/routes.py:1058 app/reservations/routes.py:1075
 msgid "Minimum booking duration must be positive."
 msgstr "De minimale reserveringsduur moet positief zijn."
 
-#: app/reservations/routes.py:1056 app/reservations/routes.py:1072
+#: app/reservations/routes.py:1061 app/reservations/routes.py:1077
 msgid "Maximum booking duration must be positive."
 msgstr "De maximale reserveringsduur moet positief zijn."
 
-#: app/reservations/routes.py:1058 app/reservations/routes.py:1816
+#: app/reservations/routes.py:1063 app/reservations/routes.py:1829
 msgid "Invalid hourly rate."
 msgstr "Ongeldig uurtarief."
 
-#: app/reservations/routes.py:1060 app/reservations/routes.py:1076
+#: app/reservations/routes.py:1065 app/reservations/routes.py:1081
 msgid "Minimum billed hours per day must be positive."
 msgstr "Minimale gefactureerde uren per dag moeten positief zijn."
 
-#: app/reservations/routes.py:1074
+#: app/reservations/routes.py:1079
 msgid "Minimum duration cannot exceed maximum duration."
 msgstr "De minimale duur mag de maximale duur niet overschrijden."
 
-#: app/reservations/routes.py:1078
+#: app/reservations/routes.py:1083
 msgid "Invalid rate basis selected."
 msgstr "Ongeldige tariefbasis geselecteerd."
 
-#: app/reservations/routes.py:1080
+#: app/reservations/routes.py:1085
 msgid "Invalid rate type selected."
 msgstr "Ongeldig tarieftype geselecteerd."
 
-#: app/reservations/routes.py:1104
+#: app/reservations/routes.py:1109
 msgid "Booking settings saved."
 msgstr "Reserveringsinstellingen opgeslagen."
 
-#: app/reservations/routes.py:1132
+#: app/reservations/routes.py:1137
 msgid "You do not have a valid rental authorization for this aircraft. Contact the owner to be authorized before booking."
 msgstr "U heeft geen geldige huurautorisatie voor dit toestel. Neem contact op met de eigenaar om geautoriseerd te worden voordat u boekt."
 
-#: app/reservations/routes.py:1153
+#: app/reservations/routes.py:1158
 msgid "You do not have a valid rental authorization for this aircraft yet — your booking request was submitted, but check with the owner before flying."
 msgstr "U heeft nog geen geldige huurautorisatie voor dit toestel — uw reserveringsaanvraag is ingediend, maar controleer bij de eigenaar voordat u vliegt."
 
-#: app/reservations/routes.py:1169
+#: app/reservations/routes.py:1174
 msgid "This aircraft is currently grounded and this hangar requires bookings to be blocked while grounded. Contact the owner."
 msgstr "Dit toestel heeft momenteel een vliegverbod en deze hangar vereist dat reserveringen geblokkeerd worden zolang dat het geval is. Neem contact op met de eigenaar."
 
-#: app/reservations/routes.py:1191
+#: app/reservations/routes.py:1196
 msgid "This aircraft currently has an open grounding snag — your booking was submitted, but check its status before flying."
 msgstr "Dit toestel heeft momenteel een open vliegverbod-defect — uw reservering werd ingediend, maar controleer de status voor u vliegt."
 
-#: app/reservations/routes.py:1214
+#: app/reservations/routes.py:1227
 #, python-format
 msgid "Minimum booking duration is %(h)s h."
 msgstr "De minimale reserveringsduur is %(h)s u."
 
-#: app/reservations/routes.py:1223
+#: app/reservations/routes.py:1236
 #, python-format
 msgid "Maximum booking duration is %(h)s h."
 msgstr "De maximale reserveringsduur is %(h)s u."
 
-#: app/reservations/routes.py:1239
+#: app/reservations/routes.py:1252
 msgid "These times overlap an existing confirmed reservation or maintenance downtime."
 msgstr "Deze tijden overlappen met een bevestigde reservering of een onderhoudsstilstand."
 
-#: app/reservations/routes.py:1299 app/templates/config/renter_account.html:51
+#: app/reservations/routes.py:1312 app/templates/config/renter_account.html:51
 #: app/templates/refuels/refuel_form.html:51
 msgid "Note"
 msgstr "Notitie"
 
-#: app/reservations/routes.py:1299
+#: app/reservations/routes.py:1312
 msgid "No valid rental authorization on file"
 msgstr "Geen geldige huurmachtiging geregistreerd"
 
-#: app/reservations/routes.py:1305
+#: app/reservations/routes.py:1318
 #, python-format
 msgid "New booking request — %(reg)s"
 msgstr "Nieuwe reserveringsaanvraag — %(reg)s"
 
-#: app/reservations/routes.py:1307
+#: app/reservations/routes.py:1320
 #, python-format
 msgid "New booking request: %(reg)s"
 msgstr "Nieuwe reserveringsaanvraag: %(reg)s"
 
-#: app/reservations/routes.py:1310
+#: app/reservations/routes.py:1323
 #, python-format
 msgid "A new booking request was submitted for %(reg)s from %(start)s to %(end)s UTC."
 msgstr "Er is een nieuwe reserveringsaanvraag ingediend voor %(reg)s van %(start)s tot %(end)s UTC."
 
-#: app/reservations/routes.py:1332
+#: app/reservations/routes.py:1345
 msgid "Reservation saved."
 msgstr "Reservering opgeslagen."
 
-#: app/reservations/routes.py:1364
+#: app/reservations/routes.py:1377
 #, python-format
 msgid "flight time: dispatch shows %(d)s h, logged flights show %(f)s h"
 msgstr "vluchttijd: bij uitchecken %(d)s u, geregistreerde vluchten %(f)s u"
 
-#: app/reservations/routes.py:1382
+#: app/reservations/routes.py:1395
 #, python-format
 msgid "engine time: dispatch shows %(d)s h, logged flights show %(f)s h"
 msgstr "motortijd: bij uitchecken %(d)s u, geregistreerde vluchten %(f)s u"
 
-#: app/reservations/routes.py:1392
+#: app/reservations/routes.py:1405
 #, python-format
 msgid "Dispatch/logbook discrepancy — %(details)s."
 msgstr "Afwijking tussen uitchecken en logboek — %(details)s."
 
-#: app/reservations/routes.py:1450
+#: app/reservations/routes.py:1463
 msgid "Only confirmed reservations can be checked out."
 msgstr "Alleen bevestigde reserveringen kunnen worden uitgecheckt."
 
-#: app/reservations/routes.py:1459
+#: app/reservations/routes.py:1472
 msgid "A reservation can be checked out from its day on."
 msgstr "Een reservering kan vanaf de dag zelf worden uitgecheckt."
 
-#: app/reservations/routes.py:1468
+#: app/reservations/routes.py:1481
 msgid "This reservation has already been checked out."
 msgstr "Deze reservering is al uitgecheckt."
 
-#: app/reservations/routes.py:1487
+#: app/reservations/routes.py:1500
 msgid "Walk-around confirmation is required."
 msgstr "Bevestiging van de rondgang is verplicht."
 
-#: app/reservations/routes.py:1489
+#: app/reservations/routes.py:1502
 msgid "You must acknowledge the open snag list."
 msgstr "U moet de lijst met openstaande defecten bevestigen."
 
-#: app/reservations/routes.py:1495
+#: app/reservations/routes.py:1508
 msgid "This aircraft is grounded — dispatch is blocked. An owner may override with an explicit confirmation."
 msgstr "Dit toestel staat aan de grond — uitchecken is geblokkeerd. Een eigenaar kan dit overschrijven met een expliciete bevestiging."
 
-#: app/reservations/routes.py:1506 app/reservations/routes.py:1681
+#: app/reservations/routes.py:1519 app/reservations/routes.py:1694
 msgid "Invalid engine counter value."
 msgstr "Ongeldige waarde voor de motorteller."
 
-#: app/reservations/routes.py:1513 app/reservations/routes.py:1687
+#: app/reservations/routes.py:1526 app/reservations/routes.py:1700
 msgid "Invalid flight counter value."
 msgstr "Ongeldige waarde voor de vluchtteller."
 
-#: app/reservations/routes.py:1539
+#: app/reservations/routes.py:1552
 msgid "Checked out."
 msgstr "Uitgecheckt."
 
-#: app/reservations/routes.py:1657
+#: app/reservations/routes.py:1670
 msgid "Check out before checking in."
 msgstr "Check eerst uit voordat u kunt inchecken."
 
-#: app/reservations/routes.py:1662
+#: app/reservations/routes.py:1675
 msgid "This reservation has already been checked in."
 msgstr "Deze reservering is al ingecheckt."
 
-#: app/reservations/routes.py:1696
+#: app/reservations/routes.py:1709
 msgid "Engine counter on return cannot be less than the check-out value."
 msgstr "De motorteller bij terugkeer mag niet lager zijn dan de waarde bij uitchecken."
 
-#: app/reservations/routes.py:1705
+#: app/reservations/routes.py:1718
 msgid "Flight counter on return cannot be less than the check-out value."
 msgstr "De vluchtteller bij terugkeer mag niet lager zijn dan de waarde bij uitchecken."
 
-#: app/reservations/routes.py:1730 app/reservations/routes.py:1827
+#: app/reservations/routes.py:1743 app/reservations/routes.py:1840
 msgid "The rental charge is out of range. Check the values entered."
 msgstr "Het huurbedrag valt buiten het toegestane bereik. Controleer de ingevoerde waarden."
 
-#: app/reservations/routes.py:1741
+#: app/reservations/routes.py:1754
 msgid "Checked in."
 msgstr "Ingecheckt."
 
-#: app/reservations/routes.py:1782 app/reservations/routes.py:1871
+#: app/reservations/routes.py:1795 app/reservations/routes.py:1884
 msgid "This charge has already been finalized."
 msgstr "Deze factuur is al gefinaliseerd."
 
-#: app/reservations/routes.py:1814
+#: app/reservations/routes.py:1827
 msgid "Invalid billable hours."
 msgstr "Ongeldige factureerbare uren."
 
-#: app/reservations/routes.py:1818
+#: app/reservations/routes.py:1831
 msgid "Invalid fuel credit."
 msgstr "Ongeldig brandstofkrediet."
 
-#: app/reservations/routes.py:1820
+#: app/reservations/routes.py:1833
 msgid "Invalid adjustment."
 msgstr "Ongeldige aanpassing."
 
-#: app/reservations/routes.py:1822
+#: app/reservations/routes.py:1835
 msgid "An adjustment requires a note explaining it."
 msgstr "Een aanpassing vereist een toelichtende notitie."
 
-#: app/reservations/routes.py:1887
+#: app/reservations/routes.py:1900
 #, python-format
 msgid "Rental charge — reservation #%(id)s"
 msgstr "Huurfactuur — reservering nr. %(id)s"
 
-#: app/reservations/routes.py:1894
+#: app/reservations/routes.py:1907
 msgid "Rental charge finalized."
 msgstr "Huurfactuur gefinaliseerd."
 
-#: app/reservations/routes.py:1897
+#: app/reservations/routes.py:1910
 msgid "Draft saved."
 msgstr "Concept opgeslagen."
 
@@ -4369,30 +4382,30 @@ msgstr "Foto’s mogen maximaal 10 MB groot zijn."
 msgid "Upload a valid JPEG, PNG or WebP photo (up to 20 megapixels)."
 msgstr "Upload een geldige JPEG-, PNG- of WebP-foto (maximaal 20 megapixels)."
 
-#: app/services/notification_service.py:472
-#: app/services/notification_service.py:1688
+#: app/services/notification_service.py:474
+#: app/services/notification_service.py:1690
 #: app/templates/email/notif/welcome.html:1 app/users/routes.py:271
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Hallo %(name)s,"
 
-#: app/services/notification_service.py:669
+#: app/services/notification_service.py:671
 #, python-format
 msgid "Maintenance overdue: %(name)s on %(reg)s"
 msgstr "Onderhoud achterstallig: %(name)s op %(reg)s"
 
-#: app/services/notification_service.py:676
+#: app/services/notification_service.py:678
 #, python-format
 msgid "Maintenance overdue: %(name)s"
 msgstr "Onderhoud achterstallig: %(name)s"
 
-#: app/services/notification_service.py:680
+#: app/services/notification_service.py:682
 #, python-format
 msgid "%(name)s on %(reg)s is overdue."
 msgstr "%(name)s op %(reg)s is achterstallig."
 
-#: app/services/notification_service.py:688
-#: app/services/notification_service.py:718
+#: app/services/notification_service.py:690
+#: app/services/notification_service.py:720
 #: app/templates/airworthiness/equipment_board.html:105
 #: app/templates/airworthiness/wishlist_form.html:21
 #: app/templates/maintenance/fleet.html:172
@@ -4402,44 +4415,44 @@ msgstr "%(name)s op %(reg)s is achterstallig."
 msgid "Item"
 msgstr "Item"
 
-#: app/services/notification_service.py:699
+#: app/services/notification_service.py:701
 #, python-format
 msgid "Maintenance due soon: %(name)s on %(reg)s"
 msgstr "Onderhoud binnenkort verplicht: %(name)s op %(reg)s"
 
-#: app/services/notification_service.py:706
+#: app/services/notification_service.py:708
 #, python-format
 msgid "Maintenance due soon: %(name)s"
 msgstr "Onderhoud binnenkort verplicht: %(name)s"
 
-#: app/services/notification_service.py:710
+#: app/services/notification_service.py:712
 #, python-format
 msgid "%(name)s on %(reg)s is coming due."
 msgstr "%(name)s op %(reg)s vervalt binnenkort."
 
-#: app/services/notification_service.py:772
+#: app/services/notification_service.py:774
 #, python-format
 msgid "Insurance expiring in one day: %(reg)s"
 msgid_plural "Insurance expiring in %(days)s days: %(reg)s"
 msgstr[0] "Verzekering verloopt over één dag: %(reg)s"
 msgstr[1] "Verzekering verloopt over %(days)s dagen: %(reg)s"
 
-#: app/services/notification_service.py:780
+#: app/services/notification_service.py:782
 #, python-format
 msgid "Insurance expiring soon: %(reg)s"
 msgstr "Verzekering verloopt binnenkort: %(reg)s"
 
-#: app/services/notification_service.py:784
+#: app/services/notification_service.py:786
 #, python-format
 msgid "The insurance for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The insurance for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "De verzekering voor %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "De verzekering voor %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:794
-#: app/services/notification_service.py:861
-#: app/services/notification_service.py:947
-#: app/services/notification_service.py:1020
+#: app/services/notification_service.py:796
+#: app/services/notification_service.py:863
+#: app/services/notification_service.py:949
+#: app/services/notification_service.py:1022
 #: app/templates/aircraft/detail.html:1189
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
@@ -4450,135 +4463,135 @@ msgstr[1] "De verzekering voor %(reg)s verloopt op %(date)s (%(days)s dagen rest
 msgid "Expires"
 msgstr "Verloopt"
 
-#: app/services/notification_service.py:795
-#: app/services/notification_service.py:862
-#: app/services/notification_service.py:948
+#: app/services/notification_service.py:797
+#: app/services/notification_service.py:864
+#: app/services/notification_service.py:950
 msgid "Days left"
 msgstr "Dagen resterend"
 
-#: app/services/notification_service.py:841
+#: app/services/notification_service.py:843
 #, python-format
 msgid "ARC expiring in one day: %(reg)s"
 msgid_plural "ARC expiring in %(days)s days: %(reg)s"
 msgstr[0] "ARC verloopt over één dag: %(reg)s"
 msgstr[1] "ARC verloopt over %(days)s dagen: %(reg)s"
 
-#: app/services/notification_service.py:848
+#: app/services/notification_service.py:850
 #, python-format
 msgid "ARC expiring soon: %(reg)s"
 msgstr "ARC verloopt binnenkort: %(reg)s"
 
-#: app/services/notification_service.py:851
+#: app/services/notification_service.py:853
 #, python-format
 msgid "The ARC for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The ARC for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "De ARC voor %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "De ARC voor %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:906
-#: app/services/notification_service.py:1148
+#: app/services/notification_service.py:908
+#: app/services/notification_service.py:1150
 msgid "medical certificate"
 msgstr "medische keuring"
 
-#: app/services/notification_service.py:914
-#: app/services/notification_service.py:915 app/templates/dashboard.html:308
+#: app/services/notification_service.py:916
+#: app/services/notification_service.py:917 app/templates/dashboard.html:308
 msgid "SEP endorsement"
 msgstr "SEP-bevoegdverklaring"
 
-#: app/services/notification_service.py:928
+#: app/services/notification_service.py:930
 #, python-format
 msgid "%(label)s expiring in one day"
 msgid_plural "%(label)s expiring in %(days)s days"
 msgstr[0] "%(label)s verloopt over één dag"
 msgstr[1] "%(label)s verloopt over %(days)s dagen"
 
-#: app/services/notification_service.py:935
+#: app/services/notification_service.py:937
 #, python-format
 msgid "%(label)s expiring soon"
 msgstr "%(label)s verloopt binnenkort"
 
-#: app/services/notification_service.py:938
+#: app/services/notification_service.py:940
 #, python-format
 msgid "Your %(label_lower)s expires on %(date)s (one day remaining)."
 msgid_plural "Your %(label_lower)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "Uw %(label_lower)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "Uw %(label_lower)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:996
+#: app/services/notification_service.py:998
 #, python-format
 msgid "Document expiring in one day: %(title)s"
 msgid_plural "Document expiring in %(days)s days: %(title)s"
 msgstr[0] "Document verloopt over één dag: %(title)s"
 msgstr[1] "Document verloopt over %(days)s dagen: %(title)s"
 
-#: app/services/notification_service.py:1004
+#: app/services/notification_service.py:1006
 #, python-format
 msgid "Document expiring soon: %(title)s"
 msgstr "Document verloopt binnenkort: %(title)s"
 
-#: app/services/notification_service.py:1008
+#: app/services/notification_service.py:1010
 #, python-format
 msgid "'%(title)s' on %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "'%(title)s' on %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "'%(title)s' op %(reg)s verloopt op %(date)s (één dag resterend)."
 msgstr[1] "'%(title)s' op %(reg)s verloopt op %(date)s (%(days)s dagen resterend)."
 
-#: app/services/notification_service.py:1019
-#: app/services/notification_service.py:1086
+#: app/services/notification_service.py:1021
+#: app/services/notification_service.py:1088
 #: app/templates/documents/list.html:140
 msgid "Document"
 msgstr "Document"
 
-#: app/services/notification_service.py:1056
-#: app/services/notification_service.py:1153
+#: app/services/notification_service.py:1058
+#: app/services/notification_service.py:1155
 msgid "unknown"
 msgstr "onbekend"
 
-#: app/services/notification_service.py:1062
+#: app/services/notification_service.py:1064
 #, python-format
 msgid "Airworthiness review due in one day: %(ref)s on %(reg)s"
 msgid_plural "Airworthiness review due in %(days)s days: %(ref)s on %(reg)s"
 msgstr[0] "Luchtwaardigheidscontrole over één dag: %(ref)s op %(reg)s"
 msgstr[1] "Luchtwaardigheidscontrole over %(days)s dagen: %(ref)s op %(reg)s"
 
-#: app/services/notification_service.py:1071
+#: app/services/notification_service.py:1073
 #, python-format
 msgid "Airworthiness review due: %(ref)s"
 msgstr "Luchtwaardigheidscontrole vereist: %(ref)s"
 
-#: app/services/notification_service.py:1075
+#: app/services/notification_service.py:1077
 #, python-format
 msgid "Document %(ref)s on %(reg)s requires review by %(date)s (one day)."
 msgid_plural "Document %(ref)s on %(reg)s requires review by %(date)s (%(days)s days)."
 msgstr[0] "Document %(ref)s op %(reg)s moet worden beoordeeld voor %(date)s (één dag)."
 msgstr[1] "Document %(ref)s op %(reg)s moet worden beoordeeld voor %(date)s (%(days)s dagen)."
 
-#: app/services/notification_service.py:1087
+#: app/services/notification_service.py:1089
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
 #: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Vervaldag"
 
-#: app/services/notification_service.py:1147
+#: app/services/notification_service.py:1149
 msgid "authorization"
 msgstr "machtiging"
 
-#: app/services/notification_service.py:1159
+#: app/services/notification_service.py:1161
 #, python-format
 msgid "%(label)s expires %(date)s"
 msgstr "%(label)s verloopt op %(date)s"
 
-#: app/services/notification_service.py:1171
+#: app/services/notification_service.py:1173
 #, python-format
 msgid "One renter authorization"
 msgid_plural "%(n)s renter authorizations"
 msgstr[0] "Eén huurautorisatie"
 msgstr[1] "%(n)s huurautorisaties"
 
-#: app/services/notification_service.py:1177
-#: app/services/notification_service.py:1465
-#: app/services/notification_service.py:1468 app/templates/dashboard.html:296
+#: app/services/notification_service.py:1179
+#: app/services/notification_service.py:1467
+#: app/services/notification_service.py:1470 app/templates/dashboard.html:296
 #: app/templates/dashboard.html:314 app/templates/pilots/profile.html:145
 #, python-format
 msgid "one day"
@@ -4586,129 +4599,129 @@ msgid_plural "%(n)s days"
 msgstr[0] "één dag"
 msgstr[1] "%(n)s dagen"
 
-#: app/services/notification_service.py:1187
+#: app/services/notification_service.py:1189
 #, python-format
 msgid "One renter authorization expiring soon"
 msgid_plural "%(n)s renter authorizations expiring soon"
 msgstr[0] "Eén huurautorisatie verloopt binnenkort"
 msgstr[1] "%(n)s huurautorisaties verlopen binnenkort"
 
-#: app/services/notification_service.py:1193
+#: app/services/notification_service.py:1195
 msgid "Renter authorizations expiring soon"
 msgstr "Huurautorisaties verlopen binnenkort"
 
-#: app/services/notification_service.py:1196
+#: app/services/notification_service.py:1198
 #, python-format
 msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s of geldigheidsdata van medische keuring verlopen binnen %(days)s."
 
-#: app/services/notification_service.py:1254
+#: app/services/notification_service.py:1256
 #: app/templates/pilots/logbook.html:95
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "nog geen overeenkomstige vlucht geregistreerd (comfortzone: %(threshold)s dagen)."
 
-#: app/services/notification_service.py:1259
+#: app/services/notification_service.py:1261
 #: app/templates/pilots/logbook.html:97
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s dagen sinds uw laatste overeenkomstige vlucht (comfortzone: %(threshold)s dagen)."
 
-#: app/services/notification_service.py:1270
+#: app/services/notification_service.py:1272
 #, python-format
 msgid "Personal minimums: one recency threshold exceeded"
 msgid_plural "Personal minimums: %(n)s recency thresholds exceeded"
 msgstr[0] "Persoonlijke minima: één recency-drempel overschreden"
 msgstr[1] "Persoonlijke minima: %(n)s recency-drempels overschreden"
 
-#: app/services/notification_service.py:1276
+#: app/services/notification_service.py:1278
 #: app/templates/config/notifications.html:47
 msgid "Personal minimums recency reminder"
 msgstr "Herinnering recency — persoonlijke minima"
 
-#: app/services/notification_service.py:1279
+#: app/services/notification_service.py:1281
 #, python-format
 msgid "You have exceeded one recency threshold in your personal minimums."
 msgid_plural "You have exceeded %(n)s recency thresholds in your personal minimums."
 msgstr[0] "U heeft één recency-drempel in uw persoonlijke minima overschreden."
 msgstr[1] "U heeft %(n)s recency-drempels in uw persoonlijke minima overschreden."
 
-#: app/services/notification_service.py:1368
+#: app/services/notification_service.py:1370
 #, python-format
 msgid "ARC expired on %(date)s"
 msgstr "ARC verlopen op %(date)s"
 
-#: app/services/notification_service.py:1379
+#: app/services/notification_service.py:1381
 #, python-format
 msgid "ARC expires on %(date)s (one day remaining)"
 msgid_plural "ARC expires on %(date)s (%(days)s days remaining)"
 msgstr[0] "ARC verloopt op %(date)s (één dag resterend)"
 msgstr[1] "ARC verloopt op %(date)s (%(days)s dagen resterend)"
 
-#: app/services/notification_service.py:1408
+#: app/services/notification_service.py:1410
 #, python-format
 msgid "One item pending review"
 msgid_plural "%(n)s items pending review"
 msgstr[0] "Eén item ter beoordeling"
 msgstr[1] "%(n)s items ter beoordeling"
 
-#: app/services/notification_service.py:1420
+#: app/services/notification_service.py:1422
 #, python-format
 msgid "One deferred item"
 msgid_plural "%(n)s deferred items"
 msgstr[0] "Eén uitgesteld item"
 msgstr[1] "%(n)s uitgestelde items"
 
-#: app/services/notification_service.py:1432
+#: app/services/notification_service.py:1434
 #, python-format
 msgid "Open question on %(ref)s, no update since %(date)s"
 msgstr "Open vraag over %(ref)s, niet bijgewerkt sinds %(date)s"
 
-#: app/services/notification_service.py:1448
+#: app/services/notification_service.py:1450
 #, python-format
 msgid "Weekly airworthiness digest: one item needs attention"
 msgid_plural "Weekly airworthiness digest: %(n)s items need attention"
 msgstr[0] "Wekelijks luchtwaardigheidsoverzicht: één item vraagt aandacht"
 msgstr[1] "Wekelijks luchtwaardigheidsoverzicht: %(n)s items vragen aandacht"
 
-#: app/services/notification_service.py:1454
+#: app/services/notification_service.py:1456
 #: app/templates/config/notifications.html:54
 msgid "Weekly airworthiness digest"
 msgstr "Wekelijks luchtwaardigheidsoverzicht"
 
-#: app/services/notification_service.py:1457
+#: app/services/notification_service.py:1459
 #, python-format
 msgid "These airworthiness items across the hangar's aircraft still need attention: items pending review or deferred, ARCs expiring within %(days)s, and open questions without an update for %(stale)s or more."
 msgstr "Deze luchtwaardigheidsitems van de vliegtuigen in de hangar vragen nog aandacht: items ter beoordeling of uitgesteld, ARC's die binnen %(days)s verlopen, en open vragen die al %(stale)s of langer niet zijn bijgewerkt."
 
-#: app/services/notification_service.py:1546
+#: app/services/notification_service.py:1548
 #, python-format
 msgid "%(kind)s: one new"
 msgid_plural "%(kind)s: %(n)s new"
 msgstr[0] "%(kind)s: één nieuw"
 msgstr[1] "%(kind)s: %(n)s nieuw"
 
-#: app/services/notification_service.py:1560
+#: app/services/notification_service.py:1562
 #, python-format
 msgid "Data checks: one new difference to review"
 msgid_plural "Data checks: %(n)s new differences to review"
 msgstr[0] "Gegevenscontroles: één nieuw verschil om na te kijken"
 msgstr[1] "Gegevenscontroles: %(n)s nieuwe verschillen om na te kijken"
 
-#: app/services/notification_service.py:1566
+#: app/services/notification_service.py:1568
 #: app/templates/config/notifications.html:55
 msgid "Weekly data checks digest"
 msgstr "Wekelijks overzicht van de gegevenscontroles"
 
-#: app/services/notification_service.py:1569
+#: app/services/notification_service.py:1571
 msgid "Since the last digest, the daily data checks found new differences between logged flights and their GPS tracks or counters. Review them under Configuration → Data checks: use the GPS value, correct the logbook, or dismiss them."
 msgstr "Sinds het vorige overzicht vonden de dagelijkse gegevenscontroles nieuwe verschillen tussen gelogde vluchten en hun GPS-sporen of tellers. Bekijk ze onder Configuratie → Gegevenscontroles: gebruik de GPS-waarde, corrigeer het logboek of leg ze terzijde."
 
-#: app/services/notification_service.py:1687
+#: app/services/notification_service.py:1689
 msgid "Welcome to your OpenHangar instance"
 msgstr "Welkom bij uw OpenHangar-instantie"
 
-#: app/services/notification_service.py:1690
+#: app/services/notification_service.py:1692
 msgid ""
 "Welcome to OpenHangar! Your instance is set up and email delivery is working.\n"
 "\n"
@@ -5036,8 +5049,8 @@ msgstr "open-source vliegtuigbeheer"
 #: app/templates/airworthiness/equipment_board.html:50
 #: app/templates/airworthiness/status_form.html:21 app/templates/base.html:389
 #: app/templates/config/renters_list.html:33
-#: app/templates/config/settings.html:329
-#: app/templates/config/settings.html:428
+#: app/templates/config/settings.html:342
+#: app/templates/config/settings.html:441
 #: app/templates/config/tenant_list.html:33
 #: app/templates/flights/removed_gps_files.html:27
 #: app/templates/maintenance/amp_import_review.html:44
@@ -5360,8 +5373,8 @@ msgstr "Medische keuring"
 msgid "Expired"
 msgstr "Verlopen"
 
-#: app/templates/config/settings.html:410
-#: app/templates/config/settings.html:413 app/templates/dashboard.html:301
+#: app/templates/config/settings.html:423
+#: app/templates/config/settings.html:426 app/templates/dashboard.html:301
 #: app/templates/dashboard.html:319
 msgid "Not set"
 msgstr "Niet ingesteld"
@@ -5434,7 +5447,7 @@ msgstr "Bijna achterstallig"
 #: app/templates/aircraft/detail.html:639 app/templates/aircraft/list.html:81
 #: app/templates/aircraft/wb_entry.html:142
 #: app/templates/aircraft/wb_list.html:88
-#: app/templates/config/settings.html:343 app/templates/dashboard.html:400
+#: app/templates/config/settings.html:356 app/templates/dashboard.html:400
 #: app/templates/dashboard.html:485 app/templates/landing.html:186
 #: app/templates/maintenance/amp_import_review.html:89
 #: app/templates/maintenance/fleet.html:246
@@ -5679,14 +5692,14 @@ msgid "Sole pilot"
 msgstr "Alleenpiloot"
 
 #: app/templates/auth/setup.html:156 app/templates/auth/setup.html:355
-#: app/templates/config/settings.html:119
+#: app/templates/config/settings.html:132
 #: app/templates/config/tenant_create.html:41 app/templates/landing.html:60
 #: app/templates/landing.html:268
 msgid "Sole operator"
 msgstr "Alleenoperator"
 
 #: app/templates/auth/setup.html:167 app/templates/auth/setup.html:356
-#: app/templates/config/settings.html:120
+#: app/templates/config/settings.html:133
 #: app/templates/config/tenant_create.html:42 app/templates/landing.html:66
 #: app/templates/landing.html:274
 msgid "Shared ownership"
@@ -6082,7 +6095,7 @@ msgstr "Brandstoftanks"
 #: app/templates/airworthiness/wishlist_form.html:32
 #: app/templates/airworthiness/wishlist_form.html:38
 #: app/templates/auth/setup.html:64 app/templates/auth/setup.html:294
-#: app/templates/auth/setup.html:299 app/templates/config/settings.html:489
+#: app/templates/auth/setup.html:299 app/templates/config/settings.html:502
 #: app/templates/expenses/expense_form.html:91
 #: app/templates/expenses/expense_form.html:98
 #: app/templates/expenses/expense_form.html:122
@@ -6190,9 +6203,9 @@ msgstr "Alleen getoond op de openbare showcase-pagina (foto's + deze tekst, geen
 #: app/templates/auth/profile.html:37
 #: app/templates/config/airfield_form.html:56
 #: app/templates/config/renter_form.html:102
-#: app/templates/config/settings.html:192
-#: app/templates/config/settings.html:229
-#: app/templates/config/settings.html:501
+#: app/templates/config/settings.html:77 app/templates/config/settings.html:205
+#: app/templates/config/settings.html:242
+#: app/templates/config/settings.html:514
 #: app/templates/documents/edit_form.html:100
 #: app/templates/expenses/expense_form.html:233
 #: app/templates/flights/flight_form.html:910
@@ -6919,7 +6932,7 @@ msgid "Access"
 msgstr "Toegang"
 
 #: app/templates/aircraft/detail.html:1188
-#: app/templates/config/settings.html:332
+#: app/templates/config/settings.html:345
 #: app/templates/config/tenant_list.html:30
 msgid "Created"
 msgstr "Aangemaakt"
@@ -8226,7 +8239,7 @@ msgid "Change password and manage two-factor authentication"
 msgstr "Wachtwoord wijzigen en tweestapsverificatie beheren"
 
 #: app/templates/auth/profile.html:25 app/templates/auth/setup.html:299
-#: app/templates/auth/setup.html:341 app/templates/config/settings.html:384
+#: app/templates/auth/setup.html:341 app/templates/config/settings.html:397
 #: app/templates/maintenance/_amp_export_body.html:193
 #: app/templates/maintenance/amp_declaration_form.html:162
 #: app/templates/users/invite_accept.html:25 app/templates/users/list.html:33
@@ -8405,7 +8418,7 @@ msgid "This helps us show the right features and adapt the interface."
 msgstr "Dit helpt ons de juiste functies te tonen en de interface aan te passen."
 
 #: app/templates/auth/setup.html:145 app/templates/auth/setup.html:354
-#: app/templates/config/settings.html:118
+#: app/templates/config/settings.html:131
 msgid "Sole pilot (logbook only, no aircraft)"
 msgstr "Enige piloot (alleen vluchtlogboek, geen vliegtuig)"
 
@@ -8422,7 +8435,7 @@ msgid "We co-own one or more aircraft together."
 msgstr "Wij bezitten samen één of meer vliegtuigen."
 
 #: app/templates/auth/setup.html:178 app/templates/auth/setup.html:357
-#: app/templates/config/settings.html:121
+#: app/templates/config/settings.html:134
 #: app/templates/config/tenant_create.html:43
 msgid "Flight club"
 msgstr "Vliegclub"
@@ -8432,7 +8445,7 @@ msgid "A member-based flying club."
 msgstr "Een ledengebonden vliegclub."
 
 #: app/templates/auth/setup.html:189 app/templates/auth/setup.html:358
-#: app/templates/config/settings.html:122
+#: app/templates/config/settings.html:135
 #: app/templates/config/tenant_create.html:44
 msgid "Flight school"
 msgstr "Vliegschool"
@@ -8684,7 +8697,7 @@ msgid "Fields this hangar uses that are not in the airfield list"
 msgstr "Velden die deze hangar gebruikt en die niet in de lijst van vliegvelden staan"
 
 #: app/templates/config/data_checks.html:27
-#: app/templates/config/settings.html:514
+#: app/templates/config/settings.html:527
 msgid "Run data checks"
 msgstr "Gegevenscontroles uitvoeren"
 
@@ -8770,7 +8783,7 @@ msgstr "Actie"
 
 #: app/templates/config/notifications.html:3
 #: app/templates/config/notifications.html:11
-#: app/templates/config/settings.html:469
+#: app/templates/config/settings.html:482
 msgid "Email Notifications"
 msgstr "E-mailmeldingen"
 
@@ -8984,8 +8997,8 @@ msgid "Event"
 msgstr "Gebeurtenis"
 
 #: app/templates/config/notifications.html:103
-#: app/templates/config/settings.html:623
 #: app/templates/config/settings.html:636
+#: app/templates/config/settings.html:649
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
@@ -9238,215 +9251,223 @@ msgid_plural "%(n)d data checks to review: flights that differ from their GPS tr
 msgstr[0] "Eén controle na te kijken: een vlucht verschilt van haar GPS-spoor of haar tellers sluiten niet aan."
 msgstr[1] "%(n)d controles na te kijken: vluchten verschillen van hun GPS-sporen of hun tellers sluiten niet aan."
 
-#: app/templates/config/settings.html:77
+#: app/templates/config/settings.html:73
+msgid "Hangar time zone"
+msgstr "Tijdzone van de hangar"
+
+#: app/templates/config/settings.html:79
+msgid "Use an IANA time zone such as Europe/Brussels or UTC. Bookings and calendar dates use this time zone."
+msgstr "Gebruik een IANA-tijdzone zoals Europe/Brussels of UTC. Boekingen en kalenderdatums gebruiken deze tijdzone."
+
+#: app/templates/config/settings.html:90
 #: app/templates/config/tenant_list.html:31
 msgid "Users"
 msgstr "Gebruikers"
 
-#: app/templates/config/settings.html:79
+#: app/templates/config/settings.html:92
 msgid "Manage users"
 msgstr "Gebruikers beheren"
 
-#: app/templates/config/settings.html:83
+#: app/templates/config/settings.html:96
 msgid "Control who can access this hangar and what they can do."
 msgstr "Beheer wie toegang heeft tot deze hangar en wat ze kunnen doen."
 
-#: app/templates/config/settings.html:96
+#: app/templates/config/settings.html:109
 msgid "No users yet."
 msgstr "Nog geen gebruikers."
 
-#: app/templates/config/settings.html:101 app/templates/users/list.html:162
+#: app/templates/config/settings.html:114 app/templates/users/list.html:162
 msgid "Open invitations"
 msgstr "Openstaande uitnodigingen"
 
-#: app/templates/config/settings.html:110
+#: app/templates/config/settings.html:123
 msgid "Usage profile"
 msgstr "Gebruiksprofiel"
 
-#: app/templates/config/settings.html:115
+#: app/templates/config/settings.html:128
 #: app/templates/config/tenant_create.html:37
 msgid "Operating model"
 msgstr "Exploitatiemodel"
 
-#: app/templates/config/settings.html:127
+#: app/templates/config/settings.html:140
 msgid "Learn more about operating models"
 msgstr "Meer informatie over bedrijfsmodellen"
 
-#: app/templates/config/settings.html:133
+#: app/templates/config/settings.html:146
 msgid "Planned aircraft count"
 msgstr "Gepland aantal vliegtuigen"
 
-#: app/templates/config/settings.html:142
+#: app/templates/config/settings.html:155
 msgid "Renting or lending to others"
 msgstr "Verhuren of uitlenen aan anderen"
 
-#: app/templates/config/settings.html:147
+#: app/templates/config/settings.html:160
 msgid "Renter authorization policy"
 msgstr "Beleid voor huurautorisatie"
 
-#: app/templates/config/settings.html:150
+#: app/templates/config/settings.html:163
 msgid "Off — no check"
 msgstr "Uit — geen controle"
 
-#: app/templates/config/settings.html:151
+#: app/templates/config/settings.html:164
 msgid "Warn — allow booking, flag the missing authorization"
 msgstr "Waarschuwen — reservering toestaan, ontbrekende autorisatie markeren"
 
-#: app/templates/config/settings.html:152
+#: app/templates/config/settings.html:165
 msgid "Block — refuse the booking"
 msgstr "Blokkeren — reservering weigeren"
 
-#: app/templates/config/settings.html:155
+#: app/templates/config/settings.html:168
 msgid "Applies when a renter books an aircraft without a valid authorization. Owners/admins are always exempt."
 msgstr "Van toepassing wanneer een huurder een toestel boekt zonder geldige autorisatie. Eigenaars/beheerders zijn altijd vrijgesteld."
 
-#: app/templates/config/settings.html:156
+#: app/templates/config/settings.html:169
 msgid "Manage renter authorizations"
 msgstr "Huurautorisaties beheren"
 
-#: app/templates/config/settings.html:162
+#: app/templates/config/settings.html:175
 msgid "Co-owner overdue threshold"
 msgstr "Achterstandsdrempel mede-eigenaar"
 
-#: app/templates/config/settings.html:167
+#: app/templates/config/settings.html:180
 msgid "Days a co-owner capital balance may stay negative before the billing dashboard flags it."
 msgstr "Aantal dagen dat het kapitaalsaldo van een mede-eigenaar negatief mag blijven voordat het factureringsdashboard dit signaleert."
 
-#: app/templates/config/settings.html:173
+#: app/templates/config/settings.html:186
 msgid "Personal pilot logbooks for Personal accounts"
 msgstr "Persoonlijke pilootlogboeken voor persoonlijke accounts"
 
-#: app/templates/config/settings.html:176
+#: app/templates/config/settings.html:189
 msgid "Only an administrator enables them, from the user list"
 msgstr "Alleen een beheerder schakelt ze in, via de gebruikerslijst"
 
-#: app/templates/config/settings.html:177
+#: app/templates/config/settings.html:190
 msgid "Account holders may also start their own"
 msgstr "Accounthouders mogen ook zelf hun logboek starten"
 
-#: app/templates/config/settings.html:179
+#: app/templates/config/settings.html:192
 msgid "A personal logbook holds only that person’s own flights. It gives no access to aircraft, reservations, maintenance or other pilots’ logbooks."
 msgstr "Een persoonlijk logboek bevat alleen de eigen vluchten van die persoon. Het geeft geen toegang tot vliegtuigen, reserveringen, onderhoud of logboeken van andere piloten."
 
-#: app/templates/config/settings.html:186
+#: app/templates/config/settings.html:199
 msgid "Require two-factor authentication for all users"
 msgstr "Tweefactorauthenticatie vereisen voor alle gebruikers"
 
-#: app/templates/config/settings.html:188
+#: app/templates/config/settings.html:201
 msgid "When enabled, users without 2FA will be prompted to set it up at their next login."
 msgstr "Wanneer ingeschakeld, worden gebruikers zonder 2FA gevraagd dit in te stellen bij hun volgende aanmelding."
 
-#: app/templates/config/settings.html:203
+#: app/templates/config/settings.html:216
 msgid "Document sync"
 msgstr "Documentsynchronisatie"
 
-#: app/templates/config/settings.html:206
+#: app/templates/config/settings.html:219
 msgid "The Hangar ID is the folder name used for the canonical document path layout, compatible with Syncthing and other file-sync tools."
 msgstr "Het hangar-ID is de mapnaam voor de canonieke documentstructuur, compatibel met Syncthing."
 
-#: app/templates/config/settings.html:213
+#: app/templates/config/settings.html:226
 #: app/templates/documents/reconcile.html:31
 msgid "Hangar ID"
 msgstr "Hangar-ID"
 
-#: app/templates/config/settings.html:214
+#: app/templates/config/settings.html:227
 msgid "lowercase letters, numbers, hyphens"
 msgstr "kleine letters, cijfers, koppeltekens"
 
-#: app/templates/config/settings.html:222
+#: app/templates/config/settings.html:235
 msgid "Documents will be stored under:"
 msgstr "Documenten worden opgeslagen onder:"
 
-#: app/templates/config/settings.html:233
+#: app/templates/config/settings.html:246
 #: app/templates/documents/reconcile.html:3
 #: app/templates/documents/reconcile.html:12
 msgid "Reconcile documents"
 msgstr "Documenten reconciliëren"
 
-#: app/templates/config/settings.html:246
+#: app/templates/config/settings.html:259
 msgid "Backup"
 msgstr "Back-up"
 
-#: app/templates/config/settings.html:249
+#: app/templates/config/settings.html:262
 msgid "Run a backup now?"
 msgstr "Nu een back-up maken?"
 
-#: app/templates/config/settings.html:251
+#: app/templates/config/settings.html:264
 msgid "Backup now"
 msgstr "Nu back-up maken"
 
-#: app/templates/config/settings.html:256
+#: app/templates/config/settings.html:269
 msgid "Encrypted backups of the database and uploaded documents, stored on the host volume."
 msgstr "Versleutelde back-ups van de database en geüploade documenten, opgeslagen op het host-volume."
 
-#: app/templates/config/settings.html:257
+#: app/templates/config/settings.html:270
 msgid "Backup &amp; restore documentation"
 msgstr "Documentatie back-up &amp; herstel"
 
-#: app/templates/config/settings.html:261
+#: app/templates/config/settings.html:274
 msgid "Age backup recipients configured"
 msgstr "Age-ontvangers ingesteld voor back-ups"
 
-#: app/templates/config/settings.html:263
+#: app/templates/config/settings.html:276
 msgid "Set an age public key before legacy backup support ends."
 msgstr "Stel een openbare age-sleutel in voordat de ondersteuning voor het oude back-upformaat stopt."
 
-#: app/templates/config/settings.html:268
+#: app/templates/config/settings.html:281
 msgid "Age public keys"
 msgstr "Openbare age-sleutels"
 
-#: app/templates/config/settings.html:270
+#: app/templates/config/settings.html:283
 msgid "Save backup public keys"
 msgstr "Openbare sleutels voor back-ups opslaan"
 
-#: app/templates/config/settings.html:275
+#: app/templates/config/settings.html:288
 msgid "Create backup key"
 msgstr "Back-upsleutel maken"
 
-#: app/templates/config/settings.html:284
-#: app/templates/config/settings.html:657
+#: app/templates/config/settings.html:297
+#: app/templates/config/settings.html:670
 #, python-format
 msgid "%(size)s across one file"
 msgid_plural "%(size)s across %(n)s files"
 msgstr[0] "%(size)s over één bestand"
 msgstr[1] "%(size)s over %(n)s bestanden"
 
-#: app/templates/config/settings.html:290
+#: app/templates/config/settings.html:303
 msgid "Encryption key set"
 msgstr "Versleutelingssleutel ingesteld"
 
-#: app/templates/config/settings.html:292
+#: app/templates/config/settings.html:305
 msgid "Encryption key not set — backups are unencrypted"
 msgstr "Versleutelingssleutel niet ingesteld — back-ups zijn niet versleuteld"
 
-#: app/templates/config/settings.html:298
+#: app/templates/config/settings.html:311
 #, python-format
 msgid "Scheduled daily at %(time)s UTC — keeping %(d)s days, then weekly for %(w)s weeks, monthly for %(m)s months, then yearly"
 msgstr "Dagelijks gepland om %(time)s UTC — %(d)s dagen bewaren, daarna wekelijks gedurende %(w)s weken, maandelijks gedurende %(m)s maanden, daarna jaarlijks"
 
-#: app/templates/config/settings.html:300
+#: app/templates/config/settings.html:313
 #, python-format
 msgid "Scheduled daily at %(time)s UTC, keeping the last %(n)s"
 msgstr "Dagelijks gepland om %(time)s UTC, met behoud van de laatste %(n)s"
 
-#: app/templates/config/settings.html:305
+#: app/templates/config/settings.html:318
 msgid "Automatic backups not scheduled — set OPENHANGAR_BACKUP_TIME to enable"
 msgstr "Automatische back-ups niet gepland — stel OPENHANGAR_BACKUP_TIME in om ze te activeren"
 
-#: app/templates/config/settings.html:310
+#: app/templates/config/settings.html:323
 #, python-format
 msgid "Last successful backup: %(when)s"
 msgstr "Laatste geslaagde back-up: %(when)s"
 
-#: app/templates/config/settings.html:312
+#: app/templates/config/settings.html:325
 msgid "older than 2 days despite daily scheduling — check the container logs"
 msgstr "ouder dan 2 dagen ondanks dagelijkse planning — controleer de containerlogs"
 
-#: app/templates/config/settings.html:317
+#: app/templates/config/settings.html:330
 msgid "No successful backup yet despite daily scheduling — check the container logs"
 msgstr "Nog geen geslaagde back-up ondanks dagelijkse planning — controleer de containerlogs"
 
-#: app/templates/config/settings.html:328 app/templates/documents/list.html:163
+#: app/templates/config/settings.html:341 app/templates/documents/list.html:163
 #: app/templates/documents/pilot_upload_form.html:27
 #: app/templates/documents/reconcile.html:60
 #: app/templates/documents/upload_form.html:36
@@ -9456,391 +9477,391 @@ msgstr "Nog geen geslaagde back-up ondanks dagelijkse planning — controleer de
 msgid "File"
 msgstr "Bestand"
 
-#: app/templates/config/settings.html:330 app/templates/documents/list.html:144
+#: app/templates/config/settings.html:343 app/templates/documents/list.html:144
 msgid "Size"
 msgstr "Grootte"
 
-#: app/templates/config/settings.html:331
+#: app/templates/config/settings.html:344
 msgid "SHA-256"
 msgstr "SHA-256"
 
-#: app/templates/config/settings.html:345
+#: app/templates/config/settings.html:358
 msgid "Failed"
 msgstr "Mislukt"
 
-#: app/templates/config/settings.html:365
+#: app/templates/config/settings.html:378
 #, python-format
 msgid "… and one more backup not shown."
 msgid_plural "… and %(n)s more backups not shown."
 msgstr[0] "… en één extra back-up niet weergegeven."
 msgstr[1] "… en %(n)s extra back-ups niet weergegeven."
 
-#: app/templates/config/settings.html:371
+#: app/templates/config/settings.html:384
 msgid "No backups yet."
 msgstr "Nog geen back-ups."
 
-#: app/templates/config/settings.html:375
+#: app/templates/config/settings.html:388
 msgid "Run first backup"
 msgstr "Eerste back-up maken"
 
-#: app/templates/config/settings.html:387
+#: app/templates/config/settings.html:400
 msgid "Send a test email to your account address?"
 msgstr "Een test-e-mail sturen naar uw accountadres?"
 
-#: app/templates/config/settings.html:389
+#: app/templates/config/settings.html:402
 msgid "Send test email"
 msgstr "Test-e-mail verzenden"
 
-#: app/templates/config/settings.html:395
+#: app/templates/config/settings.html:408
 msgid "email configuration documentation"
 msgstr "documentatie voor e-mailconfiguratie"
 
-#: app/templates/config/settings.html:397
+#: app/templates/config/settings.html:410
 #, python-format
 msgid "SMTP settings are configured via environment variables in your Docker Compose / %(env_file)s file."
 msgstr "SMTP-instellingen worden geconfigureerd via omgevingsvariabelen in uw Docker Compose / %(env_file)s bestand."
 
-#: app/templates/config/settings.html:398
+#: app/templates/config/settings.html:411
 #, python-format
 msgid "See the %(doc_link)s for all available variables."
 msgstr "Zie de %(doc_link)s voor alle beschikbare variabelen."
 
-#: app/templates/config/settings.html:409
-#: app/templates/config/settings.html:434
+#: app/templates/config/settings.html:422
+#: app/templates/config/settings.html:447
 msgid "Set"
 msgstr "Ingesteld"
 
-#: app/templates/config/settings.html:412
+#: app/templates/config/settings.html:425
 msgid "(default)"
 msgstr "(standaard)"
 
-#: app/templates/config/settings.html:431
+#: app/templates/config/settings.html:444
 msgid "Configured"
 msgstr "Geconfigureerd"
 
-#: app/templates/config/settings.html:433
+#: app/templates/config/settings.html:446
 #: app/templates/expenses/cost_dashboard.html:82
 msgid "Not configured"
 msgstr "Niet geconfigureerd"
 
-#: app/templates/config/settings.html:434
+#: app/templates/config/settings.html:447
 msgid "and"
 msgstr "en"
 
-#: app/templates/config/settings.html:434
+#: app/templates/config/settings.html:447
 msgid "to enable email."
 msgstr "om e-mail in te schakelen."
 
-#: app/templates/config/settings.html:440
-#: app/templates/config/settings.html:452
+#: app/templates/config/settings.html:453
+#: app/templates/config/settings.html:465
 msgid "Delivery health"
 msgstr "Bezorgstatus"
 
-#: app/templates/config/settings.html:443
+#: app/templates/config/settings.html:456
 msgid "Degraded"
 msgstr "Verslechterd"
 
-#: app/templates/config/settings.html:446
+#: app/templates/config/settings.html:459
 #, python-format
 msgid "One consecutive send failure since last success."
 msgid_plural "%(n)d consecutive send failures since last success."
 msgstr[0] "Eén opeenvolgende verzendingsfout sinds de laatste succesvolle verzending."
 msgstr[1] "%(n)d opeenvolgende verzendingsfouten sinds de laatste succesvolle verzending."
 
-#: app/templates/config/settings.html:455
+#: app/templates/config/settings.html:468
 msgid "Never succeeded"
 msgstr "Nooit geslaagd"
 
-#: app/templates/config/settings.html:458
+#: app/templates/config/settings.html:471
 #, python-format
 msgid "One failure — check SMTP configuration and server logs."
 msgid_plural "%(n)d failures — check SMTP configuration and server logs."
 msgstr[0] "Eén fout — controleer de SMTP-configuratie en de serverlogboeken."
 msgstr[1] "%(n)d fouten — controleer de SMTP-configuratie en de serverlogboeken."
 
-#: app/templates/config/settings.html:471
+#: app/templates/config/settings.html:484
 msgid "Configure which events send emails to you or your team."
 msgstr "Configureer welke gebeurtenissen e-mails sturen naar u of uw team."
 
-#: app/templates/config/settings.html:477
+#: app/templates/config/settings.html:490
 msgid "Map tiles"
 msgstr "Kaarttegels"
 
-#: app/templates/config/settings.html:481
+#: app/templates/config/settings.html:494
 msgid "GPS flight tracks are rendered on OpenStreetMap by default (no API key needed). For aviation-specific tiles showing airways and airspaces, register a free API key at"
 msgstr "GPS-vluchttracés worden standaard weergegeven op OpenStreetMap (geen API-sleutel nodig). Voor luchtvaartspecifieke tegels met luchtroutes en luchtruimen, registreer een gratis API-sleutel op"
 
-#: app/templates/config/settings.html:483
+#: app/templates/config/settings.html:496
 msgid "and enter it below."
 msgstr "en voer deze hieronder in."
 
-#: app/templates/config/settings.html:484
+#: app/templates/config/settings.html:497
 msgid "Documentation"
 msgstr "Documentatie"
 
-#: app/templates/config/settings.html:488
+#: app/templates/config/settings.html:501
 msgid "OpenAIP API key"
 msgstr "OpenAIP API-sleutel"
 
-#: app/templates/config/settings.html:494
+#: app/templates/config/settings.html:507
 msgid "Paste your OpenAIP API key here"
 msgstr "Plak hier uw OpenAIP API-sleutel"
 
-#: app/templates/config/settings.html:497
+#: app/templates/config/settings.html:510
 msgid "When set, all flight track maps will use OpenAIP aviation tiles (ICAO-style chart with airspaces, airways, airports). Leave blank to use OpenStreetMap."
 msgstr "Indien ingesteld, zullen alle vluchttracékaarten OpenAIP-luchtvaart-tegels gebruiken (ICAO-stijlkaart met luchtruimen, luchtroutes, luchthavens). Leeg laten voor OpenStreetMap."
 
-#: app/templates/config/settings.html:510
+#: app/templates/config/settings.html:523
 msgid "Data tools"
 msgstr "Gegevenstools"
 
-#: app/templates/config/settings.html:515
+#: app/templates/config/settings.html:528
 msgid "Check every flight with a GPS track against it again (airfields, date, times) and list the differences to review — or confirm that there are none."
 msgstr "Elke vlucht met een GPS-spoor opnieuw daarmee vergelijken (vliegvelden, datum, tijden) en de te bekijken verschillen tonen — of bevestigen dat er geen zijn."
 
-#: app/templates/config/settings.html:519
+#: app/templates/config/settings.html:532
 msgid "Run checks"
 msgstr "Controles uitvoeren"
 
-#: app/templates/config/settings.html:527
+#: app/templates/config/settings.html:540
 msgid "Back-fill aircraft type ICAO designators"
 msgstr "ICAO-typeaanduidingen voor vliegtuigen aanvullen"
 
-#: app/templates/config/settings.html:528
+#: app/templates/config/settings.html:541
 msgid "Resolve aircraft_type_icao for all logbook entries that have a type but no ICAO designator yet."
 msgstr "Vul aircraft_type_icao aan voor alle vluchten met een vliegtuigtype maar zonder ICAO-aanduiding."
 
-#: app/templates/config/settings.html:532
+#: app/templates/config/settings.html:545
 msgid "Run back-fill now? This will update all matching logbook entries."
 msgstr "Nu aanvullen? Dit werkt alle overeenkomende vermeldingen bij."
 
-#: app/templates/config/settings.html:534
-#: app/templates/config/settings.html:549
+#: app/templates/config/settings.html:547
+#: app/templates/config/settings.html:562
 msgid "Run back-fill"
 msgstr "Aanvullen starten"
 
-#: app/templates/config/settings.html:542
+#: app/templates/config/settings.html:555
 msgid "Back-fill aircraft log from pilot logbook"
 msgstr "Vliegtuiglogboek aanvullen vanuit pilootlogboek"
 
-#: app/templates/config/settings.html:543
+#: app/templates/config/settings.html:556
 msgid "Create aircraft log entries for managed aircraft from pilot logbook entries that have no linked aircraft log entry yet."
 msgstr "Maak vliegtuiglogboekvermeldingen aan voor beheerde vliegtuigen vanuit pilootlogboek-vermeldingen zonder gekoppelde vliegtuiglogboekvermelding."
 
-#: app/templates/config/settings.html:547
+#: app/templates/config/settings.html:560
 msgid "Run back-fill now? This will create aircraft log entries for all matching pilot logbook entries."
 msgstr "Nu aanvullen? Dit maakt vliegtuiglogboekvermeldingen aan voor alle overeenkomende pilootlogboekvermeldingen."
 
-#: app/templates/config/settings.html:558
+#: app/templates/config/settings.html:571
 msgid "System"
 msgstr "Systeem"
 
-#: app/templates/config/settings.html:561
+#: app/templates/config/settings.html:574
 msgid "Version"
 msgstr "Versie"
 
-#: app/templates/config/settings.html:565
+#: app/templates/config/settings.html:578
 msgid "A newer version is installed automatically right after each successful scheduled backup."
 msgstr "Een nieuwere versie wordt automatisch geïnstalleerd direct na elke geslaagde geplande back-up."
 
-#: app/templates/config/settings.html:566
+#: app/templates/config/settings.html:579
 msgid "Auto-upgrade: on"
 msgstr "Automatisch bijwerken: aan"
 
-#: app/templates/config/settings.html:571
+#: app/templates/config/settings.html:584
 #, python-format
 msgid "Update available: %(version)s"
 msgstr "Update beschikbaar: %(version)s"
 
-#: app/templates/config/settings.html:571
+#: app/templates/config/settings.html:584
 #, python-format
 msgid "one version behind"
 msgid_plural "%(n)s versions behind"
 msgstr[0] "één versie achter"
 msgstr[1] "%(n)s versies achter"
 
-#: app/templates/config/settings.html:573
+#: app/templates/config/settings.html:586
 msgid "How to upgrade"
 msgstr "Hoe te upgraden"
 
-#: app/templates/config/settings.html:577
+#: app/templates/config/settings.html:590
 #, python-format
 msgid "Upgrade to %(version)s? The service will restart shortly."
 msgstr "Updaten naar %(version)s? De service herstart binnenkort."
 
-#: app/templates/config/settings.html:579
+#: app/templates/config/settings.html:592
 msgid "Upgrade now"
 msgstr "Nu updaten"
 
-#: app/templates/config/settings.html:584
+#: app/templates/config/settings.html:597
 msgid "Up to date"
 msgstr "Bijgewerkt"
 
-#: app/templates/config/settings.html:589
+#: app/templates/config/settings.html:602
 msgid "Refresh version check"
 msgstr "Versiecontrole vernieuwen"
 
-#: app/templates/config/settings.html:598
+#: app/templates/config/settings.html:611
 msgid "One-click upgrades need a one-time update on the server: the cron job must now run openhangar-launcher.sh, which only runs scripts taken from the signed image."
 msgstr "Upgrades met één klik vragen een eenmalige aanpassing op de server: de cronjob moet nu openhangar-launcher.sh starten, dat alleen scripts uit de ondertekende image uitvoert."
 
-#: app/templates/config/settings.html:599
+#: app/templates/config/settings.html:612
 msgid "How to update it"
 msgstr "Hoe u dit aanpast"
 
-#: app/templates/config/settings.html:604
+#: app/templates/config/settings.html:617
 msgid "Last upgrade"
 msgstr "Laatste update"
 
-#: app/templates/config/settings.html:609
+#: app/templates/config/settings.html:622
 msgid "Environment"
 msgstr "Omgeving"
 
-#: app/templates/config/settings.html:613
+#: app/templates/config/settings.html:626
 msgid "Debug: on"
 msgstr "Foutopsporing: aan"
 
-#: app/templates/config/settings.html:615
+#: app/templates/config/settings.html:628
 msgid "Debug: off"
 msgstr "Foutopsporing: uit"
 
-#: app/templates/config/settings.html:620
+#: app/templates/config/settings.html:633
 msgid "Offline support (Service Worker)"
 msgstr "Ondersteuning offline gebruik (Service Worker)"
 
-#: app/templates/config/settings.html:625
+#: app/templates/config/settings.html:638
 msgid "Disabled in dev mode"
 msgstr "Uitgeschakeld in ontwikkelmodus"
 
-#: app/templates/config/settings.html:626
+#: app/templates/config/settings.html:639
 #, python-format
 msgid "Set %(var)s to test offline features locally."
 msgstr "Stel %(var)s in om offline-functies lokaal te testen."
 
-#: app/templates/config/settings.html:629
+#: app/templates/config/settings.html:642
 msgid "Active in this browser"
 msgstr "Actief in deze browser"
 
-#: app/templates/config/settings.html:629
+#: app/templates/config/settings.html:642
 msgid "Not active in this browser"
 msgstr "Niet actief in deze browser"
 
-#: app/templates/config/settings.html:629
+#: app/templates/config/settings.html:642
 msgid "Checking…"
 msgstr "Bezig met controleren…"
 
-#: app/templates/config/settings.html:633
+#: app/templates/config/settings.html:646
 msgid "Instant screens from saved pages"
 msgstr "Directe schermen uit opgeslagen pagina's"
 
-#: app/templates/config/settings.html:638
+#: app/templates/config/settings.html:651
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
-#: app/templates/config/settings.html:640
+#: app/templates/config/settings.html:653
 #, python-format
 msgid "Set by %(var)s on the server. Turn off if users report out-of-date screens."
 msgstr "Ingesteld met %(var)s op de server. Schakel uit als gebruikers verouderde schermen melden."
 
-#: app/templates/config/settings.html:645
+#: app/templates/config/settings.html:658
 msgid "Database size"
 msgstr "Databasegrootte"
 
-#: app/templates/config/settings.html:651
+#: app/templates/config/settings.html:664
 msgid "Upload storage"
 msgstr "Bestandsopslag"
 
-#: app/templates/config/settings.html:656
+#: app/templates/config/settings.html:669
 msgid "Original GPS files"
 msgstr "Originele gps-bestanden"
 
-#: app/templates/config/settings.html:657
+#: app/templates/config/settings.html:670
 #: app/templates/flights/removed_gps_files.html:3
 #: app/templates/flights/removed_gps_files.html:9
 #: app/templates/partials/_entry_detail_map.html:55
 msgid "Removed GPS files"
 msgstr "Weggehaalde GPS-bestanden"
 
-#: app/templates/config/settings.html:662
+#: app/templates/config/settings.html:675
 msgid "Uptime"
 msgstr "Uptime"
 
-#: app/templates/config/settings.html:664
+#: app/templates/config/settings.html:677
 msgid "Uptime 24h"
 msgstr "Uptime 24u"
 
-#: app/templates/config/settings.html:665
+#: app/templates/config/settings.html:678
 msgid "Uptime 30d"
 msgstr "Uptime 30d"
 
-#: app/templates/config/settings.html:669
+#: app/templates/config/settings.html:682
 msgid "Response time"
 msgstr "Responstijd"
 
-#: app/templates/config/settings.html:671
+#: app/templates/config/settings.html:684
 msgid "Response time 24h"
 msgstr "Responstijd 24u"
 
-#: app/templates/config/settings.html:672
+#: app/templates/config/settings.html:685
 msgid "Response time 30d"
 msgstr "Responstijd 30d"
 
-#: app/templates/config/settings.html:678
+#: app/templates/config/settings.html:691
 msgid "Monitoring badges could not be loaded. Check OPENHANGAR_GATUS_ENDPOINT_URL and OPENHANGAR_GATUS_AUTH_HEADER."
 msgstr "Monitoringbadges konden niet worden geladen. Controleer OPENHANGAR_GATUS_ENDPOINT_URL en OPENHANGAR_GATUS_AUTH_HEADER."
 
-#: app/templates/config/settings.html:688
-#: app/templates/config/settings.html:703
+#: app/templates/config/settings.html:701
+#: app/templates/config/settings.html:716
 #: app/templates/config/tenant_list.html:3
 #: app/templates/config/tenant_list.html:11
 msgid "Tenants"
 msgstr "Organisaties"
 
-#: app/templates/config/settings.html:690
+#: app/templates/config/settings.html:703
 msgid "Manage tenants"
 msgstr "Organisaties beheren"
 
-#: app/templates/config/settings.html:694
+#: app/templates/config/settings.html:707
 #, python-format
 msgid "This instance hosts one tenant."
 msgid_plural "This instance hosts %(count)s tenants."
 msgstr[0] "Deze instantie heeft één organisatie."
 msgstr[1] "Deze instantie heeft %(count)s organisaties."
 
-#: app/templates/config/settings.html:696
+#: app/templates/config/settings.html:709
 #: app/templates/config/tenant_list.html:19
 msgid "Add tenant"
 msgstr "Organisatie toevoegen"
 
-#: app/templates/config/settings.html:706
+#: app/templates/config/settings.html:719
 msgid "This is a single-tenant installation. You can add a second tenant to host multiple independent users or organisations on the same instance."
 msgstr "Dit is een installatie met één organisatie. U kunt een tweede organisatie toevoegen om meerdere onafhankelijke gebruikers of organisaties op dezelfde instantie te hosten."
 
-#: app/templates/config/settings.html:708
+#: app/templates/config/settings.html:721
 msgid "Add a second tenant"
 msgstr "Een tweede organisatie toevoegen"
 
-#: app/templates/config/settings.html:714
+#: app/templates/config/settings.html:727
 #: app/templates/config/tenant_create.html:59
 msgid "Log your own flights — no aircraft management, no fleet features."
 msgstr "Log uw eigen vluchten — geen vliegtuigbeheer, geen vlootfuncties."
 
-#: app/templates/config/settings.html:715
+#: app/templates/config/settings.html:728
 #: app/templates/config/tenant_create.html:60
 msgid "Own and manage one or more aircraft. Rental to others is optional."
 msgstr "Bezit en beheer één of meerdere vliegtuigen. Verhuur aan anderen is optioneel."
 
-#: app/templates/config/settings.html:716
+#: app/templates/config/settings.html:729
 #: app/templates/config/tenant_create.html:61
 msgid "Co-own aircraft with others. Co-owners each get their own account with shared access."
 msgstr "Mede-eigenaar van vliegtuigen met anderen. Mede-eigenaars krijgen elk een eigen account met gedeelde toegang."
 
-#: app/templates/config/settings.html:717
+#: app/templates/config/settings.html:730
 #: app/templates/config/tenant_create.html:62
 msgid "Member-based flying club with a shared fleet and club name branding."
 msgstr "Ledenvereniging met een gedeelde vloot en clubnaambranding."
 
-#: app/templates/config/settings.html:718
+#: app/templates/config/settings.html:731
 #: app/templates/config/tenant_create.html:63
 msgid "Training organisation with a shared fleet and school name branding."
 msgstr "Opleidingsorganisatie met een gedeelde vloot en schoolnaambranding."

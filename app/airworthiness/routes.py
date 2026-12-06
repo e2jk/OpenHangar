@@ -30,6 +30,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     Role,
     db,
 )
+from services.hangar_time import hangar_today
 from utils import (  # pyright: ignore[reportMissingImports]
     current_membership,
     db_id,
@@ -634,7 +635,7 @@ def adsb_print(aircraft_id: int) -> ResponseReturnValue:
         items=items,
         checklist_items=checklist_items,
         statuses=AdSbStatus,
-        today=date.today(),
+        today=hangar_today(),
     )
 
 

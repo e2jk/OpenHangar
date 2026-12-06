@@ -2,6 +2,8 @@ from datetime import date as _date
 from datetime import timedelta
 from typing import Any
 
+from services.hangar_time import hangar_today
+
 WINDOW_DAYS = 90
 # "Recently flown aircraft" statistics: about six months.
 STATS_WINDOW_DAYS = 182
@@ -127,7 +129,7 @@ def per_class_currency(
     unresolved_count counts the recent flights whose type isn't known.
     """
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     window_start = today - timedelta(days=WINDOW_DAYS)
 
     buckets: dict[str, list[Any]] = {}
@@ -207,7 +209,7 @@ def recent_aircraft(entries: Any, today: _date | None = None) -> list[dict[str, 
     registration, type, ICAO type and class, last flown, number of flights
     then, and landings in the last 90 days. Statistics, not a legal check."""
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     since = today - timedelta(days=STATS_WINDOW_DAYS)
     window_start = today - timedelta(days=WINDOW_DAYS)
     from utils import aircraft_class_for_icao  # pyright: ignore[reportMissingImports]
@@ -249,7 +251,7 @@ def recent_flights(user_id: int, today: _date | None = None) -> list[Any]:
     from models import Flight  # pyright: ignore[reportMissingImports]
     from sqlalchemy import or_  # pyright: ignore[reportMissingImports]
 
-    since = (today or _date.today()) - timedelta(days=STATS_WINDOW_DAYS)
+    since = (today or hangar_today()) - timedelta(days=STATS_WINDOW_DAYS)
     result: list[Any] = Flight.query.filter(
         or_(Flight.pic_user_id == user_id, Flight.second_crew_user_id == user_id),
         Flight.date >= since,
@@ -308,7 +310,7 @@ def flown_history(user_id: int) -> list[tuple[str | None, _date]]:
 def passenger_currency(entries: Any, today: _date | None = None) -> dict[str, Any]:
     """3 landings (day or night) in rolling 90-day window (EASA FCL.060 passenger carry)."""
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     return _rolling_landing_currency(
         entries, ("landings_day", "landings_night"), PASSENGER_REQUIRED, today
     )
@@ -317,13 +319,13 @@ def passenger_currency(entries: Any, today: _date | None = None) -> dict[str, An
 def night_currency(entries: Any, today: _date | None = None) -> dict[str, Any]:
     """1 night landing in rolling 90-day window (EASA FCL.060 night passenger carry)."""
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     return _rolling_landing_currency(entries, "landings_night", NIGHT_REQUIRED, today)
 
 
 def medical_status(profile: Any, today: _date | None = None) -> dict[str, Any]:
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     # Through a renewal already on file (services.document_lifecycle): no
     # "expiring" status while the next medical certificate is uploaded.
     from services.document_lifecycle import (  # pyright: ignore[reportMissingImports]
@@ -337,7 +339,7 @@ def medical_status(profile: Any, today: _date | None = None) -> dict[str, Any]:
 
 def sep_status(profile: Any, today: _date | None = None) -> dict[str, Any]:
     if today is None:
-        today = _date.today()
+        today = hangar_today()
     expiry = profile.sep_expiry if profile else None
     status, days = _expiry_status(expiry, today, EXPIRY_WARN_DAYS)
     return {"expiry": expiry, "status": status, "days_remaining": days}
@@ -358,7 +360,7 @@ def currency_summary(
     if profile is None:
         return None
     if today is None:
-        today = _date.today()
+        today = hangar_today()
 
     pax = passenger_currency(entries, today)
     nite = night_currency(entries, today)

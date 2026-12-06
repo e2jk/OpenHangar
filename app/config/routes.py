@@ -726,6 +726,26 @@ def update_tenant_slug() -> ResponseReturnValue:
     return redirect(url_for("config.index"))
 
 
+@config_bp.route("/time-zone", methods=["POST"])
+@require_instance_admin
+def update_time_zone() -> ResponseReturnValue:
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    from services.hangar_time import TIME_ZONE_SETTING
+    from services.version_service import upsert_app_setting
+
+    key = request.form.get("hangar_time_zone", "").strip()
+    try:
+        ZoneInfo(key)
+    except (ValueError, ZoneInfoNotFoundError):
+        flash(_("Enter a valid IANA time zone, such as Europe/Brussels."), "danger")
+    else:
+        upsert_app_setting(db.session, TIME_ZONE_SETTING, key)
+        db.session.commit()
+        flash(_("Hangar time zone saved."), "success")
+    return redirect(url_for("config.index"))
+
+
 @config_bp.route("/map-tiles", methods=["POST"])
 @login_required
 @require_instance_admin

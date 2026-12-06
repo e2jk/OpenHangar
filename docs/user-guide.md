@@ -591,6 +591,12 @@ Paid abroad in another currency? Record the expense in the amount actually charg
 
 ### Booking an aircraft
 
+Booking forms and the calendar use the hangar's time zone. Instance
+administrators can set it in **Configuration → Hangar time zone**, for
+example to `Europe/Brussels`. The default is UTC. Changing the setting
+changes how existing bookings are displayed while keeping their scheduled
+times. During a clock change, choose an hour that occurs once.
+
 When rental is enabled in your usage profile, each aircraft has a **booking calendar**.  Pilots request a slot; the owner confirms or declines, with automatic conflict detection and a cost estimate based on the aircraft's hourly rate.
 
 ![Reservations calendar](screenshots/reservations_calendar.png)

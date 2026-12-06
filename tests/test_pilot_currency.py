@@ -322,7 +322,7 @@ class TestCurrencySummary:
         }
 
     def test_default_today_fallback(self):
-        # Calls without explicit today exercise the _date.today() branches (lines 66, 73, 79, 87, 100)
+        # Calls without explicit today use the default hangar clock.
         assert passenger_currency([]) is not None
         assert night_currency([]) is not None
         p = _profile()

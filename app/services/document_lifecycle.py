@@ -41,6 +41,8 @@ from models import (  # pyright: ignore[reportMissingImports]
     db,
 )
 
+from services.hangar_time import hangar_today
+
 # doc_type -> the Aircraft column its in-force document's valid_until is
 # copied to (synced caches, not edited directly — see models.py).
 AIRCRAFT_FIELDS: dict[str, str] = {
@@ -86,7 +88,7 @@ def _of_type(owner: Owner, doc_type: str) -> Any:
 
 def active(owner: Owner, doc_type: str, as_of: date | None = None) -> Document | None:
     """The document of that type in force on *as_of* (default today)."""
-    as_of = as_of or date.today()
+    as_of = as_of or hangar_today()
     # Ordered in SQL, not with a Python max(): a just-flushed Document's
     # tz-aware uploaded_at can't be compared with a committed sibling's
     # SQLite-naive one.
@@ -106,7 +108,7 @@ def active(owner: Owner, doc_type: str, as_of: date | None = None) -> Document |
 
 def upcoming(owner: Owner, doc_type: str, as_of: date | None = None) -> Document | None:
     """The next document of that type on file that hasn't started yet."""
-    as_of = as_of or date.today()
+    as_of = as_of or hangar_today()
     result: Document | None = (
         _of_type(owner, doc_type)
         .filter(Document.valid_from > as_of)
@@ -122,7 +124,7 @@ def coverage_until(
     """How far coverage runs unbroken: the in-force document's valid_until,
     followed through renewals starting no later than the day after the
     previous end. None when nothing is in force or it has no end date."""
-    as_of = as_of or date.today()
+    as_of = as_of or hangar_today()
     current = active(owner, doc_type, as_of)
     if current is None or current.valid_until is None:
         return None
@@ -148,7 +150,7 @@ def coverage_until(
 
 def states(owner: Owner, doc_type: str, as_of: date | None = None) -> dict[int, str]:
     """{document id: ACTIVE | UPCOMING | SUPERSEDED} for that type."""
-    as_of = as_of or date.today()
+    as_of = as_of or hangar_today()
     current = active(owner, doc_type, as_of)
     result: dict[int, str] = {}
     for doc in _of_type(owner, doc_type).all():
@@ -166,7 +168,7 @@ def refresh(owner: Owner, doc_type: str | None, as_of: date | None = None) -> No
     A no-op for a type without a lifecycle. Caller commits."""
     if not doc_type or doc_type not in owner.lifecycle_types():
         return
-    as_of = as_of or date.today()
+    as_of = as_of or hangar_today()
     db.session.flush()
     current = active(owner, doc_type, as_of)
     doc_states = states(owner, doc_type, as_of)

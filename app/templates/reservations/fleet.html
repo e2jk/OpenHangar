@@ -48,13 +48,13 @@
         {% set is_past = r.end_dt <= now %}
         <tr class="{{ 'res-row-past' if is_past else '' }}">
           <td>
-            <a href="{{ url_for('reservations.calendar_view', aircraft_id=ac.id, year=r.start_dt.year, month=r.start_dt.month) }}"
+            <a href="{{ url_for('reservations.calendar_view', aircraft_id=ac.id, year=(r.start_dt|hangar_local).year, month=(r.start_dt|hangar_local).month) }}"
  class="text-decoration-none">
               <span class="oh-reg-plate">{{ ac.registration }}</span>
             </a>
           </td>
-          <td>{{ r.start_dt.strftime('%d %b %Y %H:%M') }}</td>
-          <td>{{ r.end_dt.strftime('%d %b %Y %H:%M') }}</td>
+          <td>{{ (r.start_dt|hangar_local).strftime('%d %b %Y %H:%M') }}</td>
+          <td>{{ (r.end_dt|hangar_local).strftime('%d %b %Y %H:%M') }}</td>
           <td class="text-muted">{{ '%.1f'|format(r.duration_hours) }} h</td>
           <td>
             <span class="status-pill status-{{ r.status.value }}">
@@ -98,13 +98,13 @@
         {% set ac = aircraft_map[r.aircraft_id] %}
         <tr class="res-row-past">
           <td>
-            <a href="{{ url_for('reservations.calendar_view', aircraft_id=ac.id, year=r.start_dt.year, month=r.start_dt.month) }}"
+            <a href="{{ url_for('reservations.calendar_view', aircraft_id=ac.id, year=(r.start_dt|hangar_local).year, month=(r.start_dt|hangar_local).month) }}"
  class="text-decoration-none">
               <span class="oh-reg-plate oh-opacity-06">{{ ac.registration }}</span>
             </a>
           </td>
-          <td>{{ r.start_dt.strftime('%d %b %Y %H:%M') }}</td>
-          <td>{{ r.end_dt.strftime('%d %b %Y %H:%M') }}</td>
+          <td>{{ (r.start_dt|hangar_local).strftime('%d %b %Y %H:%M') }}</td>
+          <td>{{ (r.end_dt|hangar_local).strftime('%d %b %Y %H:%M') }}</td>
           <td>{{ '%.1f'|format(r.duration_hours) }} h</td>
           <td>
             {% if r.status == ReservationStatus.PENDING %}

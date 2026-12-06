@@ -7,7 +7,6 @@ so the starter content and the recency math can be unit tested in isolation.
 """
 
 import math
-from datetime import date
 from typing import Any
 
 from flask_babel import lazy_gettext as _l  # pyright: ignore[reportMissingImports]
@@ -16,6 +15,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     PersonalMinimumsStatus,
     PersonalMinimumsTag,
 )
+from services.hangar_time import hangar_today
 
 
 def get_active_revision(uid: int) -> PersonalMinimumsRevision | None:
@@ -187,7 +187,7 @@ def recency_breaches(revision: object, pilot_user_id: int) -> list[dict[str, Any
                 )
             last_entry = query.order_by(Flight.date.desc()).first()
             days_since = (
-                (date.today() - last_entry.date).days
+                (hangar_today() - last_entry.date).days
                 if last_entry is not None
                 else None
             )

@@ -53,6 +53,7 @@ from pwa import pending  # pyright: ignore[reportMissingImports]
 from services.authorization import (
     AuthorizationService,  # pyright: ignore[reportMissingImports]
 )
+from services.hangar_time import hangar_today
 from services.spreadsheet_limits import (  # pyright: ignore[reportMissingImports]
     check_xlsx_archive,
 )
@@ -504,7 +505,7 @@ def hangar_sheet(aircraft_id: int) -> ResponseReturnValue:
         projected_dates=_projected_due_dates(
             ac.id, [t for t, _s in due], current_hobbs, current_flight_hours
         ),
-        today=_date.today(),
+        today=hangar_today(),
     )
 
 
@@ -662,7 +663,7 @@ def service_trigger(aircraft_id: int, trigger_id: int) -> ResponseReturnValue:
                 current_hobbs=ac.total_engine_hours,
                 current_landings=ac.total_landings,
                 current_flight_hours=ac.total_flight_hours,
-                today=_date.today().isoformat(),
+                today=hangar_today().isoformat(),
                 shared_file=pending.current("maintenance", ac.id),
             )
 
@@ -733,7 +734,7 @@ def service_trigger(aircraft_id: int, trigger_id: int) -> ResponseReturnValue:
         current_hobbs=ac.total_engine_hours,
         current_landings=ac.total_landings,
         current_flight_hours=ac.total_flight_hours,
-        today=_date.today().isoformat(),
+        today=hangar_today().isoformat(),
         shared_file=pending.current("maintenance", ac.id),
     )
 
@@ -1392,7 +1393,7 @@ def _amp_pdf_filename(
     date_str = (
         latest_revision.revision_date.isoformat()
         if not is_draft and latest_revision and latest_revision.revision_date
-        else _date.today().isoformat()
+        else hangar_today().isoformat()
     )
     revision_str = (
         "draft"

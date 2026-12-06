@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, ClassVar
 
 from flask_sqlalchemy import SQLAlchemy  # pyright: ignore[reportMissingImports]
+from services.hangar_time import hangar_today
 from sqlalchemy import (
     BigInteger,
     Column,
@@ -831,9 +832,8 @@ class Aircraft(db.Model):
     def is_grounded(self) -> bool:
         """True when any unresolved grounding snag exists, or insurance/the
         ARC has expired."""
-        from datetime import date as _date
 
-        today = _date.today()
+        today = hangar_today()
         insurance = self.insurance_covered_until
         if insurance is not None and insurance < today:
             return True
@@ -861,7 +861,7 @@ class Aircraft(db.Model):
         )
         if memo is None:
             memo = self._coverage_memo = {}
-        key = (doc_type, date.today(), cached)
+        key = (doc_type, hangar_today(), cached)
         if key not in memo:
             memo[key] = (
                 document_lifecycle.coverage_until(
@@ -884,7 +884,7 @@ class Aircraft(db.Model):
         """Return 'expired', 'expiring_soon' (≤30 days), or 'ok' for a given date."""
         if expiry is None:
             return "ok"
-        delta = (expiry - date.today()).days
+        delta = (expiry - hangar_today()).days
         if delta < 0:
             return "expired"
         if delta <= 30:
@@ -2115,12 +2115,11 @@ class MaintenanceTrigger(db.Model):
         evaluating groups independently. For the hours group, ``hours_basis``
         picks which of ``current_engine_hours``/``current_flight_hours`` is
         compared against ``due_engine_hours``."""
-        from datetime import date as _date
 
         statuses: list[str] = []
 
         if self.due_date is not None:
-            delta = (self.due_date - _date.today()).days
+            delta = (self.due_date - hangar_today()).days
             if delta < 0:
                 statuses.append("overdue")
             else:
@@ -2831,21 +2830,19 @@ class Document(db.Model):
     @property
     def is_expiring_soon(self) -> bool:
         """True when valid_until is set and within 90 days from today."""
-        from datetime import date as _date
 
         if self.valid_until is None:
             return False
-        return (self.valid_until - _date.today()).days <= 90
+        return (self.valid_until - hangar_today()).days <= 90
 
     @property
     def is_upcoming(self) -> bool:
         """True when valid_from is set and still in the future -- this
         document is on file but not yet in force."""
-        from datetime import date as _date
 
         if self.valid_from is None:
             return False
-        return self.valid_from > _date.today()
+        return self.valid_from > hangar_today()
 
 
 # ── Syncthing reconcile queue ─────────────────────────────────────────────────
@@ -3309,11 +3306,10 @@ class RenterAuthorization(db.Model):
 
     @property
     def is_valid(self) -> bool:
-        from datetime import date as _date
 
         if self.revoked_at is not None:
             return False
-        today = _date.today()
+        today = hangar_today()
         if self.expires_on is not None and self.expires_on < today:
             return False
         return not (

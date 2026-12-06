@@ -19,6 +19,7 @@ from reports.utilization import (  # pyright: ignore[reportMissingImports]
     flight_hours_flown,
     flights_in_period,
 )
+from services.hangar_time import hangar_today
 
 __all__ = ["project_due_date", "weekly_utilization_rate"]
 
@@ -36,7 +37,7 @@ def weekly_utilization_rate(
 ) -> "float | None":
     """Average hours/week over the trailing WINDOW_DAYS, or None if there
     isn't enough recent flight history to trust a trend."""
-    today = today or _date.today()
+    today = today or hangar_today()
     period_start = today - timedelta(days=WINDOW_DAYS)
     flights = flights_in_period(aircraft_id, period_start, today)
     if len(flights) < MIN_FLIGHTS:
@@ -69,6 +70,6 @@ def project_due_date(
         return None
     remaining = due_hours - current_hours
     if remaining <= 0:
-        return _date.today()
+        return hangar_today()
     weeks = remaining / weekly_rate
-    return _date.today() + timedelta(days=round(weeks * 7))
+    return hangar_today() + timedelta(days=round(weeks * 7))

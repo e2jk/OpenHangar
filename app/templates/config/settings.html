@@ -67,6 +67,19 @@
   </div>
   {% endif %}
 
+  {% if current_user and current_user.is_instance_admin %}
+  <form action="{{ url_for('config.update_time_zone') }}" method="post" class="ac-form-card p-4 mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label fw-semibold" for="hangar_time_zone">{{ _('Hangar time zone') }}</label>
+    <div class="input-group">
+      <input class="form-control" id="hangar_time_zone" name="hangar_time_zone"
+             value="{{ hangar_time_zone() }}" placeholder="Europe/Brussels" required>
+      <button class="btn btn-ac-primary" type="submit">{{ _('Save') }}</button>
+    </div>
+    <div class="form-text">{{ _('Use an IANA time zone such as Europe/Brussels or UTC. Bookings and calendar dates use this time zone.') }}</div>
+  </form>
+  {% endif %}
+
   <!-- Users + Usage profile (side by side) -->
   <hr class="my-4">
   <div class="row g-4 mb-4">
