@@ -128,7 +128,7 @@
       {% set _is_fstd = (entry and entry.entry_type == LogbookEntryType.FSTD) or (not entry and form.get('entry_type') == LogbookEntryType.FSTD) %}
       <h6 class="text-muted mb-2 border-bottom pb-1">
         <span class="pe-flight-only">{{ _('Aircraft') }}</span>
-        <span class="pe-fstd-only{% if not _is_fstd %} d-none{% endif %}">{{ _('Simulator device') }}</span>
+        <span class="pe-fstd-only{% if not _is_fstd %} d-none{% endif %}">{{ _('FSTD') }}</span>
       </h6>
       <div class="row g-3 mb-4">
         <div class="col-sm-6">

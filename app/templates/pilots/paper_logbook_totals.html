@@ -6,7 +6,7 @@
   {{ format_date(entry.date, format="dd MMM y") }}
   {% if entry.departure_time %}{{ entry.departure_time.strftime('%H:%M') }}{% endif %} ·
   {% if entry.registration %}{{ entry.registration }} ·{% endif %}
-  {% if entry.entry_type == LogbookEntryType.FSTD %}{{ _('Simulator') }}
+  {% if entry.entry_type == LogbookEntryType.FSTD %}{{ _('Simulator session') }}
   {% else %}{{ entry.departure_icao or '—' }} → {{ entry.arrival_icao or '—' }}{% endif %}
   · #{{ entry.id }}
 {%- endmacro %}
@@ -65,7 +65,7 @@
     ('function_copilot', _('Co-pilot')),
     ('function_dual', _('Dual')),
     ('function_instructor', _('Instructor')),
-    ('fstd_duration', _('Simulator'))
+    ('fstd_duration', _('Sim'))
   ] %}
   {% set rows = [_('Brought forward'), _('Total this page'), _('Carried forward')] %}
   <div class="table-responsive mb-4">

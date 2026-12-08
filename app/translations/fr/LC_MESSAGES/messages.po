@@ -13259,6 +13259,7 @@ msgstr "Nom CdB"
 #: app/templates/offline/pilot_logbook.html:33
 #: app/templates/pilots/entry_detail.html:124
 #: app/templates/pilots/logbook.html:181
+#: app/templates/pilots/paper_logbook_totals.html:68
 msgid "Sim"
 msgstr "Sim"
 
@@ -15647,6 +15648,7 @@ msgid "Entry type"
 msgstr "Type d'entrée"
 
 #: app/templates/pilots/entry_form.html:65
+#: app/templates/pilots/paper_logbook_totals.html:9
 msgid "Simulator session"
 msgstr "Séance de simulateur"
 
@@ -15667,8 +15669,9 @@ msgid "Left empty, it is computed from the session start and end times."
 msgstr "Si laissée vide, elle est calculée à partir des heures de début et de fin de la séance."
 
 #: app/templates/pilots/entry_form.html:131
-msgid "Simulator device"
-msgstr "Simulateur"
+#: app/templates/pilots/logbook.html:150 app/templates/pilots/logbook.html:203
+msgid "FSTD"
+msgstr "FSTD"
 
 #: app/templates/pilots/entry_form.html:137
 msgid "Make and model"
@@ -15912,10 +15915,6 @@ msgstr "En tant que commandant de bord"
 #: app/templates/pilots/logbook.html:127
 msgid "As second crew"
 msgstr "En tant que second membre d’équipage"
-
-#: app/templates/pilots/logbook.html:150 app/templates/pilots/logbook.html:203
-msgid "FSTD"
-msgstr "FSTD"
 
 #: app/templates/pilots/logbook.html:155
 msgid "Night flying"
@@ -16202,11 +16201,6 @@ msgstr "Ceci est une révision passée, en lecture seule."
 #: app/templates/pilots/minimums_view.html:64
 msgid "This revision has no sections."
 msgstr "Cette révision ne contient aucune section."
-
-#: app/templates/pilots/paper_logbook_totals.html:9
-#: app/templates/pilots/paper_logbook_totals.html:68
-msgid "Simulator"
-msgstr "Simulateur"
 
 #: app/templates/pilots/paper_logbook_totals.html:22
 msgid "There are no entries to place on a paper page."
