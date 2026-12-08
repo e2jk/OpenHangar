@@ -164,7 +164,7 @@ jobs:
 
       - name: Upload pip-audit results to GitHub Security tab
         if: always() && hashFiles('pip-audit.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: pip-audit.sarif
           category: pip-audit
@@ -424,7 +424,7 @@ jobs:
 
       - name: Upload pip-audit results to GitHub Security tab
         if: always() && hashFiles('pip-audit.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: pip-audit.sarif
           category: pip-audit
@@ -1126,7 +1126,7 @@ jobs:
 
       - name: Upload ZAP SARIF to GitHub Security tab
         if: always() && hashFiles('zap-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: zap-results.sarif
           category: zap
@@ -1158,7 +1158,7 @@ jobs:
         # main kept its own last results open until it happened to run
         # again, even after a release from a PR run had fixed them.
         if: always() && hashFiles('trivy-results.sarif') != '' && github.ref != 'refs/heads/main'
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: trivy-results.sarif
           category: trivy
