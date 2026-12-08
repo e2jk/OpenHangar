@@ -68,6 +68,10 @@ def _transform(
     identity_fd: int | None = None,
 ) -> None:
     try:
+        if not isinstance(source, int):
+            # Buffered reads (ZIP validation or the age header probe) can leave
+            # the OS descriptor ahead of the position reported by Python.
+            os.lseek(source.fileno(), source.tell(), os.SEEK_SET)
         subprocess.run(  # nosec B603 B607 -- age with validated options, no shell
             ["age", *args],
             stdin=source,
