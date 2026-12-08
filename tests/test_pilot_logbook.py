@@ -1154,7 +1154,7 @@ class TestFstdLogbookEntries:
         _login(app, client)
         resp = client.get(f"/pilot/logbook/{eid}/edit")
         html = resp.get_data(as_text=True)
-        assert 'class="pe-fstd-only">Simulator device' in html
+        assert 'class="pe-fstd-only">FSTD' in html
         assert "ALSIM AL-250" in html
         assert "OO-QXD" in html
 

@@ -13259,6 +13259,7 @@ msgstr "Naam PIC"
 #: app/templates/offline/pilot_logbook.html:33
 #: app/templates/pilots/entry_detail.html:124
 #: app/templates/pilots/logbook.html:181
+#: app/templates/pilots/paper_logbook_totals.html:68
 msgid "Sim"
 msgstr "Sim"
 
@@ -15647,6 +15648,7 @@ msgid "Entry type"
 msgstr "Type item"
 
 #: app/templates/pilots/entry_form.html:65
+#: app/templates/pilots/paper_logbook_totals.html:9
 msgid "Simulator session"
 msgstr "Simulatorsessie"
 
@@ -15667,8 +15669,9 @@ msgid "Left empty, it is computed from the session start and end times."
 msgstr "Indien leeg, wordt deze berekend uit de begin- en eindtijd van de sessie."
 
 #: app/templates/pilots/entry_form.html:131
-msgid "Simulator device"
-msgstr "Simulator"
+#: app/templates/pilots/logbook.html:150 app/templates/pilots/logbook.html:203
+msgid "FSTD"
+msgstr "FSTD"
 
 #: app/templates/pilots/entry_form.html:137
 msgid "Make and model"
@@ -15912,10 +15915,6 @@ msgstr "Als PIC"
 #: app/templates/pilots/logbook.html:127
 msgid "As second crew"
 msgstr "Als tweede bemanningslid"
-
-#: app/templates/pilots/logbook.html:150 app/templates/pilots/logbook.html:203
-msgid "FSTD"
-msgstr "FSTD"
 
 #: app/templates/pilots/logbook.html:155
 msgid "Night flying"
@@ -16202,11 +16201,6 @@ msgstr "Dit is een vorige, alleen-lezen revisie."
 #: app/templates/pilots/minimums_view.html:64
 msgid "This revision has no sections."
 msgstr "Deze revisie heeft geen secties."
-
-#: app/templates/pilots/paper_logbook_totals.html:9
-#: app/templates/pilots/paper_logbook_totals.html:68
-msgid "Simulator"
-msgstr "Simulator"
 
 #: app/templates/pilots/paper_logbook_totals.html:22
 msgid "There are no entries to place on a paper page."
