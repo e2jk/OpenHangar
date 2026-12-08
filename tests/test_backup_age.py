@@ -49,13 +49,19 @@ def test_subprocess_errors_hide_output(monkeypatch: pytest.MonkeyPatch) -> None:
         assert SECRET not in str(error.value)
 
 
-def test_encrypt_and_decrypt_process_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
-    source, target = BytesIO(), BytesIO()
+def test_encrypt_and_decrypt_process_boundary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    input_file = tmp_path / "input"
+    input_file.write_bytes(b"backup payload")
+    target = BytesIO()
 
     def run(args: list[str], **kwargs: Any) -> None:
         assert SECRET not in " ".join(args)
         assert "env" not in kwargs
         assert kwargs["start_new_session"]
+        if not isinstance(kwargs["stdin"], int):
+            assert os.read(kwargs["stdin"].fileno(), 4096) == b"backup payload"
         if "--decrypt" in args:
             (fd,) = kwargs["pass_fds"]
             assert os.read(fd, 4096) == (SECRET + "\n").encode()
@@ -65,8 +71,14 @@ def test_encrypt_and_decrypt_process_boundary(monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(backup_age.subprocess, "run", run)
     assert backup_age.validate_recipients(PUBLIC) == [PUBLIC]
-    backup_age.encrypt(source, target, [PUBLIC])
-    backup_age.decrypt(source, target, "# exported by age-keygen\n" + SECRET)
+    with input_file.open("rb") as source:
+        source.read(3)
+        source.seek(0)
+        backup_age.encrypt(source, target, [PUBLIC])
+    with input_file.open("rb") as source:
+        source.read(3)
+        source.seek(0)
+        backup_age.decrypt(source, target, "# exported by age-keygen\n" + SECRET)
 
 
 @pytest.mark.skipif(
@@ -81,8 +93,12 @@ def test_real_age_round_trip(tmp_path: Path) -> None:
     content = b"test backup" * 65536
     source.write_bytes(content)
     with source.open("rb") as src, encrypted.open("wb") as dst:
+        assert src.read(12)
+        src.seek(0)
         backup_age.encrypt(src, dst, [public])
     with encrypted.open("rb") as src, clear.open("wb") as dst:
+        assert src.read(len(backup_age.AGE_MAGIC)) == backup_age.AGE_MAGIC
+        src.seek(0)
         backup_age.decrypt(src, dst, secret)
     assert encrypted.read_bytes().startswith(backup_age.AGE_MAGIC)
     assert clear.read_bytes() == content

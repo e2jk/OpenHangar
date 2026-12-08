@@ -1,4 +1,7 @@
-# Consistent simulator labels in the pilot logbook
+# Restorable encrypted backups and consistent simulator labels
+
+- Fixed an age backup error that could report success for an unreadable
+  archive. Create a fresh backup and verify it by restoring it separately.
 
 **Maintenance**
 
