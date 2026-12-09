@@ -482,6 +482,35 @@ def _parse_gps_upload(file: Any) -> dict[str, Any] | None:
     }
 
 
+def _overlap(
+    takeoff: _time | None,
+    landing: _time | None,
+    other_takeoff: _time | None,
+    other_landing: _time | None,
+) -> bool:
+    """False only when both time ranges are known, within one day, and
+    don't overlap; any missing time keeps the flights possibly the same."""
+    if takeoff is None or landing is None:
+        return True
+    if other_takeoff is None or other_landing is None:
+        return True
+    if takeoff >= landing or other_takeoff >= other_landing:
+        return True  # across midnight, or a zero-length range: not ruled out
+    return takeoff < other_landing and landing > other_takeoff
+
+
+def _first_same_flight(
+    query: Any, takeoff: _time | None, landing: _time | None
+) -> Flight | None:
+    """The first flight of `query` that may be the same flight as one
+    taking off and landing at these times (see _overlap)."""
+    candidates: list[Flight] = query.order_by(Flight.id).all()
+    for flight in candidates:
+        if _overlap(takeoff, landing, flight.takeoff_time, flight.landing_time):
+            return flight
+    return None
+
+
 def _find_duplicate_flight(
     aircraft_id: int | None,
     pilot_user_id: int,
@@ -491,8 +520,15 @@ def _find_duplicate_flight(
     block_off: _datetime | None,
     block_on: _datetime | None,
     exclude_flight_id: int | None = None,
+    takeoff: _time | None = None,
+    landing: _time | None = None,
 ) -> dict[str, Any] | None:
     """Return info about a matching Flight row, or None.
+
+    Without block times, a flight on the same day and route is a possible
+    duplicate, unless both flights have takeoff and landing times that
+    don't overlap: two local flights from the same field on one day
+    (circuits, a trial lesson) are two flights.
 
     Unified model note: a pilot's own standalone entry and an aircraft-log
     entry are the same table now, so there's only one id space to exclude —
@@ -523,7 +559,7 @@ def _find_duplicate_flight(
         )
         if exclude_flight_id:
             q2 = q2.filter(Flight.id != exclude_flight_id)
-        existing2 = q2.first()
+        existing2 = _first_same_flight(q2, takeoff, landing)
         if existing2:
             return {"type": "flight", "entry": existing2}
 
@@ -538,7 +574,7 @@ def _find_duplicate_flight(
     )
     if exclude_flight_id:
         q3 = q3.filter(Flight.id != exclude_flight_id)
-    existing3 = q3.first()
+    existing3 = _first_same_flight(q3, takeoff, landing)
     if existing3:
         return {"type": "pilot", "entry": existing3}
 
@@ -2261,6 +2297,8 @@ def _handle_log_flight_post(
             block_off=gps_block_off,
             block_on=gps_block_on,
             exclude_flight_id=fe.id if fe else None,
+            takeoff=values["takeoff_time"],
+            landing=values["landing_time"],
         )
         if dup:
             # Someone else already logged this flight: offer to ask them to
@@ -2280,6 +2318,8 @@ def _handle_log_flight_post(
             arr_icao=arr,
             block_off=gps_block_off,
             block_on=gps_block_on,
+            takeoff=values["takeoff_time"],
+            landing=values["landing_time"],
         )
         option = claim_option(dup["entry"], uid, pilot_role) if dup else None
         if dup is None or option is None or option["already_requested"]:
@@ -2312,6 +2352,8 @@ def _handle_log_flight_post(
             block_off=gps_block_off,
             block_on=gps_block_on,
             exclude_flight_id=fe.id if fe else None,
+            takeoff=values["takeoff_time"],
+            landing=values["landing_time"],
         )
         if dup and (gps_geojson or gps_filename):
             link_track = GpsTrack(
