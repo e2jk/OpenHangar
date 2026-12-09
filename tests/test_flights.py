@@ -3591,13 +3591,13 @@ class TestPhase31bCoverage:
         # Newest first, 20 a page: the oldest flight is on page 2.
         page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}").text
         assert "2023-10-01" in page and "2023-10-25" not in page
-        assert page.count("table-warning") == 1
+        assert page.count(" oh-logbook-focus") == 2  # the row and its compact card
         assert "08:42–09:07" in page  # takeoff–landing when no block times
         # An explicit page wins; an unknown flight opens the first page.
         page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}&page=1").text
         assert "2023-10-25" in page
         page = client.get(f"/aircraft/{acid}/flights?flight_row=999999").text
-        assert "2023-10-25" in page and "table-warning" not in page
+        assert "2023-10-25" in page and " oh-logbook-focus" not in page
 
     def test_invalid_gps_hidden_fields_silently_ignored(self, app, client):
         """Lines 720-721, 725-726, 732-733: bad datetime/JSON in GPS hidden fields."""
