@@ -173,8 +173,8 @@ another install directory, replace `~/openhangar` in the first line.
 ```bash
 mkdir -p ~/openhangar && cd ~/openhangar && \
 curl -fsSL https://raw.githubusercontent.com/e2jk/OpenHangar/main/docker/docker-compose.raspberry-pi.yml -o docker-compose.yml && \
-mkdir -p uploads backups && \
-{ chown 1000:1000 uploads backups 2>/dev/null || sudo chown 1000:1000 uploads backups; } && \
+mkdir -p uploads backups logs && \
+{ chown 1000:1000 uploads backups logs 2>/dev/null || sudo chown 1000:1000 uploads backups logs; } && \
 umask 077 && \
 DB_PASS=$(openssl rand -hex 20) && \
 SECRET_KEY=$(openssl rand -hex 32) && \
@@ -235,8 +235,8 @@ BASE=https://raw.githubusercontent.com/e2jk/OpenHangar/main/docker && \
 curl -fsSL "$BASE/docker-compose.yml"  -o docker-compose.yml && \
 curl -fsSL "$BASE/.env.example"        -o .env && \
 curl -fsSL "$BASE/traefik/dynamic.yml" -o traefik/dynamic.yml && \
-mkdir -p openhangar/data/uploads openhangar/data/backups && \
-{ chown 1000:1000 openhangar/data/uploads openhangar/data/backups 2>/dev/null || sudo chown 1000:1000 openhangar/data/uploads openhangar/data/backups; } && \
+mkdir -p openhangar/data/uploads openhangar/data/backups openhangar/data/logs && \
+{ chown 1000:1000 openhangar/data/uploads openhangar/data/backups openhangar/data/logs 2>/dev/null || sudo chown 1000:1000 openhangar/data/uploads openhangar/data/backups openhangar/data/logs; } && \
 umask 077 && \
 DB_PASS=$(openssl rand -hex 20) && \
 SECRET_KEY=$(openssl rand -hex 32) && \

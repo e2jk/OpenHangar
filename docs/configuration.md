@@ -353,15 +353,16 @@ Number of threads per gunicorn worker.
 
 Where HTTP access logs are written.
 
-- **Default**: unset — access logs go to a file at
-  `/data/logs/openhangar-access.log` inside the container.
+- **Default**: unset — access logs go to `/data/logs/openhangar-access.log`
+  (rotated) when `/data/logs` is mounted and writable, else to stdout
+  (`docker logs`).
 - **Set to** `1` to send access logs to stdout (`docker logs`) instead;
   no file is written in that mode.
 - Secret URL tokens (share and showcase links, password resets, invitations,
   reminder snooze links, passport links) are redacted in either mode. A
   reverse proxy's own access log doesn't redact them: the reference
   `docker/docker-compose.yml` therefore leaves Traefik's access log off.
-- See [HTTP access logging](self-hosting.md#http-access-logging) for
+- See [Logs](self-hosting.md#logs) for
   volume-mount and log-rotation guidance.
 
 ### `OPENHANGAR_UPGRADE_DIR`
