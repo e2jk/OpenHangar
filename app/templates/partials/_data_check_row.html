@@ -31,6 +31,8 @@
         {{ _('The flight before arrived at %(icao)s, where this one starts', icao=f.gps) }}
         {% elif f.kind == 'overlap' and other_flight_url %}
         {{ _('Another flight of this aircraft is logged %(window)s that day', window=f.gps) }}
+        {% elif f.kind == 'times_order' %}
+        {{ _('The landing is logged before the takeoff') }}
         {% else %}
         {{ f.gps or _('no airfield nearby') }}
         {% if f.distance_km is not none %}<div class="text-muted small">{{ _('%(km)s km from %(icao)s', km='%.0f'|format(f.distance_km), icao=f.logged) }}</div>{% endif %}
@@ -66,6 +68,8 @@
           {% elif f.kind == 'overlap' and other_flight_url %}
           {% set other_flight_link %}<a href="{{ other_flight_url }}">{{ _('the other flight') }}</a>{% endset %}
           {{ _('Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct.', other_flight=other_flight_link) }}
+          {% elif f.kind == 'times_order' %}
+          {{ _('One of the two times is probably mistyped (as a flight past midnight it would last over 12 hours). Open the flight to correct it; until then it is left out of the overlap check.') }}
           {% elif f.kind == 'pilot_landings' %}
           {{ _('Open the flight to compare the airframe total with the day and night landings.') }}
           {% elif f.kind == 'gps_landings' %}

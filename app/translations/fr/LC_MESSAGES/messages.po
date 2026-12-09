@@ -18,62 +18,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:120
+#: app/init.py:122
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Premier vol du Concorde — André Turcat aux commandes, Toulouse (1969)"
 
-#: app/init.py:126
+#: app/init.py:128
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh atterrit au Bourget — première traversée transatlantique en solo (1927)"
 
-#: app/init.py:133
+#: app/init.py:135
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot traverse la Manche — première traversée en avion (1909)"
 
-#: app/init.py:140
+#: app/init.py:142
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier et d'Arlandes — premier vol habité en ballon libre, Paris (1783)"
 
-#: app/init.py:146
+#: app/init.py:148
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Premier vol : 17 décembre 1903 — 12 secondes, 37 mètres. (frères Wright)"
 
-#: app/init.py:243
+#: app/init.py:245
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 Cela fait un an que vous avez effectué votre premier vol solo !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez effectué votre premier vol solo !"
 
-#: app/init.py:250
+#: app/init.py:252
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de votre premier vol solo !"
 
-#: app/init.py:256
+#: app/init.py:258
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 Cela fait un an que vous avez obtenu votre PPL !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez obtenu votre PPL !"
 
-#: app/init.py:262
+#: app/init.py:264
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de l'obtention de votre PPL !"
 
-#: app/init.py:1342
+#: app/init.py:1372
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Cet envoi est trop volumineux (maximum %(mb)s Mo au total). Veuillez envoyer les fichiers en plusieurs fois."
 
-#: app/init.py:1369
+#: app/init.py:1399
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Un texte saisi est trop long, rien n’a donc été enregistré. Veuillez le raccourcir et réessayer."
 
-#: app/flights/form_parsing.py:467 app/init.py:1374
+#: app/flights/form_parsing.py:467 app/init.py:1404
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Un nombre saisi est beaucoup trop grand, rien n’a donc été enregistré. Veuillez vérifier les valeurs et réessayer."
 
-#: app/init.py:1427
+#: app/init.py:1457
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 
@@ -1342,7 +1342,7 @@ msgstr "%(name)s a enregistré un vol avec vous à bord. Confirmez-le pour l’a
 
 #: app/flights/crew_invites.py:493 app/flights/shared_flight.py:142
 #: app/logbook_photos/review.py:93 app/refuels/routes.py:184
-#: app/services/data_checks.py:110 app/templates/aircraft/flight_detail.html:46
+#: app/services/data_checks.py:117 app/templates/aircraft/flight_detail.html:46
 #: app/templates/aircraft/gps_import_history.html:47
 #: app/templates/aircraft/owner_account.html:47
 #: app/templates/aircraft/owners_billing.html:91
@@ -4303,61 +4303,65 @@ msgstr "Contribution au fonds de réserve — vol du %(date)s (%(hours)s h)"
 msgid "Reserve fund contribution (%(pct)s%%) — %(month)s"
 msgstr "Contribution au fonds de réserve (%(pct)s%%) — %(month)s"
 
-#: app/services/data_checks.py:108 app/templates/gps/import_review.html:250
+#: app/services/data_checks.py:115 app/templates/gps/import_review.html:250
 msgid "Departure airfield"
 msgstr "Aérodrome de départ"
 
-#: app/services/data_checks.py:109 app/templates/gps/import_review.html:251
+#: app/services/data_checks.py:116 app/templates/gps/import_review.html:251
 msgid "Arrival airfield"
 msgstr "Aérodrome d’arrivée"
 
-#: app/services/data_checks.py:111 app/templates/gps/import_review.html:254
+#: app/services/data_checks.py:118 app/templates/gps/import_review.html:254
 msgid "GPS track outside the logged times"
 msgstr "Trace GPS en dehors des heures enregistrées"
 
-#: app/services/data_checks.py:112 app/templates/gps/import_review.html:253
+#: app/services/data_checks.py:119 app/templates/gps/import_review.html:253
 msgid "Possible local times"
 msgstr "Horaires peut-être saisis en heure locale"
 
-#: app/services/data_checks.py:113
+#: app/services/data_checks.py:120
 #: app/templates/flights/airframe_import_review.html:52
 #: app/templates/flights/flight_form.html:544
 msgid "Flight counter start"
 msgstr "Compteur de vol initial"
 
-#: app/services/data_checks.py:114
+#: app/services/data_checks.py:121
 #: app/templates/flights/airframe_import_review.html:54
 #: app/templates/flights/flight_form.html:512
 msgid "Engine counter start"
 msgstr "Compteur moteur initial"
 
-#: app/services/data_checks.py:115
+#: app/services/data_checks.py:122
 msgid "Overlapping flight"
 msgstr "Vol qui en chevauche un autre"
 
-#: app/services/data_checks.py:116
+#: app/services/data_checks.py:123
+msgid "Landing before takeoff"
+msgstr "Atterrissage avant le décollage"
+
+#: app/services/data_checks.py:124
 msgid "Pilot landings differ from airframe log"
 msgstr "Nombre d’atterrissages différent dans le carnet du pilote"
 
-#: app/services/data_checks.py:117
+#: app/services/data_checks.py:125
 msgid "Landings differ from the GPS track"
 msgstr "Nombre d’atterrissages différent de la trace GPS"
 
-#: app/services/data_checks.py:118
+#: app/services/data_checks.py:126
 msgid "Airfield not in the list"
 msgstr "Aérodrome absent de la liste"
 
-#: app/services/data_checks.py:1171
+#: app/services/data_checks.py:1220
 #, python-format
 msgid "Departure airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome de départ corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:1177
+#: app/services/data_checks.py:1226
 #, python-format
 msgid "Arrival airfield corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Aérodrome d’arrivée corrigé d’après la trace GPS ; le carnet papier indique %(value)s."
 
-#: app/services/data_checks.py:1183
+#: app/services/data_checks.py:1232
 #, python-format
 msgid "Date corrected from the GPS track; the paper logbook says %(value)s."
 msgstr "Date corrigée d’après la trace GPS ; le carnet papier indique %(value)s."
@@ -13365,85 +13369,93 @@ msgid "Another flight of this aircraft is logged %(window)s that day"
 msgstr "Un autre vol de cet aéronef est enregistré de %(window)s ce jour-là"
 
 #: app/templates/partials/_data_check_row.html:35
+msgid "The landing is logged before the takeoff"
+msgstr "L’atterrissage est inscrit avant le décollage"
+
+#: app/templates/partials/_data_check_row.html:37
 msgid "no airfield nearby"
 msgstr "aucun aérodrome à proximité"
 
-#: app/templates/partials/_data_check_row.html:36
+#: app/templates/partials/_data_check_row.html:38
 #, python-format
 msgid "%(km)s km from %(icao)s"
 msgstr "à %(km)s km de %(icao)s"
 
-#: app/templates/partials/_data_check_row.html:43
+#: app/templates/partials/_data_check_row.html:45
 #, python-format
 msgid "Change only the departure airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Changer uniquement l’aérodrome de départ de %(old)s en %(new)s ? Les heures, la date et tout le reste restent tels qu’enregistrés ; une note avec la valeur du carnet papier est ajoutée au vol."
 
-#: app/templates/partials/_data_check_row.html:44
+#: app/templates/partials/_data_check_row.html:46
 msgid "Changes only the departure airfield."
 msgstr "Ne change que l’aérodrome de départ."
 
-#: app/templates/partials/_data_check_row.html:46
+#: app/templates/partials/_data_check_row.html:48
 #, python-format
 msgid "Change only the arrival airfield from %(old)s to %(new)s? The times, date and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Changer uniquement l’aérodrome d’arrivée de %(old)s en %(new)s ? Les heures, la date et tout le reste restent tels qu’enregistrés ; une note avec la valeur du carnet papier est ajoutée au vol."
 
-#: app/templates/partials/_data_check_row.html:47
+#: app/templates/partials/_data_check_row.html:49
 msgid "Changes only the arrival airfield."
 msgstr "Ne change que l’aérodrome d’arrivée."
 
-#: app/templates/partials/_data_check_row.html:49
+#: app/templates/partials/_data_check_row.html:51
 #, python-format
 msgid "Change only the date from %(old)s to %(new)s? The times, airfields and everything else stay as logged; a note with the paper logbook value is added to the flight."
 msgstr "Changer uniquement la date de %(old)s en %(new)s ? Les heures, les aérodromes et tout le reste restent tels qu’enregistrés ; une note avec la valeur du carnet papier est ajoutée au vol."
 
-#: app/templates/partials/_data_check_row.html:50
+#: app/templates/partials/_data_check_row.html:52
 msgid "Changes only the date."
 msgstr "Ne change que la date."
 
-#: app/templates/partials/_data_check_row.html:55
+#: app/templates/partials/_data_check_row.html:57
 msgid "Use the GPS value"
 msgstr "Utiliser la valeur GPS"
 
-#: app/templates/partials/_data_check_row.html:60
+#: app/templates/partials/_data_check_row.html:62
 #: app/templates/places/_visit_suggestions.html:14
 msgid "Dismiss"
 msgstr "Écarter"
 
-#: app/templates/partials/_data_check_row.html:67
+#: app/templates/partials/_data_check_row.html:69
 msgid "the other flight"
 msgstr "l’autre vol"
 
-#: app/templates/partials/_data_check_row.html:68
+#: app/templates/partials/_data_check_row.html:70
 #, python-format
 msgid "Open %(other_flight)s to compare the dates and times. Dismiss this warning if both flights are correct."
 msgstr "Ouvrez %(other_flight)s pour comparer les dates et les heures. Ignorez cet avertissement si les deux vols sont corrects."
 
-#: app/templates/partials/_data_check_row.html:70
+#: app/templates/partials/_data_check_row.html:72
+msgid "One of the two times is probably mistyped (as a flight past midnight it would last over 12 hours). Open the flight to correct it; until then it is left out of the overlap check."
+msgstr "L’une des deux heures est probablement mal encodée (vol après minuit, il durerait plus de 12 heures). Ouvrez le vol pour la corriger ; d’ici là, il est exclu du contrôle des chevauchements."
+
+#: app/templates/partials/_data_check_row.html:74
 msgid "Open the flight to compare the airframe total with the day and night landings."
 msgstr "Ouvrez le vol pour comparer le total du carnet de route aux atterrissages de jour et de nuit."
 
-#: app/templates/partials/_data_check_row.html:72
+#: app/templates/partials/_data_check_row.html:76
 msgid "The GPS track counts touch-and-goes too, but only at fields where it also stood on the ground. Open the flight to check its landings, or dismiss this if the logbook is right."
 msgstr "La trace GPS compte aussi les touchers-décollers, mais seulement sur les terrains où elle s’est aussi trouvée au sol. Ouvrez le vol pour vérifier ses atterrissages, ou ignorez cet avertissement si le carnet est correct."
 
-#: app/templates/partials/_data_check_row.html:74
+#: app/templates/partials/_data_check_row.html:78
 msgid "the flight before"
 msgstr "le vol précédent"
 
-#: app/templates/partials/_data_check_row.html:75
+#: app/templates/partials/_data_check_row.html:79
 #, python-format
 msgid "This airfield isn't in the airfield list, so it was compared with %(other_flight)s. Open both to correct the airfield or the track, or dismiss this if both are right."
 msgstr "Cet aérodrome n’est pas dans la liste des aérodromes, il a donc été comparé avec %(other_flight)s. Ouvrez les deux pour corriger l’aérodrome ou la trace, ou écartez ceci si les deux sont corrects."
 
-#: app/templates/partials/_data_check_row.html:77
+#: app/templates/partials/_data_check_row.html:81
 msgid "Both logged times are ahead of the GPS times by about the same amount. Open the flight and check whether the original times were recorded in local time before correcting them."
 msgstr "Les deux heures du carnet sont en avance d’environ la même durée sur celles du GPS. Ouvrez le vol et vérifiez si les heures d’origine ont été notées en heure locale avant de les corriger."
 
-#: app/templates/partials/_data_check_row.html:79
+#: app/templates/partials/_data_check_row.html:83
 msgid "Open the flight to check its counters — or dismiss it if flights are missing from the log or the counter was replaced."
 msgstr "Ouvrez le vol pour vérifier ses compteurs — ou ignorez l’écart si des vols manquent au carnet ou si le compteur a été remplacé."
 
-#: app/templates/partials/_data_check_row.html:81
+#: app/templates/partials/_data_check_row.html:85
 msgid "Nothing to correct automatically — open the flight to check its times."
 msgstr "Rien à corriger automatiquement — ouvrez le vol pour vérifier ses heures."
 
