@@ -111,11 +111,15 @@ docker compose up -d
 The application runs on port 5000. Put a reverse proxy in front for HTTPS
 in production.
 
-> **Before the first `up`:** create the bind-mount folders and hand them to
-> the container's unprivileged user (uid `1000`). Otherwise Docker creates
-> them owned by root and the web container crash-loops with *Permission
-> denied*:
-> `mkdir -p openhangar/data/uploads openhangar/data/backups openhangar/data/logs && sudo chown -R 1000:1000 openhangar/data`
+> **Data folders:** the app runs as an unprivileged user (uid `1000`). On
+> the first `up`, Docker creates the bind-mount folders owned by root; the
+> sample file's one-shot `openhangar-setup` service then hands them to uid
+> `1000` (it may only change owners, has no network, and exits). With a
+> compose file of your own, create them yourself first:
+> `mkdir -p openhangar/data/uploads openhangar/data/backups openhangar/data/logs && sudo chown -R 1000:1000 openhangar/data`.
+> A folder the app still can't write to (some network shares refuse
+> ownership changes) stops the start with a message saying which one and
+> how to fix it.
 >
 > **Testing over plain `http://`** from another machine (not `localhost`)?
 > The session cookie is `Secure` by default, so the browser won't send it
@@ -504,10 +508,11 @@ volumes:
   - ./openhangar/data/logs:/data/logs
 ```
 
-Create it before the first start and hand it to uid `1000`, like the uploads
-and backups folders (`sudo chown 1000:1000 openhangar/data/logs`). Mounted
-but owned by root, it is left unused: the container still starts, logs to
-`docker logs` only, and says so at startup.
+The sample compose file's `openhangar-setup` service hands it to uid
+`1000` on the first start, like the uploads and backups folders. If it
+still isn't writable, the container starts anyway, logs to `docker logs`
+only, and says at startup how to fix it
+(`sudo chown 1000:1000 openhangar/data/logs`).
 
 ```bash
 tail -f ./openhangar/data/logs/openhangar.log

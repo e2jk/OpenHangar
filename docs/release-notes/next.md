@@ -14,5 +14,11 @@
   install, add the mount (`./openhangar/data/logs:/data/logs`) and create
   the folder owned by uid 1000. A mounted folder the app can't write to is
   now reported at startup instead of stopping the container.
+- New installs start without a manual `chown`: the sample compose files'
+  one-shot setup service hands the data folders (uploads, backups, logs)
+  to the app's user when Docker created them as root, with no other right
+  than changing owners. A folder that still isn't writable stops the start
+  with a message naming it and the exact command to fix it (logs: the app
+  starts anyway).
 - Self-hosting guide: the install steps create the folders the sample
   compose file mounts (`openhangar/data/…`), logs included.
