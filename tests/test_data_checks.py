@@ -1026,7 +1026,7 @@ class TestOverlaps:
         logbook_url = f"/aircraft/OO-GPS/flights?flight_row={later}"
         assert f'href="{logbook_url}"' in page
         logbook = client.get(logbook_url).get_data(as_text=True)
-        assert "table-warning" in logbook
+        assert "oh-logbook-focus" in logbook
         assert f'Open <a href="{other_url}">the other flight</a> to compare' in page
         assert client.get(other_url).status_code == 200
 
