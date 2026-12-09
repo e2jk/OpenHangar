@@ -22,7 +22,14 @@ Lock id registry (pick a new one when adding a caller):
   7283910460 — scheduled backup + retention (services/backup_scheduler.py)
   7283910461 — any single backup run, whatever started it (config/routes.py run_backup)
   7283910463 — manual backup status publication (services/backup_runner.py)
+  (7283910462 << 20) + tenant id — data checks per tenant (services/data_check_runner.py)
+
+A lock id must be a signed 64-bit integer (PostgreSQL's bigint): a larger
+one is sent as numeric, which no pg_try_advisory_lock accepts. The helper
+refuses one on every engine, so tests on SQLite catch it too.
 """
+
+_BIGINT = 2**63
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -34,8 +41,11 @@ def advisory_lock_scope(db: Any, lock_id: int) -> Iterator[bool]:
     """Yield True if lock_id was acquired for the duration of the `with` block.
 
     On non-PostgreSQL engines (SQLite in dev/test), always yields True
-    without touching the database.
+    without touching the database. A lock_id outside PostgreSQL's bigint
+    range is refused (ValueError) on every engine.
     """
+    if not -_BIGINT <= lock_id < _BIGINT:
+        raise ValueError(f"advisory lock id {lock_id} is not a 64-bit integer")
     if db.engine.dialect.name != "postgresql":
         yield True
         return
