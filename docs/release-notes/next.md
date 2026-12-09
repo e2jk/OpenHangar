@@ -9,11 +9,12 @@
   banner says the checks are done, with a link to show the new results.
 - Data checks: the text at the top of the page is one sentence now, with
   how the checks work in a collapsed list.
+- Data checks: opening the Configuration page starts a check in the
+  background when flights changed since the last one, so the Data checks
+  page is usually up to date by the time it is opened.
 
 **Maintenance**
 
 - The app factory imports `logging` and `sys` once, at the top of the file,
   instead of again inside functions (CodeQL "module is imported more than
   once" notes).
-
-- Run the Data Checks completion tests with their controlled local Flask server.

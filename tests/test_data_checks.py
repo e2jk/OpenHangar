@@ -328,6 +328,64 @@ class TestRunningStatus:
         assert client.get("/config/data-checks/status").status_code == 404
 
 
+class TestStartedInAdvance:
+    """Opening Configuration starts a check when flights changed since the
+    last one, so the Data checks page is usually up to date when opened."""
+
+    def _started(self, monkeypatch):
+        started = []
+        monkeypatch.setattr(
+            data_check_runner, "start", lambda _app, tid, **_k: started.append(tid)
+        )
+        return started
+
+    def _flight(self, app, ac_id):
+        with app.app_context():
+            db.session.add(
+                Flight(
+                    aircraft_id=ac_id,
+                    date=date(2025, 3, 18),
+                    departure_icao="EBAW",
+                    arrival_icao="EBAW",
+                )
+            )
+            db.session.commit()
+
+    def test_a_stale_check_starts_when_configuration_opens(
+        self, app, client, monkeypatch
+    ):
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        with app.app_context():
+            dc.refresh_open_count(tid)
+            db.session.commit()
+            assert not dc.needs_refresh(tid)
+        started = self._started(monkeypatch)
+        client.get("/config/")
+        assert started == []  # nothing changed since the last check
+        self._flight(app, ac_id)
+        with app.app_context():
+            assert dc.needs_refresh(tid)
+        client.get("/config/")
+        assert started == [tid]
+
+    def test_not_while_one_runs_nor_for_a_pilot(self, app, client, monkeypatch):
+        uid, _tid, ac_id = _make_user_and_aircraft(app)
+        self._flight(app, ac_id)
+        _login(client, uid)
+        started = self._started(monkeypatch)
+        monkeypatch.setattr(data_check_runner, "status", lambda _tid: "running")
+        client.get("/config/")
+        assert started == []
+        monkeypatch.setattr(data_check_runner, "status", lambda _tid: None)
+        with app.app_context():
+            membership = TenantUser.query.filter_by(user_id=uid).one()
+            membership.role = Role.PILOT
+            db.session.commit()
+        client.get("/config/")
+        assert started == []
+
+
 def _results_page(client, url="/config/data-checks"):
     response = client.get(url)
     if b"Data checks are running." in response.data:
