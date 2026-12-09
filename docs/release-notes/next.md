@@ -1,4 +1,14 @@
-# Code scanning cleanup
+# Logbook days in time order; data checks say when they're done
+
+- Logbooks: within a day, flights are sorted by the time shown (block off,
+  or the takeoff when there is none, as in most airframe logbooks), then
+  by flight counter where times are missing or equal. Flights with only
+  takeoff and landing times used to follow the order they were entered.
+- Data checks: while a check runs in the background, the page now finds
+  out when it is done. Within about a second it reloads itself; later, the
+  banner says the checks are done, with a link to show the new results.
+- Data checks: the text at the top of the page is one sentence now, with
+  how the checks work in a collapsed list.
 
 **Maintenance**
 
