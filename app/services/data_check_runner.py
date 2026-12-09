@@ -13,8 +13,10 @@ from services.data_checks import refresh_open_count  # pyright: ignore[reportMis
 
 log = logging.getLogger("openhangar.data_checks")
 _STATUS_PREFIX = "data_checks:job:"
-# One bigint advisory-lock key per tenant, outside the fixed scheduler IDs.
-_LOCK_NAMESPACE = 7283910462 << 31
+# One advisory-lock key per tenant, outside the fixed scheduler IDs: the
+# namespace plus the tenant id (below 2**31) stays a signed 64-bit integer,
+# as PostgreSQL requires (7283910462 << 31 didn't, and every run failed).
+_LOCK_NAMESPACE = 7283910462 << 20
 _slots: set[tuple[Flask, int]] = set()
 _slots_lock = threading.Lock()
 

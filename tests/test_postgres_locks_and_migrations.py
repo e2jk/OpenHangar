@@ -65,6 +65,21 @@ def test_advisory_lock_is_exclusive_and_reacquirable(app: Flask) -> None:
             assert after_error  # an error never leaves the lock held
 
 
+def test_a_tenants_data_checks_run_under_their_lock(app: Flask) -> None:
+    """The per-tenant lock key is a valid PostgreSQL bigint: the job runs and
+    records its outcome (with a key too large for bigint, every run failed
+    before it could record anything)."""
+    from models import Tenant, db
+    from services import data_check_runner
+
+    with app.app_context():
+        tenant = Tenant(name="Lock key hangar")
+        db.session.add(tenant)
+        db.session.commit()
+        assert data_check_runner.run(tenant.id)
+        assert data_check_runner.status(tenant.id) == "completed"
+
+
 def test_advisory_lock_survives_commits_in_the_guarded_work(app: Flask) -> None:
     """Held on its own connection: the job's commits do not release it."""
     from models import AppSetting, db
