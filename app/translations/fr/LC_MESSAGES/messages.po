@@ -18,62 +18,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:118
+#: app/init.py:120
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Premier vol du Concorde — André Turcat aux commandes, Toulouse (1969)"
 
-#: app/init.py:124
+#: app/init.py:126
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh atterrit au Bourget — première traversée transatlantique en solo (1927)"
 
-#: app/init.py:131
+#: app/init.py:133
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot traverse la Manche — première traversée en avion (1909)"
 
-#: app/init.py:138
+#: app/init.py:140
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier et d'Arlandes — premier vol habité en ballon libre, Paris (1783)"
 
-#: app/init.py:144
+#: app/init.py:146
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Premier vol : 17 décembre 1903 — 12 secondes, 37 mètres. (frères Wright)"
 
-#: app/init.py:241
+#: app/init.py:243
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 Cela fait un an que vous avez effectué votre premier vol solo !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez effectué votre premier vol solo !"
 
-#: app/init.py:248
+#: app/init.py:250
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de votre premier vol solo !"
 
-#: app/init.py:254
+#: app/init.py:256
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 Cela fait un an que vous avez obtenu votre PPL !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez obtenu votre PPL !"
 
-#: app/init.py:260
+#: app/init.py:262
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de l'obtention de votre PPL !"
 
-#: app/init.py:1319
+#: app/init.py:1342
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Cet envoi est trop volumineux (maximum %(mb)s Mo au total). Veuillez envoyer les fichiers en plusieurs fois."
 
-#: app/init.py:1346
+#: app/init.py:1369
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Un texte saisi est trop long, rien n’a donc été enregistré. Veuillez le raccourcir et réessayer."
 
-#: app/flights/form_parsing.py:467 app/init.py:1351
+#: app/flights/form_parsing.py:467 app/init.py:1374
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Un nombre saisi est beaucoup trop grand, rien n’a donc été enregistré. Veuillez vérifier les valeurs et réessayer."
 
-#: app/init.py:1404
+#: app/init.py:1427
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 
@@ -560,8 +560,8 @@ msgstr "Document ajouté."
 msgid "Only manually added documents can be deleted."
 msgstr "Seuls les documents ajoutés manuellement peuvent être supprimés."
 
-#: app/airworthiness/routes.py:393 app/documents/routes.py:768
-#: app/documents/routes.py:1008
+#: app/airworthiness/routes.py:393 app/documents/routes.py:780
+#: app/documents/routes.py:1095
 msgid "Document deleted."
 msgstr "Document supprimé."
 
@@ -1016,108 +1016,127 @@ msgstr[1] "%(n)d différences ignorées."
 msgid "There are no open differences to dismiss."
 msgstr "Il n’y a aucune différence à ignorer."
 
-#: app/documents/routes.py:86 app/templates/pilots/profile.html:234
+#: app/documents/routes.py:89 app/templates/pilots/profile.html:234
 msgid "Licence"
 msgstr "Licence"
 
-#: app/documents/routes.py:87 app/services/notification_service.py:907
+#: app/documents/routes.py:90 app/services/notification_service.py:907
 msgid "Medical certificate"
 msgstr "Certificat médical"
 
-#: app/documents/routes.py:91 app/documents/routes.py:894
+#: app/documents/routes.py:94 app/documents/routes.py:981
 msgid "Insurance Certificate"
 msgstr "Certificat d'assurance"
 
-#: app/documents/routes.py:92
+#: app/documents/routes.py:95
 msgid "Airworthiness Review Certificate (ARC)"
 msgstr "Certificat d'examen de navigabilité (ARC)"
 
-#: app/documents/routes.py:101
+#: app/documents/routes.py:104
 msgid "No type set"
 msgstr "Aucun type défini"
 
-#: app/documents/routes.py:597 app/documents/routes.py:846
-#: app/documents/routes.py:951 app/flights/routes.py:2782
+#: app/documents/routes.py:600 app/documents/routes.py:921
+#: app/documents/routes.py:1038 app/flights/routes.py:2782
 #: app/maintenance/routes.py:1033 app/pilots/routes.py:1629
 msgid "Please select a file to upload."
 msgstr "Veuillez sélectionner un fichier à télécharger."
 
-#: app/documents/routes.py:603 app/documents/routes.py:852
-#: app/documents/routes.py:958
+#: app/documents/routes.py:606 app/documents/routes.py:927
+#: app/documents/routes.py:1045
 #, python-format
 msgid "File type '%(ext)s' is not allowed."
 msgstr "Le type de fichier « %(ext)s » n'est pas autorisé."
 
-#: app/documents/routes.py:607 app/documents/routes.py:715
-#: app/documents/routes.py:858 app/documents/routes.py:962
+#: app/documents/routes.py:618 app/documents/routes.py:727
+#: app/documents/routes.py:936 app/documents/routes.py:1049
 msgid "'Valid from' must not be after 'Valid until'."
 msgstr "« Valide à partir du » ne doit pas être postérieur à « Valide jusqu'au »."
 
-#: app/documents/routes.py:654 app/documents/routes.py:986
+#: app/documents/routes.py:665 app/documents/routes.py:1073
 #: app/pwa/routes.py:289
 msgid "Document uploaded."
 msgstr "Document téléchargé."
 
-#: app/documents/routes.py:732
+#: app/documents/routes.py:744
 msgid "Document updated."
 msgstr "Document mis à jour."
 
-#: app/documents/routes.py:880
+#: app/documents/routes.py:893
+#, python-format
+msgid "valid from %(date)s"
+msgstr "valable à partir du %(date)s"
+
+#: app/documents/routes.py:896
+#, python-format
+msgid "valid until %(date)s"
+msgstr "valable jusqu’au %(date)s"
+
+#: app/documents/routes.py:904
+#, python-format
+msgid "Read from the PDF: %(what)s. Edit the document if that's wrong."
+msgstr "Lu dans le PDF : %(what)s. Modifiez le document si c’est inexact."
+
+#: app/documents/routes.py:958
 msgid "Certificate uploaded."
 msgstr "Certificat téléversé."
 
-#: app/documents/routes.py:908
+#: app/documents/routes.py:963
+msgid "No expiry date was given or could be read from the file: set it on the document."
+msgstr "Aucune date d’expiration n’a été indiquée ni lue dans le fichier : indiquez-la sur le document."
+
+#: app/documents/routes.py:995
 msgid "Airworthiness Review Certificate"
 msgstr "Certificat d'examen de navigabilité"
 
-#: app/documents/routes.py:1070
+#: app/documents/routes.py:1157
 msgid "Set a Hangar ID in Settings before scanning for files."
 msgstr "Définissez un identifiant dans les paramètres avant de scanner les fichiers."
 
-#: app/documents/routes.py:1077
+#: app/documents/routes.py:1164
 #, python-format
 msgid "No files found in '%(slug)s/'. Mount your Syncthing folder and try again."
 msgstr "Aucun fichier trouvé dans '%(slug)s/'. Montez votre dossier Syncthing et réessayez."
 
-#: app/documents/routes.py:1158
+#: app/documents/routes.py:1245
 #, python-format
 msgid "one new file queued for review"
 msgid_plural "%(n)s new files queued for review"
 msgstr[0] "un nouveau fichier mis en file d'attente pour révision"
 msgstr[1] "%(n)s nouveaux fichiers mis en file d'attente pour révision"
 
-#: app/documents/routes.py:1167
+#: app/documents/routes.py:1254
 #, python-format
 msgid "one missing file removed from queue"
 msgid_plural "%(n)s missing files removed from queue"
 msgstr[0] "un fichier manquant supprimé de la file d'attente"
 msgstr[1] "%(n)s fichiers manquants supprimés de la file d'attente"
 
-#: app/documents/routes.py:1175
+#: app/documents/routes.py:1262
 #, python-format
 msgid "Scan complete — %(details)s."
 msgstr "Analyse terminée — %(details)s."
 
-#: app/documents/routes.py:1178
+#: app/documents/routes.py:1265
 msgid "Scan complete — no new files found."
 msgstr "Scan terminé — aucun nouveau fichier trouvé."
 
-#: app/documents/routes.py:1199
+#: app/documents/routes.py:1286
 msgid "Invalid category."
 msgstr "Catégorie invalide."
 
-#: app/documents/routes.py:1308
+#: app/documents/routes.py:1395
 #, python-format
 msgid "Folder renamed to '%(cat)s' — one file processed."
 msgid_plural "Folder renamed to '%(cat)s' — %(n)s files processed."
 msgstr[0] "Dossier renommé en « %(cat)s » — un fichier traité."
 msgstr[1] "Dossier renommé en « %(cat)s » — %(n)s fichiers traités."
 
-#: app/documents/routes.py:1371
+#: app/documents/routes.py:1458
 msgid "Document imported."
 msgstr "Document importé."
 
-#: app/documents/routes.py:1385
+#: app/documents/routes.py:1472
 msgid "File ignored."
 msgstr "Fichier ignoré."
 
@@ -4460,7 +4479,7 @@ msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 #: app/services/notification_service.py:863
 #: app/services/notification_service.py:949
 #: app/services/notification_service.py:1022
-#: app/templates/aircraft/detail.html:1189
+#: app/templates/aircraft/detail.html:1190
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
 #: app/templates/dashboard.html:311
@@ -4897,8 +4916,8 @@ msgid "Snag '%(title)s' deleted."
 msgstr "Anomalie « %(title)s » supprimée."
 
 #: app/templates/_doc_viewer_modal.html:12
-#: app/templates/aircraft/detail.html:972
-#: app/templates/aircraft/detail.html:977 app/templates/documents/list.html:245
+#: app/templates/aircraft/detail.html:973
+#: app/templates/aircraft/detail.html:978 app/templates/documents/list.html:245
 #: app/templates/documents/list.html:250 app/templates/pilots/profile.html:287
 #: app/templates/pilots/profile.html:292
 msgid "Download"
@@ -5082,7 +5101,7 @@ msgstr "Statut"
 #: app/templates/aircraft/aircraft_form.html:231
 #: app/templates/aircraft/component_form.html:17
 #: app/templates/aircraft/component_form.html:136
-#: app/templates/aircraft/detail.html:1364
+#: app/templates/aircraft/detail.html:1365
 #: app/templates/aircraft/manage_owners.html:16
 #: app/templates/aircraft/manage_owners.html:129
 #: app/templates/aircraft/wb_config.html:16
@@ -5372,7 +5391,7 @@ msgstr "Récence nuit"
 msgid "Medical"
 msgstr "Visite médicale"
 
-#: app/templates/aircraft/detail.html:1239
+#: app/templates/aircraft/detail.html:1240
 #: app/templates/config/renters_list.html:50 app/templates/dashboard.html:298
 #: app/templates/dashboard.html:316 app/templates/dashboard.html:414
 #: app/templates/dashboard.html:425 app/templates/passports/detail.html:58
@@ -5556,7 +5575,7 @@ msgstr "Mon carnet de vol"
 msgid "Licence & medical"
 msgstr "Licence & médical"
 
-#: app/templates/aircraft/detail.html:1065 app/templates/dashboard.html:724
+#: app/templates/aircraft/detail.html:1066 app/templates/dashboard.html:724
 #: app/templates/flights/flight_form.html:160
 #: app/templates/flights/list.html:123 app/templates/flights/list.html:168
 #: app/templates/partials/_list_filters.html:49
@@ -5594,7 +5613,7 @@ msgstr "Réservations en attente"
 msgid "Notes"
 msgstr "Notes"
 
-#: app/templates/aircraft/detail.html:1190
+#: app/templates/aircraft/detail.html:1191
 #: app/templates/aircraft/wb_list.html:76 app/templates/dashboard.html:762
 #: app/templates/documents/list.html:146
 #: app/templates/documents/reconcile.html:66
@@ -5675,7 +5694,7 @@ msgstr "OpenHangar est un gestionnaire d'opérations auto-hébergé et open sour
 msgid "Try the demo — choose a role to explore:"
 msgstr "Essayez la démo — choisissez un rôle à explorer :"
 
-#: app/templates/aircraft/detail.html:1111
+#: app/templates/aircraft/detail.html:1112
 #: app/templates/aircraft/manage_owners.html:31
 #: app/templates/aircraft/owners_billing.html:178
 #: app/templates/auth/setup.html:306 app/templates/landing.html:27
@@ -6443,7 +6462,7 @@ msgid "Delete %(reg)s and all its components?"
 msgstr "Supprimer %(reg)s et tous ses composants ?"
 
 #: app/templates/aircraft/detail.html:135
-#: app/templates/aircraft/detail.html:1040
+#: app/templates/aircraft/detail.html:1041
 #: app/templates/config/airfields_list.html:49
 #: app/templates/maintenance/amp_import_history.html:65
 #: app/templates/pilots/import_history.html:75
@@ -6805,52 +6824,56 @@ msgid "New expiry date"
 msgstr "Nouvelle date d'expiration"
 
 #: app/templates/aircraft/detail.html:855
+msgid "Leave empty to read it from the certificate (a PDF with text)."
+msgstr "Laissez vide pour la lire dans le certificat (un PDF contenant du texte)."
+
+#: app/templates/aircraft/detail.html:856
 msgid "Upload cert"
 msgstr "Télécharger le certificat"
 
-#: app/templates/aircraft/detail.html:870
+#: app/templates/aircraft/detail.html:871
 msgid "Certificates"
 msgstr "Certificats"
 
-#: app/templates/aircraft/detail.html:874
+#: app/templates/aircraft/detail.html:875
 msgid "Insurance expired"
 msgstr "Assurance expirée"
 
-#: app/templates/aircraft/detail.html:879
+#: app/templates/aircraft/detail.html:880
 msgid "Insurance expires"
 msgstr "Assurance expire le"
 
-#: app/templates/aircraft/detail.html:884
+#: app/templates/aircraft/detail.html:885
 msgid "Insurance valid until"
 msgstr "Assurance valide jusqu'au"
 
-#: app/templates/aircraft/detail.html:895
+#: app/templates/aircraft/detail.html:896
 msgid "ARC expired"
 msgstr "ARC expiré"
 
-#: app/templates/aircraft/detail.html:900
+#: app/templates/aircraft/detail.html:901
 msgid "ARC expires"
 msgstr "ARC expire"
 
-#: app/templates/aircraft/detail.html:905
+#: app/templates/aircraft/detail.html:906
 msgid "ARC valid until"
 msgstr "ARC valide jusqu'au"
 
-#: app/templates/aircraft/detail.html:919
+#: app/templates/aircraft/detail.html:920
 #: app/templates/airworthiness/dashboard.html:64
 #: app/templates/documents/list.html:3 app/templates/documents/list.html:11
 #: app/templates/pilots/profile.html:204 app/templates/share/public.html:110
 msgid "Documents"
 msgstr "Documents"
 
-#: app/templates/aircraft/detail.html:929
-#: app/templates/aircraft/detail.html:1007
+#: app/templates/aircraft/detail.html:930
+#: app/templates/aircraft/detail.html:1008
 #: app/templates/documents/pilot_upload_form.html:78
 #: app/templates/documents/upload_form.html:111
 msgid "Upload"
 msgstr "Téléverser"
 
-#: app/templates/aircraft/detail.html:968 app/templates/documents/list.html:241
+#: app/templates/aircraft/detail.html:969 app/templates/documents/list.html:241
 #: app/templates/flights/list.html:201
 #: app/templates/partials/_flight_tracks_map.html:156
 #: app/templates/pilots/logbook.html:250
@@ -6859,16 +6882,16 @@ msgstr "Téléverser"
 msgid "View"
 msgstr "Voir"
 
-#: app/templates/aircraft/detail.html:988 app/templates/pilots/profile.html:318
+#: app/templates/aircraft/detail.html:989 app/templates/pilots/profile.html:318
 msgid "No documents uploaded yet."
 msgstr "Aucun document téléchargé pour l'instant."
 
-#: app/templates/aircraft/detail.html:997
+#: app/templates/aircraft/detail.html:998
 #: app/templates/flights/flight_form.html:618
 msgid "Photos"
 msgstr "Photos"
 
-#: app/templates/aircraft/detail.html:1011
+#: app/templates/aircraft/detail.html:1012
 #: app/templates/airworthiness/adsb_form.html:70
 #: app/templates/airworthiness/avionics_unit_form.html:73
 #: app/templates/airworthiness/document_form.html:62
@@ -6879,147 +6902,147 @@ msgstr "Photos"
 msgid "Add"
 msgstr "Ajouter"
 
-#: app/templates/aircraft/detail.html:1021
-#: app/templates/aircraft/detail.html:1032
+#: app/templates/aircraft/detail.html:1022
+#: app/templates/aircraft/detail.html:1033
 msgid "Main photo"
 msgstr "Photo principale"
 
-#: app/templates/aircraft/detail.html:1039
+#: app/templates/aircraft/detail.html:1040
 msgid "Delete this photo?"
 msgstr "Supprimer cette photo ?"
 
-#: app/templates/aircraft/detail.html:1050
+#: app/templates/aircraft/detail.html:1051
 msgid "Drag to reorder — the first photo is the main photo."
 msgstr "Faites glisser pour réorganiser — la première photo est la photo principale."
 
-#: app/templates/aircraft/detail.html:1055
+#: app/templates/aircraft/detail.html:1056
 msgid "No photos yet."
 msgstr "Aucune photo pour le moment."
 
-#: app/templates/aircraft/detail.html:1096
+#: app/templates/aircraft/detail.html:1097
 msgid "Ownership"
 msgstr "Propriété"
 
-#: app/templates/aircraft/detail.html:1099
+#: app/templates/aircraft/detail.html:1100
 #: app/templates/aircraft/owner_account.html:18
 #: app/templates/aircraft/owners_billing.html:3
 #: app/templates/aircraft/owners_billing.html:11
 msgid "Billing dashboard"
 msgstr "Tableau de bord de facturation"
 
-#: app/templates/aircraft/detail.html:1102
+#: app/templates/aircraft/detail.html:1103
 #: app/templates/aircraft/manage_owners.html:3
 #: app/templates/aircraft/manage_owners.html:11
 #: app/templates/aircraft/owners_billing.html:17
 msgid "Manage owners"
 msgstr "Gérer les propriétaires"
 
-#: app/templates/aircraft/detail.html:1112
+#: app/templates/aircraft/detail.html:1113
 #: app/templates/aircraft/owners_billing.html:179
 msgid "Share"
 msgstr "Part"
 
-#: app/templates/aircraft/detail.html:1113
+#: app/templates/aircraft/detail.html:1114
 msgid "Buy-in"
 msgstr "Mise de fonds"
 
-#: app/templates/aircraft/detail.html:1128
+#: app/templates/aircraft/detail.html:1129
 msgid "No co-owners defined yet."
 msgstr "Aucun copropriétaire défini pour l'instant."
 
-#: app/templates/aircraft/detail.html:1174
+#: app/templates/aircraft/detail.html:1175
 msgid "Share Links"
 msgstr "Liens de partage"
 
-#: app/templates/aircraft/detail.html:1176
+#: app/templates/aircraft/detail.html:1177
 msgid "New link"
 msgstr "Nouveau lien"
 
-#: app/templates/aircraft/detail.html:1187
+#: app/templates/aircraft/detail.html:1188
 msgid "Access"
 msgstr "Accès"
 
-#: app/templates/aircraft/detail.html:1188
+#: app/templates/aircraft/detail.html:1189
 #: app/templates/config/settings.html:345
 #: app/templates/config/tenant_list.html:30
 msgid "Created"
 msgstr "Créé"
 
-#: app/templates/aircraft/detail.html:1198
-#: app/templates/aircraft/detail.html:1238
-#: app/templates/aircraft/detail.html:1349
+#: app/templates/aircraft/detail.html:1199
+#: app/templates/aircraft/detail.html:1239
+#: app/templates/aircraft/detail.html:1350
 #: app/templates/pilots/minimums_start.html:46
 msgid "Full"
 msgstr "Complet"
 
-#: app/templates/aircraft/detail.html:1200
-#: app/templates/aircraft/detail.html:1238
-#: app/templates/aircraft/detail.html:1355
+#: app/templates/aircraft/detail.html:1201
+#: app/templates/aircraft/detail.html:1239
+#: app/templates/aircraft/detail.html:1356
 msgid "Showcase"
 msgstr "Vitrine"
 
-#: app/templates/aircraft/detail.html:1202
-#: app/templates/aircraft/detail.html:1238
-#: app/templates/aircraft/detail.html:1343
+#: app/templates/aircraft/detail.html:1203
+#: app/templates/aircraft/detail.html:1239
+#: app/templates/aircraft/detail.html:1344
 msgid "Summary"
 msgstr "Résumé"
 
-#: app/templates/aircraft/detail.html:1212
+#: app/templates/aircraft/detail.html:1213
 msgid "Revoke this share link?"
 msgstr "Révoquer ce lien de partage ?"
 
-#: app/templates/aircraft/detail.html:1214
+#: app/templates/aircraft/detail.html:1215
 #: app/templates/config/renters_list.html:67 app/templates/users/list.html:147
 #: app/templates/users/list.html:200
 msgid "Revoke"
 msgstr "Révoquer"
 
-#: app/templates/aircraft/detail.html:1224
+#: app/templates/aircraft/detail.html:1225
 msgid "No active share links."
 msgstr "Aucun lien de partage actif."
 
-#: app/templates/aircraft/detail.html:1230
+#: app/templates/aircraft/detail.html:1231
 msgid "Expired or revoked links"
 msgstr "Liens expirés ou révoqués"
 
-#: app/templates/aircraft/detail.html:1239
+#: app/templates/aircraft/detail.html:1240
 #: app/templates/config/renters_list.html:52
 msgid "Revoked"
 msgstr "Révoquée"
 
-#: app/templates/aircraft/detail.html:1331
+#: app/templates/aircraft/detail.html:1332
 msgid "New share link"
 msgstr "Nouveau lien de partage"
 
-#: app/templates/aircraft/detail.html:1337
+#: app/templates/aircraft/detail.html:1338
 msgid "Choose the access level for this link. Anyone with the URL can view the page — no login required."
 msgstr "Choisissez le niveau d'accès pour ce lien. Toute personne disposant de l'URL peut consulter la page — sans connexion requise."
 
-#: app/templates/aircraft/detail.html:1339
+#: app/templates/aircraft/detail.html:1340
 msgid "Access level"
 msgstr "Niveau d'accès"
 
-#: app/templates/aircraft/detail.html:1343
+#: app/templates/aircraft/detail.html:1344
 msgid "status badges and maintenance item names only"
 msgstr "badges de statut et noms des tâches de maintenance uniquement"
 
-#: app/templates/aircraft/detail.html:1349
+#: app/templates/aircraft/detail.html:1350
 msgid "adds due dates, hobbs values, recent flights and documents"
 msgstr "ajoute des dates d'échéance, des valeurs Hobbs, des vols récents et des documents"
 
-#: app/templates/aircraft/detail.html:1355
+#: app/templates/aircraft/detail.html:1356
 msgid "photos and basic type info only — nothing operational, safe to send to friends and family"
 msgstr "photos et informations de base sur le type uniquement — rien d'opérationnel, peut être envoyé sans risque à la famille et aux amis"
 
-#: app/templates/aircraft/detail.html:1359
+#: app/templates/aircraft/detail.html:1360
 msgid "Expiry date (optional)"
 msgstr "Date d’expiration (facultative)"
 
-#: app/templates/aircraft/detail.html:1361
+#: app/templates/aircraft/detail.html:1362
 msgid "Access lasts through the selected date in UTC."
 msgstr "L’accès est valable jusqu’à la fin du jour sélectionné en UTC."
 
-#: app/templates/aircraft/detail.html:1365
+#: app/templates/aircraft/detail.html:1366
 msgid "Create link"
 msgstr "Créer le lien"
 
