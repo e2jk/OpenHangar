@@ -3796,7 +3796,7 @@ msgstr "Luchtwaardigheid"
 
 #: app/pwa/routes.py:89 app/templates/aircraft/detail.html:387
 #: app/templates/aircraft/flight_detail.html:37
-#: app/templates/config/data_checks.html:90 app/templates/dashboard.html:241
+#: app/templates/config/data_checks.html:96 app/templates/dashboard.html:241
 #: app/templates/flights/logbook_component.html:4
 #: app/templates/flights/logbook_component.html:15
 #: app/templates/partials/_data_check_row.html:17
@@ -8753,43 +8753,47 @@ msgstr "De gegevenscontroles konden niet worden voltooid. Voer ze opnieuw uit om
 msgid "Issue type"
 msgstr "Type probleem"
 
-#: app/templates/config/data_checks.html:63
-msgid "The logbook is never changed on its own: each difference below is only corrected when you choose to use the GPS value. That changes only the one field named on its line — the departure airfield, the arrival airfield or the date; times, counters and everything else stay as logged — and adds a note to the flight with what the paper logbook says, so the paper logbook can stay as written. Dismiss the ones that are right as logged — they are not listed again unless the GPS track changes. Checks run in the background when you open this page or run a check, and automatically each day."
-msgstr "Het logboek wordt nooit vanzelf gewijzigd: elk verschil hieronder wordt pas gecorrigeerd als u kiest voor de GPS-waarde. Dan verandert alleen het veld op die regel — het vertrekvliegveld, het aankomstvliegveld of de datum; tijden, tellers en al het andere blijven zoals geregistreerd — en de vlucht krijgt een notitie met wat het papieren logboek vermeldt, zodat het papieren logboek kan blijven zoals het geschreven is. Leg de verschillen die kloppen zoals geregistreerd terzijde — ze komen pas terug als het GPS-spoor verandert. De controles lopen op de achtergrond wanneer u deze pagina opent of een controle start, en automatisch elke dag."
-
 #: app/templates/config/data_checks.html:64
-msgid "A counter gap is a flight whose flight or engine counter doesn't start where the previous flight's ended: a typo, or flights missing from the log."
-msgstr "Een tellersprong is een vlucht waarvan de vlucht- of motorteller niet begint waar die van de vorige vlucht eindigde: een tikfout, of vluchten die in het logboek ontbreken."
+msgid "Nothing in the logbook changes until you choose to: use the GPS value, or dismiss the difference."
+msgstr "Er verandert niets in het logboek tot u dat kiest: gebruik de gps-waarde, of negeer het verschil."
 
-#: app/templates/config/data_checks.html:65
-msgid "Overlapping flights are two flights of one aircraft logged at times that overlap: one of them has the wrong date or times."
-msgstr "Overlappende vluchten zijn twee vluchten van één toestel, gelogd op tijden die overlappen: een van beide heeft een verkeerde datum of tijden."
+#: app/templates/config/data_checks.html:67
+msgid "How the checks work"
+msgstr "Hoe de controles werken"
 
-#: app/templates/config/data_checks.html:66
-msgid "An airfield not in the airfield list (a private strip) can't be measured against it: a flight from there is compared with the flight before it instead, whose track should end where this one starts."
-msgstr "Een vliegveld dat niet in de lijst van vliegvelden staat (een privéstrip) kan daar niet mee vergeleken worden: een vlucht van daar wordt vergeleken met de vlucht ervoor, waarvan het spoor moet eindigen waar dit begint."
+#: app/templates/config/data_checks.html:69
+msgid "Using the GPS value changes only the field on that line (departure, arrival or date) and adds a note with what the paper logbook says."
+msgstr "De gps-waarde gebruiken wijzigt alleen het veld op die regel (vertrek, aankomst of datum) en voegt een notitie toe met wat het papieren logboek zegt."
 
-#: app/templates/config/data_checks.html:73
+#: app/templates/config/data_checks.html:70
+msgid "A dismissed difference comes back only if the GPS track changes."
+msgstr "Een genegeerd verschil komt alleen terug als het gps-spoor verandert."
+
+#: app/templates/config/data_checks.html:71
+msgid "Checks run when you open this page or run one, and each day."
+msgstr "De controles lopen als u deze pagina opent of er een start, en elke dag."
+
+#: app/templates/config/data_checks.html:79
 #, python-format
 msgid "No open issues in the “%(category)s” category."
 msgstr "Geen openstaande problemen in de categorie ‘%(category)s’."
 
-#: app/templates/config/data_checks.html:74
+#: app/templates/config/data_checks.html:80
 msgid "Show all issues"
 msgstr "Alle problemen tonen"
 
-#: app/templates/config/data_checks.html:76
+#: app/templates/config/data_checks.html:82
 msgid "No differences found between the flights and their GPS tracks, no gaps in the counters, and no overlapping flights."
 msgstr "Geen verschillen gevonden tussen de vluchten en hun GPS-sporen, geen sprongen in de tellers en geen overlappende vluchten."
 
-#: app/templates/config/data_checks.html:84
+#: app/templates/config/data_checks.html:90
 #, python-format
 msgid "one difference"
 msgid_plural "%(n)d differences"
 msgstr[0] "één verschil"
 msgstr[1] "%(n)d verschillen"
 
-#: app/templates/config/data_checks.html:88
+#: app/templates/config/data_checks.html:94
 #: app/templates/flights/removed_gps_files.html:24
 #: app/templates/partials/_crew_claims.html:48
 #: app/templates/partials/_flight_corrections.html:15
@@ -8801,18 +8805,18 @@ msgstr[1] "%(n)d verschillen"
 msgid "Flight"
 msgstr "Vlucht"
 
-#: app/templates/config/data_checks.html:89
+#: app/templates/config/data_checks.html:95
 #: app/templates/partials/_pilot_data_checks.html:14
 msgid "Check"
 msgstr "Controlepunt"
 
-#: app/templates/config/data_checks.html:91
+#: app/templates/config/data_checks.html:97
 #: app/templates/partials/_data_check_row.html:21
 #: app/templates/partials/_pilot_data_checks.html:16
 msgid "Comparison"
 msgstr "Vergelijking"
 
-#: app/templates/config/data_checks.html:92
+#: app/templates/config/data_checks.html:98
 #: app/templates/partials/_pilot_data_checks.html:17
 msgid "Action"
 msgstr "Actie"
