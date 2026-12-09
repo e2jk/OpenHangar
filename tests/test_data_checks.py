@@ -408,6 +408,31 @@ class TestDataChecksPage:
         response = client.post(url, follow_redirects=True)
         assert "There are no open differences to dismiss." in response.text
 
+    def test_a_landing_before_its_takeoff_is_listed_and_dismissed(self, app, client):
+        uid, tid, ac_id = _make_user_and_aircraft(app)
+        with app.app_context():
+            flight = Flight(
+                aircraft_id=ac_id,
+                date=date(2023, 7, 25),
+                departure_icao="EBAW",
+                arrival_icao="EBAW",
+                takeoff_time=time(10, 57),
+                landing_time=time(10, 47),
+            )
+            db.session.add(flight)
+            db.session.commit()
+            fid = flight.id
+        _login(client, uid)
+        page = _results_page(client, "/config/data-checks?kind=times_order").text
+        assert "Landing before takeoff (1)" in page
+        assert "The landing is logged before the takeoff" in page
+        client.post(
+            f"/config/data-checks/{fid}/dismiss?kind=times_order",
+            data={"key": "times_order:10:57–10:47:"},
+        )
+        with app.app_context():
+            assert dc.open_count(tid) == 0
+
     def test_pilot_landings_are_checked_without_a_gps_track(self, app, client):
         uid, tid, ac_id = _make_user_and_aircraft(app)
         with app.app_context():
@@ -969,6 +994,26 @@ class TestOverlaps:
         return _flight(
             id=fid, date=date(2025, 3, day), departure_time=t0, arrival_time=t1
         )
+
+    def test_a_landing_logged_before_its_takeoff_is_its_own_finding(self):
+        flights = [
+            self._f(1, time(10, 57), time(10, 47)),  # typo: 23 h 50 "overnight"
+            self._f(2, time(7, 44), time(9, 11), day=19),  # the next morning
+            self._f(3, time(23, 30), time(0, 20)),  # a real flight past midnight
+            self._f(4, time(0, 10), time(0, 40), day=19),  # overlaps flight 3
+            self._f(5, None, time(9, 0)),  # incomplete: not checked
+        ]
+        overlaps = {f.flight_id: f for f in dc.check_overlaps(flights)}
+        # The typo no longer overlaps the next day; a real overnight still does.
+        assert sorted(overlaps) == [4]
+        assert overlaps[4].other_flight_id == 3
+        (wrong,) = dc.check_times_order(flights)
+        assert (wrong.flight_id, wrong.kind, wrong.logged) == (
+            1,
+            dc.TIMES_ORDER,
+            "10:57–10:47",
+        )
+        assert wrong.key == "times_order:10:57–10:47:"
 
     def test_overlapping_flights_of_one_aircraft(self):
         flights = [

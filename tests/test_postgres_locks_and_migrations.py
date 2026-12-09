@@ -80,6 +80,46 @@ def test_a_tenants_data_checks_run_under_their_lock(app: Flask) -> None:
         assert data_check_runner.status(tenant.id) == "completed"
 
 
+def test_a_mistyped_landing_doesnt_overlap_the_next_day(app: Flask) -> None:
+    """PostgreSQL's overlap query applies the same rule as the Python one:
+    a landing logged 10 minutes before its takeoff isn't a 23 h 50 flight
+    across midnight overlapping the next morning's flight; a real flight past
+    midnight still overlaps what it overlaps."""
+    from models import Aircraft, Flight, Tenant, db
+    from services import data_checks as dc
+
+    with app.app_context():
+        tenant = Tenant(name="Times hangar")
+        db.session.add(tenant)
+        db.session.flush()
+        aircraft = Aircraft(
+            tenant_id=tenant.id, registration="OO-QXT", make="Robin", model="DR400"
+        )
+        db.session.add(aircraft)
+        db.session.flush()
+        times = [
+            (dt.date(2023, 7, 25), dt.time(10, 57), dt.time(10, 47)),
+            (dt.date(2023, 7, 26), dt.time(7, 44), dt.time(9, 11)),
+            (dt.date(2023, 7, 27), dt.time(23, 30), dt.time(0, 20)),
+            (dt.date(2023, 7, 28), dt.time(0, 10), dt.time(0, 40)),
+        ]
+        ids = []
+        for day, takeoff, landing in times:
+            flight = Flight(
+                aircraft_id=aircraft.id,
+                date=day,
+                takeoff_time=takeoff,
+                landing_time=landing,
+            )
+            db.session.add(flight)
+            db.session.flush()
+            ids.append(flight.id)
+        db.session.commit()
+        rows = dc._flight_check_rows(aircraft.id)
+        found = dc._aircraft_overlaps(aircraft.id, rows)
+        assert [(f.flight_id, f.other_flight_id) for f in found] == [(ids[3], ids[2])]
+
+
 def test_advisory_lock_survives_commits_in_the_guarded_work(app: Flask) -> None:
     """Held on its own connection: the job's commits do not release it."""
     from models import AppSetting, db

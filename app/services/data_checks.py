@@ -48,9 +48,11 @@ from sqlalchemy import (
     DateTime,
     Float,
     Interval,
+    and_,
     case,
     func,
     literal,
+    not_,
     or_,
     true,
     tuple_,
@@ -74,6 +76,7 @@ POSSIBLE_LOCAL_TIMES = "possible_local_times"
 FLIGHT_COUNTER = "flight_counter"
 ENGINE_COUNTER = "engine_counter"
 OVERLAP = "overlap"
+TIMES_ORDER = "times_order"
 PILOT_LANDINGS = "pilot_landings"
 # The logged landings against those the GPS track shows.
 GPS_LANDINGS = "gps_landings"
@@ -97,6 +100,10 @@ _COUNTER_TOLERANCE = 0.05
 # logbook rounds its times; one flight's arrival is often the next one's
 # departure).
 _OVERLAP_MARGIN = timedelta(minutes=5)
+# A landing logged before its takeoff is a flight across midnight only if
+# that makes a plausible flight; longer, one of the two times is wrong (a
+# typo), and the flight isn't compared by its times at all.
+_MAX_OVERNIGHT = timedelta(hours=12)
 
 
 def category_labels() -> dict[str, Any]:
@@ -113,6 +120,7 @@ def category_labels() -> dict[str, Any]:
         FLIGHT_COUNTER: _l("Flight counter start"),
         ENGINE_COUNTER: _l("Engine counter start"),
         OVERLAP: _l("Overlapping flight"),
+        TIMES_ORDER: _l("Landing before takeoff"),
         PILOT_LANDINGS: _l("Pilot landings differ from airframe log"),
         GPS_LANDINGS: _l("Landings differ from the GPS track"),
         UNLISTED_FIELD: _l("Airfield not in the list"),
@@ -157,7 +165,7 @@ class Finding:
     def key(self) -> str:
         """Identifies the finding for dismissals: a different GPS value
         (a re-imported or combined track) makes it a new finding."""
-        if self.kind in (PILOT_LANDINGS, GPS_LANDINGS):
+        if self.kind in (PILOT_LANDINGS, GPS_LANDINGS, TIMES_ORDER):
             return f"{self.kind}:{self.logged}:{self.gps}"
         return f"{self.kind}:{self.gps}"[:96]
 
@@ -205,7 +213,35 @@ def _logged_window(flight: Any) -> tuple[datetime, datetime] | None:
     end = datetime.combine(flight.date, end_t, tzinfo=UTC)
     if end < start:  # past midnight UTC
         end += timedelta(days=1)
+        if end - start > _MAX_OVERNIGHT:
+            return None  # landing before takeoff: check_times_order
     return start, end
+
+
+def check_times_order(flights: list[Any]) -> list[Finding]:
+    """Flights whose landing is logged before their takeoff, and not as a
+    plausible flight across midnight (_MAX_OVERNIGHT): one of the two times
+    is wrong. Such a flight isn't compared by its times (no overlap with the
+    next day's flight)."""
+    found = []
+    for flight in flights:
+        start_t = flight.departure_time or flight.takeoff_time
+        end_t = flight.arrival_time or flight.landing_time
+        if flight.date is None or start_t is None or end_t is None:
+            continue
+        if end_t < start_t and _logged_window(flight) is None:
+            found.append(
+                Finding(
+                    flight_id=flight.id,
+                    aircraft_id=flight.aircraft_id,
+                    flight_date=flight.date.isoformat(),
+                    kind=TIMES_ORDER,
+                    logged=f"{start_t:%H:%M}–{end_t:%H:%M}",
+                    gps="",
+                    suggestion="",
+                )
+            )
+    return found
 
 
 def _possible_local_times(
@@ -556,6 +592,13 @@ def _aircraft_overlaps(aircraft_id: int, flights: list[Any]) -> list[Finding]:
     departure = func.coalesce(Flight.departure_time, Flight.takeoff_time)
     arrival = func.coalesce(Flight.arrival_time, Flight.landing_time)
     end_date = case((arrival < departure, Flight.date.op("+")(1)), else_=Flight.date)
+    # Landing before takeoff by less than 12 h means more than 12 h across
+    # midnight: a wrong time, left out (check_times_order reports it).
+    implausible = and_(
+        arrival < departure,
+        (departure - arrival)
+        < literal(timedelta(hours=24) - _MAX_OVERNIGHT, type_=Interval()),
+    )
     windows = (
         db.select(
             Flight.id,
@@ -567,6 +610,7 @@ def _aircraft_overlaps(aircraft_id: int, flights: list[Any]) -> list[Finding]:
             Flight.aircraft_id == aircraft_id,
             departure.is_not(None),
             arrival.is_not(None),
+            not_(implausible),
         )
         .cte("flight_windows")
     )
@@ -670,8 +714,9 @@ def _fingerprint(aircraft_id: int) -> str:
     fields = fields_stamp([tenant_id] if tenant_id is not None else [])
     # Version 7 adds the comparison of unlisted fields with the flight
     # before; 8 the hangar's own airfields (and their stamp); 9 the
-    # comparison of logged landings with the track's.
-    return f"9|{count}|{stamp}|{newest_track or ''}|{fields}"
+    # comparison of logged landings with the track's; 10 the landings
+    # logged before their takeoff.
+    return f"10|{count}|{stamp}|{newest_track or ''}|{fields}"
 
 
 _FLIGHT_CHECK_COLUMNS = (
@@ -822,6 +867,7 @@ def _check_aircraft(aircraft_id: int) -> list[Finding]:
         gps
         + _aircraft_counter_gaps(aircraft_id, every)
         + _aircraft_overlaps(aircraft_id, every)
+        + check_times_order(every)
         + check_unlisted_fields(every, airports)
         + [
             finding
@@ -1134,6 +1180,9 @@ def find(
     if key.startswith(f"{PILOT_LANDINGS}:"):
         finding = check_pilot_landings(flight)
         return finding if finding is not None and finding.key == key else None
+    if key.startswith(f"{TIMES_ORDER}:"):
+        found = check_times_order([flight])
+        return found[0] if found and found[0].key == key else None
     if key.startswith(f"{UNLISTED_FIELD}:"):
         found = [
             f
