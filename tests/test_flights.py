@@ -5,7 +5,7 @@ Tests for Phase 3 + Phase 7: Flight logging routes (CRUD + auth guard + validati
 
 import os
 import sys
-from datetime import UTC, date
+from datetime import UTC, date, time
 from decimal import Decimal
 from io import BytesIO
 from textwrap import dedent
@@ -3495,6 +3495,76 @@ class TestPhase31bCoverage:
             },
         )
         assert resp.status_code == 302
+
+    def _two_local_flights(self, app, uid, acid):
+        """Two local flights from one field on one day, with no block times."""
+        with app.app_context():
+            ids = []
+            for takeoff, landing in (
+                (time(7, 47), time(8, 11)),
+                (time(7, 42), time(8, 7)),
+            ):
+                flight = Flight(
+                    aircraft_id=acid,
+                    pic_user_id=uid,
+                    date=date(2023, 10, 3),
+                    departure_icao="EBOS",
+                    arrival_icao="EBOS",
+                    takeoff_time=takeoff,
+                    landing_time=landing,
+                    flight_time=0.4,
+                )
+                db.session.add(flight)
+                db.session.flush()
+                ids.append(flight.id)
+            db.session.commit()
+            return ids
+
+    def _edit_times(self, client, acid, feid, takeoff, landing):
+        return client.post(
+            f"/flights/{feid}/edit",
+            data={
+                "aircraft_id": str(acid),
+                "date": "2023-10-03",
+                "departure_icao": "EBOS",
+                "arrival_icao": "EBOS",
+                "takeoff_time": takeoff,
+                "landing_time": landing,
+                "crew_name_0": "Test Pilot",
+                "crew_role_0": "PIC",
+                "flight_time": "0.4",
+            },
+        )
+
+    def test_a_later_local_flight_the_same_day_is_not_a_duplicate(self, app, client):
+        """Correcting a local flight's times to an hour later, clear of the
+        day's other local flight, saves it (it was refused as a duplicate)."""
+        uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        _login(app, client)
+        _first, second = self._two_local_flights(app, uid, acid)
+        resp = self._edit_times(client, acid, second, "08:42", "09:07")
+        assert resp.status_code == 302
+        with app.app_context():
+            assert db.session.get(Flight, second).takeoff_time == time(8, 42)
+
+    def test_overlapping_or_unknown_times_still_ask(self, app, client):
+        uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        _login(app, client)
+        _first, second = self._two_local_flights(app, uid, acid)
+        for takeoff, landing in (("08:00", "08:30"), ("", ""), ("23:50", "00:20")):
+            resp = self._edit_times(client, acid, second, takeoff, landing)
+            assert resp.status_code == 200, (takeoff, landing)
+            assert b"Possible duplicate detected" in resp.data
+
+    def test_overlap_rules(self):
+        from flights.routes import _overlap  # pyright: ignore[reportMissingImports]
+
+        assert _overlap(time(8), time(9), time(8, 30), time(10))
+        assert not _overlap(time(8), time(9), time(9), time(10))  # back to back
+        assert _overlap(time(8), time(9), None, time(10))
+        assert _overlap(time(8), time(9), time(23), time(1))  # across midnight
 
     def test_invalid_gps_hidden_fields_silently_ignored(self, app, client):
         """Lines 720-721, 725-726, 732-733: bad datetime/JSON in GPS hidden fields."""
