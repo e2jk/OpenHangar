@@ -97,6 +97,7 @@
     {% set fix_url = url_for('config.data_check_fix', flight_id=f.flight_id, kind=kind) %}
     {% set dismiss_url = url_for('config.data_check_dismiss', flight_id=f.flight_id, kind=kind) %}
     {% set other_flight_url = url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.other_flight_id) if f.other_flight_id else none %}
+    {% set logbook_url = url_for('flights.list_flights', aircraft_id=aircraft.id, flight_row=f.flight_id) %}
     {% include 'partials/_data_check_row.html' %}
     {% endfor %}
   </div>

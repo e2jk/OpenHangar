@@ -919,13 +919,20 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
     )
 
     filters = parse_filters(request.args, AIRCRAFT_CREW_CHOICES)
+    query = apply_filters(
+        Flight.query.filter_by(aircraft_id=ac.id), filters, int(session["user_id"])
+    ).order_by(*logbook_sort_columns(order))
+    # A link to one flight (e.g. from the data checks) opens the page it is
+    # on, where the row is highlighted and scrolled to.
+    focus_id = request.args.get("flight_row", type=db_id)
+    if focus_id and per_page and "page" not in request.args:
+        ids = [fid for (fid,) in query.with_entities(Flight.id).all()]
+        if focus_id in ids:
+            page = ids.index(focus_id) // per_page + 1
     # "All" is never remembered: the next visit opens on the usual page size.
     _remember_flights_view(
         ac.id, page, order, str(per_page or DEFAULT_PAGE_SIZE), filters
     )
-    query = apply_filters(
-        Flight.query.filter_by(aircraft_id=ac.id), filters, int(session["user_id"])
-    ).order_by(*logbook_sort_columns(order))
     show_all_truncated = False
     if show_all:
         flights, show_all_truncated = capped_rows(query)
@@ -951,6 +958,7 @@ def list_flights(aircraft_id: int) -> ResponseReturnValue:
         total_hours=_flights_total_hours(ac.id),
         milestone_hours=milestone_hours,
         filters=filters,
+        focus_id=focus_id,
     )
 
 

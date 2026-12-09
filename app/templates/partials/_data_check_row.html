@@ -1,10 +1,14 @@
 {#- One data-check finding (services.data_checks.Finding) as a table row.
     Expects: f, categories (kind -> label), flight_url, flight_label,
     fix_url, dismiss_url, other_flight_url (an overlap's other flight, or
-    none). -#}
+    none); optionally logbook_url (the flight among the others in its
+    logbook). -#}
     <div class="row g-0 row-gap-2 px-3 py-3 border-top align-items-md-center" role="row">
       <div role="cell" class="col-6 col-md-2 pe-2 text-break">
         <a href="{{ flight_url }}">{{ flight_label }}</a>
+        {% if logbook_url is defined and logbook_url %}
+        <a href="{{ logbook_url }}" class="ms-1 text-decoration-none" title="{{ _('Show in the aircraft logbook, among the flights around it') }}" aria-label="{{ _('Show in the aircraft logbook, among the flights around it') }}"><i class="bi bi-journal-text"></i></a>
+        {% endif %}
       </div>
       <div role="cell" class="col-6 col-md-2 pe-2 text-break">
         {{ categories[f.kind] }}
