@@ -385,7 +385,6 @@ def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
 
 
 def _easa_sync_loop(app: Flask) -> None:
-    import logging
     import os
     import random
     import time
@@ -454,7 +453,6 @@ def _parse_notification_time() -> tuple[int, int]:
 
 
 def _notification_daily_loop(app: Flask, run_hour: int, run_minute: int) -> None:
-    import logging
     import time
     from datetime import datetime, timedelta
 
@@ -1386,7 +1384,6 @@ def create_app() -> Flask:
         # that field: nothing is saved, and the user goes back to the form
         # with a reason instead of a server error. Forms that check their
         # own fields keep what was typed.
-        import logging
 
         from flask import flash, redirect
         from flask_babel import gettext as _
@@ -1439,7 +1436,6 @@ def create_app() -> Flask:
         get a page explaining what to do, with ways back that also work in the
         installed app (no browser navigation buttons there).
         """
-        import logging
 
         from flask import flash, redirect, url_for
         from flask_babel import gettext as _
@@ -2030,7 +2026,6 @@ def create_app() -> Flask:
     @app.cli.command("check-empty-db")
     def check_empty_db_command() -> None:
         """Exit 0 if the database has no user data, 1 if it does (restore safety check)."""
-        import sys
 
         from models import User  # pyright: ignore[reportMissingImports]
         from sqlalchemy.exc import (
@@ -2057,7 +2052,6 @@ def create_app() -> Flask:
     def restore_backup_command(archive_path: str, identity_stdin: bool) -> None:
         """Restore a backup archive into the current empty database."""
         import io
-        import sys
         import tempfile
         import zipfile
 
@@ -2326,7 +2320,6 @@ def create_app() -> Flask:
 
     @app.cli.command("backup-now")
     def backup_now_command() -> None:
-        import sys
 
         from config.routes import run_backup
 
