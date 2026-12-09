@@ -984,35 +984,35 @@ msgstr "Aérodrome %(code)s enregistré."
 msgid "Airfield %(code)s deleted."
 msgstr "Aérodrome %(code)s supprimé."
 
-#: app/config/routes.py:2189
+#: app/config/routes.py:2204
 msgid "Data checks started in the background."
 msgstr "Les contrôles des données ont démarré en arrière-plan."
 
-#: app/config/routes.py:2191
+#: app/config/routes.py:2206
 msgid "Data checks are already running."
 msgstr "Les contrôles des données sont déjà en cours."
 
-#: app/config/routes.py:2221 app/pilots/routes.py:1207
+#: app/config/routes.py:2236 app/pilots/routes.py:1207
 msgid "This difference no longer applies."
 msgstr "Cette différence ne s’applique plus."
 
-#: app/config/routes.py:2232 app/pilots/routes.py:1218
+#: app/config/routes.py:2247 app/pilots/routes.py:1218
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vol corrigé : %(old)s → %(new)s. Rien d’autre n’a été modifié ; les notes du vol indiquent la valeur du carnet papier."
 
-#: app/config/routes.py:2260 app/pilots/routes.py:1241
+#: app/config/routes.py:2275 app/pilots/routes.py:1241
 msgid "Difference dismissed."
 msgstr "Différence écartée."
 
-#: app/config/routes.py:2292
+#: app/config/routes.py:2307
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Une différence ignorée."
 msgstr[1] "%(n)d différences ignorées."
 
-#: app/config/routes.py:2300
+#: app/config/routes.py:2315
 msgid "There are no open differences to dismiss."
 msgstr "Il n’y a aucune différence à ignorer."
 
@@ -2799,7 +2799,7 @@ msgid "Choose a public-sharing action."
 msgstr "Choisissez une action de partage public."
 
 #: app/passports/registration.py:49 app/places/sharing.py:42
-#: app/templates/base.html:471
+#: app/templates/base.html:472
 msgid "Enter a valid email address."
 msgstr "Saisissez une adresse e-mail valide."
 
@@ -3796,7 +3796,7 @@ msgstr "Navigabilité"
 
 #: app/pwa/routes.py:89 app/templates/aircraft/detail.html:387
 #: app/templates/aircraft/flight_detail.html:37
-#: app/templates/config/data_checks.html:96 app/templates/dashboard.html:241
+#: app/templates/config/data_checks.html:101 app/templates/dashboard.html:241
 #: app/templates/flights/logbook_component.html:4
 #: app/templates/flights/logbook_component.html:15
 #: app/templates/partials/_data_check_row.html:17
@@ -4982,7 +4982,7 @@ msgid "The demo environment is being reset. Please wait — the page will reload
 msgstr "L'environnement de démonstration est en cours de réinitialisation. Veuillez patienter — la page se rechargera automatiquement dès qu'elle sera prête."
 
 #: app/templates/base.html:184 app/templates/base.html:186
-#: app/templates/base.html:463
+#: app/templates/base.html:464
 msgid "Install app"
 msgstr "Installer l'application"
 
@@ -4994,7 +4994,7 @@ msgstr "Ajoutez OpenHangar à votre écran d'accueil pour un accès rapide."
 msgid "Not now"
 msgstr "Pas maintenant"
 
-#: app/templates/base.html:195 app/templates/base.html:462
+#: app/templates/base.html:195 app/templates/base.html:463
 msgid "Offline"
 msgstr "Hors ligne"
 
@@ -5171,55 +5171,55 @@ msgstr "Annuler"
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: app/templates/base.html:464
+#: app/templates/base.html:465
 msgid "You're offline — this can't be saved right now. Reconnect and try again."
 msgstr "Vous êtes hors ligne — cela ne peut pas être enregistré pour le moment. Reconnectez-vous et réessayez."
 
-#: app/templates/base.html:467
+#: app/templates/base.html:468
 msgid "Please fill out this field."
 msgstr "Veuillez renseigner ce champ."
 
-#: app/templates/base.html:468
+#: app/templates/base.html:469
 msgid "Please select an item in the list."
 msgstr "Veuillez sélectionner un élément dans la liste."
 
-#: app/templates/base.html:469
+#: app/templates/base.html:470
 msgid "Please check this box if you want to proceed."
 msgstr "Veuillez cocher cette case pour continuer."
 
-#: app/templates/base.html:470
+#: app/templates/base.html:471
 msgid "Please select one of these options."
 msgstr "Veuillez sélectionner une de ces options."
 
-#: app/templates/base.html:472
+#: app/templates/base.html:473
 msgid "Please enter a valid URL."
 msgstr "Veuillez saisir une URL valide."
 
-#: app/templates/base.html:473
+#: app/templates/base.html:474
 msgid "Please match the requested format."
 msgstr "Veuillez respecter le format demandé."
 
-#: app/templates/base.html:474
+#: app/templates/base.html:475
 #, python-brace-format
 msgid "Please use at least {min} characters (currently {n})."
 msgstr "Veuillez utiliser au moins {min} caractères (actuellement {n})."
 
-#: app/templates/base.html:475
+#: app/templates/base.html:476
 #, python-brace-format
 msgid "Please use no more than {max} characters (currently {n})."
 msgstr "Veuillez utiliser au maximum {max} caractères (actuellement {n})."
 
-#: app/templates/base.html:476
+#: app/templates/base.html:477
 #, python-brace-format
 msgid "Value must be {min} or more."
 msgstr "La valeur doit être supérieure ou égale à {min}."
 
-#: app/templates/base.html:477
+#: app/templates/base.html:478
 #, python-brace-format
 msgid "Value must be {max} or less."
 msgstr "La valeur doit être inférieure ou égale à {max}."
 
-#: app/templates/base.html:478
+#: app/templates/base.html:479
 msgid "Please enter a valid value."
 msgstr "Veuillez saisir une valeur valide."
 
@@ -7967,7 +7967,7 @@ msgstr[0] "un document au total"
 msgstr[1] "%(n)s documents au total"
 
 #: app/templates/airworthiness/dashboard.html:68
-#: app/templates/config/data_checks.html:51
+#: app/templates/config/data_checks.html:56
 #: app/templates/documents/list.html:102 app/templates/documents/list.html:104
 #: app/templates/partials/_logbook_list_controls.html:68
 #: app/templates/partials/_logbook_list_controls.html:70
@@ -8737,63 +8737,71 @@ msgstr "Les terrains utilisés par ce hangar qui ne figurent pas dans la liste d
 msgid "Run data checks"
 msgstr "Lancer les vérifications des données"
 
-#: app/templates/config/data_checks.html:38
+#: app/templates/config/data_checks.html:41
+msgid "Data checks are done."
+msgstr "Les contrôles des données sont terminés."
+
+#: app/templates/config/data_checks.html:42
+msgid "Show the new results"
+msgstr "Afficher les nouveaux résultats"
+
+#: app/templates/config/data_checks.html:43
 msgid "Data checks are running. Any results below are from the last completed check."
 msgstr "Les contrôles des données sont en cours. Les résultats ci-dessous proviennent du dernier contrôle terminé."
 
-#: app/templates/config/data_checks.html:39
+#: app/templates/config/data_checks.html:44
 msgid "Reload"
 msgstr "Recharger la page"
 
-#: app/templates/config/data_checks.html:43
+#: app/templates/config/data_checks.html:48
 msgid "Data checks could not finish. Run them again to refresh the results."
 msgstr "Les contrôles des données n’ont pas pu se terminer. Relancez-les pour actualiser les résultats."
 
-#: app/templates/config/data_checks.html:48
+#: app/templates/config/data_checks.html:53
 msgid "Issue type"
 msgstr "Type de problème"
 
-#: app/templates/config/data_checks.html:64
+#: app/templates/config/data_checks.html:69
 msgid "Nothing in the logbook changes until you choose to: use the GPS value, or dismiss the difference."
 msgstr "Rien ne change dans le carnet tant que vous ne le choisissez pas : utilisez la valeur GPS, ou écartez la différence."
 
-#: app/templates/config/data_checks.html:67
+#: app/templates/config/data_checks.html:72
 msgid "How the checks work"
 msgstr "Fonctionnement des contrôles"
 
-#: app/templates/config/data_checks.html:69
+#: app/templates/config/data_checks.html:74
 msgid "Using the GPS value changes only the field on that line (departure, arrival or date) and adds a note with what the paper logbook says."
 msgstr "Utiliser la valeur GPS ne change que le champ de la ligne (départ, arrivée ou date) et ajoute une note avec ce qu’indique le carnet papier."
 
-#: app/templates/config/data_checks.html:70
+#: app/templates/config/data_checks.html:75
 msgid "A dismissed difference comes back only if the GPS track changes."
 msgstr "Une différence écartée ne revient que si la trace GPS change."
 
-#: app/templates/config/data_checks.html:71
+#: app/templates/config/data_checks.html:76
 msgid "Checks run when you open this page or run one, and each day."
 msgstr "Les contrôles s’exécutent à l’ouverture de cette page ou à votre demande, et chaque jour."
 
-#: app/templates/config/data_checks.html:79
+#: app/templates/config/data_checks.html:84
 #, python-format
 msgid "No open issues in the “%(category)s” category."
 msgstr "Aucun problème à traiter dans la catégorie « %(category)s »."
 
-#: app/templates/config/data_checks.html:80
+#: app/templates/config/data_checks.html:85
 msgid "Show all issues"
 msgstr "Afficher tous les problèmes"
 
-#: app/templates/config/data_checks.html:82
+#: app/templates/config/data_checks.html:87
 msgid "No differences found between the flights and their GPS tracks, no gaps in the counters, and no overlapping flights."
 msgstr "Aucune différence trouvée entre les vols et leurs traces GPS, aucun écart dans les compteurs et aucun vol qui se chevauche."
 
-#: app/templates/config/data_checks.html:90
+#: app/templates/config/data_checks.html:95
 #, python-format
 msgid "one difference"
 msgid_plural "%(n)d differences"
 msgstr[0] "une différence"
 msgstr[1] "%(n)d différences"
 
-#: app/templates/config/data_checks.html:94
+#: app/templates/config/data_checks.html:99
 #: app/templates/flights/removed_gps_files.html:24
 #: app/templates/partials/_crew_claims.html:48
 #: app/templates/partials/_flight_corrections.html:15
@@ -8805,18 +8813,18 @@ msgstr[1] "%(n)d différences"
 msgid "Flight"
 msgstr "Vol"
 
-#: app/templates/config/data_checks.html:95
+#: app/templates/config/data_checks.html:100
 #: app/templates/partials/_pilot_data_checks.html:14
 msgid "Check"
 msgstr "Contrôle"
 
-#: app/templates/config/data_checks.html:97
+#: app/templates/config/data_checks.html:102
 #: app/templates/partials/_data_check_row.html:21
 #: app/templates/partials/_pilot_data_checks.html:16
 msgid "Comparison"
 msgstr "Comparaison"
 
-#: app/templates/config/data_checks.html:98
+#: app/templates/config/data_checks.html:103
 #: app/templates/partials/_pilot_data_checks.html:17
 msgid "Action"
 msgstr "Action"

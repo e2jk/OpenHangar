@@ -302,6 +302,32 @@ def _finish_jobs(monkeypatch):
     monkeypatch.setattr(data_check_runner, "start", run_now)
 
 
+class TestRunningStatus:
+    def test_the_page_can_ask_whether_the_checks_are_done(
+        self, app, client, monkeypatch
+    ):
+        uid, _tid, _ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        monkeypatch.setattr(data_check_runner, "status", lambda _tid: "running")
+        page = client.get("/config/data-checks").text
+        assert 'id="data-checks-running"' in page
+        assert 'data-status-url="/config/data-checks/status"' in page
+        assert "Data checks are done." in page
+        response = client.get("/config/data-checks/status")
+        assert response.json == {"status": "running"}
+        assert "no-store" in response.headers["Cache-Control"]
+        monkeypatch.setattr(data_check_runner, "status", lambda _tid: None)
+        assert client.get("/config/data-checks/status").json == {"status": "none"}
+
+    def test_without_a_hangar_there_is_nothing_to_ask(self, app, client, monkeypatch):
+        from config import routes as config_routes
+
+        uid, _tid, _ac_id = _make_user_and_aircraft(app)
+        _login(client, uid)
+        monkeypatch.setattr(config_routes, "_data_checks_tenant_id", lambda: None)
+        assert client.get("/config/data-checks/status").status_code == 404
+
+
 def _results_page(client, url="/config/data-checks"):
     response = client.get(url)
     if b"Data checks are running." in response.data:

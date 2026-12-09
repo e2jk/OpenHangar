@@ -34,8 +34,13 @@
   </div>
 
   {% if scan_status == 'running' %}
-  <div class="alert alert-info" role="status">
-    {{ _('Data checks are running. Any results below are from the last completed check.') }}
+  {# data_checks_status.js asks whether the check is done: then the page
+     reloads (done within a second) or this banner says so. #}
+  <div class="alert alert-info" role="status" id="data-checks-running"
+       data-status-url="{{ url_for('config.data_checks_status') }}"
+       data-done-text="{{ _('Data checks are done.') }}"
+       data-reload-text="{{ _('Show the new results') }}">
+    <span data-running-text>{{ _('Data checks are running. Any results below are from the last completed check.') }}</span>
     <a class="alert-link" href="{{ url_for('config.data_checks', kind=kind) }}">{{ _('Reload') }}</a>
   </div>
   {% elif scan_status == 'failed' %}

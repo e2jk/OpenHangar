@@ -2176,6 +2176,21 @@ def record_integrity_print(aircraft_id: int) -> ResponseReturnValue:
     )
 
 
+@config_bp.route("/data-checks/status")
+@login_required
+def data_checks_status() -> ResponseReturnValue:
+    """Whether the data checks running in the background are done
+    (data_checks_status.js asks while the page says they're running)."""
+    from services.data_check_runner import status
+
+    tid = _data_checks_tenant_id()
+    if tid is None:
+        return abort(404)
+    response = jsonify(status=status(tid) or "none")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @config_bp.route("/data-checks/run", methods=["POST"])
 @login_required
 def data_checks_run() -> ResponseReturnValue:

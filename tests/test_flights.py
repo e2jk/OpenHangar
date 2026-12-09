@@ -3566,6 +3566,43 @@ class TestPhase31bCoverage:
         assert _overlap(time(8), time(9), None, time(10))
         assert _overlap(time(8), time(9), time(23), time(1))  # across midnight
 
+    def test_a_day_is_sorted_by_the_time_shown_then_by_counter(self, app, client):
+        """Takeoff times when there are no block times (an airframe
+        logbook), then the flight counter where times are missing, then the
+        order of entry."""
+        uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        _login(app, client)
+        with app.app_context():
+            # Entered out of order, as a forgotten flight added later would be.
+            for route, takeoff, counter in (
+                ("EBOS", time(17, 30), 1045.8),
+                ("EBAW", time(8, 0), 1041.0),
+                ("EBBR", None, 1047.2),
+                ("EBKT", None, 1046.5),
+                ("EBCI", time(11, 50), 1044.0),
+            ):
+                db.session.add(
+                    Flight(
+                        aircraft_id=acid,
+                        pic_user_id=uid,
+                        date=date(2023, 2, 6),
+                        departure_icao=route,
+                        arrival_icao=route,
+                        takeoff_time=takeoff,
+                        landing_time=None,
+                        flight_time_counter_start=counter,
+                    )
+                )
+            db.session.commit()
+        page = client.get(f"/aircraft/{acid}/flights?order=asc").text
+        rows = page[page.index("<tbody") :]
+        order = sorted(
+            ("EBAW", "EBCI", "EBOS", "EBKT", "EBBR"), key=lambda icao: rows.index(icao)
+        )
+        # Times first; the two without a time after them, by counter.
+        assert order == ["EBAW", "EBCI", "EBOS", "EBKT", "EBBR"]
+
     def test_a_flight_row_link_opens_its_page_highlighted(self, app, client):
         """?flight_row=<id> (the data checks' logbook link) opens the page
         holding that flight, with its row highlighted."""

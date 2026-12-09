@@ -4,7 +4,7 @@ from typing import Any
 
 from flask import request, url_for
 from models import Flight  # pyright: ignore[reportMissingImports]
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, func
 from sqlalchemy.sql import ColumnElement
 from utils import page_number  # pyright: ignore[reportMissingImports]
 
@@ -23,10 +23,17 @@ def logbook_order() -> str:
 
 
 def logbook_sort_columns(order: str) -> tuple[ColumnElement[Any], ...]:
+    """A logbook's order: the date, then the time shown (block off, or the
+    takeoff when there is none, as an airframe logbook usually records),
+    then the flight counter where times are missing or equal, then the
+    order flights were entered."""
     direction = asc if order == "asc" else desc
     return (
         direction(Flight.date),
-        direction(Flight.departure_time).nullslast(),
+        direction(
+            func.coalesce(Flight.departure_time, Flight.takeoff_time)
+        ).nullslast(),
+        direction(Flight.flight_time_counter_start).nullslast(),
         direction(Flight.id),
     )
 
