@@ -2,9 +2,19 @@
 whether it is done (data_checks_status.js). Done within about a second, the
 page reloads itself; done later, the banner says so instead."""
 
+import os
+
 import pytest
 from playwright.sync_api import expect
 from services import data_check_runner  # pyright: ignore[reportMissingImports]
+
+pytestmark = [
+    pytest.mark.e2e,
+    pytest.mark.skipif(
+        bool(os.environ.get("E2E_BASE_URL")),
+        reason="the job status fixture patches the in-process Flask server",
+    ),
+]
 
 
 @pytest.fixture
