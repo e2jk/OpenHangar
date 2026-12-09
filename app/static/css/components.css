@@ -69,6 +69,13 @@ tr.clickable-row { cursor: pointer; }
 .oh-logbook-compact-row1, .oh-logbook-compact-meta { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .oh-logbook-compact-route { font-weight: 600; }
 [data-bs-theme=dark] .oh-logbook-compact-item { border-color: #3a4050; }
+/* The flight a link pointed to (?flight_row=, e.g. from the data checks):
+   Bootstrap's theme-aware amber (dark amber in dark mode) and an amber bar
+   on the left, keeping the row's own text colours readable in both themes
+   (table-warning forced a light background under light dark-mode text). */
+.table > tbody > tr.oh-logbook-focus > * { --bs-table-bg-type: var(--bs-warning-bg-subtle); }
+.table > tbody > tr.oh-logbook-focus > :first-child { box-shadow: inset 4px 0 0 var(--bs-warning), inset 0 0 0 9999px var(--bs-warning-bg-subtle); }
+.oh-logbook-compact-item.oh-logbook-focus { background-color: var(--bs-warning-bg-subtle); box-shadow: inset 4px 0 0 var(--bs-warning); }
 
 /* ── Permissions table ────────────────────────────────────────────────── */
 .perm-table th { white-space: nowrap; font-size: .8rem; }

@@ -1,5 +1,8 @@
 # Documents read their own type and dates; logs kept across upgrades
 
+- Aircraft logbook: the flight a data check links to is highlighted in a
+  theme-aware amber with a bar on its left, readable in dark mode too (its
+  text disappeared on the light yellow).
 - Uploading an insurance certificate or an ARC as a PDF fills in its type
   and validity dates from the document's own text ("Insurance
   certificate", "Period From … To …", "du … au …", an ARC's expiry date),
