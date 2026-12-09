@@ -3566,6 +3566,39 @@ class TestPhase31bCoverage:
         assert _overlap(time(8), time(9), None, time(10))
         assert _overlap(time(8), time(9), time(23), time(1))  # across midnight
 
+    def test_a_flight_row_link_opens_its_page_highlighted(self, app, client):
+        """?flight_row=<id> (the data checks' logbook link) opens the page
+        holding that flight, with its row highlighted."""
+        uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        _login(app, client)
+        with app.app_context():
+            ids = []
+            for day in range(1, 26):
+                flight = Flight(
+                    aircraft_id=acid,
+                    pic_user_id=uid,
+                    date=date(2023, 10, day),
+                    departure_icao="EBOS",
+                    arrival_icao="EBOS",
+                    takeoff_time=time(8, 42),
+                    landing_time=time(9, 7),
+                )
+                db.session.add(flight)
+                db.session.flush()
+                ids.append(flight.id)
+            db.session.commit()
+        # Newest first, 20 a page: the oldest flight is on page 2.
+        page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}").text
+        assert "2023-10-01" in page and "2023-10-25" not in page
+        assert page.count("table-warning") == 1
+        assert "08:42–09:07" in page  # takeoff–landing when no block times
+        # An explicit page wins; an unknown flight opens the first page.
+        page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}&page=1").text
+        assert "2023-10-25" in page
+        page = client.get(f"/aircraft/{acid}/flights?flight_row=999999").text
+        assert "2023-10-25" in page and "table-warning" not in page
+
     def test_invalid_gps_hidden_fields_silently_ignored(self, app, client):
         """Lines 720-721, 725-726, 732-733: bad datetime/JSON in GPS hidden fields."""
         _uid, tid = _create_user_and_tenant(app)
