@@ -111,7 +111,7 @@
                  ((f.flight_time_counter_end - f.flight_time_counter_start) | float
                    if f.flight_time_counter_end is not none and f.flight_time_counter_start is not none
                    else 0.0) %}
-    <div class="oh-logbook-compact-item oh-cursor-pointer" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
+    <div class="oh-logbook-compact-item oh-cursor-pointer{% if f.id == focus_id %} border border-warning{% endif %}" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
       <div class="oh-logbook-compact-row1">
         <span class="text-muted oh-fs-085">{{ f.date.strftime('%Y-%m-%d') }}</span>
         <span class="oh-text-navy fw-bold">{{ "%.1f"|format(dur) }} h</span>
@@ -126,6 +126,11 @@
       </div>
       <div class="oh-logbook-compact-meta">
         <span>{{ _('PIC') }}: {{ f.pic_name or '—' }}</span>
+        {% if f.departure_time and f.arrival_time %}
+        <span class="ms-2">{{ f.departure_time.strftime('%H:%M') }}–{{ f.arrival_time.strftime('%H:%M') }}</span>
+        {% elif f.takeoff_time and f.landing_time %}
+        <span class="ms-2" title="{{ _('Takeoff – landing') }}">{{ f.takeoff_time.strftime('%H:%M') }}–{{ f.landing_time.strftime('%H:%M') }}</span>
+        {% endif %}
       </div>
     </div>
     {% endfor %}
@@ -155,7 +160,7 @@
                        if f.flight_time_counter_end is not none and f.flight_time_counter_start is not none
                        else 0.0) %}
         {% set pic = f.pic_name or '—' %}
-        <tr class="oh-cursor-pointer" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
+        <tr class="oh-cursor-pointer{% if f.id == focus_id %} table-warning{% endif %}" data-logbook-flight="{{ f.id }}" data-href="{{ url_for('aircraft.flight_detail', aircraft_id=aircraft.id, flight_id=f.id, **entry_context) }}">
           <td class="ps-3 text-nowrap">{{ f.date.strftime('%Y-%m-%d') }}</td>
           <td class="fw-semibold oh-text-navy">
             <span title="{{ f.departure_icao | airport_name }}">{{ f.departure_icao }}</span> → <span title="{{ f.arrival_icao | airport_name }}">{{ f.arrival_icao }}</span>
@@ -172,7 +177,9 @@
           <td class="text-muted">{{ pic }}</td>
           <td class="text-muted oh-fs-082">
             {% if f.departure_time and f.arrival_time %}
-            {{ f.departure_time.strftime('%H:%M') }}–{{ f.arrival_time.strftime('%H:%M') }}
+            <span title="{{ _('Block off – block on') }}">{{ f.departure_time.strftime('%H:%M') }}–{{ f.arrival_time.strftime('%H:%M') }}</span>
+            {% elif f.takeoff_time and f.landing_time %}
+            <span title="{{ _('Takeoff – landing') }}">{{ f.takeoff_time.strftime('%H:%M') }}–{{ f.landing_time.strftime('%H:%M') }}</span>
             {% else %}—{% endif %}
           </td>
           <td class="text-end fw-semibold oh-text-navy">
