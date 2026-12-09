@@ -1064,6 +1064,22 @@ def cached_open_findings(
     return groups, stale
 
 
+def needs_refresh(tenant_id: int) -> bool:
+    """Whether an aircraft's flights changed since its findings were last
+    checked: the fingerprints only, no findings read (cheap enough for the
+    Configuration page to start a check in advance)."""
+    aircraft_ids = db.session.scalars(
+        db.select(Aircraft.id).where(Aircraft.tenant_id == tenant_id)
+    ).all()
+    for aircraft_id in aircraft_ids:
+        cached = _cached_aircraft(
+            db.session.get(AppSetting, f"{_CACHE_PREFIX}{aircraft_id}")
+        )
+        if cached is None or cached[0] != _fingerprint(aircraft_id):
+            return True
+    return False
+
+
 def dismiss_findings(findings: list[Finding], user_id: int) -> int:
     """Save dismissals once, even if the same findings are submitted concurrently."""
     table = DataCheckDismissal.__table__

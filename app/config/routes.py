@@ -382,6 +382,18 @@ def _block_in_demo() -> None:
             abort(403)
 
 
+def _start_stale_data_checks(tenant_id: int) -> None:
+    """The Configuration page shows how many data checks are open: when a
+    flight changed since they were last checked, start a check in the
+    background now, so it is usually done by the time the Data checks page
+    is opened (instead of that page saying the checks are running)."""
+    from services.data_check_runner import start, status
+    from services.data_checks import needs_refresh
+
+    if status(tenant_id) != "running" and needs_refresh(tenant_id):
+        start(current_app._get_current_object(), tenant_id)  # type: ignore[attr-defined]
+
+
 @config_bp.route("/")
 def index() -> ResponseReturnValue:
     if not session.get("user_id"):
@@ -465,6 +477,8 @@ def index() -> ResponseReturnValue:
 
     tu_self = current_membership()
     tid = tu_self.tenant_id if tu_self else None
+    if tid and tu_self.role in (Role.ADMIN, Role.OWNER):
+        _start_stale_data_checks(tid)
     user_counts = []
     open_invitations = 0
     if tid:
