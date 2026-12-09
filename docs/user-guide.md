@@ -558,6 +558,12 @@ Insurance/ARC panel) with a **Valid until** date, and OpenHangar tracks the
 expiry from there. To renew, use **Replace** on the certificate in force in the
 Documents list (or just upload the new one with the same document type).
 
+A certificate uploaded as a PDF with text (as insurers send them, not a scan)
+fills itself in: leave the type and the dates empty, and OpenHangar reads them
+from the document ("Insurance certificate", "Period From … To …", "du … au …",
+an ARC's expiry date). The message after the upload says what it read; edit
+the document if that's wrong. A PDF it can't read is uploaded as it is.
+
 The same rules apply to an aircraft's insurance and ARC and to a pilot's
 medical certificate and licence (see [Pilot documents](#pilot-documents)):
 

@@ -1,5 +1,11 @@
-# Logs kept across upgrades
+# Documents read their own type and dates; logs kept across upgrades
 
+- Uploading an insurance certificate or an ARC as a PDF fills in its type
+  and validity dates from the document's own text ("Insurance
+  certificate", "Period From … To …", "du … au …", an ARC's expiry date),
+  when they're left empty; the message after the upload says what was
+  read. The certificate upload on the aircraft page no longer requires the
+  expiry date: left empty, it is read from the PDF.
 - Logs that survive upgrades: when a logs folder is mounted at `/data/logs`
   (the sample compose files now do), the app's warnings and errors go to
   `openhangar.log` there, next to the access log, and both are rotated (the

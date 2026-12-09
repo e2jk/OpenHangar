@@ -8,7 +8,7 @@ import uuid
 import zipfile
 from datetime import UTC, datetime
 from datetime import date as _date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from flask import (  # pyright: ignore[reportMissingImports]
     Blueprint,
@@ -24,9 +24,12 @@ from flask import (  # pyright: ignore[reportMissingImports]
     url_for,
 )
 from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
+from flask_babel import (
+    format_date,  # pyright: ignore[reportMissingImports]
+    ngettext,
+)
 from flask_babel import gettext as _  # pyright: ignore[reportMissingImports]
 from flask_babel import lazy_gettext as _l
-from flask_babel import ngettext
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     Component,
@@ -603,6 +606,14 @@ def upload_document(aircraft_id: int) -> ResponseReturnValue:
                 _("File type '%(ext)s' is not allowed.", ext=ext or "unknown")
             )
 
+        read: list[str] = []
+        if not component:
+            doc_type, valid_from, valid_until, read = _fill_from_pdf(
+                file, ext, doc_type, valid_from, valid_until
+            )
+            if category is None and doc_type in _TYPE_CATEGORIES:
+                category = _TYPE_CATEGORIES[doc_type]
+
         if valid_from and valid_until and valid_from > valid_until:
             return _re_render(_("'Valid from' must not be after 'Valid until'."))
 
@@ -652,6 +663,7 @@ def upload_document(aircraft_id: int) -> ResponseReturnValue:
         )
 
         flash(_("Document uploaded."), "success")
+        _flash_read(read)
         return redirect(url_for("documents.list_documents", aircraft_id=ac.id))
 
     return render_template(
@@ -833,6 +845,69 @@ def _unique_arcname(name: str, used: set[str]) -> str:
     return candidate
 
 
+if TYPE_CHECKING:
+    from services.document_detect import Suggestion  # pyright: ignore[reportMissingImports]
+
+
+_TYPE_CATEGORIES = {
+    DocType.INSURANCE_CERT: DocCategory.INSURANCE,
+    DocType.ARC: DocCategory.AIRWORTHINESS,
+}
+
+
+def _pdf_suggestion(file: Any, ext: str) -> "Suggestion":
+    """What an uploaded PDF's own text says it is and when it is valid
+    (services.document_detect); nothing for another kind of file."""
+    from services.document_detect import (  # pyright: ignore[reportMissingImports]
+        Suggestion,
+        suggest_for_pdf,
+    )
+
+    if ext != ".pdf":
+        return Suggestion()
+    data = file.stream.read()
+    file.stream.seek(0)
+    return suggest_for_pdf(data)
+
+
+def _fill_from_pdf(
+    file: Any,
+    ext: str,
+    doc_type: str | None,
+    valid_from: _date | None,
+    valid_until: _date | None,
+) -> tuple[str | None, _date | None, _date | None, list[str]]:
+    """The type and validity dates, those left empty filled in from the
+    PDF's text, and what was read (for the confirmation message). Dates
+    are only taken from a document of the same type."""
+    if doc_type is not None and valid_from and valid_until:
+        return doc_type, valid_from, valid_until, []
+    found = _pdf_suggestion(file, ext)
+    read: list[str] = []
+    if doc_type is None and found.doc_type:
+        doc_type = found.doc_type
+        read.append(str(dict(_AIRCRAFT_DOC_TYPES)[doc_type]))
+    if found.doc_type in (None, doc_type):
+        if valid_from is None and found.valid_from:
+            valid_from = found.valid_from
+            read.append(_("valid from %(date)s", date=format_date(valid_from)))
+        if valid_until is None and found.valid_until:
+            valid_until = found.valid_until
+            read.append(_("valid until %(date)s", date=format_date(valid_until)))
+    return doc_type, valid_from, valid_until, read
+
+
+def _flash_read(read: list[str]) -> None:
+    if read:
+        flash(
+            _(
+                "Read from the PDF: %(what)s. Edit the document if that's wrong.",
+                what=", ".join(read),
+            ),
+            "info",
+        )
+
+
 def _upload_expiry_cert(
     aircraft_id: int, doc_type: str, category: str, title: str
 ) -> ResponseReturnValue:
@@ -854,6 +929,9 @@ def _upload_expiry_cert(
 
     valid_from = _parse_date_field(request.form.get("valid_from", ""))
     valid_until = _parse_date_field(request.form.get("valid_until", ""))
+    _type, valid_from, valid_until, read = _fill_from_pdf(
+        file, ext, doc_type, valid_from, valid_until
+    )
     if valid_from and valid_until and valid_from > valid_until:
         flash(_("'Valid from' must not be after 'Valid until'."), "danger")
         return redirect(url_for("aircraft.detail", aircraft_id=ac.id))
@@ -878,6 +956,15 @@ def _upload_expiry_cert(
     _recompute_expiry_field(ac, doc_type)
     db.session.commit()
     flash(_("Certificate uploaded."), "success")
+    _flash_read(read)
+    if valid_until is None:
+        flash(
+            _(
+                "No expiry date was given or could be read from the file: "
+                "set it on the document."
+            ),
+            "warning",
+        )
     return redirect(url_for("aircraft.detail", aircraft_id=ac.id))
 
 

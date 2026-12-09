@@ -850,8 +850,9 @@
         <input type="date" name="valid_from" class="form-control form-control-sm w-auto"
                aria-label="{{ _('Valid from (optional)') }}"
                title="{{ _('Only needed for a document that should not become active yet, e.g. next quarter\'s cert uploaded ahead of time.') }}">
-        <input type="date" name="valid_until" class="form-control form-control-sm w-auto" required
-               aria-label="{{ _('New expiry date') }}">
+        <input type="date" name="valid_until" class="form-control form-control-sm w-auto"
+               aria-label="{{ _('New expiry date') }}"
+               title="{{ _('Leave empty to read it from the certificate (a PDF with text).') }}">
         <label class="btn btn-ac-primary btn-sm mb-0 oh-cursor-pointer" title="{{ _('Upload cert') }}">
           <i class="bi bi-upload"></i>
           <input type="file" name="file"
