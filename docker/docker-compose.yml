@@ -209,6 +209,38 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # One-shot, before the web service: hands the data folders to the app's
+  # user (uid 1000) when Docker created them as root on a first start, so a
+  # new install needs no `chown`. Root inside this container may only change
+  # owners (CHOWN), has no network, and exits; the web service itself stays
+  # without any capability. Folders already owned by uid 1000 are left alone.
+  openhangar-setup:
+    image: ${OPENHANGAR_IMAGE:-ghcr.io/e2jk/openhangar:latest}
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        for d in /data/uploads /data/backups /data/logs /data/upgrade; do
+        if [ -d "$$d" ] && [ "$$(stat -c %u "$$d")" != 1000 ]; then
+        chown 1000:1000 "$$d" && echo "$$d handed to uid 1000";
+        fi; done
+    network_mode: none
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    volumes:
+      - ./openhangar/data/uploads:/data/uploads
+      - ./openhangar/data/backups:/data/backups
+      - ./openhangar/data/logs:/data/logs
+      # Uncomment with the web service's upgrade folder:
+      # - ./openhangar/data/upgrade:/data/upgrade
+    restart: "no"
+
   openhangar-web:
     image: ${OPENHANGAR_IMAGE:-ghcr.io/e2jk/openhangar:latest}
     container_name: openhangar-web
@@ -328,6 +360,8 @@ services:
       # Optional: one-click upgrade support (uncomment with OPENHANGAR_UPGRADE_DIR above):
       # - ./openhangar/data/upgrade:/data/upgrade
     depends_on:
+      openhangar-setup:
+        condition: service_completed_successfully
       openhangar-db:
         condition: service_healthy
     restart: unless-stopped

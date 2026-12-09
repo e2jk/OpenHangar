@@ -23,6 +23,36 @@ case "${OPENHANGAR_ENV}" in
     ;;
 esac
 
+# A data folder the app (uid 1000) can't write to: on a new install, Docker
+# created the host folder as root. The sample compose files hand it over
+# (openhangar-setup); otherwise say exactly what to do, instead of failing
+# later with a bare "Permission denied".
+folder_banner() {
+    local folder=$1 consequence=$2
+    echo ""
+    echo "======================================================================"
+    echo "  ${folder} is not writable by OpenHangar (user id 1000)."
+    echo "  ${consequence}"
+    echo ""
+    echo "  The host folder mounted there was most likely created by Docker"
+    echo "  as root. Fix it once on the host, then start again:"
+    echo ""
+    echo "      sudo chown 1000:1000 <host folder mounted at ${folder}>"
+    echo "      docker compose up -d"
+    echo ""
+    echo "  In the sample compose files that folder is"
+    echo "  ./openhangar/data/${folder#/data/} (./${folder#/data/} on a Raspberry Pi), and"
+    echo "  their setup service does this for you. See docs/self-hosting.md."
+    echo "======================================================================"
+    echo ""
+}
+for folder in /data/uploads /data/backups; do
+    if [ -d "$folder" ] && [ ! -w "$folder" ]; then
+        folder_banner "$folder" "OpenHangar can't start without it."
+        exit 1
+    fi
+done
+
 # Set default database host if not provided
 OPENHANGAR_DB_HOST=${OPENHANGAR_DB_HOST:-db}
 
@@ -74,9 +104,9 @@ else
         echo "HTTP access logging → ${ACCESS_LOG_DEST} (app warnings and errors → /data/logs/openhangar.log)"
     elif [ -d /data/logs ]; then
         # Mounted, but created by Docker as root: not writable by the app
-        # user. Say how to fix it instead of failing to start.
+        # user. Start anyway, logging to stdout, and say how to fix it.
         ACCESS_LOG_DEST="-"
-        echo "WARNING: /data/logs is mounted but not writable by uid 1000 — logs go to stdout only. Fix on the host: sudo chown 1000:1000 <your logs folder>"
+        folder_banner /data/logs "Starting anyway: logs go to docker logs only, and are lost at the next upgrade."
     else
         ACCESS_LOG_DEST="-"
         echo "HTTP access logging → stdout (no /data/logs volume mounted; mount ./openhangar/data/logs:/data/logs for a persistent log file instead)"

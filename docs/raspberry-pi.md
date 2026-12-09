@@ -165,9 +165,9 @@ cd ~/openhangar
 ### Create the data folders
 
 OpenHangar runs inside its container as an unprivileged user with ID `1000`,
-not as root. It needs to own the folders where it stores uploads and backups.
-If you skip this step, Docker creates them owned by `root` on first start,
-and the `web` container keeps restarting with a *Permission denied* error.
+not as root. It needs to own the folders where it stores uploads, backups
+and logs. The Compose file's `setup` service hands them over on the first
+start, but creating them yourself first doesn't hurt:
 
 ```bash
 mkdir -p uploads backups logs
