@@ -320,8 +320,11 @@ services:
     volumes:
       - ./openhangar/data/uploads:/data/uploads
       - ./openhangar/data/backups:/data/backups
-      # Optional: mount the access log directory to read logs from the host:
-      # - ./openhangar/data/logs:/data/logs
+      # Logs kept across upgrades and restarts: the access log and the app's
+      # warnings and errors (openhangar.log), each rotated (owned by uid 1000,
+      # like the folders above). Without it, they only go to `docker logs`,
+      # which loses them whenever the container is recreated.
+      - ./openhangar/data/logs:/data/logs
       # Optional: one-click upgrade support (uncomment with OPENHANGAR_UPGRADE_DIR above):
       # - ./openhangar/data/upgrade:/data/upgrade
     depends_on:

@@ -1,15 +1,12 @@
-# Data checks run again; app errors reach the logs
+# Logs kept across upgrades
 
-- Data checks: the checks running in the background (since they stopped
-  slowing the page down) never completed on PostgreSQL, so the page kept
-  saying the checks were running and showed old results. They now run
-  and their results refresh: open the Data checks page once to start one.
-- Warnings and errors logged by the app now appear in the container log
-  (`docker logs`). They were silently dropped, which is how the failing
-  data checks went unnoticed.
-
-**Maintenance**
-
-- A database advisory-lock id outside PostgreSQL's 64-bit range is now
-  refused on every database, so the tests (run on SQLite) catch it; a
-  test runs a tenant's data checks on PostgreSQL.
+- Logs that survive upgrades: when a logs folder is mounted at `/data/logs`
+  (the sample compose files now do), the app's warnings and errors go to
+  `openhangar.log` there, next to the access log, and both are rotated (the
+  access log used to grow without end). `docker logs` loses everything when
+  the container is recreated, which an upgrade does. On an existing
+  install, add the mount (`./openhangar/data/logs:/data/logs`) and create
+  the folder owned by uid 1000. A mounted folder the app can't write to is
+  now reported at startup instead of stopping the container.
+- Self-hosting guide: the install steps create the folders the sample
+  compose file mounts (`openhangar/data/…`), logs included.

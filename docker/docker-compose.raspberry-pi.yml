@@ -104,6 +104,8 @@ services:
     volumes:
       - ./uploads:/data/uploads
       - ./backups:/data/backups
+      # Access log and the app's warnings and errors, kept across upgrades.
+      - ./logs:/data/logs
     ports:
       # Left side (8087) = port on your Pi / network.
       # Right side (5000) = internal port inside the container (do not change).

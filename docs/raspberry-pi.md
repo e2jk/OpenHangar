@@ -170,9 +170,12 @@ If you skip this step, Docker creates them owned by `root` on first start,
 and the `web` container keeps restarting with a *Permission denied* error.
 
 ```bash
-mkdir -p uploads backups
-sudo chown 1000:1000 uploads backups
+mkdir -p uploads backups logs
+sudo chown 1000:1000 uploads backups logs
 ```
+
+`logs` keeps OpenHangar's logs across updates: `logs/openhangar.log` for
+its warnings and errors, `logs/openhangar-access.log` for the requests.
 
 (The database folder, `db_data`, is handled automatically by the database
 container. You don't need to create it.)

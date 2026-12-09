@@ -115,7 +115,7 @@ in production.
 > the container's unprivileged user (uid `1000`). Otherwise Docker creates
 > them owned by root and the web container crash-loops with *Permission
 > denied*:
-> `mkdir -p openhangar/uploads openhangar/backups && sudo chown -R 1000:1000 openhangar`
+> `mkdir -p openhangar/data/uploads openhangar/data/backups openhangar/data/logs && sudo chown -R 1000:1000 openhangar/data`
 >
 > **Testing over plain `http://`** from another machine (not `localhost`)?
 > The session cookie is `Secure` by default, so the browser won't send it
@@ -476,45 +476,54 @@ let the container-internal check own `/health/ready`.
 
 ---
 
-## HTTP access logging
+## Logs
 
-In production and demo mode OpenHangar runs under **gunicorn**.
-Application-level messages (startup, errors, security events) always appear
-in `docker logs`:
+In production and demo mode OpenHangar runs under **gunicorn**. Two kinds of
+logs are kept:
+
+- **the app's warnings and errors** (a background job that failed, a
+  security event): always in `docker logs`, and in
+  `/data/logs/openhangar.log` when `/data/logs` is mounted;
+- **the HTTP access log** (one line per request): in
+  `/data/logs/openhangar-access.log` when `/data/logs` is mounted, else in
+  `docker logs`.
 
 ```bash
 docker compose logs -f openhangar-web
 docker compose logs openhangar-web --since 1h
 ```
 
-### Default behaviour — log file inside the container
+### Keeping logs across upgrades
 
-By default, HTTP access logs are written to `/data/logs/openhangar-access.log` inside
-the container.  That path sits under `/data/`, alongside uploads and backups,
-so you can optionally expose it on the host by adding a volume mount to your
-`docker-compose.yml`:
+`docker logs` belong to the container: they are lost whenever it is
+recreated, which an upgrade does. The sample compose files mount a logs
+folder so both logs survive:
 
 ```yaml
 volumes:
   - ./openhangar/data/logs:/data/logs
 ```
 
-Then read or tail it from the host:
+Create it before the first start and hand it to uid `1000`, like the uploads
+and backups folders (`sudo chown 1000:1000 openhangar/data/logs`). Mounted
+but owned by root, it is left unused: the container still starts, logs to
+`docker logs` only, and says so at startup.
 
 ```bash
+tail -f ./openhangar/data/logs/openhangar.log
 tail -f ./openhangar/data/logs/openhangar-access.log
 ```
 
-Or directly inside the container without a volume mount:
+Both files are rotated: the app log at 5 MB and the access log at 10 MB,
+keeping five older files of each (`openhangar.log.1` … `.5`). The folder is
+owner-only (`0700`). With several web workers (`OPENHANGAR_WEB_WORKERS`) each
+process rotates the files itself, so a few lines may land in the file just
+rotated; the default single worker has no such overlap.
 
-```bash
-docker compose exec openhangar-web tail -f /data/logs/openhangar-access.log
-```
-
-The log directory is created with owner-only permissions (`0700`) so the file
-is not world-readable inside the container.  Access logs accumulate
-indefinitely — rotate or prune them according to your retention policy (for
-example with `logrotate` on the host once the directory is volume-mounted).
+On a Linux host with systemd you can instead keep `docker logs` across
+upgrades with Docker's `journald` logging driver (`logging: driver: journald`
+on the service, then `journalctl CONTAINER_NAME=openhangar-web`). It isn't
+the default because Docker Desktop and some NAS systems don't have it.
 
 #### Secret-token redaction
 

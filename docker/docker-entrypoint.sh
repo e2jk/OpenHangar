@@ -63,15 +63,20 @@ else
     if [ "${OPENHANGAR_ACCESS_LOG:-0}" = "1" ]; then
         ACCESS_LOG_DEST="-"
         echo "HTTP access logging → stdout (OPENHANGAR_ACCESS_LOG=1)"
-    elif [ -d /data/logs ]; then
+    elif [ -d /data/logs ] && [ -w /data/logs ]; then
         # /data/logs only exists here if the operator bind-mounted it (it's
         # not created in the image) — under the compose file's
         # read_only: true root filesystem, writing a fresh directory
         # anywhere outside /tmp or a real bind mount would fail outright.
         # Access logs can contain request paths — keep them owner-only (N-25).
-        chmod 0700 /data/logs
+        chmod 0700 /data/logs 2>/dev/null || true
         ACCESS_LOG_DEST="/data/logs/openhangar-access.log"
-        echo "HTTP access logging → ${ACCESS_LOG_DEST}"
+        echo "HTTP access logging → ${ACCESS_LOG_DEST} (app warnings and errors → /data/logs/openhangar.log)"
+    elif [ -d /data/logs ]; then
+        # Mounted, but created by Docker as root: not writable by the app
+        # user. Say how to fix it instead of failing to start.
+        ACCESS_LOG_DEST="-"
+        echo "WARNING: /data/logs is mounted but not writable by uid 1000 — logs go to stdout only. Fix on the host: sudo chown 1000:1000 <your logs folder>"
     else
         ACCESS_LOG_DEST="-"
         echo "HTTP access logging → stdout (no /data/logs volume mounted; mount ./openhangar/data/logs:/data/logs for a persistent log file instead)"
