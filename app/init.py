@@ -1,6 +1,8 @@
+import logging
 import os
 import secrets
 import sqlite3
+import sys
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from functools import cache
@@ -518,12 +520,33 @@ def _is_one_off_cli_command() -> bool:
     return ctx is not None and ctx.command.name != "run"
 
 
+class _StderrLogHandler(logging.StreamHandler):  # type: ignore[type-arg]
+    """The app's own log records (warnings and errors) in the container log."""
+
+
+def _log_to_stderr() -> None:
+    """Send warnings and errors logged by the app to stderr, which the
+    container keeps. Without it they were dropped: the security alert
+    handler on the "openhangar" logger stops Python's last-resort output,
+    and gunicorn only configures its own loggers. Idempotent."""
+    root = logging.getLogger()
+    if any(isinstance(h, _StderrLogHandler) for h in root.handlers):
+        return
+    handler = _StderrLogHandler(sys.stderr)
+    handler.setLevel(logging.WARNING)
+    handler.setFormatter(
+        logging.Formatter("[%(asctime)s] %(levelname)s %(name)s: %(message)s")
+    )
+    root.addHandler(handler)
+
+
 def create_app() -> Flask:
     from security_alerts import (
         attach_to_logger,  # pyright: ignore[reportMissingImports]
     )
 
     attach_to_logger()
+    _log_to_stderr()
 
     app = Flask(__name__)
     from utils import DbIdConverter

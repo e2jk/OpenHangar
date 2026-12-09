@@ -56,3 +56,24 @@ class TestAdvisoryLockScope:
 
         assert mock_conn.execute.call_count == 2  # lock + unlock
         mock_conn.close.assert_called_once()
+
+
+class TestLockIds:
+    @pytest.mark.parametrize("lock_id", [2**63, -(2**63) - 1])
+    def test_an_id_outside_bigint_is_refused_on_every_engine(self, lock_id):
+        mock_db = MagicMock()
+        mock_db.engine.dialect.name = "sqlite"
+        with (
+            pytest.raises(ValueError, match="64-bit"),
+            advisory_lock_scope(mock_db, lock_id),
+        ):
+            pass
+        mock_db.engine.connect.assert_not_called()
+
+    def test_every_tenants_data_check_key_fits(self):
+        from services import data_check_runner
+
+        biggest = data_check_runner._LOCK_NAMESPACE + 2**31 - 1
+        assert biggest < 2**63
+        # Clear of the fixed job ids in the registry.
+        assert data_check_runner._LOCK_NAMESPACE > 7283910463
