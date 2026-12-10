@@ -22,6 +22,10 @@ def pytest_addoption(parser):
 # RuntimeError if it is absent. os.environ.setdefault leaves any value already set
 # by the caller (e.g. CI) intact.
 os.environ.setdefault("OPENHANGAR_SECRET_KEY", "test-secret-key-not-for-production")
+# Many tests write uploads and then go through /setup in the same app: the
+# first-run guard against an empty database next to existing data (#845)
+# would close it. test_setup_existing_data.py turns the guard back on.
+os.environ.setdefault("OPENHANGAR_ALLOW_SETUP_WITH_DATA", "1")
 
 import argon2 as _argon2  # pyright: ignore[reportMissingImports]
 import bcrypt  # pyright: ignore[reportMissingImports]

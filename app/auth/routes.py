@@ -625,6 +625,9 @@ def setup() -> ResponseReturnValue:
     if not _no_users():
         return redirect(url_for("config.index"))
 
+    if _data_without_database():
+        return render_template("auth/setup_existing_data.html"), 409
+
     if not _setup_token_ok():
         return render_template("auth/setup_token_required.html"), 403
 
@@ -886,6 +889,25 @@ def _setup_co_owners() -> ResponseReturnValue:
 
     session["setup_co_owners"] = co_owners
     return redirect(url_for("auth.setup", step="summary"))
+
+
+def _data_without_database() -> bool:
+    """An empty database next to data folders that already hold this
+    instance's uploads or backups: most likely a database upgrade that
+    started a new, empty database next to the old one (#845), not a new
+    install. First-run setup then stays closed, so nobody takes the instance
+    over and nothing is written on top, until the data is restored or
+    OPENHANGAR_ALLOW_SETUP_WITH_DATA says to start afresh anyway."""
+    allow = os.environ.get("OPENHANGAR_ALLOW_SETUP_WITH_DATA", "").strip().lower()
+    if allow in ("1", "true", "yes"):
+        return False
+    backups = current_app.config.get("BACKUP_FOLDER", "/data/backups")
+    if os.path.isdir(backups) and any(
+        name.startswith("openhangar_backup_") for name in os.listdir(backups)
+    ):
+        return True
+    uploads = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
+    return any(files for _root, _dirs, files in os.walk(uploads))
 
 
 def _setup_token_ok() -> bool:

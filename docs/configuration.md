@@ -78,6 +78,7 @@ than by the application — those are documented inline in
 | [`OPENHANGAR_DEMO_BUSY_WINDOW_MINUTES`](#openhangar_demo_busy_window_minutes) | No | `60` | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_INSTANCE_URL`](#openhangar_instance_url) | No | — | [Core](#core) |
 | [`OPENHANGAR_SETUP_TOKEN`](#openhangar_setup_token) | No | — | [Core](#core) |
+| [`OPENHANGAR_ALLOW_SETUP_WITH_DATA`](#openhangar_allow_setup_with_data) | No | — | [Core](#core) |
 | [`OPENHANGAR_REPO_URL`](#openhangar_repo_url) | No | GitHub URL | [Core](#core) |
 | [`OPENHANGAR_UPGRADE_HOST_DIR`](#openhangar_upgrade_host_dir) | No | *(auto-detected)* | [Host scripts](#host-scripts) |
 | [`OPENHANGAR_SERVICE`](#openhangar_service) | No | *(auto-detected)* | [Host scripts](#host-scripts) |
@@ -293,6 +294,21 @@ client who can choose that header could make an e-mail point to another site.
 - Must be a fully qualified URL (including `https://`).
 - Typically derived from `OPENHANGAR_HOSTNAME` in the compose file:
   `OPENHANGAR_INSTANCE_URL=https://${OPENHANGAR_HOSTNAME}`
+
+### `OPENHANGAR_ALLOW_SETUP_WITH_DATA`
+
+The first-run setup stays closed while the database has no account but the
+data folders already hold this instance's uploads or backups. That usually
+means the database was replaced by a new, empty one, for example after a
+PostgreSQL upgrade that didn't carry the old data over. Setting up a new
+instance there would start from nothing, and anyone reaching `/setup` first
+would own it. The page shown instead says how to restore a backup.
+
+- **Default**: unset — setup is closed in that situation
+- **Allowed values**: `1`, `true` or `yes` to open the setup anyway
+- **Use case**: deliberately starting a new instance on folders that keep an
+  older instance's files; restoring a backup (`docker/restore.sh`) doesn't
+  need it
 
 ### `OPENHANGAR_SETUP_TOKEN`
 

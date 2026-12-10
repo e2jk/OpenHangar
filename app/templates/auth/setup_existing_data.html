@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Setup') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="text-center">
+        <i class="bi bi-database-exclamation display-1 text-warning"></i>
+        <h1 class="mt-3">{{ _('The database is empty, but this instance has data') }}</h1>
+      </div>
+      <p class="lead mt-3">
+        {{ _('No account exists in the database, yet the data folders already hold this instance\'s uploads or backups. This usually means the database was replaced by a new, empty one, for example after a PostgreSQL upgrade. Setting up a new instance here would start from nothing, so setup is closed.') }}
+      </p>
+      <ul>
+        <li>{{ _('After a PostgreSQL upgrade: check that the old database was carried over (see the upgrade notes in the self-hosting guide).') }}</li>
+        <li>{{ _('To restore your latest backup into this empty database: docker/restore.sh with the backup file.') }}</li>
+        <li>{{ _('To really start a new instance with these folders: set OPENHANGAR_ALLOW_SETUP_WITH_DATA=1 and restart.') }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
