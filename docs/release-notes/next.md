@@ -50,3 +50,6 @@
   rows, a second run doing nothing, the old database still starting, and
   nothing done for a database still pinned to 18. CI now tests against
   PostgreSQL 19.
+- The database upgrade image writes its note for the admin page without
+  following a link left in the backups folder, which could have overwritten
+  a database file (#858).

@@ -44,8 +44,15 @@ if printf '%s\n' "$folders" | grep -qx "$(printf '%s' "${NEW_IMAGE#postgres:}" |
     echo "FAIL: a new-version folder appeared for a database pinned to the old image"; exit 1
 fi
 
+# The backups folder belongs to the app: a symlink left in the note's place
+# must be replaced, not written through (root, next to the database folder).
+echo canary > "$work/pg/canary"
+ln -s /var/lib/postgresql/canary "$work/backups/postgres-upgrade.json"
 docker run --rm -e POSTGRES_USER=openhangar -e DB_IMAGE="$NEW_IMAGE" -v "$work/pg:/var/lib/postgresql" -v "$work/backups:/data/backups" "$UPGRADE"
-test -s "$work/backups/postgres-upgrade.json" || { echo "FAIL: no upgrade note"; exit 1; }
+[ "$(cat "$work/pg/canary")" = canary ] || { echo "FAIL: the note was written through a symlink"; exit 1; }
+[ ! -L "$work/backups/postgres-upgrade.json" ] && test -s "$work/backups/postgres-upgrade.json" \
+    || { echo "FAIL: no upgrade note"; exit 1; }
+[ "$(stat -c %u "$work/pg/canary")" = "$(id -u)" ] || { echo "FAIL: the symlink's target was handed to the app"; exit 1; }
 
 docker run -d --name "$net-new" --network "$net" "${env[@]}" -v "$work/pg:/var/lib/postgresql" "$NEW_IMAGE" >/dev/null
 wait_ready "$net-new"
