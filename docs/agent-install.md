@@ -76,7 +76,7 @@ echo "lan ip:     $(hostname -I 2>/dev/null | awk '{print $1}' | grep . || ip -4
 echo "existing:   $(ls -d ~/openhangar 2>/dev/null || echo none)"
 echo "listening:  $(ss -ltnH 2>/dev/null | awk '{print $4}' | grep -oE ':(80|443|8087)$' | sort -u | tr '\n' ' ')"
 echo "containers:"; docker ps --format '  {{.Names}}  {{.Ports}}' 2>&1
-( (docker pull -q ghcr.io/e2jk/openhangar:latest && docker pull -q postgres:18-alpine) > /tmp/openhangar-pull.log 2>&1 & )
+( (docker pull -q ghcr.io/e2jk/openhangar:latest && docker pull -q postgres:19-alpine) > /tmp/openhangar-pull.log 2>&1 & )
 echo "image download: started in the background"
 ```
 

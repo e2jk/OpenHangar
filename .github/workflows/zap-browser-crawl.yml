@@ -64,7 +64,7 @@ jobs:
           docker network create zap-net
           docker run -d --name "$ZAP_DB" --network zap-net \
             -e POSTGRES_DB=zapdb -e POSTGRES_USER=zapuser -e POSTGRES_PASSWORD=zappass \
-            postgres:18-alpine
+            postgres:19-alpine
           until docker exec "$ZAP_DB" pg_isready -U zapuser >/dev/null 2>&1; do sleep 1; done
           docker run --rm --network zap-net --entrypoint python \
             -e OPENHANGAR_DATABASE_URL="$ZAP_DB_URL" -e OPENHANGAR_DB_HOST="$ZAP_DB" \

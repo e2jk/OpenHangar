@@ -33,8 +33,39 @@
 services:
 
   # ── PostgreSQL database ──────────────────────────────────────────────────────
+  # One-shot, before the database: when the data folder still holds the
+  # previous PostgreSQL major version's database (and the database below runs
+  # the new one), upgrades it in place with pg_upgrade (docker/pg-upgrade,
+  # #845); otherwise exits at once. The old database stays next to the new
+  # one, so going back to the old image undoes it, until the admin deletes it
+  # from the Configuration page. No network; root only to switch to the
+  # postgres user and to hand the note in the backups folder to the app.
+  db-upgrade:
+    image: ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:17e0686f5368f9789dc6eb9059ba54a0ca6e38bfca45a18f72704c33f50605cb
+    environment:
+      POSTGRES_USER: openhangar
+      DB_IMAGE: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    volumes:
+      - ./db_data:/var/lib/postgresql
+      - ./backups:/data/backups
+    network_mode: none
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    restart: "no"
+
   db:
-    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    depends_on:
+      db-upgrade:
+        condition: service_completed_successfully
     environment:
       POSTGRES_DB: openhangar
       POSTGRES_USER: openhangar

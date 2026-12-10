@@ -206,7 +206,7 @@ jobs:
           trap 'docker rm -f reservation-test-db >/dev/null 2>&1 || true' EXIT
           docker run -d --name reservation-test-db \
             -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=reservation_test \
-            -p 127.0.0.1:55432:5432 postgres:18-alpine
+            -p 127.0.0.1:55432:5432 postgres:19-alpine
           ready=false
           for ((attempt=0; attempt<30; attempt++)); do
             if docker exec reservation-test-db pg_isready -U postgres >/dev/null 2>&1; then
@@ -922,7 +922,7 @@ jobs:
             -e POSTGRES_DB=openhangar \
             -e POSTGRES_USER=postgres \
             -e POSTGRES_PASSWORD=postgres \
-            postgres:18-alpine
+            postgres:19-alpine
           until docker exec migtest-db pg_isready -U postgres 2>/dev/null; do sleep 1; done
 
           docker run --rm --network migtest-net \
@@ -966,7 +966,7 @@ jobs:
             -e POSTGRES_DB=openhangar \
             -e POSTGRES_USER=postgres \
             -e POSTGRES_PASSWORD=postgres \
-            postgres:18-alpine
+            postgres:19-alpine
           until docker exec backup-test-db pg_isready -U postgres 2>/dev/null; do sleep 1; done
 
           docker run --rm --network backup-test-net \
@@ -1039,7 +1039,7 @@ jobs:
             -e POSTGRES_DB=openhangar \
             -e POSTGRES_USER=postgres \
             -e POSTGRES_PASSWORD=postgres \
-            postgres:18-alpine
+            postgres:19-alpine
           until docker exec restore-test-db pg_isready -U postgres 2>/dev/null; do sleep 1; done
 
           docker run --rm --network restore-test-net \
@@ -1296,7 +1296,7 @@ jobs:
             -e POSTGRES_DB=openhangar \
             -e POSTGRES_USER=postgres \
             -e POSTGRES_PASSWORD=postgres \
-            postgres:18-alpine
+            postgres:19-alpine
 
           docker run -d --name "$E2E_WEB" --network "$E2E_NET" \
             -p 5000:5000 \
@@ -1496,7 +1496,7 @@ jobs:
             -e POSTGRES_DB=openhangar \
             -e POSTGRES_USER=postgres \
             -e POSTGRES_PASSWORD=postgres \
-            postgres:18-alpine
+            postgres:19-alpine
 
           docker run -d --name "$FRESHDB_WEB" --network "$FRESHDB_NET" \
             -p 5000:5000 \
