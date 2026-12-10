@@ -146,6 +146,85 @@ def _chosen_aircraft() -> Aircraft | None:
     )
 
 
+FILE_HANDLERS = {
+    "application/gpx+xml": [".gpx"],
+    "application/vnd.google-earth.kml+xml": [".kml"],
+    "application/octet-stream": [".bin"],
+    "text/csv": [".csv"],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+    "application/vnd.ms-excel": [".xls"],
+    "application/pdf": [".pdf"],
+    "image/jpeg": [".jpg", ".jpeg"],
+    "image/png": [".png"],
+    "image/webp": [".webp"],
+}
+
+
+@pwa_bp.get("/pwa/open-file")
+@login_required
+def open_file() -> ResponseReturnValue:
+    """Choose an existing upload form for a file opened by the installed app."""
+    membership = current_membership()
+    role = membership.role if membership else None
+    destinations: list[tuple[str, str, str, str]] = []
+
+    def add(
+        kind: str,
+        label: str,
+        endpoint: str,
+        field: str,
+        *,
+        aircraft_id: int | None = None,
+    ) -> None:
+        url = (
+            url_for(endpoint)
+            if aircraft_id is None
+            else url_for(endpoint, aircraft_id=aircraft_id)
+        )
+        destinations.append((kind, label, url, field))
+
+    if not account_scope.restricted(membership):
+        pilot_access = has_pilot_access()
+        if pilot_access:
+            pilot = _("Pilot logbook")
+            add("gps", pilot, "pilots.pilot_gps_import_upload", "gps_files")
+            add("sheet", pilot, "pilots.import_upload", "logbook_file")
+            add("photo", pilot, "logbook_photos.new", "pilot_left")
+        for aircraft in _get_user_aircraft():
+            if role in _OWNER_ROLES:
+                add(
+                    "pdf",
+                    aircraft.registration,
+                    "documents.upload_document",
+                    "file",
+                    aircraft_id=aircraft.id,
+                )
+                add(
+                    "sheet",
+                    aircraft.registration,
+                    "flights.airframe_import_upload",
+                    "logbook_file",
+                    aircraft_id=aircraft.id,
+                )
+            if role in (*_OWNER_ROLES, Role.PILOT):
+                add(
+                    "gps",
+                    aircraft.registration,
+                    "aircraft.gps_import_upload",
+                    "gps_files",
+                    aircraft_id=aircraft.id,
+                )
+            if pilot_access:
+                add(
+                    "photo",
+                    aircraft.registration,
+                    "logbook_photos.new",
+                    "airframe_left",
+                    aircraft_id=aircraft.id,
+                )
+    return render_template("pwa/open_file.html", destinations=destinations)
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 

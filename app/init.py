@@ -942,6 +942,7 @@ def create_app() -> Flask:
     @app.route("/manifest.json")
     def pwa_manifest() -> ResponseReturnValue:
         from flask import jsonify as _jsonify
+        from pwa.routes import FILE_HANDLERS
 
         return _jsonify(
             {
@@ -964,6 +965,13 @@ def create_app() -> Flask:
                         "type": "image/svg+xml",
                         "purpose": "maskable",
                     },
+                ],
+                "file_handlers": [
+                    {
+                        "action": "/pwa/open-file",
+                        "accept": FILE_HANDLERS,
+                        "launch_type": "multiple-clients",
+                    }
                 ],
                 "share_target": {
                     "action": "/pwa/shared",

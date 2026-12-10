@@ -146,6 +146,15 @@ The **Mass & balance** page lets you record and verify CG position before a flig
 
 ![Mass & balance calculation](screenshots/wb_calc.png)
 
+### Opening a file on desktop
+
+In the installed OpenHangar app on desktop Chrome or Edge, use your file
+manager's **Open with → OpenHangar** menu for a supported GPS log, PDF,
+spreadsheet, or logbook photo. Select a destination, then review and submit
+the upload form. A CSV can be a GPS log or a spreadsheet, so select the
+import that matches its contents. Sign in first, and reopen the file if the
+app asks you to sign in.
+
 ### Sharing a file or link to OpenHangar
 
 Once OpenHangar is installed as an app on an Android phone (in Chrome: **Install app** or **Add to Home screen**), it appears in the phone's **Share** menu. Share a PDF or photo to it, from your e-mail, files or camera, and OpenHangar asks what it is — only the choices your role allows:

@@ -21,6 +21,9 @@
   and a random value of this instance). The admin Configuration page still
   shows the version.
 
+- On desktop Chrome and Edge, the installed app can open GPS logs, PDFs,
+  logbook spreadsheets, and logbook photos in their existing upload forms.
+
 **Maintenance**
 
 - The app factory imports `logging` and `sys` once, at the top of the file,
