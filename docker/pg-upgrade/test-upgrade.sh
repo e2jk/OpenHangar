@@ -33,6 +33,12 @@ docker run -d --name "$net-old" --network "$net" "${env[@]}" -v "$work/pg:/var/l
 wait_ready "$net-old"
 docker exec "$net-old" psql -U openhangar -d openhangar -qc \
     "CREATE TABLE flight_check (id int PRIMARY KEY, name text); INSERT INTO flight_check SELECT g, 'f' || g FROM generate_series(1, 500) g; CREATE INDEX ON flight_check (name);"
+if [ "${4:-}" = renamed ]; then
+    roles_script="$(dirname "${BASH_SOURCE[0]}")/../managed-database/roles.sh"
+    docker exec -i -e PGHOST=127.0.0.1 "$net-old" sh < "$roles_script"
+    docker exec "$net-old" psql -X -U openhangar -d openhangar -Atc \
+        'SELECT rolsuper FROM pg_roles WHERE rolname=current_user' | grep -qx f
+fi
 before=$(rows "$net-old")
 docker stop "$net-old" >/dev/null
 

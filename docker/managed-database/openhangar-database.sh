@@ -92,6 +92,9 @@ _render() {  # _render <header>
       echo "${header}"
     elif [ "${line}" = "@NETWORKS@" ]; then
       printf '%s' "${networks}"
+    elif [ "${line}" = "@ROLES_SCRIPT@" ]; then
+      # Compose turns $$ into a literal dollar for the container shell.
+      sed 's/[$]/$$/g; /./s/^/        /' "$(dirname "${BASH_SOURCE[0]}")/roles.sh"
     else
       line="${line//@NAME@/$(_value "${header}" name)}"
       line="${line//@ENV@/$(_value "${header}" env)}"

@@ -218,6 +218,9 @@ jobs:
           if [ "$ready" != true ]; then docker logs reservation-test-db; exit 1; fi
           bash scripts/test-reservation-concurrency.sh
 
+      - name: Rehearse managed PostgreSQL role cutover
+        run: bash docker/managed-database/test-roles.sh
+
       - name: Generate coverage badge
         # Custom script rather than genbadge: the badge also shows the
         # passing test count after the percentage (e.g. "100.00% (3309

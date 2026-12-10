@@ -525,3 +525,41 @@ class TestConfigPageRecordsLastUpgrade:
         assert resp.status_code == 200
         ctx = captured_templates[-1][1]
         assert ctx["last_upgrade_at"] is None
+
+
+def test_database_superuser_warning_is_instance_admin_only(app, client):
+    instance_admin = _setup_admin(app)
+    with app.app_context():
+        tenant_admin = User(
+            email="tenant-admin@upgrade.test",
+            password_hash=_pw_hash.hash("test"),
+            is_active=True,
+        )
+        tenant_id = TenantUser.query.filter_by(user_id=instance_admin).one().tenant_id
+        db.session.add(tenant_admin)
+        db.session.flush()
+        db.session.add(
+            TenantUser(user_id=tenant_admin.id, tenant_id=tenant_id, role=Role.ADMIN)
+        )
+        db.session.commit()
+        tenant_admin_id = tenant_admin.id
+        original_execute = db.session.execute
+
+        def execute(statement, *args, **kwargs):
+            if (
+                str(statement)
+                == "SELECT rolsuper FROM pg_roles WHERE rolname = current_user"
+            ):
+                return MagicMock(**{"scalar_one.return_value": True})
+            return original_execute(statement, *args, **kwargs)
+
+        with (
+            patch.object(db.engine.dialect, "name", "postgresql"),
+            patch.object(db.session, "execute", side_effect=execute),
+        ):
+            _login(client, instance_admin)
+            assert b"Move to a limited database login" in client.get("/config/").data
+            _login(client, tenant_admin_id)
+            assert (
+                b"Move to a limited database login" not in client.get("/config/").data
+            )

@@ -920,6 +920,11 @@ class TestDropAndRestoreSchema:
             ):
                 _drop_and_restore_schema("postgresql://u:p@h/db", b"-- sql")
 
+        sql = [str(call.args[0]) for call in mock_conn.execute.call_args_list]
+        assert sql[0] == "SET LOCAL lock_timeout = '10s'"
+        assert "pg_terminate_backend(pid)" in sql[1]
+        assert "usename = current_user" in sql[1]
+
         cmd = mock_sub.call_args[0][0]
         assert cmd[:2] == ["psql", "--no-password"]
         # All or nothing: never a database restored in part.

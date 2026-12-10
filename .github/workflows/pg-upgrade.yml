@@ -53,6 +53,7 @@ jobs:
         run: |
           docker build -f docker/pg-upgrade/Dockerfile -t openhangar-pg-upgrade:test .
           docker/pg-upgrade/test-upgrade.sh openhangar-pg-upgrade:test "${OLD_POSTGRES}" "${NEW_POSTGRES}"
+          docker/pg-upgrade/test-upgrade.sh openhangar-pg-upgrade:test "${OLD_POSTGRES}" "${NEW_POSTGRES}" renamed
 
   image:
     name: Upgrade image (amd64, arm64)

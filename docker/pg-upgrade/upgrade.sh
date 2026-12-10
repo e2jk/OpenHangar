@@ -48,6 +48,37 @@ if [ $((need_kb * 11 / 10 + 102400)) -gt "$free_kb" ]; then
     exit 1
 fi
 
+# Discover the install role by its catalog identity. Managed installations
+# may already have renamed it; the .env login then belongs to the web role.
+_install_role() (
+    local_socket=$(mktemp -d)
+    chown postgres:postgres "$local_socket"
+    old_bin=/usr/local/pg-old/bin
+    started=false
+    # shellcheck disable=SC2329 # Called by the EXIT trap in this subshell.
+    cleanup() {
+        if [ "$started" = true ]; then
+            gosu postgres "$old_bin/pg_ctl" -D "$OLD" -m fast -w stop >/dev/null
+        fi
+        rmdir "$local_socket"
+    }
+    trap cleanup EXIT
+    gosu postgres "$old_bin/pg_ctl" -D "$OLD" \
+        -o "-c listen_addresses='' -k $local_socket" -w start >&2
+    started=true
+    for candidate in openhangar_bootstrap_admin "$SUPERUSER"; do
+        if [ "$(gosu postgres "$old_bin/psql" -X -w -h "$local_socket" \
+            -U "$candidate" -d template1 -Atc \
+            'SELECT 1 FROM pg_roles WHERE oid = 10 AND rolname = current_user AND rolsuper' 2>/dev/null)" = 1 ]; then
+            printf '%s\n' "$candidate"
+            exit 0
+        fi
+    done
+    log "ERROR: could not connect locally as the PostgreSQL installation role." >&2
+    exit 1
+)
+SUPERUSER=$(_install_role)
+
 log "upgrading the PostgreSQL $OLD_MAJOR database to $NEW_MAJOR ($((need_kb / 1024)) MB)."
 work="$ROOT/$NEW_MAJOR"
 mkdir -p "$NEW"

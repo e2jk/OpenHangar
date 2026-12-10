@@ -60,20 +60,20 @@ msgstr[1] "🎉 Cela fait %(n)s ans que vous avez obtenu votre PPL !"
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de l'obtention de votre PPL !"
 
-#: app/init.py:1493
+#: app/init.py:1494
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Cet envoi est trop volumineux (maximum %(mb)s Mo au total). Veuillez envoyer les fichiers en plusieurs fois."
 
-#: app/init.py:1519
+#: app/init.py:1520
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Un texte saisi est trop long, rien n’a donc été enregistré. Veuillez le raccourcir et réessayer."
 
-#: app/flights/form_parsing.py:477 app/init.py:1524
+#: app/flights/form_parsing.py:477 app/init.py:1525
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Un nombre saisi est beaucoup trop grand, rien n’a donc été enregistré. Veuillez vérifier les valeurs et réessayer."
 
-#: app/init.py:1576
+#: app/init.py:1577
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 
@@ -276,15 +276,15 @@ msgstr "%(reg)s enregistré."
 msgid "Ownership updated."
 msgstr "Propriété mise à jour."
 
-#: app/aircraft/routes.py:1011 app/config/routes.py:1869
+#: app/aircraft/routes.py:1011 app/config/routes.py:1877
 msgid "Payment amount must be positive."
 msgstr "Le montant du paiement doit être positif."
 
-#: app/aircraft/routes.py:1014 app/config/routes.py:1872
+#: app/aircraft/routes.py:1014 app/config/routes.py:1880
 msgid "Invalid payment amount."
 msgstr "Montant de paiement invalide."
 
-#: app/aircraft/routes.py:1021 app/config/routes.py:1879
+#: app/aircraft/routes.py:1021 app/config/routes.py:1887
 msgid "Invalid payment date."
 msgstr "Date de paiement invalide."
 
@@ -297,7 +297,7 @@ msgstr "Paiement — %(note)s"
 msgid "Payment"
 msgstr "Paiement"
 
-#: app/aircraft/routes.py:1043 app/config/routes.py:1902
+#: app/aircraft/routes.py:1043 app/config/routes.py:1910
 msgid "Payment recorded."
 msgstr "Paiement enregistré."
 
@@ -761,275 +761,275 @@ msgstr "Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous co
 msgid "Another backup is already running. Try again in a moment."
 msgstr "Une autre sauvegarde est déjà en cours. Réessayez dans un instant."
 
-#: app/config/routes.py:601
+#: app/config/routes.py:600
 msgid "Production"
 msgstr "Production"
 
-#: app/config/routes.py:602
+#: app/config/routes.py:601
 msgid "Development"
 msgstr "Développement"
 
-#: app/config/routes.py:603
+#: app/config/routes.py:602
 msgid "Test"
 msgstr "Test"
 
-#: app/config/routes.py:685
+#: app/config/routes.py:693
 msgid "Hangar ID cannot be empty."
 msgstr "L'identifiant du hangar ne peut pas être vide."
 
-#: app/config/routes.py:690
+#: app/config/routes.py:698
 msgid "Hangar ID must contain at least one letter or digit."
 msgstr "L'identifiant du hangar doit contenir au moins une lettre ou un chiffre."
 
-#: app/config/routes.py:695
+#: app/config/routes.py:703
 msgid "That Hangar ID is already in use. Please choose another."
 msgstr "Cet identifiant est déjà utilisé. Veuillez en choisir un autre."
 
-#: app/config/routes.py:741
+#: app/config/routes.py:749
 msgid "Hangar ID saved."
 msgstr "Identifiant du hangar enregistré."
 
-#: app/config/routes.py:757
+#: app/config/routes.py:765
 msgid "Enter a valid IANA time zone, such as Europe/Brussels."
 msgstr "Saisissez un fuseau horaire IANA valide, comme Europe/Brussels."
 
-#: app/config/routes.py:761
+#: app/config/routes.py:769
 msgid "Hangar time zone saved."
 msgstr "Le fuseau horaire du hangar a été enregistré."
 
-#: app/config/routes.py:778
+#: app/config/routes.py:786
 msgid "OpenAIP API key saved."
 msgstr "Clé API OpenAIP enregistrée."
 
-#: app/config/routes.py:783
+#: app/config/routes.py:791
 msgid "OpenAIP API key removed."
 msgstr "Clé API OpenAIP supprimée."
 
-#: app/config/routes.py:812
+#: app/config/routes.py:820
 msgid "Could not set the age backup key. Check the public key and try again."
 msgstr "Impossible de configurer la clé de sauvegarde age. Vérifiez la clé publique et réessayez."
 
-#: app/config/routes.py:827
+#: app/config/routes.py:835
 msgid "Backup public keys saved."
 msgstr "Clés publiques de sauvegarde enregistrées."
 
-#: app/config/routes.py:838
+#: app/config/routes.py:846
 msgid "Backup started in the background."
 msgstr "La sauvegarde a démarré en arrière-plan."
 
-#: app/config/routes.py:840
+#: app/config/routes.py:848
 msgid "A backup is already running or could not be started."
 msgstr "Une sauvegarde est déjà en cours ou n’a pas pu démarrer."
 
-#: app/config/routes.py:875
+#: app/config/routes.py:883
 msgid "Invalid operating model."
 msgstr "Modèle d'exploitation invalide."
 
-#: app/config/routes.py:911
+#: app/config/routes.py:919
 msgid "Usage profile updated."
 msgstr "Profil d'utilisation mis à jour."
 
-#: app/config/routes.py:938
+#: app/config/routes.py:946
 #, python-format
 msgid "Test email sent to %(email)s."
 msgstr "E-mail de test envoyé à %(email)s."
 
-#: app/config/routes.py:940
+#: app/config/routes.py:948
 #, python-format
 msgid "Email not configured: %(error)s"
 msgstr "E-mail non configuré : %(error)s"
 
-#: app/config/routes.py:945
+#: app/config/routes.py:953
 msgid "Email send failed. The server log has the details."
 msgstr "L’envoi de l’e-mail a échoué. Le journal du serveur contient les détails."
 
-#: app/config/routes.py:977
+#: app/config/routes.py:985
 msgid "Version check refreshed."
 msgstr "Vérification de version actualisée."
 
-#: app/config/routes.py:1068
+#: app/config/routes.py:1076
 msgid "An upgrade is already in progress."
 msgstr "Une mise à jour est déjà en cours."
 
-#: app/config/routes.py:1071
+#: app/config/routes.py:1079
 msgid "Upgrade already triggered."
 msgstr "Mise à jour déjà déclenchée."
 
-#: app/config/routes.py:1085
+#: app/config/routes.py:1093
 msgid "Pre-upgrade backup failed, upgrade not triggered. The server log has the details."
 msgstr "La sauvegarde avant mise à jour a échoué, la mise à jour n’a pas été lancée. Le journal du serveur contient les détails."
 
-#: app/config/routes.py:1098
+#: app/config/routes.py:1106
 #, python-format
 msgid "Backup created (%(filename)s). Upgrade triggered — the service will restart shortly."
 msgstr "Sauvegarde créée (%(filename)s). Mise à jour déclenchée — le service va redémarrer prochainement."
 
-#: app/config/routes.py:1197
+#: app/config/routes.py:1205
 msgid "Tenant name is required."
 msgstr "Le nom du locataire est obligatoire."
 
-#: app/config/routes.py:1200
+#: app/config/routes.py:1208
 msgid "Admin email is required."
 msgstr "L'e-mail de l'administrateur est obligatoire."
 
-#: app/config/routes.py:1231
+#: app/config/routes.py:1239
 #, python-format
 msgid "Tenant '%(name)s' created. Share this invite link with the owner: %(url)s"
 msgstr "Espace '%(name)s' créé. Partagez ce lien d'invitation avec le responsable : %(url)s"
 
-#: app/config/routes.py:1255
+#: app/config/routes.py:1263
 #, python-format
 msgid "Tenant '%(name)s' reactivated."
 msgstr "Locataire « %(name)s » réactivé."
 
-#: app/config/routes.py:1257
+#: app/config/routes.py:1265
 #, python-format
 msgid "Tenant '%(name)s' deactivated."
 msgstr "Locataire « %(name)s » désactivé."
 
-#: app/config/routes.py:1283
+#: app/config/routes.py:1291
 msgid "No user selected."
 msgstr "Aucun utilisateur sélectionné."
 
-#: app/config/routes.py:1367
+#: app/config/routes.py:1375
 msgid "Cannot save: no tenant associated."
 msgstr "Impossible d'enregistrer : aucun groupe associé."
 
-#: app/config/routes.py:1409
+#: app/config/routes.py:1417
 msgid "Notification preferences saved."
 msgstr "Préférences de notification enregistrées."
 
-#: app/config/routes.py:1487
+#: app/config/routes.py:1495
 #, python-format
 msgid "Back-fill complete: one of %(total)d entry resolved."
 msgid_plural "Back-fill complete: %(updated)d of %(total)d entries resolved."
 msgstr[0] "Remplissage terminé : une entrée sur %(total)d résolue."
 msgstr[1] "Remplissage terminé : %(updated)d entrées sur %(total)d résolues."
 
-#: app/config/routes.py:1523
+#: app/config/routes.py:1531
 #, python-format
 msgid "Back-fill complete: %(count)d entry linked to a managed aircraft."
 msgid_plural "Back-fill complete: %(count)d entries linked to a managed aircraft."
 msgstr[0] "Remplissage terminé : %(count)d entrée liée à un avion géré."
 msgstr[1] "Remplissage terminé : %(count)d entrées liées à un avion géré."
 
-#: app/config/routes.py:1655
+#: app/config/routes.py:1663
 msgid "Select a valid renter."
 msgstr "Sélectionnez un locataire valide."
 
-#: app/config/routes.py:1662 app/config/routes.py:1667
+#: app/config/routes.py:1670 app/config/routes.py:1675
 msgid "Invalid aircraft selection."
 msgstr "Sélection d'appareil invalide."
 
-#: app/config/routes.py:1670
+#: app/config/routes.py:1678
 msgid "Granted date is required and must be a valid date."
 msgstr "La date d'octroi est obligatoire et doit être une date valide."
 
-#: app/config/routes.py:1672
+#: app/config/routes.py:1680
 msgid "Expiry date cannot be before the granted date."
 msgstr "La date d'expiration ne peut pas être antérieure à la date d'octroi."
 
-#: app/config/routes.py:1686
+#: app/config/routes.py:1694
 msgid "This file type is not allowed for the rental agreement."
 msgstr "Ce type de fichier n'est pas autorisé pour le contrat de location."
 
-#: app/config/routes.py:1730
+#: app/config/routes.py:1738
 msgid "Rental agreement"
 msgstr "Contrat de location"
 
-#: app/config/routes.py:1736
+#: app/config/routes.py:1744
 msgid "Renter authorization saved."
 msgstr "Autorisation de location enregistrée."
 
-#: app/config/routes.py:1782
+#: app/config/routes.py:1790
 msgid "Renter authorization revoked."
 msgstr "Autorisation de location révoquée."
 
-#: app/config/routes.py:1896
+#: app/config/routes.py:1904
 msgid "Payment received"
 msgstr "Paiement reçu"
 
-#: app/config/routes.py:2004
+#: app/config/routes.py:2012
 msgid "The code is 2 to 8 letters or digits."
 msgstr "Le code compte 2 à 8 lettres ou chiffres."
 
-#: app/config/routes.py:2008
+#: app/config/routes.py:2016
 #, python-format
 msgid "%(code)s is already in the airfield list: only a field that isn't can be added."
 msgstr "%(code)s figure déjà dans la liste des aérodromes : seul un terrain qui n’y est pas peut être ajouté."
 
-#: app/config/routes.py:2018
+#: app/config/routes.py:2026
 #, python-format
 msgid "This hangar already has an airfield %(code)s."
 msgstr "Ce hangar a déjà un aérodrome %(code)s."
 
-#: app/config/routes.py:2020
+#: app/config/routes.py:2028
 msgid "Enter the airfield's name."
 msgstr "Indiquez le nom de l’aérodrome."
 
-#: app/config/routes.py:2022
+#: app/config/routes.py:2030
 msgid "The name is too long."
 msgstr "Le nom est trop long."
 
-#: app/config/routes.py:2027 app/places/coordinates.py:43
+#: app/config/routes.py:2035 app/places/coordinates.py:43
 msgid "Enter valid latitude and longitude coordinates."
 msgstr "Saisissez une latitude et une longitude valides."
 
-#: app/config/routes.py:2046
+#: app/config/routes.py:2054
 #, python-format
 msgid "Airfield %(code)s saved."
 msgstr "Aérodrome %(code)s enregistré."
 
-#: app/config/routes.py:2102
+#: app/config/routes.py:2110
 #, python-format
 msgid "Airfield %(code)s deleted."
 msgstr "Aérodrome %(code)s supprimé."
 
-#: app/config/routes.py:2163
+#: app/config/routes.py:2171
 msgid "The note about the old database is dismissed."
 msgstr "La note sur l’ancienne base de données est masquée."
 
-#: app/config/routes.py:2166
+#: app/config/routes.py:2174
 msgid "Tick the confirmation first."
 msgstr "Cochez d’abord la confirmation."
 
-#: app/config/routes.py:2170
+#: app/config/routes.py:2178
 msgid "Make a backup of the upgraded database first."
 msgstr "Faites d’abord une sauvegarde de la base mise à jour."
 
-#: app/config/routes.py:2187
+#: app/config/routes.py:2195
 msgid "The old database will be deleted by the server within a minute or two."
 msgstr "Le serveur supprimera l’ancienne base de données d’ici une à deux minutes."
 
-#: app/config/routes.py:2283
+#: app/config/routes.py:2291
 msgid "Data checks started in the background."
 msgstr "Les contrôles des données ont démarré en arrière-plan."
 
-#: app/config/routes.py:2285
+#: app/config/routes.py:2293
 msgid "Data checks are already running."
 msgstr "Les contrôles des données sont déjà en cours."
 
-#: app/config/routes.py:2315 app/pilots/routes.py:1548
+#: app/config/routes.py:2323 app/pilots/routes.py:1548
 msgid "This difference no longer applies."
 msgstr "Cette différence ne s’applique plus."
 
-#: app/config/routes.py:2326 app/pilots/routes.py:1559
+#: app/config/routes.py:2334 app/pilots/routes.py:1559
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vol corrigé : %(old)s → %(new)s. Rien d’autre n’a été modifié ; les notes du vol indiquent la valeur du carnet papier."
 
-#: app/config/routes.py:2354 app/pilots/routes.py:1582
+#: app/config/routes.py:2362 app/pilots/routes.py:1582
 msgid "Difference dismissed."
 msgstr "Différence écartée."
 
-#: app/config/routes.py:2386
+#: app/config/routes.py:2394
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Une différence ignorée."
 msgstr[1] "%(n)d différences ignorées."
 
-#: app/config/routes.py:2394
+#: app/config/routes.py:2402
 msgid "There are no open differences to dismiss."
 msgstr "Il n’y a aucune différence à ignorer."
 
@@ -5048,7 +5048,7 @@ msgid "Offline"
 msgstr "Hors ligne"
 
 #: app/templates/auth/profile.html:16 app/templates/base.html:220
-#: app/templates/base.html:343 app/templates/config/settings.html:57
+#: app/templates/base.html:343 app/templates/config/settings.html:64
 #: app/templates/dashboard.html:3 app/templates/dashboard.html:120
 #: app/templates/errors/403.html:27 app/templates/errors/404.html:27
 #: app/templates/users/list.html:18
@@ -5080,7 +5080,7 @@ msgstr "Mon compte"
 #: app/templates/base.html:257 app/templates/config/airfields_list.html:16
 #: app/templates/config/data_checks.html:31
 #: app/templates/config/notifications.html:16
-#: app/templates/config/settings.html:3 app/templates/config/settings.html:44
+#: app/templates/config/settings.html:3 app/templates/config/settings.html:51
 msgid "Configuration"
 msgstr "Configuration"
 
@@ -5124,8 +5124,8 @@ msgstr "gestion d'avions open source"
 #: app/templates/airworthiness/equipment_board.html:50
 #: app/templates/airworthiness/status_form.html:21 app/templates/base.html:390
 #: app/templates/config/renters_list.html:33
-#: app/templates/config/settings.html:373
-#: app/templates/config/settings.html:472
+#: app/templates/config/settings.html:380
+#: app/templates/config/settings.html:479
 #: app/templates/config/tenant_list.html:33
 #: app/templates/flights/removed_gps_files.html:27
 #: app/templates/maintenance/amp_import_review.html:44
@@ -5448,8 +5448,8 @@ msgstr "Visite médicale"
 msgid "Expired"
 msgstr "Expiré"
 
-#: app/templates/config/settings.html:454
-#: app/templates/config/settings.html:457 app/templates/dashboard.html:301
+#: app/templates/config/settings.html:461
+#: app/templates/config/settings.html:464 app/templates/dashboard.html:301
 #: app/templates/dashboard.html:319
 msgid "Not set"
 msgstr "Non défini"
@@ -5522,7 +5522,7 @@ msgstr "Bientôt dû"
 #: app/templates/aircraft/detail.html:639 app/templates/aircraft/list.html:81
 #: app/templates/aircraft/wb_entry.html:142
 #: app/templates/aircraft/wb_list.html:88
-#: app/templates/config/settings.html:387 app/templates/dashboard.html:400
+#: app/templates/config/settings.html:394 app/templates/dashboard.html:400
 #: app/templates/dashboard.html:485 app/templates/landing.html:186
 #: app/templates/maintenance/amp_import_review.html:89
 #: app/templates/maintenance/fleet.html:246
@@ -5767,14 +5767,14 @@ msgid "Sole pilot"
 msgstr "Pilote unique"
 
 #: app/templates/auth/setup.html:156 app/templates/auth/setup.html:355
-#: app/templates/config/settings.html:163
+#: app/templates/config/settings.html:170
 #: app/templates/config/tenant_create.html:41 app/templates/landing.html:60
 #: app/templates/landing.html:268
 msgid "Sole operator"
 msgstr "Opérateur unique"
 
 #: app/templates/auth/setup.html:167 app/templates/auth/setup.html:356
-#: app/templates/config/settings.html:164
+#: app/templates/config/settings.html:171
 #: app/templates/config/tenant_create.html:42 app/templates/landing.html:66
 #: app/templates/landing.html:274
 msgid "Shared ownership"
@@ -6170,7 +6170,7 @@ msgstr "Réservoirs de carburant"
 #: app/templates/airworthiness/wishlist_form.html:32
 #: app/templates/airworthiness/wishlist_form.html:38
 #: app/templates/auth/setup.html:64 app/templates/auth/setup.html:294
-#: app/templates/auth/setup.html:299 app/templates/config/settings.html:533
+#: app/templates/auth/setup.html:299 app/templates/config/settings.html:540
 #: app/templates/expenses/expense_form.html:91
 #: app/templates/expenses/expense_form.html:98
 #: app/templates/expenses/expense_form.html:122
@@ -6278,10 +6278,10 @@ msgstr "Affiché uniquement sur la page de présentation publique (photos + ce t
 #: app/templates/auth/profile.html:37
 #: app/templates/config/airfield_form.html:56
 #: app/templates/config/renter_form.html:102
-#: app/templates/config/settings.html:108
-#: app/templates/config/settings.html:236
-#: app/templates/config/settings.html:273
-#: app/templates/config/settings.html:545
+#: app/templates/config/settings.html:115
+#: app/templates/config/settings.html:243
+#: app/templates/config/settings.html:280
+#: app/templates/config/settings.html:552
 #: app/templates/documents/edit_form.html:100
 #: app/templates/expenses/expense_form.html:233
 #: app/templates/flights/flight_form.html:946
@@ -7012,7 +7012,7 @@ msgid "Access"
 msgstr "Accès"
 
 #: app/templates/aircraft/detail.html:1189
-#: app/templates/config/settings.html:376
+#: app/templates/config/settings.html:383
 #: app/templates/config/tenant_list.html:30
 msgid "Created"
 msgstr "Créé"
@@ -8327,7 +8327,7 @@ msgid "Change password and manage two-factor authentication"
 msgstr "Modifier le mot de passe et gérer la double authentification"
 
 #: app/templates/auth/profile.html:25 app/templates/auth/setup.html:299
-#: app/templates/auth/setup.html:341 app/templates/config/settings.html:428
+#: app/templates/auth/setup.html:341 app/templates/config/settings.html:435
 #: app/templates/maintenance/_amp_export_body.html:193
 #: app/templates/maintenance/amp_declaration_form.html:162
 #: app/templates/users/invite_accept.html:25 app/templates/users/list.html:33
@@ -8466,7 +8466,7 @@ msgstr "Utilisation"
 msgid "Details"
 msgstr "Détails"
 
-#: app/templates/auth/setup.html:45 app/templates/config/settings.html:66
+#: app/templates/auth/setup.html:45 app/templates/config/settings.html:73
 msgid "Review"
 msgstr "Vérification"
 
@@ -8507,7 +8507,7 @@ msgid "This helps us show the right features and adapt the interface."
 msgstr "Cela nous permet d'afficher les bonnes fonctionnalités et d'adapter l'interface."
 
 #: app/templates/auth/setup.html:145 app/templates/auth/setup.html:354
-#: app/templates/config/settings.html:162
+#: app/templates/config/settings.html:169
 msgid "Sole pilot (logbook only, no aircraft)"
 msgstr "Pilote seul (carnet de vol uniquement, sans avion)"
 
@@ -8524,7 +8524,7 @@ msgid "We co-own one or more aircraft together."
 msgstr "Nous co-possédons un ou plusieurs appareils ensemble."
 
 #: app/templates/auth/setup.html:178 app/templates/auth/setup.html:357
-#: app/templates/config/settings.html:165
+#: app/templates/config/settings.html:172
 #: app/templates/config/tenant_create.html:43
 msgid "Flight club"
 msgstr "Aéroclub"
@@ -8534,7 +8534,7 @@ msgid "A member-based flying club."
 msgstr "Un club de vol associatif."
 
 #: app/templates/auth/setup.html:189 app/templates/auth/setup.html:358
-#: app/templates/config/settings.html:166
+#: app/templates/config/settings.html:173
 #: app/templates/config/tenant_create.html:44
 msgid "Flight school"
 msgstr "École de pilotage"
@@ -8722,7 +8722,7 @@ msgstr "Degrés décimaux, au milieu de la piste : négatifs pour le sud et l�
 #: app/templates/config/airfields_list.html:3
 #: app/templates/config/airfields_list.html:11
 #: app/templates/config/data_checks.html:23
-#: app/templates/config/settings.html:53
+#: app/templates/config/settings.html:60
 msgid "Airfields"
 msgstr "Aérodromes"
 
@@ -8768,7 +8768,7 @@ msgstr "La sauvegarde a échoué. Le journal du serveur contient les détails."
 
 #: app/templates/config/data_checks.html:3
 #: app/templates/config/data_checks.html:9
-#: app/templates/config/settings.html:49
+#: app/templates/config/settings.html:56
 #: app/templates/expenses/fee_review.html:10
 msgid "Data checks"
 msgstr "Vérifications des données"
@@ -8806,7 +8806,7 @@ msgid "Fields this hangar uses that are not in the airfield list"
 msgstr "Les terrains utilisés par ce hangar qui ne figurent pas dans la liste des aérodromes"
 
 #: app/templates/config/data_checks.html:27
-#: app/templates/config/settings.html:558
+#: app/templates/config/settings.html:565
 msgid "Run data checks"
 msgstr "Lancer les vérifications des données"
 
@@ -8904,7 +8904,7 @@ msgstr "Action"
 
 #: app/templates/config/notifications.html:3
 #: app/templates/config/notifications.html:11
-#: app/templates/config/settings.html:513
+#: app/templates/config/settings.html:520
 msgid "Email Notifications"
 msgstr "Notifications par e-mail"
 
@@ -9118,8 +9118,8 @@ msgid "Event"
 msgstr "Événement"
 
 #: app/templates/config/notifications.html:103
-#: app/templates/config/settings.html:668
-#: app/templates/config/settings.html:681
+#: app/templates/config/settings.html:675
+#: app/templates/config/settings.html:688
 msgid "Enabled"
 msgstr "Activé"
 
@@ -9341,288 +9341,296 @@ msgstr "Révoquer cette autorisation de location ?"
 msgid "No renter authorizations yet."
 msgstr "Aucune autorisation de location pour l'instant."
 
+#: app/templates/config/settings.html:27
+msgid "OpenHangar is connected as a PostgreSQL superuser. Anyone who runs code in the app could use those database privileges."
+msgstr "OpenHangar est connecté avec un compte superutilisateur PostgreSQL. Quiconque exécute du code dans l’application pourrait utiliser ces privilèges sur la base de données."
+
 #: app/templates/config/settings.html:28
+msgid "Move to a limited database login"
+msgstr "Passer à un compte de base de données aux droits limités"
+
+#: app/templates/config/settings.html:35
 msgid "Loading"
 msgstr "Chargement"
 
-#: app/templates/config/settings.html:30
+#: app/templates/config/settings.html:37
 msgid "Upgrade in progress"
 msgstr "Mise à jour en cours"
 
-#: app/templates/config/settings.html:31
+#: app/templates/config/settings.html:38
 msgid "The service will restart shortly. This page will reload automatically when it is back online."
 msgstr "Le service va redémarrer sous peu. Cette page se rechargera automatiquement quand il sera de nouveau disponible."
 
-#: app/templates/config/settings.html:38
+#: app/templates/config/settings.html:45
 msgid "Upgrade failed — check the host upgrade log."
 msgstr "La mise à jour a échoué — consultez le journal de mise à jour de l'hôte."
 
-#: app/templates/config/settings.html:39
+#: app/templates/config/settings.html:46
 msgid "Upgrade is taking longer than expected — check the host upgrade log."
 msgstr "La mise à jour prend plus de temps que prévu — consultez le journal de mise à jour de l'hôte."
 
-#: app/templates/config/settings.html:45
+#: app/templates/config/settings.html:52
 msgid "Backups, email, users and system settings"
 msgstr "Sauvegardes, e-mail, utilisateurs et paramètres système"
 
-#: app/templates/config/settings.html:65
+#: app/templates/config/settings.html:72
 #, python-format
 msgid "One data check to review: a flight differs from its GPS track or its counters don't follow on."
 msgid_plural "%(n)d data checks to review: flights that differ from their GPS tracks or whose counters don't follow on."
 msgstr[0] "Une vérification à examiner : un vol diffère de sa trace GPS ou ses compteurs ne se suivent pas."
 msgstr[1] "%(n)d vérifications à examiner : des vols diffèrent de leurs traces GPS ou leurs compteurs ne se suivent pas."
 
-#: app/templates/config/settings.html:73
+#: app/templates/config/settings.html:80
 #, python-format
 msgid "PostgreSQL was upgraded from %(old)s to %(new)s"
 msgstr "PostgreSQL a été mis à jour de %(old)s à %(new)s"
 
-#: app/templates/config/settings.html:74
+#: app/templates/config/settings.html:81
 #, python-format
 msgid "On %(date)s the database was upgraded in place. The previous one (about %(size)s MB) is kept next to it, so the upgrade can be undone by going back to the old image. Once everything works, it can be deleted."
 msgstr "Le %(date)s, la base de données a été mise à jour sur place. La précédente (environ %(size)s Mo) est conservée à côté, pour pouvoir annuler la mise à jour en revenant à l’ancienne image. Une fois que tout fonctionne, elle peut être supprimée."
 
-#: app/templates/config/settings.html:76
+#: app/templates/config/settings.html:83
 msgid "Deletion requested: the server deletes the old database within a minute or two."
 msgstr "Suppression demandée : le serveur supprime l’ancienne base de données d’ici une à deux minutes."
 
-#: app/templates/config/settings.html:79
+#: app/templates/config/settings.html:86
 msgid "First make a backup of the upgraded database (Backups below); then the old one can be deleted."
 msgstr "Faites d’abord une sauvegarde de la base mise à jour (Sauvegardes ci-dessous) ; l’ancienne pourra ensuite être supprimée."
 
-#: app/templates/config/settings.html:85
+#: app/templates/config/settings.html:92
 msgid "I confirm the upgraded database works fine, and the old database can be deleted."
 msgstr "Je confirme que la base mise à jour fonctionne bien et que l’ancienne base peut être supprimée."
 
-#: app/templates/config/settings.html:87
+#: app/templates/config/settings.html:94
 msgid "Delete the old database"
 msgstr "Supprimer l’ancienne base de données"
 
-#: app/templates/config/settings.html:90
+#: app/templates/config/settings.html:97
 msgid "Without one-click upgrades, delete it on the server, in the folder holding docker-compose.yml:"
 msgstr "Sans mise à jour en un clic, supprimez-la sur le serveur, dans le dossier contenant docker-compose.yml :"
 
-#: app/templates/config/settings.html:95
+#: app/templates/config/settings.html:102
 msgid "Done, hide this"
 msgstr "C’est fait, masquer"
 
-#: app/templates/config/settings.html:104
+#: app/templates/config/settings.html:111
 msgid "Hangar time zone"
 msgstr "Fuseau horaire du hangar"
 
-#: app/templates/config/settings.html:110
+#: app/templates/config/settings.html:117
 msgid "Use an IANA time zone such as Europe/Brussels or UTC. Bookings and calendar dates use this time zone."
 msgstr "Utilisez un fuseau horaire IANA comme Europe/Brussels ou UTC. Il s’applique aux réservations et aux dates du calendrier."
 
-#: app/templates/config/settings.html:121
+#: app/templates/config/settings.html:128
 #: app/templates/config/tenant_list.html:31
 msgid "Users"
 msgstr "Utilisateurs"
 
-#: app/templates/config/settings.html:123
+#: app/templates/config/settings.html:130
 msgid "Manage users"
 msgstr "Gérer les utilisateurs"
 
-#: app/templates/config/settings.html:127
+#: app/templates/config/settings.html:134
 msgid "Control who can access this hangar and what they can do."
 msgstr "Contrôlez qui peut accéder à ce hangar et ce qu'il peut faire."
 
-#: app/templates/config/settings.html:140
+#: app/templates/config/settings.html:147
 msgid "No users yet."
 msgstr "Aucun utilisateur pour l'instant."
 
-#: app/templates/config/settings.html:145 app/templates/users/list.html:162
+#: app/templates/config/settings.html:152 app/templates/users/list.html:162
 msgid "Open invitations"
 msgstr "Invitations en attente"
 
-#: app/templates/config/settings.html:154
+#: app/templates/config/settings.html:161
 msgid "Usage profile"
 msgstr "Profil d'utilisation"
 
-#: app/templates/config/settings.html:159
+#: app/templates/config/settings.html:166
 #: app/templates/config/tenant_create.html:37
 msgid "Operating model"
 msgstr "Modèle d'exploitation"
 
-#: app/templates/config/settings.html:171
+#: app/templates/config/settings.html:178
 msgid "Learn more about operating models"
 msgstr "En savoir plus sur les modèles d'exploitation"
 
-#: app/templates/config/settings.html:177
+#: app/templates/config/settings.html:184
 msgid "Planned aircraft count"
 msgstr "Nombre d'appareils prévu"
 
-#: app/templates/config/settings.html:186
+#: app/templates/config/settings.html:193
 msgid "Renting or lending to others"
 msgstr "Location ou prêt à d'autres"
 
-#: app/templates/config/settings.html:191
+#: app/templates/config/settings.html:198
 msgid "Renter authorization policy"
 msgstr "Politique d'autorisation de location"
 
-#: app/templates/config/settings.html:194
+#: app/templates/config/settings.html:201
 msgid "Off — no check"
 msgstr "Désactivée — aucune vérification"
 
-#: app/templates/config/settings.html:195
+#: app/templates/config/settings.html:202
 msgid "Warn — allow booking, flag the missing authorization"
 msgstr "Avertir — autoriser la réservation, signaler l'autorisation manquante"
 
-#: app/templates/config/settings.html:196
+#: app/templates/config/settings.html:203
 msgid "Block — refuse the booking"
 msgstr "Bloquer — refuser la réservation"
 
-#: app/templates/config/settings.html:199
+#: app/templates/config/settings.html:206
 msgid "Applies when a renter books an aircraft without a valid authorization. Owners/admins are always exempt."
 msgstr "S'applique lorsqu'un locataire réserve un appareil sans autorisation valide. Les propriétaires/administrateurs en sont toujours exemptés."
 
-#: app/templates/config/settings.html:200
+#: app/templates/config/settings.html:207
 msgid "Manage renter authorizations"
 msgstr "Gérer les autorisations de location"
 
-#: app/templates/config/settings.html:206
+#: app/templates/config/settings.html:213
 msgid "Co-owner overdue threshold"
 msgstr "Seuil de retard copropriétaire"
 
-#: app/templates/config/settings.html:211
+#: app/templates/config/settings.html:218
 msgid "Days a co-owner capital balance may stay negative before the billing dashboard flags it."
 msgstr "Nombre de jours pendant lesquels le solde du capital d'un copropriétaire peut rester négatif avant que le tableau de bord ne le signale."
 
-#: app/templates/config/settings.html:217
+#: app/templates/config/settings.html:224
 msgid "Personal pilot logbooks for Personal accounts"
 msgstr "Carnets de vol personnels pour les comptes personnels"
 
-#: app/templates/config/settings.html:220
+#: app/templates/config/settings.html:227
 msgid "Only an administrator enables them, from the user list"
 msgstr "Seul un administrateur les active, depuis la liste des utilisateurs"
 
-#: app/templates/config/settings.html:221
+#: app/templates/config/settings.html:228
 msgid "Account holders may also start their own"
 msgstr "Les titulaires du compte peuvent aussi commencer le leur"
 
-#: app/templates/config/settings.html:223
+#: app/templates/config/settings.html:230
 msgid "A personal logbook holds only that person’s own flights. It gives no access to aircraft, reservations, maintenance or other pilots’ logbooks."
 msgstr "Un carnet de vol personnel ne contient que les vols de cette personne. Il ne donne aucun accès aux aéronefs, aux réservations, à la maintenance ni aux carnets des autres pilotes."
 
-#: app/templates/config/settings.html:230
+#: app/templates/config/settings.html:237
 msgid "Require two-factor authentication for all users"
 msgstr "Exiger l'authentification à deux facteurs pour tous les utilisateurs"
 
-#: app/templates/config/settings.html:232
+#: app/templates/config/settings.html:239
 msgid "When enabled, users without 2FA will be prompted to set it up at their next login."
 msgstr "Lorsque cette option est activée, les utilisateurs sans 2FA seront invités à le configurer lors de leur prochaine connexion."
 
-#: app/templates/config/settings.html:247
+#: app/templates/config/settings.html:254
 msgid "Document sync"
 msgstr "Synchronisation des documents"
 
-#: app/templates/config/settings.html:250
+#: app/templates/config/settings.html:257
 msgid "The Hangar ID is the folder name used for the canonical document path layout, compatible with Syncthing and other file-sync tools."
 msgstr "L'identifiant du hangar est le nom du dossier pour la structure canonique des documents, compatible avec Syncthing."
 
-#: app/templates/config/settings.html:257
+#: app/templates/config/settings.html:264
 #: app/templates/documents/reconcile.html:31
 msgid "Hangar ID"
 msgstr "Identifiant du hangar"
 
-#: app/templates/config/settings.html:258
+#: app/templates/config/settings.html:265
 msgid "lowercase letters, numbers, hyphens"
 msgstr "lettres minuscules, chiffres, tirets"
 
-#: app/templates/config/settings.html:266
+#: app/templates/config/settings.html:273
 msgid "Documents will be stored under:"
 msgstr "Les documents seront stockés dans :"
 
-#: app/templates/config/settings.html:277
+#: app/templates/config/settings.html:284
 #: app/templates/documents/reconcile.html:3
 #: app/templates/documents/reconcile.html:12
 msgid "Reconcile documents"
 msgstr "Réconcilier les documents"
 
-#: app/templates/config/settings.html:290
+#: app/templates/config/settings.html:297
 msgid "Backup"
 msgstr "Sauvegarde"
 
-#: app/templates/config/settings.html:293
+#: app/templates/config/settings.html:300
 msgid "Run a backup now?"
 msgstr "Lancer une sauvegarde maintenant ?"
 
-#: app/templates/config/settings.html:295
+#: app/templates/config/settings.html:302
 msgid "Backup now"
 msgstr "Sauvegarder maintenant"
 
-#: app/templates/config/settings.html:300
+#: app/templates/config/settings.html:307
 msgid "Encrypted backups of the database and uploaded documents, stored on the host volume."
 msgstr "Sauvegardes chiffrées de la base de données et des documents téléchargés, stockées sur le volume hôte."
 
-#: app/templates/config/settings.html:301
+#: app/templates/config/settings.html:308
 msgid "Backup &amp; restore documentation"
 msgstr "Documentation sauvegarde &amp; restauration"
 
-#: app/templates/config/settings.html:305
+#: app/templates/config/settings.html:312
 msgid "Age backup recipients configured"
 msgstr "Destinataires age configurés pour les sauvegardes"
 
-#: app/templates/config/settings.html:307
+#: app/templates/config/settings.html:314
 msgid "Set an age public key before legacy backup support ends."
 msgstr "Configurez une clé publique age avant la fin de la prise en charge de l’ancien format de sauvegarde."
 
-#: app/templates/config/settings.html:312
+#: app/templates/config/settings.html:319
 msgid "Age public keys"
 msgstr "Clés publiques age"
 
-#: app/templates/config/settings.html:314
+#: app/templates/config/settings.html:321
 msgid "Save backup public keys"
 msgstr "Enregistrer les clés publiques de sauvegarde"
 
-#: app/templates/config/settings.html:319
+#: app/templates/config/settings.html:326
 msgid "Create backup key"
 msgstr "Créer une clé de sauvegarde"
 
-#: app/templates/config/settings.html:328
-#: app/templates/config/settings.html:702
+#: app/templates/config/settings.html:335
+#: app/templates/config/settings.html:709
 #, python-format
 msgid "%(size)s across one file"
 msgid_plural "%(size)s across %(n)s files"
 msgstr[0] "%(size)s sur un fichier"
 msgstr[1] "%(size)s sur %(n)s fichiers"
 
-#: app/templates/config/settings.html:334
+#: app/templates/config/settings.html:341
 msgid "Encryption key set"
 msgstr "Clé de chiffrement configurée"
 
-#: app/templates/config/settings.html:336
+#: app/templates/config/settings.html:343
 msgid "Encryption key not set — backups are unencrypted"
 msgstr "Clé de chiffrement absente — sauvegardes non chiffrées"
 
-#: app/templates/config/settings.html:342
+#: app/templates/config/settings.html:349
 #, python-format
 msgid "Scheduled daily at %(time)s UTC — keeping %(d)s days, then weekly for %(w)s weeks, monthly for %(m)s months, then yearly"
 msgstr "Planifiée chaque jour à %(time)s UTC — conservation de %(d)s jours, puis hebdomadaire pendant %(w)s semaines, mensuelle pendant %(m)s mois, puis annuelle"
 
-#: app/templates/config/settings.html:344
+#: app/templates/config/settings.html:351
 #, python-format
 msgid "Scheduled daily at %(time)s UTC, keeping the last %(n)s"
 msgstr "Planifiée chaque jour à %(time)s UTC, en conservant les %(n)s dernières"
 
-#: app/templates/config/settings.html:349
+#: app/templates/config/settings.html:356
 msgid "Automatic backups not scheduled — set OPENHANGAR_BACKUP_TIME to enable"
 msgstr "Sauvegardes automatiques non planifiées — définissez OPENHANGAR_BACKUP_TIME pour les activer"
 
-#: app/templates/config/settings.html:354
+#: app/templates/config/settings.html:361
 #, python-format
 msgid "Last successful backup: %(when)s"
 msgstr "Dernière sauvegarde réussie : %(when)s"
 
-#: app/templates/config/settings.html:356
+#: app/templates/config/settings.html:363
 msgid "older than 2 days despite daily scheduling — check the container logs"
 msgstr "datant de plus de 2 jours malgré la planification quotidienne — vérifiez les journaux du conteneur"
 
-#: app/templates/config/settings.html:361
+#: app/templates/config/settings.html:368
 msgid "No successful backup yet despite daily scheduling — check the container logs"
 msgstr "Aucune sauvegarde réussie malgré la planification quotidienne — vérifiez les journaux du conteneur"
 
-#: app/templates/config/settings.html:372 app/templates/documents/list.html:163
+#: app/templates/config/settings.html:379 app/templates/documents/list.html:163
 #: app/templates/documents/pilot_upload_form.html:27
 #: app/templates/documents/reconcile.html:60
 #: app/templates/documents/upload_form.html:36
@@ -9632,395 +9640,395 @@ msgstr "Aucune sauvegarde réussie malgré la planification quotidienne — vér
 msgid "File"
 msgstr "Fichier"
 
-#: app/templates/config/settings.html:374 app/templates/documents/list.html:144
+#: app/templates/config/settings.html:381 app/templates/documents/list.html:144
 msgid "Size"
 msgstr "Taille"
 
-#: app/templates/config/settings.html:375
+#: app/templates/config/settings.html:382
 msgid "SHA-256"
 msgstr "SHA-256"
 
-#: app/templates/config/settings.html:389
+#: app/templates/config/settings.html:396
 msgid "Failed"
 msgstr "Échoué"
 
-#: app/templates/config/settings.html:409
+#: app/templates/config/settings.html:416
 #, python-format
 msgid "… and one more backup not shown."
 msgid_plural "… and %(n)s more backups not shown."
 msgstr[0] "… et une sauvegarde supplémentaire non affichée."
 msgstr[1] "… et %(n)s sauvegardes supplémentaires non affichées."
 
-#: app/templates/config/settings.html:415
+#: app/templates/config/settings.html:422
 msgid "No backups yet."
 msgstr "Aucune sauvegarde pour l'instant."
 
-#: app/templates/config/settings.html:419
+#: app/templates/config/settings.html:426
 msgid "Run first backup"
 msgstr "Lancer la première sauvegarde"
 
-#: app/templates/config/settings.html:431
+#: app/templates/config/settings.html:438
 msgid "Send a test email to your account address?"
 msgstr "Envoyer un e-mail de test à votre adresse ?"
 
-#: app/templates/config/settings.html:433
+#: app/templates/config/settings.html:440
 msgid "Send test email"
 msgstr "Envoyer un e-mail de test"
 
-#: app/templates/config/settings.html:439
+#: app/templates/config/settings.html:446
 msgid "email configuration documentation"
 msgstr "la documentation de configuration e-mail"
 
-#: app/templates/config/settings.html:441
+#: app/templates/config/settings.html:448
 #, python-format
 msgid "SMTP settings are configured via environment variables in your Docker Compose / %(env_file)s file."
 msgstr "Les paramètres SMTP sont configurés via des variables d'environnement dans votre Docker Compose / %(env_file)s."
 
-#: app/templates/config/settings.html:442
+#: app/templates/config/settings.html:449
 #, python-format
 msgid "See the %(doc_link)s for all available variables."
 msgstr "Voir %(doc_link)s pour toutes les variables disponibles."
 
-#: app/templates/config/settings.html:453
-#: app/templates/config/settings.html:478
+#: app/templates/config/settings.html:460
+#: app/templates/config/settings.html:485
 msgid "Set"
 msgstr "Défini"
 
-#: app/templates/config/settings.html:456
+#: app/templates/config/settings.html:463
 msgid "(default)"
 msgstr "(par défaut)"
 
-#: app/templates/config/settings.html:475
+#: app/templates/config/settings.html:482
 msgid "Configured"
 msgstr "Configuré"
 
-#: app/templates/config/settings.html:477
+#: app/templates/config/settings.html:484
 #: app/templates/expenses/cost_dashboard.html:82
 msgid "Not configured"
 msgstr "Non configuré"
 
-#: app/templates/config/settings.html:478
+#: app/templates/config/settings.html:485
 msgid "and"
 msgstr "et"
 
-#: app/templates/config/settings.html:478
+#: app/templates/config/settings.html:485
 msgid "to enable email."
 msgstr "pour activer l'e-mail."
 
-#: app/templates/config/settings.html:484
-#: app/templates/config/settings.html:496
+#: app/templates/config/settings.html:491
+#: app/templates/config/settings.html:503
 msgid "Delivery health"
 msgstr "État de livraison"
 
-#: app/templates/config/settings.html:487
+#: app/templates/config/settings.html:494
 msgid "Degraded"
 msgstr "Dégradé"
 
-#: app/templates/config/settings.html:490
+#: app/templates/config/settings.html:497
 #, python-format
 msgid "One consecutive send failure since last success."
 msgid_plural "%(n)d consecutive send failures since last success."
 msgstr[0] "Un échec d'envoi consécutif depuis le dernier succès."
 msgstr[1] "%(n)d échecs d'envoi consécutifs depuis le dernier succès."
 
-#: app/templates/config/settings.html:499
+#: app/templates/config/settings.html:506
 msgid "Never succeeded"
 msgstr "N'a jamais réussi"
 
-#: app/templates/config/settings.html:502
+#: app/templates/config/settings.html:509
 #, python-format
 msgid "One failure — check SMTP configuration and server logs."
 msgid_plural "%(n)d failures — check SMTP configuration and server logs."
 msgstr[0] "Un échec — vérifiez la configuration SMTP et les journaux du serveur."
 msgstr[1] "%(n)d échecs — vérifiez la configuration SMTP et les journaux du serveur."
 
-#: app/templates/config/settings.html:515
+#: app/templates/config/settings.html:522
 msgid "Configure which events send emails to you or your team."
 msgstr "Configurez quels événements envoient des e-mails à vous ou votre équipe."
 
-#: app/templates/config/settings.html:521
+#: app/templates/config/settings.html:528
 msgid "Map tiles"
 msgstr "Tuiles de carte"
 
-#: app/templates/config/settings.html:525
+#: app/templates/config/settings.html:532
 msgid "GPS flight tracks are rendered on OpenStreetMap by default (no API key needed). For aviation-specific tiles showing airways and airspaces, register a free API key at"
 msgstr "Les traces de vol GPS utilisent OpenStreetMap par défaut (aucune clé API requise). Pour des tuiles aéronautiques affichant voies aériennes et espaces aériens, enregistrez une clé API gratuite sur"
 
-#: app/templates/config/settings.html:527
+#: app/templates/config/settings.html:534
 msgid "and enter it below."
 msgstr "et saisissez-la ci-dessous."
 
-#: app/templates/config/settings.html:528
+#: app/templates/config/settings.html:535
 msgid "Documentation"
 msgstr "Documentation"
 
-#: app/templates/config/settings.html:532
+#: app/templates/config/settings.html:539
 msgid "OpenAIP API key"
 msgstr "Clé API OpenAIP"
 
-#: app/templates/config/settings.html:538
+#: app/templates/config/settings.html:545
 msgid "Paste your OpenAIP API key here"
 msgstr "Collez votre clé API OpenAIP ici"
 
-#: app/templates/config/settings.html:541
+#: app/templates/config/settings.html:548
 msgid "When set, all flight track maps will use OpenAIP aviation tiles (ICAO-style chart with airspaces, airways, airports). Leave blank to use OpenStreetMap."
 msgstr "Si définie, toutes les cartes de traces de vol utiliseront les tuiles aéronautiques OpenAIP (carte ICAO avec espaces aériens, voies aériennes, aéroports). Laisser vide pour utiliser OpenStreetMap."
 
-#: app/templates/config/settings.html:554
+#: app/templates/config/settings.html:561
 msgid "Data tools"
 msgstr "Outils de données"
 
-#: app/templates/config/settings.html:559
+#: app/templates/config/settings.html:566
 msgid "Check every flight with a GPS track against it again (airfields, date, times) and list the differences to review — or confirm that there are none."
 msgstr "Revérifier chaque vol ayant une trace GPS par rapport à celle-ci (aérodromes, date, heures) et lister les différences à examiner — ou confirmer qu'il n'y en a aucune."
 
-#: app/templates/config/settings.html:563
+#: app/templates/config/settings.html:570
 msgid "Run checks"
 msgstr "Lancer les vérifications"
 
-#: app/templates/config/settings.html:571
+#: app/templates/config/settings.html:578
 msgid "Back-fill aircraft type ICAO designators"
 msgstr "Remplir les indicatifs OACI de type d'avion"
 
-#: app/templates/config/settings.html:572
+#: app/templates/config/settings.html:579
 msgid "Resolve aircraft_type_icao for all logbook entries that have a type but no ICAO designator yet."
 msgstr "Résoudre aircraft_type_icao pour toutes les entrées du carnet de vol qui ont un type mais pas encore d'indicatif OACI."
 
-#: app/templates/config/settings.html:576
+#: app/templates/config/settings.html:583
 msgid "Run back-fill now? This will update all matching logbook entries."
 msgstr "Lancer le remplissage rétroactif maintenant ? Cela mettra à jour toutes les entrées correspondantes du carnet de vol."
 
-#: app/templates/config/settings.html:578
-#: app/templates/config/settings.html:593
+#: app/templates/config/settings.html:585
+#: app/templates/config/settings.html:600
 msgid "Run back-fill"
 msgstr "Lancer le remplissage"
 
-#: app/templates/config/settings.html:586
+#: app/templates/config/settings.html:593
 msgid "Back-fill aircraft log from pilot logbook"
 msgstr "Remplissage du carnet avion depuis le carnet de vol pilote"
 
-#: app/templates/config/settings.html:587
+#: app/templates/config/settings.html:594
 msgid "Create aircraft log entries for managed aircraft from pilot logbook entries that have no linked aircraft log entry yet."
 msgstr "Créer des entrées dans le carnet avion pour les avions gérés à partir des entrées du carnet de vol pilote sans entrée liée dans le carnet avion."
 
-#: app/templates/config/settings.html:591
+#: app/templates/config/settings.html:598
 msgid "Run back-fill now? This will create aircraft log entries for all matching pilot logbook entries."
 msgstr "Lancer le remplissage maintenant ? Cela créera des entrées dans le carnet avion pour toutes les entrées correspondantes du carnet de vol pilote."
 
-#: app/templates/config/settings.html:602
+#: app/templates/config/settings.html:609
 msgid "System"
 msgstr "Système"
 
-#: app/templates/config/settings.html:605
+#: app/templates/config/settings.html:612
 msgid "Version"
 msgstr "Version"
 
-#: app/templates/config/settings.html:609
+#: app/templates/config/settings.html:616
 msgid "A newer version is installed automatically right after each successful scheduled backup."
 msgstr "Une nouvelle version est installée automatiquement juste après chaque sauvegarde planifiée réussie."
 
-#: app/templates/config/settings.html:610
+#: app/templates/config/settings.html:617
 msgid "Auto-upgrade: on"
 msgstr "Mise à jour automatique : activée"
 
-#: app/templates/config/settings.html:615
+#: app/templates/config/settings.html:622
 #, python-format
 msgid "Update available: %(version)s"
 msgstr "Mise à jour disponible : %(version)s"
 
-#: app/templates/config/settings.html:615
+#: app/templates/config/settings.html:622
 #, python-format
 msgid "one version behind"
 msgid_plural "%(n)s versions behind"
 msgstr[0] "une version de retard"
 msgstr[1] "%(n)s versions de retard"
 
-#: app/templates/config/settings.html:617
+#: app/templates/config/settings.html:624
 msgid "How to upgrade"
 msgstr "Comment mettre à jour"
 
-#: app/templates/config/settings.html:621
+#: app/templates/config/settings.html:628
 #, python-format
 msgid "Upgrade to %(version)s? The service will restart shortly."
 msgstr "Mettre à jour vers %(version)s ? Le service va redémarrer sous peu."
 
-#: app/templates/config/settings.html:623
+#: app/templates/config/settings.html:630
 msgid "Upgrade now"
 msgstr "Mettre à jour maintenant"
 
-#: app/templates/config/settings.html:624
+#: app/templates/config/settings.html:631
 msgid "Creating pre-upgrade backup…"
 msgstr "Création de la sauvegarde avant mise à niveau…"
 
-#: app/templates/config/settings.html:629
+#: app/templates/config/settings.html:636
 msgid "Up to date"
 msgstr "À jour"
 
-#: app/templates/config/settings.html:634
+#: app/templates/config/settings.html:641
 msgid "Refresh version check"
 msgstr "Actualiser la vérification de version"
 
-#: app/templates/config/settings.html:643
+#: app/templates/config/settings.html:650
 msgid "One-click upgrades need a one-time update on the server: the cron job must now run openhangar-launcher.sh, which only runs scripts taken from the signed image."
 msgstr "Les mises à jour en un clic demandent une adaptation unique sur le serveur : la tâche cron doit désormais lancer openhangar-launcher.sh, qui n’exécute que des scripts tirés de l’image signée."
 
-#: app/templates/config/settings.html:644
+#: app/templates/config/settings.html:651
 msgid "How to update it"
 msgstr "Comment l’adapter"
 
-#: app/templates/config/settings.html:649
+#: app/templates/config/settings.html:656
 msgid "Last upgrade"
 msgstr "Dernière mise à jour"
 
-#: app/templates/config/settings.html:654
+#: app/templates/config/settings.html:661
 msgid "Environment"
 msgstr "Environnement"
 
-#: app/templates/config/settings.html:658
+#: app/templates/config/settings.html:665
 msgid "Debug: on"
 msgstr "Débogage : activé"
 
-#: app/templates/config/settings.html:660
+#: app/templates/config/settings.html:667
 msgid "Debug: off"
 msgstr "Débogage : désactivé"
 
-#: app/templates/config/settings.html:665
+#: app/templates/config/settings.html:672
 msgid "Offline support (Service Worker)"
 msgstr "Assistance hors ligne (Service Worker)"
 
-#: app/templates/config/settings.html:670
+#: app/templates/config/settings.html:677
 msgid "Disabled in dev mode"
 msgstr "Désactivé en mode développement"
 
-#: app/templates/config/settings.html:671
+#: app/templates/config/settings.html:678
 #, python-format
 msgid "Set %(var)s to test offline features locally."
 msgstr "Définissez %(var)s pour tester les fonctionnalités hors ligne en local."
 
-#: app/templates/config/settings.html:674
+#: app/templates/config/settings.html:681
 msgid "Active in this browser"
 msgstr "Actif dans ce navigateur"
 
-#: app/templates/config/settings.html:674
+#: app/templates/config/settings.html:681
 msgid "Not active in this browser"
 msgstr "Non actif dans ce navigateur"
 
-#: app/templates/config/settings.html:674
+#: app/templates/config/settings.html:681
 msgid "Checking…"
 msgstr "Vérification en cours…"
 
-#: app/templates/config/settings.html:678
+#: app/templates/config/settings.html:685
 msgid "Instant screens from saved pages"
 msgstr "Écrans instantanés depuis les pages enregistrées"
 
-#: app/templates/config/settings.html:683
+#: app/templates/config/settings.html:690
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: app/templates/config/settings.html:685
+#: app/templates/config/settings.html:692
 #, python-format
 msgid "Set by %(var)s on the server. Turn off if users report out-of-date screens."
 msgstr "Défini par %(var)s sur le serveur. À désactiver si des utilisateurs signalent des écrans pas à jour."
 
-#: app/templates/config/settings.html:690
+#: app/templates/config/settings.html:697
 msgid "Database size"
 msgstr "Taille de la base de données"
 
-#: app/templates/config/settings.html:696
+#: app/templates/config/settings.html:703
 msgid "Upload storage"
 msgstr "Stockage des fichiers téléversés"
 
-#: app/templates/config/settings.html:701
+#: app/templates/config/settings.html:708
 msgid "Original GPS files"
 msgstr "Fichiers GPS d'origine"
 
-#: app/templates/config/settings.html:702
+#: app/templates/config/settings.html:709
 #: app/templates/flights/removed_gps_files.html:3
 #: app/templates/flights/removed_gps_files.html:9
 #: app/templates/partials/_entry_detail_map.html:55
 msgid "Removed GPS files"
 msgstr "Fichiers GPS retirés"
 
-#: app/templates/config/settings.html:707
+#: app/templates/config/settings.html:714
 msgid "Uptime"
 msgstr "Disponibilité"
 
-#: app/templates/config/settings.html:709
+#: app/templates/config/settings.html:716
 msgid "Uptime 24h"
 msgstr "Disponibilité 24h"
 
-#: app/templates/config/settings.html:710
+#: app/templates/config/settings.html:717
 msgid "Uptime 30d"
 msgstr "Disponibilité 30j"
 
-#: app/templates/config/settings.html:714
+#: app/templates/config/settings.html:721
 msgid "Response time"
 msgstr "Temps de réponse"
 
-#: app/templates/config/settings.html:716
+#: app/templates/config/settings.html:723
 msgid "Response time 24h"
 msgstr "Temps de réponse 24h"
 
-#: app/templates/config/settings.html:717
+#: app/templates/config/settings.html:724
 msgid "Response time 30d"
 msgstr "Temps de réponse 30j"
 
-#: app/templates/config/settings.html:723
+#: app/templates/config/settings.html:730
 msgid "Monitoring badges could not be loaded. Check OPENHANGAR_GATUS_ENDPOINT_URL and OPENHANGAR_GATUS_AUTH_HEADER."
 msgstr "Les badges de supervision n'ont pas pu être chargés. Vérifiez OPENHANGAR_GATUS_ENDPOINT_URL et OPENHANGAR_GATUS_AUTH_HEADER."
 
-#: app/templates/config/settings.html:733
-#: app/templates/config/settings.html:748
+#: app/templates/config/settings.html:740
+#: app/templates/config/settings.html:755
 #: app/templates/config/tenant_list.html:3
 #: app/templates/config/tenant_list.html:11
 msgid "Tenants"
 msgstr "Organisations"
 
-#: app/templates/config/settings.html:735
+#: app/templates/config/settings.html:742
 msgid "Manage tenants"
 msgstr "Gérer les organisations"
 
-#: app/templates/config/settings.html:739
+#: app/templates/config/settings.html:746
 #, python-format
 msgid "This instance hosts one tenant."
 msgid_plural "This instance hosts %(count)s tenants."
 msgstr[0] "Cette instance héberge une organisation."
 msgstr[1] "Cette instance héberge %(count)s organisations."
 
-#: app/templates/config/settings.html:741
+#: app/templates/config/settings.html:748
 #: app/templates/config/tenant_list.html:19
 msgid "Add tenant"
 msgstr "Ajouter une organisation"
 
-#: app/templates/config/settings.html:751
+#: app/templates/config/settings.html:758
 msgid "This is a single-tenant installation. You can add a second tenant to host multiple independent users or organisations on the same instance."
 msgstr "Il s'agit d'une installation à organisation unique. Vous pouvez ajouter une seconde organisation pour héberger plusieurs utilisateurs ou organisations indépendants sur la même instance."
 
-#: app/templates/config/settings.html:753
+#: app/templates/config/settings.html:760
 msgid "Add a second tenant"
 msgstr "Ajouter une seconde organisation"
 
-#: app/templates/config/settings.html:759
+#: app/templates/config/settings.html:766
 #: app/templates/config/tenant_create.html:59
 msgid "Log your own flights — no aircraft management, no fleet features."
 msgstr "Enregistrez vos propres vols — sans gestion d'avion, sans fonctionnalités de flotte."
 
-#: app/templates/config/settings.html:760
+#: app/templates/config/settings.html:767
 #: app/templates/config/tenant_create.html:60
 msgid "Own and manage one or more aircraft. Rental to others is optional."
 msgstr "Possédez et gérez un ou plusieurs avions. La location à des tiers est optionnelle."
 
-#: app/templates/config/settings.html:761
+#: app/templates/config/settings.html:768
 #: app/templates/config/tenant_create.html:61
 msgid "Co-own aircraft with others. Co-owners each get their own account with shared access."
 msgstr "Co-posséder des avions avec d'autres. Chaque copropriétaire dispose de son propre compte avec accès partagé."
 
-#: app/templates/config/settings.html:762
+#: app/templates/config/settings.html:769
 #: app/templates/config/tenant_create.html:62
 msgid "Member-based flying club with a shared fleet and club name branding."
 msgstr "Club d'aviation basé sur des membres avec une flotte partagée et l'image du club."
 
-#: app/templates/config/settings.html:763
+#: app/templates/config/settings.html:770
 #: app/templates/config/tenant_create.html:63
 msgid "Training organisation with a shared fleet and school name branding."
 msgstr "Organisation de formation avec une flotte partagée et l'image de l'école."

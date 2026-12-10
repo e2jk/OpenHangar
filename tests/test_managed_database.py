@@ -59,6 +59,10 @@ def test_a_second_instance_gets_its_own_names(tmp_path: Path) -> None:
     out = result.stdout
     assert "  demo-db-upgrade:\n" in out
     assert "  demo-db:\n" in out
+    assert "  demo-db-roles:\n" in out
+    assert "condition: service_started" in out
+    assert "rolname = current_user" in out
+    assert "SET SESSION AUTHORIZATION openhangar_role_transition;" in out
     assert "${DEMO_POSTGRES_PASSWORD}" in out
     # Compose reads an included file's paths from its own folder, one down.
     assert "- ../demo/postgres:/var/lib/postgresql" in out
