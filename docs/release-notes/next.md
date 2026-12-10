@@ -11,6 +11,12 @@
   page). Once a backup of the upgraded database has succeeded, it can be
   deleted from the Configuration page with one-click upgrades set up, or
   the page shows the command to run (#845).
+- The aircraft logbook and the pilot logbook now share one table: the same
+  look, columns drawn the same way, and in both a full view (EASA-style
+  grouped columns, with departure and arrival places and times and a
+  Remarks column) and a compact one that fits the screen. Dates read the
+  same in both (e.g. 07 Dec 2026). The pilot logbook drops a duplicated
+  Night column under Single Pilot (night time stays under Conditions).
 
 **Maintenance**
 

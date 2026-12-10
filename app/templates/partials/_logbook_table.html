@@ -1,0 +1,248 @@
+{#
+  The logbook views shared by the aircraft's flight log and the pilot
+  logbook: both list the same flights (one Flight row each), so every
+  column is drawn here once, and each logbook only picks its columns.
+
+    {% import 'partials/_logbook_table.html' as lt with context %}
+    {{ lt.views(flights, 'airframe', full_cols, compact_cols, totals, totals_label) }}
+
+  `kind` ('airframe' or 'pilot') decides where a row opens, which hours a
+  card shows and which action buttons a row has. Columns that share a
+  `group` get the EASA-style two-line header. The full view is the default
+  on wide screens; the compact view (cards on a phone, a one-line-per-flight
+  table wider) fits the screen (components.css, logbook_view_toggle.js).
+#}
+{% set COLS = {
+  'date': (_('Date'), none, ''),
+  'aircraft': (_('Aircraft'), none, ''),
+  'aircraft_type': (_('Aircraft type'), none, ''),
+  'registration': (_('Registration'), none, ''),
+  'route': (_('Route'), none, ''),
+  'dep_place': (_('Place'), _('Departure'), ''),
+  'dep_time': (_('UTC'), _('Departure'), ''),
+  'arr_place': (_('Place'), _('Arrival'), ''),
+  'arr_time': (_('UTC'), _('Arrival'), ''),
+  'times': (_('UTC times'), none, ''),
+  'pic': (_('PIC'), none, ''),
+  'pic_name': (_('PIC name'), none, ''),
+  'landings': (_('Ldg'), none, 'text-end'),
+  'ldg_day': (_('Day'), _('Landings'), 'text-end'),
+  'ldg_night': (_('Night'), _('Landings'), 'text-end'),
+  'sp_se': (_('S/E'), _('Single Pilot'), 'text-end'),
+  'sp_me': (_('M/E'), _('Single Pilot'), 'text-end'),
+  'multi_pilot': (_('Multi-pilot'), none, 'text-end'),
+  'sim': (_('Sim'), none, 'text-end'),
+  'total': (_('Total'), none, 'text-end'),
+  'airframe_time': (_('Duration'), none, 'text-end'),
+  'night': (_('Night'), _('Conditions'), 'text-end'),
+  'ifr': (_('Instr.'), _('Conditions'), 'text-end'),
+  'fn_pic': (_('PIC'), _('Function'), 'text-end'),
+  'fn_copilot': (_('Co-P'), _('Function'), 'text-end'),
+  'fn_dual': (_('Dual'), _('Function'), 'text-end'),
+  'fn_instructor': (_('Inst.'), _('Function'), 'text-end'),
+  'nature': (_('Nature'), none, ''),
+  'counter': (_('Counter'), none, 'text-end'),
+  'remarks': (_('Remarks'), none, ''),
+  'actions': ('', none, 'text-end text-nowrap'),
+} %}
+
+{% macro hours(v) %}{{ ('%g' % (v | float | round(2))) if v is not none else '—' }}{% endmacro %}
+
+{# The aircraft's hours for a flight: its flight time, else its counters. #}
+{% macro airframe_hours(f) %}{{ hours(f.flight_time if f.flight_time is not none else
+  ((f.flight_time_counter_end - f.flight_time_counter_start)
+    if f.flight_time_counter_end is not none and f.flight_time_counter_start is not none else none)) }}{% endmacro %}
+
+{# A card's hours: the aircraft's, or the pilot's (an FSTD session's own). #}
+{% macro row_hours(f, kind) %}{{ airframe_hours(f) if kind == 'airframe' else hours(f.fstd_duration if is_fstd(f) else f.total_flight_time) }}{% endmacro %}
+
+{% macro row_href(f, kind) %}{{ url_for('aircraft.flight_detail', aircraft_id=f.aircraft_id, flight_id=f.id, **logbook_context('airframe'))
+  if kind == 'airframe' else url_for('pilots.view_entry', entry_id=f.id, **logbook_context('pilot')) }}{% endmacro %}
+
+{% macro row_class(f) %}oh-cursor-pointer{% if focus_id is defined and focus_id and f.id == focus_id %} oh-logbook-focus{% endif %}{% if f.entry_type == 'fstd' %} oh-fstd-row{% endif %}{% endmacro %}
+
+{% macro is_fstd(f) %}{{ 'y' if f.entry_type == 'fstd' else '' }}{% endmacro %}
+
+{% macro fstd_badge() %}<span class="badge oh-bg-navy-solid oh-fs-08"><i class="bi bi-display me-1"></i>{{ _('FSTD') }}</span>{% endmacro %}
+
+{% macro place(icao) %}{% if icao %}<span title="{{ icao | airport_name }}">{{ icao }}</span>{% else %}—{% endif %}{% endmacro %}
+
+{# Block times, else takeoff and landing (said in the title). #}
+{% macro time_pair(f) %}{% if f.departure_time and f.arrival_time %}<span title="{{ _('Block off – block on') }}">{{ f.departure_time.strftime('%H:%M') }}–{{ f.arrival_time.strftime('%H:%M') }}</span>{% elif f.takeoff_time and f.landing_time %}<span title="{{ _('Takeoff – landing') }}">{{ f.takeoff_time.strftime('%H:%M') }}–{{ f.landing_time.strftime('%H:%M') }}</span>{% else %}—{% endif %}{% endmacro %}
+
+{% macro one_time(block, fallback) %}{% if block %}{{ block.strftime('%H:%M') }}{% elif fallback %}<span title="{{ _('Takeoff – landing') }}">{{ fallback.strftime('%H:%M') }}</span>{% else %}—{% endif %}{% endmacro %}
+
+{# The small marks after a route: night, GPS track, photos, time to review. #}
+{% macro marks(f) -%}
+  {% if f.night_time %}<i class="bi bi-moon-stars text-muted ms-1 oh-fs-08" title="{{ _('Night flying') }}"></i>{% endif %}
+  {% if f.gps_track_id %}<i class="bi bi-geo-alt text-muted ms-1 oh-fs-08" title="{{ _('GPS track') }}"></i>{% endif %}
+  {% if f.flight_counter_photo or f.engine_counter_photo or f.fuel_photo or f.flight_counter_photo_preflight or f.engine_counter_photo_preflight %}<i class="bi bi-camera text-muted ms-1 oh-fs-08" title="{{ _('Has photo') }}"></i>{% endif %}
+  {% if f.source == "logbook_import" and f.flight_time is none %}<i class="bi bi-clock-history text-warning ms-1 oh-fs-08" title="{{ _('Imported from pilot logbook — flight time needs manual review') }}"></i>{% endif %}
+{%- endmacro %}
+
+{# badge=false where the row's Aircraft column already says FSTD. #}
+{% macro route(f, badge=true) -%}
+  {% if is_fstd(f) %}{% if badge %}{{ fstd_badge() }} {% endif %}{{ f.fstd_type or '—' }}{% else %}{{ place(f.departure_icao) }} → {{ place(f.arrival_icao) }}{% endif %}{{ marks(f) }}
+{%- endmacro %}
+
+{% macro remarks(f, kind) -%}
+  {%- set mine = f.personal_remark_for(session.get('user_id')) if kind == 'pilot' else none -%}
+  {%- set text = (f.notes or '') ~ (' · ' if f.notes and mine else '') ~ (mine or '') -%}
+  <span title="{{ text }}">{{ text }}</span>
+{%- endmacro %}
+
+{# A flight shared with another linked pilot shows only this pilot's own
+   function hours (flights/shared_flight.py). #}
+{% macro function_hours(f, field) %}{{ hours(f[field]) if field in f.visible_function_fields(session.get('user_id')) else '—' }}{% endmacro %}
+
+{% macro actions(f, kind) %}
+  {%- set ctx = logbook_context(kind) -%}
+  {%- set uid = session.get('user_id') -%}
+  {% if kind == 'pilot' and f.other_linked_user_ids(uid) %}
+  <a href="{{ url_for('flights.crew_entry', flight_id=f.id, **ctx) }}" class="btn btn-ac-ghost btn-xs me-1" title="{{ _('My part of this flight') }}"><i class="bi bi-person-lines-fill"></i></a>
+  {% endif %}
+  {% if kind == 'pilot' and f.aircraft_id %}
+  <a href="{{ url_for('aircraft.flight_detail', aircraft_id=f.aircraft_id, flight_id=f.id, **ctx) }}" class="btn btn-ac-ghost btn-xs me-1" title="{{ _('Aircraft logbook') }}"><i class="bi bi-journal-text"></i></a>
+  {% endif %}
+  <a href="{{ row_href(f, kind) }}" class="btn btn-ac-ghost btn-xs me-1" title="{{ _('View') }}"><i class="bi bi-eye"></i></a>
+  {% if kind == 'pilot' or is_pilot %}
+  <a href="{{ url_for('flights.edit_flight', flight_id=f.id, **ctx) if f.aircraft_id else url_for('pilots.edit_entry', entry_id=f.id, **ctx) }}" class="btn btn-ac-secondary btn-xs me-1" title="{{ _('Edit') }}"><i class="bi bi-pencil"></i></a>
+  {% if kind == 'airframe' %}
+  <form method="post" action="{{ url_for('flights.delete_flight', aircraft_id=f.aircraft_id, flight_id=f.id) }}" class="d-inline"
+        data-confirm="{{ _('Remove this flight from the aircraft log? It stays in the pilot logbook of the crew linked to it.') if f.other_linked_user_ids(uid) else _('Delete this flight entry?') }}">
+  {% else %}
+  {# One row is both the pilot's own record and the aircraft log entry. #}
+  <form method="post" action="{{ url_for('pilots.delete_entry', entry_id=f.id) }}" class="d-inline"
+        data-confirm="{{ _('Remove this flight from your logbook? It stays in the other pilot\'s logbook.') if f.other_linked_user_ids(uid) else (_('Delete this logbook entry and its aircraft log entry? This cannot be undone.') if f.aircraft_id else _('Delete this logbook entry?')) }}">
+  {% endif %}
+    <button type="submit" class="btn btn-ac-danger btn-xs" title="{{ _('Delete') }}"><i class="bi bi-trash"></i></button>
+  </form>
+  {% endif %}
+{% endmacro %}
+
+{% macro cell(key, f, kind, edge) -%}
+{%- set cls = COLS[key][2] ~ (' col-group' if edge else '') -%}
+{%- if key == 'date' -%}<td class="{{ cls }}">{{ format_date(f.date, format='dd MMM y') }}</td>
+{%- elif key == 'aircraft' -%}<td class="{{ cls }}">{% if is_fstd(f) %}{{ fstd_badge() }}{% else %}<span title="{{ f.display_aircraft_type or '' }}">{{ f.display_registration or '—' }}</span>{% endif %}</td>
+{%- elif key == 'aircraft_type' -%}<td class="{{ cls }}">{% if is_fstd(f) %}{{ fstd_badge() }} {{ f.fstd_type or '' }}{% if f.display_aircraft_type %}<div class="text-muted oh-fs-08">{{ f.display_aircraft_type }}</div>{% endif %}{% else %}{{ f.display_aircraft_type or '—' }}{% endif %}</td>
+{%- elif key == 'registration' -%}<td class="{{ cls }}">{{ f.display_registration or '—' }}</td>
+{%- elif key == 'route' -%}<td class="{{ cls }} fw-semibold oh-text-navy">{{ route(f, badge=false) }}</td>
+{%- elif key == 'dep_place' -%}<td class="{{ cls }} fw-semibold">{{ place(f.departure_icao) }}{{ marks(f) }}</td>
+{%- elif key == 'dep_time' -%}<td class="{{ cls }}">{{ one_time(f.departure_time, f.takeoff_time) }}</td>
+{%- elif key == 'arr_place' -%}<td class="{{ cls }} fw-semibold">{{ place(f.arrival_icao) }}</td>
+{%- elif key == 'arr_time' -%}<td class="{{ cls }}">{{ one_time(f.arrival_time, f.landing_time) }}</td>
+{%- elif key == 'times' -%}<td class="{{ cls }} text-muted">{{ time_pair(f) }}</td>
+{%- elif key in ('pic', 'pic_name') -%}<td class="{{ cls }} oh-cell-name" title="{{ f.pic_name or '' }}">{{ f.pic_name or '—' }}</td>
+{%- elif key == 'landings' -%}<td class="{{ cls }}">{{ (f.landing_count if kind == 'airframe' and f.landing_count is not none else ((f.landings_day or 0) + (f.landings_night or 0))) or '—' }}</td>
+{%- elif key == 'ldg_day' -%}<td class="{{ cls }}">{{ f.landings_day or '—' }}</td>
+{%- elif key == 'ldg_night' -%}<td class="{{ cls }}">{{ f.landings_night or '—' }}</td>
+{%- elif key == 'sp_se' -%}<td class="{{ cls }}">{{ hours(f.single_pilot_se) }}</td>
+{%- elif key == 'sp_me' -%}<td class="{{ cls }}">{{ hours(f.single_pilot_me) }}</td>
+{%- elif key == 'multi_pilot' -%}<td class="{{ cls }}">{{ hours(f.multi_pilot) }}</td>
+{%- elif key == 'sim' -%}<td class="{{ cls }}">{{ hours(f.fstd_duration) }}</td>
+{%- elif key == 'total' -%}<td class="{{ cls }} fw-semibold oh-text-navy">{{ hours(f.total_flight_time) }}</td>
+{%- elif key == 'airframe_time' -%}<td class="{{ cls }} fw-semibold oh-text-navy">{{ airframe_hours(f) }}</td>
+{%- elif key == 'night' -%}<td class="{{ cls }}">{{ hours(f.night_time) }}</td>
+{%- elif key == 'ifr' -%}<td class="{{ cls }}">{{ hours(f.instrument_time) }}</td>
+{%- elif key == 'fn_pic' -%}<td class="{{ cls }}">{{ function_hours(f, 'function_pic') }}</td>
+{%- elif key == 'fn_copilot' -%}<td class="{{ cls }}">{{ function_hours(f, 'function_copilot') }}</td>
+{%- elif key == 'fn_dual' -%}<td class="{{ cls }}">{{ function_hours(f, 'function_dual') }}</td>
+{%- elif key == 'fn_instructor' -%}<td class="{{ cls }}">{{ function_hours(f, 'function_instructor') }}</td>
+{%- elif key == 'nature' -%}<td class="{{ cls }} text-muted">{{ f.nature_of_flight or '—' }}</td>
+{%- elif key == 'counter' -%}<td class="{{ cls }} text-muted">{% if f.flight_time_counter_end is not none %}{{ "%.1f"|format(f.flight_time_counter_end|float) }}{% elif f.engine_time_counter_end is not none %}{{ "%.1f"|format(f.engine_time_counter_end|float) }}{% else %}—{% endif %}</td>
+{%- elif key == 'remarks' -%}<td class="{{ cls }} oh-mw-160 overflow-hidden oh-text-ellipsis text-muted">{{ remarks(f, kind) }}</td>
+{%- elif key == 'actions' -%}<td class="{{ cls }}" data-stop-prop>{{ actions(f, kind) }}</td>
+{%- endif -%}
+{%- endmacro %}
+
+{# The columns where a new header group starts get a left border. #}
+{% macro _edges(cols) %}{% set ns = namespace(prev=none, out=[]) %}{% for key in cols %}{% set g = COLS[key][1] %}{% if not loop.first and (g or ns.prev) and g != ns.prev %}{% set ns.out = ns.out + [key] %}{% endif %}{% set ns.prev = g %}{% endfor %}{{ ns.out | join(',') }}{% endmacro %}
+
+{% macro head(cols, edges) %}
+{%- set g = namespace(any=false) -%}{%- for key in cols if COLS[key][1] -%}{%- set g.any = true -%}{%- endfor -%}{%- set grouped = g.any -%}
+<thead>
+  <tr>
+  {%- set ns = namespace(prev=none) -%}
+  {%- for key in cols -%}
+    {%- set label, group, cls = COLS[key] -%}
+    {%- set edge = ' col-group' if key in edges else '' -%}
+    {%- if not group -%}
+    <th class="{{ cls }}{{ edge }}"{% if grouped %} rowspan="2"{% endif %}>{{ label }}</th>
+    {%- elif group != ns.prev -%}
+    {%- set span = namespace(n=0, on=true) -%}
+    {%- for other in cols[loop.index0:] -%}{%- if span.on and COLS[other][1] == group -%}{%- set span.n = span.n + 1 -%}{%- else -%}{%- set span.on = false -%}{%- endif -%}{%- endfor -%}
+    <th colspan="{{ span.n }}" class="text-center{{ edge }}">{{ group }}</th>
+    {%- endif -%}
+    {%- set ns.prev = group -%}
+  {%- endfor -%}
+  </tr>
+  {%- if grouped %}
+  <tr>
+  {%- for key in cols if COLS[key][1] -%}
+    <th class="{{ COLS[key][2] }}{{ ' col-group' if key in edges else '' }}">{{ COLS[key][0] }}</th>
+  {%- endfor -%}
+  </tr>
+  {%- endif %}
+</thead>
+{% endmacro %}
+
+{% macro table(rows, kind, cols, table_class, totals=none, totals_label='') %}
+{%- set edges = _edges(cols).split(',') -%}
+<table class="table table-hover mb-0 {{ table_class }}">
+  {{ head(cols, edges) }}
+  <tbody>
+    {%- for f in rows %}
+    <tr class="{{ row_class(f) }}" data-logbook-flight="{{ f.id }}" data-href="{{ row_href(f, kind) }}">
+      {%- for key in cols %}{{ cell(key, f, kind, key in edges) }}{% endfor %}
+    </tr>
+    {%- endfor %}
+  </tbody>
+  {%- if totals %}
+  {%- set lead = namespace(n=0, done=false) -%}
+  {%- for key in cols -%}{%- if not lead.done and key not in totals -%}{%- set lead.n = lead.n + 1 -%}{%- else -%}{%- set lead.done = true -%}{%- endif -%}{%- endfor %}
+  <tfoot>
+    <tr>
+      <td colspan="{{ lead.n }}">{{ totals_label }}</td>
+      {%- for key in cols[lead.n:] %}
+      <td class="{{ COLS[key][2] }}{{ ' col-group' if key in edges else '' }}">{% if key in totals %}{{ hours(totals[key]) if totals[key] else '—' }}{% endif %}</td>
+      {%- endfor %}
+    </tr>
+  </tfoot>
+  {%- endif %}
+</table>
+{% endmacro %}
+
+{# A phone's card: the date, times and hours, the route, then the aircraft
+   (pilot logbook) and the PIC. #}
+{% macro card(f, kind) %}
+<div class="oh-logbook-compact-item {{ row_class(f) }}" data-logbook-flight="{{ f.id }}" data-href="{{ row_href(f, kind) }}">
+  <div class="oh-logbook-compact-row1">
+    <span class="text-muted oh-fs-085">{{ format_date(f.date, format='dd MMM y') }}{% if (f.departure_time and f.arrival_time) or (f.takeoff_time and f.landing_time) %} · {{ time_pair(f) }}{% endif %}</span>
+    {% set h = row_hours(f, kind) | trim %}
+    <span class="oh-text-navy fw-bold">{{ h }}{% if h != '—' %} h{% endif %}</span>
+  </div>
+  <div class="oh-logbook-compact-route">{{ route(f) }}</div>
+  <div class="oh-logbook-compact-meta">
+    {% if kind == 'pilot' and not is_fstd(f) %}<span>{{ f.display_aircraft_type or '—' }} · {{ f.display_registration or '—' }}</span>{% endif %}
+    <span class="oh-cell-name">{{ _('PIC') }}: {{ f.pic_name or '—' }}</span>
+  </div>
+</div>
+{% endmacro %}
+
+{# Both views of a logbook: the compact one (cards on a phone, a condensed
+   table wider) and the full one; CSS and the switch show one of them. #}
+{% macro views(rows, kind, full_cols, compact_cols, totals=none, totals_label='') %}
+<div class="ac-form-card p-0 mb-3 oh-logbook-compact" data-oh-logbook-compact>
+  <div class="d-sm-none">
+    {% for f in rows %}{{ card(f, kind) }}{% endfor %}
+  </div>
+  <div class="d-none d-sm-block table-responsive">
+    {{ table(rows, kind, compact_cols, 'table-sm oh-fs-088 oh-logbook-condensed') }}
+  </div>
+</div>
+<div class="ac-form-card p-0 mb-3 oh-logbook-detailed" data-oh-logbook-detailed>
+  <div class="table-responsive">
+    {{ table(rows, kind, full_cols, 'logbook-table', totals, totals_label) }}
+  </div>
+</div>
+{% endmacro %}
