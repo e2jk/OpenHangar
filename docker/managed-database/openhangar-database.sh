@@ -26,6 +26,8 @@
 # changes these two lines (and docker/pg-upgrade), and every managed instance
 # follows at its next one-click upgrade.
 set -euo pipefail
+# No file names expanded from a header read back from the host.
+set -f
 
 POSTGRES_IMAGE="postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
 UPGRADE_IMAGE="ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:17e0686f5368f9789dc6eb9059ba54a0ca6e38bfca45a18f72704c33f50605cb"
