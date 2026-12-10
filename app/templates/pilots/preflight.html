@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block title %}{{ _('Pre-flight check') }} — OpenHangar{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ _('Pre-flight check') }}</h1>
+    <a class="btn btn-ac-ghost" href="{{ logbook_list_url() }}">{{ _('Logbook') }}</a>
+  </div>
+  <p>{{ _('Save privately to keep a record of what you considered before departure.') }}</p>
+  <p><a href="{{ url_for('pilots.preflight_saved') }}">{{ _('My pre-flight checks') }}</a></p>
+
+  <section class="ac-form-card p-4 mb-4">
+    <h2 class="h5">{{ _('Aircraft') }}</h2>
+    {% if fleet %}
+    <form action="{{ url_for('pilots.preflight') }}" method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+      <label for="preflight-aircraft">{{ _('Aircraft') }}</label>
+      <select class="form-select w-auto" name="aircraft_id" id="preflight-aircraft">
+        <option value="">{{ _('No aircraft selected') }}</option>
+        {% for item in fleet %}
+        <option value="{{ item.id }}"{% if aircraft and aircraft.id == item.id %} selected{% endif %}>{{ item.registration }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-ac-secondary" type="submit">{{ _('Show aircraft status') }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% set current_aircraft = aircraft %}
+  {% include "pilots/_preflight_records.html" %}
+  {% from "pilots/_preflight_prompts.html" import groups, options %}
+  <form id="preflight-check" method="post" action="{{ url_for('pilots.save_preflight') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="snapshot" value="{{ snapshot_token }}">
+    <p id="preflight-borderline-warning" class="alert alert-warning" role="status" hidden>
+      {{ _('Several factors are borderline. Consider how they combine before deciding whether to depart.') }}
+    </p>
+    {% for heading, questions in groups %}
+    <section class="ac-form-card p-4 mb-4">
+      <h2 class="h5">{{ heading }}</h2>
+      {% for key, prompt in questions %}
+      <fieldset class="mb-3">
+        <legend class="fs-6">{{ prompt }}</legend>
+        {% for value, label in options %}
+        <label class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="{{ key }}" value="{{ value }}" autocomplete="off"{% if value == 'unchecked' %} checked{% endif %}>
+          {{ label }}
+        </label>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+    </section>
+    {% endfor %}
+    <button class="btn btn-ac-primary" type="submit">{{ _('Save pre-flight check privately') }}</button>
+  </form>
+</div>
+{% endblock %}

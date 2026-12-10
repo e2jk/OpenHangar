@@ -55,6 +55,7 @@ from flights.shared_flight import (  # pyright: ignore[reportMissingImports]
     restore_other_pilots,
     shared_snapshot,
 )
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from models import (  # pyright: ignore[reportMissingImports]
     Aircraft,
     CrewRole,
@@ -72,6 +73,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     PersonalMinimumsSection,
     PersonalMinimumsStatus,
     PersonalMinimumsTag,
+    PilotPreflightCheck,
     PilotProfile,
     Reservation,
     ReservationStatus,
@@ -986,6 +988,207 @@ def view_entry(entry_id: int) -> ResponseReturnValue:
     )
 
 
+_PREFLIGHT_FIELDS = (
+    "performance",
+    "loading",
+    "inspection",
+    "skills",
+    "fitness",
+    "contingency",
+    "records",
+    "conditions",
+)
+_PREFLIGHT_ANSWERS = {"acceptable", "borderline", "concern", "unchecked"}
+
+
+def _preflight_snapshot(uid: int, aircraft: Aircraft | None) -> dict[str, Any]:
+    from pilots.currency import per_class_currency, recent_flights
+
+    profile = PilotProfile.query.filter_by(user_id=uid).first()
+    owner = lc.Owner(pilot_user_id=uid)
+    medical = lc.coverage_until(owner, DocType.MEDICAL) or (
+        profile.medical_expiry if profile else None
+    )
+    licence = lc.coverage_until(owner, DocType.LICENSE)
+    classes = per_class_currency(recent_flights(uid))["by_class"]
+    return {
+        "version": 1,
+        "aircraft": {
+            "registration": aircraft.registration,
+            "grounded": aircraft.is_grounded,
+            "arc_until": str(aircraft.arc_covered_until or ""),
+            "insurance_until": str(aircraft.insurance_covered_until or ""),
+            "weight_balance": aircraft.wb_config is not None,
+        }
+        if aircraft
+        else None,
+        "landings": [
+            {
+                "class": row["class"],
+                "type": row["type"],
+                "count": row["passenger"]["count"],
+            }
+            for row in classes
+        ],
+        "medical_until": str(medical or ""),
+        "licence_until": str(licence or ""),
+        "minimums": get_active_revision(uid) is not None,
+    }
+
+
+def _preflight_signer() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(
+        current_app.secret_key or "", salt="preflight-snapshot"
+    )
+
+
+@pilots_bp.get("/pilot/preflight")
+@login_required
+@require_pilot_access
+def preflight() -> ResponseReturnValue:
+    uid = _current_user_id()
+    tenant_id = _pilot_tenant_id(uid)
+    fleet = accessible_aircraft(tenant_id).all() if tenant_id is not None else []
+    selected_id = request.args.get("aircraft_id", type=db_id)
+    aircraft = next((item for item in fleet if item.id == selected_id), None)
+    if request.args.get("aircraft_id") and aircraft is None:
+        return abort(404)
+
+    snapshot = _preflight_snapshot(uid, aircraft)
+    token = _preflight_signer().dumps(
+        {
+            "user_id": uid,
+            "aircraft_id": selected_id,
+            "captured_at": _datetime.now(UTC).isoformat(),
+            "snapshot": snapshot,
+        }
+    )
+    return render_template(
+        "pilots/preflight.html",
+        fleet=fleet,
+        aircraft=aircraft,
+        snapshot=snapshot,
+        snapshot_token=token,
+    )
+
+
+@pilots_bp.post("/pilot/preflight")
+@login_required
+@require_pilot_access
+def save_preflight() -> ResponseReturnValue:
+    from utils import user_can_access_aircraft
+
+    uid = _current_user_id()
+    try:
+        captured = _preflight_signer().loads(
+            request.form.get("snapshot", ""), max_age=3600
+        )
+    except BadSignature:
+        flash(
+            _("The pre-flight check expired. Open it again to refresh the records."),
+            "warning",
+        )
+        return redirect(url_for("pilots.preflight"))
+    if captured["user_id"] != uid:
+        return abort(404)
+    aircraft_id = captured["aircraft_id"]
+    if aircraft_id is not None and not user_can_access_aircraft(aircraft_id):
+        return abort(404)
+
+    answers = {name: request.form.get(name, "unchecked") for name in _PREFLIGHT_FIELDS}
+    if not set(answers.values()) <= _PREFLIGHT_ANSWERS:
+        return abort(400)
+    check = PilotPreflightCheck(
+        user_id=uid,
+        aircraft_id=aircraft_id,
+        captured_at=_datetime.fromisoformat(captured["captured_at"]),
+        saved_at=_datetime.now(UTC),
+        answers=answers,
+        snapshot=captured["snapshot"],
+        borderline_flag=sum(answer == "borderline" for answer in answers.values()) >= 2,
+    )
+    db.session.add(check)
+    db.session.commit()
+    return redirect(url_for("pilots.preflight_detail", check_id=check.id))
+
+
+def _own_preflight_query() -> Any:
+    return PilotPreflightCheck.query.filter_by(user_id=_current_user_id())
+
+
+@pilots_bp.get("/pilot/preflight/saved")
+@login_required
+@require_pilot_access
+def preflight_saved() -> ResponseReturnValue:
+    rows = (
+        _own_preflight_query()
+        .order_by(PilotPreflightCheck.captured_at.desc(), PilotPreflightCheck.id.desc())
+        .all()
+    )
+    return render_template("pilots/preflight_saved.html", rows=rows)
+
+
+@pilots_bp.get("/pilot/preflight/saved/<int:check_id>")
+@login_required
+@require_pilot_access
+def preflight_detail(check_id: int) -> ResponseReturnValue:
+    check = _own_preflight_query().filter_by(id=check_id).first_or_404()
+    flight = _my_entries_query(_current_user_id()).filter_by(id=check.flight_id).first()
+    return render_template("pilots/preflight_detail.html", check=check, flight=flight)
+
+
+@pilots_bp.post("/pilot/preflight/saved/<int:check_id>/delete")
+@login_required
+@require_pilot_access
+def delete_preflight(check_id: int) -> ResponseReturnValue:
+    check = (
+        _own_preflight_query().filter_by(id=check_id).with_for_update().first_or_404()
+    )
+    db.session.delete(check)
+    db.session.commit()
+    return redirect(url_for("pilots.preflight_saved"))
+
+
+@pilots_bp.post("/pilot/preflight/saved/<int:check_id>/unlink")
+@login_required
+@require_pilot_access
+def unlink_preflight(check_id: int) -> ResponseReturnValue:
+    check = (
+        _own_preflight_query().filter_by(id=check_id).with_for_update().first_or_404()
+    )
+    check.flight_id = None
+    db.session.commit()
+    return redirect(url_for("pilots.preflight_detail", check_id=check.id))
+
+
+@pilots_bp.post("/pilot/preflight/link/<int:entry_id>")
+@login_required
+@require_pilot_access
+def link_preflight(entry_id: int) -> ResponseReturnValue:
+    uid = _current_user_id()
+    flight = (
+        _my_entries_query(uid).filter_by(id=entry_id).with_for_update().first_or_404()
+    )
+    check_id = request.form.get("check_id", type=db_id)
+    check = (
+        _own_preflight_query().filter_by(id=check_id).with_for_update().first_or_404()
+    )
+    if (
+        check.flight_id is not None
+        or _own_preflight_query().filter_by(flight_id=entry_id).first() is not None
+        or (
+            check.aircraft_id is not None
+            and flight.aircraft_id is not None
+            and check.aircraft_id != flight.aircraft_id
+        )
+    ):
+        flash(_("This pre-flight check cannot be linked to that flight."), "warning")
+    else:
+        check.flight_id = entry_id
+        db.session.commit()
+    return redirect(url_for("pilots.debrief", entry_id=entry_id))
+
+
 # ── Private debriefs ─────────────────────────────────────────────────────────
 
 _DEBRIEF_FIELDS = ("surprise", "workload", "skill", "decision", "goal")
@@ -1025,6 +1228,16 @@ def debrief(entry_id: int) -> ResponseReturnValue:
         flights = flights.with_for_update()
     entry = flights.first_or_404()
     saved = FlightDebrief.query.filter_by(user_id=uid, flight_id=entry.id).first()
+    linked_preflight = _own_preflight_query().filter_by(flight_id=entry_id).first()
+    available_checks = (
+        _own_preflight_query()
+        .filter_by(flight_id=None)
+        .order_by(PilotPreflightCheck.captured_at.desc(), PilotPreflightCheck.id.desc())
+        .all()
+        if linked_preflight is None
+        else []
+    )
+
     values = {field: getattr(saved, field, None) for field in _DEBRIEF_FIELDS}
     if request.method == "POST":
         values = {
@@ -1047,6 +1260,8 @@ def debrief(entry_id: int) -> ResponseReturnValue:
                 entry=entry,
                 values=values,
                 limit=FlightDebrief.ANSWER_LIMIT,
+                linked_preflight=linked_preflight,
+                available_checks=available_checks,
             ), 422
         if saved is not None and not any(values.values()):
             db.session.delete(saved)
@@ -1065,6 +1280,8 @@ def debrief(entry_id: int) -> ResponseReturnValue:
         entry=entry,
         values=values,
         limit=FlightDebrief.ANSWER_LIMIT,
+        linked_preflight=linked_preflight,
+        available_checks=available_checks,
     )
 
 

@@ -1,0 +1,17 @@
+  {% set groups = [
+    (_('Can the aircraft do it?'), [
+      ('performance', _('Does the expected performance suit the runway and conditions today?')),
+      ('loading', _('Will loading and balance stay within limits throughout the flight?')),
+      ('inspection', _('Did the walk-around and other pre-flight checks reveal anything that needs attention?'))
+    ]),
+    (_('Can I do it?'), [
+      ('skills', _('Am I comfortable with the expected winds, airspace and terrain?')),
+      ('fitness', _('How ready am I to fly today, given my health, rest and focus?')),
+      ('contingency', _('Do I have enough spare capacity to handle worsening conditions?'))
+    ]),
+    (_('Is it legal?'), [
+      ('records', _('Have I verified any required aircraft and pilot records that are missing above?')),
+      ('conditions', _('Have I checked the rules and weather minima for this route and airspace?'))
+    ])
+  ] %}
+{% set options = [('acceptable', _('Acceptable')), ('borderline', _('Borderline')), ('concern', _('Concern')), ('unchecked', _('Unchecked'))] %}
