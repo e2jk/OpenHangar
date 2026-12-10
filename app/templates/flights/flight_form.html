@@ -48,6 +48,7 @@
   </div>
 
   {% if not flight %}
+  <p><a href="{{ url_for('pilots.preflight') }}">{{ _('Pre-flight check') }}</a></p>
   {% include "pilots/_debrief_goal_loader.html" %}
   {% endif %}
 

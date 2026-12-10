@@ -1492,6 +1492,33 @@ class Flight(db.Model):
 # ── Crew invites (ask another pilot to confirm their slot on a flight) ────────
 
 
+class PilotPreflightCheck(db.Model):
+    """A private assessment of the conditions recorded before a flight."""
+
+    __tablename__ = "pilot_preflight_checks"
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "flight_id", name="uq_preflight_author_flight"),
+        db.Index("ix_preflight_flight_id", "flight_id"),
+        db.Index("ix_preflight_aircraft_id", "aircraft_id"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    aircraft_id = db.Column(
+        db.Integer, db.ForeignKey("aircraft.id", ondelete="SET NULL"), nullable=True
+    )
+    flight_id = db.Column(
+        db.Integer, db.ForeignKey("flights.id", ondelete="SET NULL"), nullable=True
+    )
+    captured_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    saved_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    answers = db.Column(db.JSON, nullable=False)
+    snapshot = db.Column(db.JSON, nullable=False)
+    borderline_flag = db.Column(db.Boolean, nullable=False)
+
+
 class FlightDebrief(db.Model):
     """Reflections owned by a pilot, independent of the shared flight notes."""
 

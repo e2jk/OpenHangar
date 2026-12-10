@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block title %}{{ _('Saved pre-flight check') }} — OpenHangar{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ _('Saved pre-flight check') }}</h1>
+    <a class="btn btn-ac-ghost" href="{{ url_for('pilots.preflight_saved') }}">{{ _('My pre-flight checks') }}</a>
+  </div>
+  {% if flight %}
+  <p><a href="{{ url_for('pilots.debrief', entry_id=flight.id) }}">{{ _('Open flight debrief') }}</a></p>
+  {% else %}
+  <p>{{ _('To link this check to a flight, open the flight’s debrief in your logbook.') }}</p>
+  {% endif %}
+  {% include "pilots/_preflight_readout.html" %}
+  <div class="d-flex flex-wrap gap-2">
+    {% if check.flight_id is not none %}
+    <form method="post" action="{{ url_for('pilots.unlink_preflight', check_id=check.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ac-secondary" type="submit">{{ _('Unlink from flight') }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('pilots.delete_preflight', check_id=check.id) }}" data-confirm="{{ _('Delete this saved pre-flight check?') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger" type="submit">{{ _('Delete pre-flight check') }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

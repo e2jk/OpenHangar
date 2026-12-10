@@ -32,6 +32,11 @@
   what to practise next. Your latest unfinished goal appears when you log
   another flight (#673).
 
+- Run a private pre-flight check from the pilot logbook or when opening a
+  new flight form. It groups borderline factors for review. You can save the
+  check privately, keep the records as they appeared at the time, and link
+  it to your flight debrief (#842).
+
 **Maintenance**
 
 - The upgrade image (`ghcr.io/e2jk/openhangar-pg-upgrade`) is built and

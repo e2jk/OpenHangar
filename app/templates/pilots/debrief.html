@@ -13,6 +13,23 @@
       <a class="btn btn-ac-ghost" href="{{ url_for('pilots.debriefs') }}">{{ _('My debriefs') }}</a>
     </div>
   </div>
+  {% if linked_preflight %}
+  {% set check = linked_preflight %}
+  {% include "pilots/_preflight_readout.html" %}
+  <p><a href="{{ url_for('pilots.preflight_detail', check_id=check.id) }}">{{ _('Manage linked pre-flight check') }}</a></p>
+  {% elif available_checks %}
+  <form method="post" action="{{ url_for('pilots.link_preflight', entry_id=entry.id) }}" class="ac-form-card p-3 mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="link-preflight">{{ _('Link a saved pre-flight check') }}</label>
+    <select class="form-select mb-2" id="link-preflight" name="check_id" required>
+      <option value="">{{ _('Choose a pre-flight check') }}</option>
+      {% for candidate in available_checks %}
+      <option value="{{ candidate.id }}">{{ format_datetime(candidate.captured_at) }}{% if candidate.snapshot.aircraft %} · {{ candidate.snapshot.aircraft.registration }}{% endif %}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-ac-secondary" type="submit">{{ _('Link pre-flight check') }}</button>
+  </form>
+  {% endif %}
   <form method="post" class="ac-form-card p-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>{{ _('Only you can see these answers. You can leave any question blank.') }}</p>

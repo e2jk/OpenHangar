@@ -1,0 +1,47 @@
+{% from 'partials/_recency.html' import class_label %}
+<section class="ac-form-card p-4 mb-4">
+  <h2 class="h5">{{ _('Aircraft') }}{% if snapshot.aircraft %} · {{ snapshot.aircraft.registration }}{% endif %}</h2>
+  {% if snapshot.aircraft %}
+  <dl class="mb-0">
+    <dt>{{ _('Recorded aircraft status') }}</dt>
+    <dd>{{ _('Grounded') if snapshot.aircraft.grounded else _('No grounding recorded') }}</dd>
+    <dt>{{ _('ARC coverage through') }}</dt>
+    <dd>{{ snapshot.aircraft.arc_until or _('Unavailable') }}</dd>
+    <dt>{{ _('Insurance coverage through') }}</dt>
+    <dd>{{ snapshot.aircraft.insurance_until or _('Unavailable') }}</dd>
+    <dt>{{ _('Weight and balance') }}</dt>
+    <dd>
+      {% if snapshot.aircraft.weight_balance and current_aircraft is defined and current_aircraft %}
+      <a href="{{ url_for('aircraft.wb_list', aircraft_id=current_aircraft.id) }}">{{ _('Open weight and balance') }}</a>
+      {% else %}
+      {{ _('Available') if snapshot.aircraft.weight_balance else _('Unavailable') }}
+      {% endif %}
+    </dd>
+  </dl>
+  {% else %}
+  <p class="mb-0">{{ _('No aircraft selected') }}</p>
+  {% endif %}
+</section>
+<section class="ac-form-card p-4 mb-4">
+  <h2 class="h5">{{ _('My pilot records') }}</h2>
+  <dl class="mb-0">
+    <dt>{{ _('Medical coverage through') }}</dt>
+    <dd>{{ snapshot.medical_until or _('Unavailable') }}</dd>
+    <dt>{{ _('Licence coverage through') }}</dt>
+    <dd>{{ snapshot.licence_until or _('Unavailable') }}</dd>
+    <dt>{{ _('Logged landings in the last 90 days by class or type') }}</dt>
+    {% for row in snapshot.landings %}
+    <dd>{{ class_label(row['class'], row.type) }} · {{ row.count }}</dd>
+    {% else %}
+    <dd>{{ _('Unavailable') }}</dd>
+    {% endfor %}
+    <dt>{{ _('Personal minimums') }}</dt>
+    <dd>
+      {% if snapshot.minimums and snapshot_token is defined and not personal_logbook %}
+      <a href="{{ url_for('pilots.minimums_view') }}">{{ _('Open personal minimums') }}</a>
+      {% else %}
+      {{ _('Available') if snapshot.minimums else _('Unavailable') }}
+      {% endif %}
+    </dd>
+  </dl>
+</section>

@@ -1,0 +1,19 @@
+{% from "pilots/_preflight_prompts.html" import groups, options %}
+{% set labels = dict(options) %}
+<section class="ac-form-card p-4 mb-4">
+  <h2 class="h5">{{ _('My assessment at %(time)s', time=format_datetime(check.captured_at)) }}</h2>
+  {% if check.borderline_flag %}
+  <p class="alert alert-warning">{{ _('Several factors were marked borderline.') }}</p>
+  {% endif %}
+  {% for heading, questions in groups %}
+  <h3 class="h6">{{ heading }}</h3>
+  <dl>
+    {% for key, prompt in questions %}
+    <dt>{{ prompt }}</dt>
+    <dd>{{ labels[check.answers.get(key, 'unchecked')] }}</dd>
+    {% endfor %}
+  </dl>
+  {% endfor %}
+</section>
+{% set snapshot = check.snapshot %}
+{% include "pilots/_preflight_records.html" %}

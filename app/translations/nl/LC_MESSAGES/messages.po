@@ -80,7 +80,7 @@ msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 #: app/logbook_photos/review.py:110 app/models.py:1015
 #: app/templates/aircraft/flight_detail.html:128
 #: app/templates/flights/fleet.html:30
-#: app/templates/flights/flight_form.html:333
+#: app/templates/flights/flight_form.html:334
 #: app/templates/flights/logbook_component.html:98
 #: app/templates/gps/import_review.html:75
 #: app/templates/offline/pilot_logbook.html:37
@@ -88,13 +88,13 @@ msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 #: app/templates/partials/_logbook_table.html:39
 #: app/templates/partials/_logbook_table.html:227
 #: app/templates/pilots/entry_detail.html:97
-#: app/templates/pilots/entry_form.html:286
+#: app/templates/pilots/entry_form.html:287
 #: app/templates/pilots/paper_logbook_totals.html:64
 msgid "PIC"
 msgstr "PIC"
 
 #: app/models.py:1016 app/templates/pilots/entry_detail.html:100
-#: app/templates/pilots/entry_form.html:301
+#: app/templates/pilots/entry_form.html:302
 #: app/templates/pilots/import_map.html:151
 #: app/templates/pilots/paper_logbook_totals.html:67
 #: app/templates/users/permissions.html:61
@@ -114,61 +114,61 @@ msgstr "Copiloot"
 msgid "Student"
 msgstr "Student"
 
-#: app/models.py:2519 app/pilots/personal_minimums.py:55
+#: app/models.py:2546 app/pilots/personal_minimums.py:55
 #: app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
-#: app/templates/flights/flight_form.html:716
+#: app/templates/flights/flight_form.html:717
 msgid "Fuel"
 msgstr "Brandstof"
 
-#: app/models.py:2520
+#: app/models.py:2547
 msgid "Parts & Maintenance"
 msgstr "Onderdelen en onderhoud"
 
-#: app/models.py:2521 app/pwa/routes.py:86 app/templates/dashboard.html:410
+#: app/models.py:2548 app/pwa/routes.py:86 app/templates/dashboard.html:410
 msgid "Insurance"
 msgstr "Verzekering"
 
-#: app/models.py:2522 app/pwa/routes.py:91 app/templates/dashboard.html:168
+#: app/models.py:2549 app/pwa/routes.py:91 app/templates/dashboard.html:168
 #: app/templates/maintenance/list.html:101
 #: app/templates/maintenance/trigger_form.html:69
 msgid "Other"
 msgstr "Overig"
 
-#: app/models.py:2523
+#: app/models.py:2550
 msgid "Landing fee"
 msgstr "Landingsgeld"
 
-#: app/models.py:2524
+#: app/models.py:2551
 msgid "Takeoff fee"
 msgstr "Startgeld"
 
-#: app/models.py:2525
+#: app/models.py:2552
 msgid "Landing and takeoff fees"
 msgstr "Landings- en startgeld"
 
-#: app/models.py:3586
+#: app/models.py:3613
 msgid "AD"
 msgstr "AD"
 
-#: app/models.py:3587
+#: app/models.py:3614
 msgid "Mandatory SB"
 msgstr "Verplichte SB"
 
-#: app/models.py:3588
+#: app/models.py:3615
 msgid "SB"
 msgstr "SB"
 
-#: app/models.py:3589
+#: app/models.py:3616
 msgid "SIB"
 msgstr "SIB"
 
-#: app/models.py:3590 app/templates/dashboard.html:421
+#: app/models.py:3617 app/templates/dashboard.html:421
 msgid "ARC"
 msgstr "ARC"
 
-#: app/models.py:3591
+#: app/models.py:3618
 msgid "Manual"
 msgstr "Handleiding"
 
@@ -410,11 +410,11 @@ msgstr "W&B-berekening opgeslagen."
 msgid "W&B calculation deleted."
 msgstr "W&B-berekening verwijderd."
 
-#: app/aircraft/routes.py:2196 app/pilots/routes.py:2766
+#: app/aircraft/routes.py:2196 app/pilots/routes.py:2983
 msgid "Please select at least one GPS log file."
 msgstr "Selecteer ten minste één GPS-logbestand."
 
-#: app/aircraft/routes.py:2204 app/pilots/routes.py:2785
+#: app/aircraft/routes.py:2204 app/pilots/routes.py:3002
 msgid "No valid GPS files to import."
 msgstr "Geen geldige GPS-bestanden om te importeren."
 
@@ -440,7 +440,7 @@ msgstr[1] "%(n)s bestanden overgeslagen — geen beweging gedetecteerd."
 msgid "%(fn)s: %(err)s"
 msgstr "%(fn)s: %(err)s"
 
-#: app/aircraft/routes.py:2336 app/pilots/routes.py:2868
+#: app/aircraft/routes.py:2336 app/pilots/routes.py:3085
 #, python-format
 msgid "Could not read %(fn)s — please upload again."
 msgstr "Kan %(fn)s niet lezen — upload het bestand opnieuw."
@@ -455,27 +455,27 @@ msgstr "Kies een UTC-tijdstip binnen de opname met GPS-punten aan beide kanten."
 
 #: app/aircraft/routes.py:2772 app/aircraft/routes.py:3031
 #: app/aircraft/routes.py:3185 app/aircraft/routes.py:3253
-#: app/pilots/routes.py:3073 app/pilots/routes.py:3174
-#: app/pilots/routes.py:3303
+#: app/pilots/routes.py:3290 app/pilots/routes.py:3391
+#: app/pilots/routes.py:3520
 msgid "Session expired — please upload your GPS files again."
 msgstr "Sessie verlopen — upload uw GPS-bestanden opnieuw."
 
-#: app/aircraft/routes.py:3037 app/pilots/routes.py:3309
+#: app/aircraft/routes.py:3037 app/pilots/routes.py:3526
 msgid "No segments to import."
 msgstr "Geen segmenten om te importeren."
 
 #: app/aircraft/routes.py:3043 app/aircraft/routes.py:3047
-#: app/aircraft/routes.py:3259 app/pilots/routes.py:3315
-#: app/pilots/routes.py:3319
+#: app/aircraft/routes.py:3259 app/pilots/routes.py:3532
+#: app/pilots/routes.py:3536
 msgid "Invalid segment index."
 msgstr "Ongeldig segmentindex."
 
-#: app/aircraft/routes.py:3052 app/pilots/routes.py:3324
+#: app/aircraft/routes.py:3052 app/pilots/routes.py:3541
 msgid "This segment has already been confirmed."
 msgstr "Dit segment is al bevestigd."
 
 #: app/aircraft/routes.py:3071 app/aircraft/routes.py:3144
-#: app/pilots/routes.py:3344 app/pilots/routes.py:3388
+#: app/pilots/routes.py:3561 app/pilots/routes.py:3605
 #, python-format
 msgid "one flight imported successfully."
 msgid_plural "%(n)s flights imported successfully."
@@ -483,22 +483,22 @@ msgstr[0] "één vlucht succesvol geïmporteerd."
 msgstr[1] "%(n)s vluchten succesvol geïmporteerd."
 
 #: app/aircraft/routes.py:3080 app/aircraft/routes.py:3155
-#: app/pilots/routes.py:3353
+#: app/pilots/routes.py:3570
 #, python-format
 msgid "one segment skipped."
 msgid_plural "%(n)s segments skipped."
 msgstr[0] "één segment overgeslagen."
 msgstr[1] "%(n)s segmenten overgeslagen."
 
-#: app/aircraft/routes.py:3093 app/pilots/routes.py:3363
+#: app/aircraft/routes.py:3093 app/pilots/routes.py:3580
 msgid "Segment skipped."
 msgstr "Segment overgeslagen."
 
-#: app/aircraft/routes.py:3166 app/pilots/routes.py:3397
+#: app/aircraft/routes.py:3166 app/pilots/routes.py:3614
 msgid "Flight confirmed."
 msgstr "Vlucht bevestigd."
 
-#: app/aircraft/routes.py:3225 app/pilots/routes.py:3204
+#: app/aircraft/routes.py:3225 app/pilots/routes.py:3421
 #, python-format
 msgid "One flight linked to its GPS track."
 msgid_plural "%(n)d flights linked to their GPS tracks."
@@ -1009,16 +1009,16 @@ msgstr "De gegevenscontroles zijn op de achtergrond gestart."
 msgid "Data checks are already running."
 msgstr "De gegevenscontroles zijn al bezig."
 
-#: app/config/routes.py:2307 app/pilots/routes.py:1331
+#: app/config/routes.py:2307 app/pilots/routes.py:1548
 msgid "This difference no longer applies."
 msgstr "Dit verschil is niet meer van toepassing."
 
-#: app/config/routes.py:2318 app/pilots/routes.py:1342
+#: app/config/routes.py:2318 app/pilots/routes.py:1559
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vlucht gecorrigeerd: %(old)s → %(new)s. Verder is niets gewijzigd; de notities van de vlucht vermelden de waarde uit het papieren logboek."
 
-#: app/config/routes.py:2346 app/pilots/routes.py:1365
+#: app/config/routes.py:2346 app/pilots/routes.py:1582
 msgid "Difference dismissed."
 msgstr "Verschil terzijde gelegd."
 
@@ -1055,7 +1055,7 @@ msgstr "Geen type ingesteld"
 
 #: app/documents/routes.py:600 app/documents/routes.py:921
 #: app/documents/routes.py:1038 app/flights/routes.py:2782
-#: app/maintenance/routes.py:1033 app/pilots/routes.py:1753
+#: app/maintenance/routes.py:1033 app/pilots/routes.py:1970
 msgid "Please select a file to upload."
 msgstr "Selecteer een bestand om te uploaden."
 
@@ -1323,7 +1323,7 @@ msgid "%(name)s declined your request to be added to the flight %(route)s on %(d
 msgstr "%(name)s heeft uw verzoek geweigerd om toegevoegd te worden aan de vlucht %(route)s van %(date)s."
 
 #: app/flights/crew_invites.py:472 app/templates/flights/crew_entry.html:50
-#: app/templates/flights/flight_form.html:381
+#: app/templates/flights/flight_form.html:382
 #: app/templates/offline/aircraft_logbook.html:36
 #: app/templates/partials/_crew_claims.html:26
 #: app/templates/partials/_crew_claims.html:66
@@ -1334,7 +1334,7 @@ msgstr "PIC / Gezagvoerder"
 
 #: app/flights/crew_invites.py:476
 #: app/templates/aircraft/flight_detail.html:134
-#: app/templates/flights/flight_form.html:397
+#: app/templates/flights/flight_form.html:398
 #: app/templates/partials/_crew_claims.html:28
 #: app/templates/partials/_crew_claims.html:68
 #: app/templates/partials/_crew_invites.html:28
@@ -1371,7 +1371,7 @@ msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan 
 #: app/templates/documents/reconcile.html:64
 #: app/templates/expenses/expense_form.html:49
 #: app/templates/expenses/list.html:87 app/templates/flights/fleet.html:27
-#: app/templates/flights/flight_form.html:314
+#: app/templates/flights/flight_form.html:315
 #: app/templates/flights/logbook_component.html:96
 #: app/templates/gps/import_review.html:252
 #: app/templates/maintenance/amp_declaration_form.html:196
@@ -1383,7 +1383,7 @@ msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan 
 #: app/templates/partials/_flight_tracks_map.html:138
 #: app/templates/partials/_logbook_table.html:16
 #: app/templates/pilots/entry_detail.html:54
-#: app/templates/pilots/entry_form.html:124
+#: app/templates/pilots/entry_form.html:125
 #: app/templates/pilots/import_history.html:32
 #: app/templates/places/_visits.html:9 app/templates/places/_visits.html:24
 #: app/templates/refuels/list.html:130
@@ -1392,14 +1392,14 @@ msgid "Date"
 msgstr "Datum"
 
 #: app/flights/crew_invites.py:494 app/templates/flights/fleet.html:29
-#: app/templates/flights/flight_form.html:435
+#: app/templates/flights/flight_form.html:436
 #: app/templates/flights/logbook_component.html:97
 #: app/templates/offline/aircraft_logbook.html:29
 #: app/templates/offline/pilot_logbook.html:29
 #: app/templates/partials/_crew_invites.html:49
 #: app/templates/partials/_flight_tracks_map.html:139
 #: app/templates/partials/_logbook_table.html:20
-#: app/templates/pilots/entry_form.html:161
+#: app/templates/pilots/entry_form.html:162
 msgid "Route"
 msgstr "Route"
 
@@ -1420,8 +1420,8 @@ msgstr "Route"
 #: app/templates/documents/reconcile.html:61
 #: app/templates/expenses/fee_review.html:16
 #: app/templates/flights/fleet.html:28
-#: app/templates/flights/flight_form.html:260
-#: app/templates/flights/flight_form.html:263
+#: app/templates/flights/flight_form.html:261
+#: app/templates/flights/flight_form.html:264
 #: app/templates/gps/import_upload.html:63
 #: app/templates/logbook_photos/new.html:50
 #: app/templates/maintenance/_amp_export_body.html:85
@@ -1432,8 +1432,11 @@ msgstr "Route"
 #: app/templates/maintenance/fleet.html:338
 #: app/templates/partials/_crew_invites.html:50
 #: app/templates/partials/_logbook_table.html:17
-#: app/templates/pilots/entry_form.html:134
-#: app/templates/pilots/profile.html:172 app/templates/pwa/share_target.html:71
+#: app/templates/pilots/_preflight_records.html:3
+#: app/templates/pilots/entry_form.html:135
+#: app/templates/pilots/preflight.html:14
+#: app/templates/pilots/preflight.html:17 app/templates/pilots/profile.html:172
+#: app/templates/pwa/share_target.html:71
 #: app/templates/reservations/fleet.html:32
 msgid "Aircraft"
 msgid_plural "Aircraft"
@@ -1656,7 +1659,7 @@ msgstr "GPS-bestand terug in het archief: kies hieronder de vlucht om het aan te
 msgid "Could not parse GPS file. Fill in the fields manually."
 msgstr "Kan GPS-bestand niet verwerken. Vul de velden handmatig in."
 
-#: app/flights/routes.py:2000 app/templates/flights/flight_form.html:190
+#: app/flights/routes.py:2000 app/templates/flights/flight_form.html:191
 #, python-format
 msgid "GPS file parsed: %(filename)s — fields pre-filled below. Review and save."
 msgstr "GPS-bestand %(filename)s verwerkt — velden zijn vooraf ingevuld. Controleer en sla op."
@@ -1665,7 +1668,7 @@ msgstr "GPS-bestand %(filename)s verwerkt — velden zijn vooraf ingevuld. Contr
 msgid "GPS file parsed — fields pre-filled. Review and save."
 msgstr "GPS-bestand verwerkt — velden zijn vooraf ingevuld. Controleer en sla op."
 
-#: app/flights/routes.py:2214 app/pilots/routes.py:2791 app/pwa/routes.py:304
+#: app/flights/routes.py:2214 app/pilots/routes.py:3008 app/pwa/routes.py:304
 msgid "Please select an aircraft."
 msgstr "Selecteer een vliegtuig."
 
@@ -1727,32 +1730,32 @@ msgstr "Vlucht %(label)s verwijderd uit het vliegtuiglogboek. Ze blijft in het p
 msgid "Flight %(label)s deleted."
 msgstr "Vlucht %(label)s verwijderd."
 
-#: app/flights/routes.py:2789 app/pilots/routes.py:1759
+#: app/flights/routes.py:2789 app/pilots/routes.py:1976
 msgid "Unsupported format. Please upload a .csv or .xlsx file."
 msgstr "Ongeldig formaat. Upload een .csv- of .xlsx-bestand."
 
 #: app/flights/routes.py:2796 app/maintenance/routes.py:1043
-#: app/pilots/routes.py:1766
+#: app/pilots/routes.py:1983
 msgid "File too large (maximum 10 MB)."
 msgstr "Bestand te groot (maximaal 10 MB)."
 
 #: app/flights/routes.py:2857 app/flights/routes.py:3234
 #: app/flights/routes.py:3312 app/flights/routes.py:3448
-#: app/maintenance/routes.py:1106 app/pilots/routes.py:1821
-#: app/pilots/routes.py:2227 app/pilots/routes.py:2289
-#: app/pilots/routes.py:2408
+#: app/maintenance/routes.py:1106 app/pilots/routes.py:2038
+#: app/pilots/routes.py:2444 app/pilots/routes.py:2506
+#: app/pilots/routes.py:2625
 msgid "Import session expired. Please upload the file again."
 msgstr "Importsessie verlopen. Upload het bestand opnieuw."
 
 #: app/flights/routes.py:2866 app/flights/routes.py:3239
 #: app/flights/routes.py:3330 app/flights/routes.py:3458
-#: app/maintenance/routes.py:1112 app/pilots/routes.py:1830
-#: app/pilots/routes.py:2232 app/pilots/routes.py:2307
-#: app/pilots/routes.py:2418
+#: app/maintenance/routes.py:1112 app/pilots/routes.py:2047
+#: app/pilots/routes.py:2449 app/pilots/routes.py:2524
+#: app/pilots/routes.py:2635
 msgid "Temporary file not found. Please upload the file again."
 msgstr "Tijdelijk bestand niet gevonden. Upload het bestand opnieuw."
 
-#: app/flights/routes.py:2887 app/pilots/routes.py:1842
+#: app/flights/routes.py:2887 app/pilots/routes.py:2059
 msgid "You must map at least one column to 'Date'."
 msgstr "U moet ten minste één kolom aan 'Datum' koppelen."
 
@@ -1763,7 +1766,7 @@ msgid_plural "Fuel figures were added to %(n)d flights already in the log."
 msgstr[0] "Brandstofgegevens werden toegevoegd aan één vlucht die al in het logboek stond."
 msgstr[1] "Brandstofgegevens werden toegevoegd aan %(n)d vluchten die al in het logboek stonden."
 
-#: app/flights/routes.py:2997 app/pilots/routes.py:2119
+#: app/flights/routes.py:2997 app/pilots/routes.py:2336
 #, python-format
 msgid "One cell value could not be parsed and was imported as blank: %(examples)s"
 msgid_plural "%(n)d cell values could not be parsed and were imported as blank: %(examples)s"
@@ -1796,7 +1799,7 @@ msgid "Rows already in this aircraft's log, skipped: %(detail)s"
 msgstr "Rijen die al in het logboek van dit toestel staan, overgeslagen: %(detail)s"
 
 #: app/flights/routes.py:3082 app/flights/routes.py:3164
-#: app/pilots/routes.py:2014 app/pilots/routes.py:2107
+#: app/pilots/routes.py:2231 app/pilots/routes.py:2324
 #, python-format
 msgid "Skipped rows: %(detail)s"
 msgstr "Overgeslagen rijen: %(detail)s"
@@ -1851,24 +1854,24 @@ msgid "Review complete: %(overwritten)d flights updated, %(new)d imported as new
 msgstr "Controle voltooid: %(overwritten)d vluchten bijgewerkt, %(new)d als nieuw geïmporteerd, %(kept)d ongewijzigd gelaten."
 
 #: app/flights/routes.py:3322 app/flights/routes.py:3350
-#: app/pilots/routes.py:2299 app/pilots/routes.py:2327
+#: app/pilots/routes.py:2516 app/pilots/routes.py:2544
 msgid "Invalid row number."
 msgstr "Ongeldig rijnummer."
 
-#: app/flights/routes.py:3326 app/pilots/routes.py:2303
+#: app/flights/routes.py:3326 app/pilots/routes.py:2520
 msgid "This row has already been resolved."
 msgstr "Deze rij is al verwerkt."
 
-#: app/flights/routes.py:3364 app/pilots/routes.py:2341
+#: app/flights/routes.py:3364 app/pilots/routes.py:2558
 msgid "Invalid selection."
 msgstr "Ongeldige keuze."
 
 #: app/flights/routes.py:3404 app/flights/routes.py:3453
-#: app/pilots/routes.py:2380 app/pilots/routes.py:2413
+#: app/pilots/routes.py:2597 app/pilots/routes.py:2630
 msgid "Invalid decision."
 msgstr "Ongeldige beslissing."
 
-#: app/flights/routes.py:3502 app/pilots/routes.py:2460
+#: app/flights/routes.py:3502 app/pilots/routes.py:2677
 #, python-format
 msgid "One row's best match was already used by another row — please decide on it below."
 msgid_plural "%(n)d rows' best matches were already used by other rows — please decide on them below."
@@ -1890,11 +1893,11 @@ msgstr "Import niet langer gemarkeerd als historisch: wijzigingen aan de bijbeho
 
 #: app/flights/shared_flight.py:143 app/logbook_photos/review.py:95
 #: app/templates/aircraft/aircraft_form.html:27
-#: app/templates/flights/flight_form.html:288
+#: app/templates/flights/flight_form.html:289
 #: app/templates/maintenance/_amp_export_body.html:46
 #: app/templates/offline/pilot_logbook.html:28
 #: app/templates/partials/_logbook_table.html:19
-#: app/templates/pilots/entry_form.html:151
+#: app/templates/pilots/entry_form.html:152
 #: app/templates/pilots/import_review.html:46
 msgid "Registration"
 msgstr "Kenteken"
@@ -1908,12 +1911,12 @@ msgstr "Vliegtuigtype"
 #: app/flights/shared_flight.py:145
 #: app/templates/aircraft/flight_detail.html:53
 #: app/templates/flights/airframe_import_review.html:46
-#: app/templates/flights/flight_form.html:440
-#: app/templates/flights/flight_form.html:478
+#: app/templates/flights/flight_form.html:441
+#: app/templates/flights/flight_form.html:479
 #: app/templates/partials/_logbook_table.html:21
 #: app/templates/partials/_logbook_table.html:22
 #: app/templates/pilots/entry_detail.html:58
-#: app/templates/pilots/entry_form.html:166
+#: app/templates/pilots/entry_form.html:167
 #: app/templates/pilots/import_review.html:48
 msgid "Departure"
 msgstr "Vertrek"
@@ -1921,12 +1924,12 @@ msgstr "Vertrek"
 #: app/flights/shared_flight.py:146
 #: app/templates/aircraft/flight_detail.html:64
 #: app/templates/flights/airframe_import_review.html:47
-#: app/templates/flights/flight_form.html:451
-#: app/templates/flights/flight_form.html:483
+#: app/templates/flights/flight_form.html:452
+#: app/templates/flights/flight_form.html:484
 #: app/templates/partials/_logbook_table.html:23
 #: app/templates/partials/_logbook_table.html:24
 #: app/templates/pilots/entry_detail.html:71
-#: app/templates/pilots/entry_form.html:180
+#: app/templates/pilots/entry_form.html:181
 #: app/templates/pilots/import_review.html:49
 msgid "Arrival"
 msgstr "Aankomst"
@@ -1945,13 +1948,13 @@ msgstr "Opstijgtijd"
 
 #: app/flights/shared_flight.py:150 app/logbook_photos/review.py:99
 #: app/templates/flights/airframe_import_review.html:49
-#: app/templates/flights/flight_form.html:496
+#: app/templates/flights/flight_form.html:497
 msgid "Landing time"
 msgstr "Landingstijd"
 
 #: app/flights/shared_flight.py:151 app/reservations/routes.py:243
 #: app/templates/aircraft/flight_detail.html:76
-#: app/templates/flights/flight_form.html:585
+#: app/templates/flights/flight_form.html:586
 #: app/templates/reservations/settings.html:84
 msgid "Flight time"
 msgstr "Vluchttijd"
@@ -1971,19 +1974,19 @@ msgid "Day landings"
 msgstr "Daglandingen"
 
 #: app/flights/shared_flight.py:155 app/logbook_photos/review.py:105
-#: app/templates/flights/flight_form.html:900
+#: app/templates/flights/flight_form.html:901
 #: app/templates/pilots/entry_detail.html:152
 #: app/templates/pilots/paper_logbook_totals.html:61
 msgid "Night landings"
 msgstr "Nachtlandingen"
 
-#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:876
+#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:877
 #: app/templates/pilots/import_map.html:146
 #: app/templates/pilots/paper_logbook_totals.html:62
 msgid "Night time"
 msgstr "Nachtvliegtijd"
 
-#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:884
+#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:885
 #: app/templates/pilots/paper_logbook_totals.html:63
 msgid "Instrument time"
 msgstr "Instrumentvliegtijd"
@@ -1994,7 +1997,7 @@ msgstr "Vliegtijd meerpiloot"
 
 #: app/flights/shared_flight.py:159
 #: app/templates/flights/airframe_import_review.html:56
-#: app/templates/flights/flight_form.html:601
+#: app/templates/flights/flight_form.html:602
 #: app/templates/gps/import_review.html:349
 msgid "Nature of flight"
 msgstr "Aard van de vlucht"
@@ -2003,7 +2006,7 @@ msgstr "Aard van de vlucht"
 #: app/templates/offline/pilot_logbook.html:41
 #: app/templates/partials/_logbook_table.html:45
 #: app/templates/pilots/entry_detail.html:165
-#: app/templates/pilots/entry_form.html:309
+#: app/templates/pilots/entry_form.html:310
 #: app/templates/pilots/import_review.html:55
 msgid "Remarks"
 msgstr "Opmerkingen"
@@ -2102,7 +2105,7 @@ msgstr "Blok aan"
 
 #: app/logbook_photos/review.py:102
 #: app/templates/flights/airframe_import_review.html:51
-#: app/templates/flights/flight_form.html:617
+#: app/templates/flights/flight_form.html:618
 msgid "Passengers"
 msgstr "Passagiers"
 
@@ -2114,14 +2117,14 @@ msgstr "Passagiers"
 #: app/templates/maintenance/trigger_form.html:63
 #: app/templates/partials/_logbook_table.html:29
 #: app/templates/partials/_logbook_table.html:30
-#: app/templates/pilots/entry_form.html:232
+#: app/templates/pilots/entry_form.html:233
 #: app/templates/reports/utilization.html:99
 msgid "Landings"
 msgstr "Landingen"
 
 #: app/logbook_photos/review.py:106 app/templates/flights/fleet.html:31
-#: app/templates/flights/flight_form.html:659
-#: app/templates/flights/flight_form.html:690
+#: app/templates/flights/flight_form.html:660
+#: app/templates/flights/flight_form.html:691
 #: app/templates/offline/aircraft_logbook.html:32
 #: app/templates/partials/_record_integrity_card.html:23
 #: app/templates/partials/_record_integrity_card.html:47
@@ -2131,8 +2134,8 @@ msgid "Flight counter"
 msgstr "Vluchtteller"
 
 #: app/logbook_photos/review.py:107 app/templates/flights/fleet.html:32
-#: app/templates/flights/flight_form.html:672
-#: app/templates/flights/flight_form.html:703
+#: app/templates/flights/flight_form.html:673
+#: app/templates/flights/flight_form.html:704
 #: app/templates/offline/aircraft_logbook.html:33
 #: app/templates/partials/_record_integrity_card.html:23
 #: app/templates/partials/_record_integrity_card.html:47
@@ -2147,8 +2150,8 @@ msgstr "Motorteller"
 #: app/templates/partials/_logbook_table.html:30
 #: app/templates/partials/_logbook_table.html:37
 #: app/templates/pilots/entry_detail.html:133
-#: app/templates/pilots/entry_form.html:240
-#: app/templates/pilots/entry_form.html:271
+#: app/templates/pilots/entry_form.html:241
+#: app/templates/pilots/entry_form.html:272
 msgid "Night"
 msgstr "Nacht"
 
@@ -2159,7 +2162,7 @@ msgstr "Eenmotorig"
 #: app/logbook_photos/review.py:111 app/templates/offline/pilot_logbook.html:39
 #: app/templates/partials/_logbook_table.html:41
 #: app/templates/pilots/entry_detail.html:99
-#: app/templates/pilots/entry_form.html:296
+#: app/templates/pilots/entry_form.html:297
 #: app/templates/pilots/paper_logbook_totals.html:66
 msgid "Dual"
 msgstr "Dubbel"
@@ -2820,7 +2823,7 @@ msgid "Choose a public-sharing action."
 msgstr "Kies een actie voor openbaar delen."
 
 #: app/passports/registration.py:49 app/places/sharing.py:42
-#: app/templates/base.html:474
+#: app/templates/base.html:475
 msgid "Enter a valid email address."
 msgstr "Voer een geldig e-mailadres in."
 
@@ -3284,212 +3287,220 @@ msgstr "Aanpassingen"
 msgid "If fatigued / unfamiliar aircraft / unfamiliar airport"
 msgstr "Bij vermoeidheid / onbekend toestel / onbekend veld"
 
-#: app/pilots/routes.py:183
+#: app/pilots/routes.py:185
 msgid "🎉 100th logbook entry — congratulations!"
 msgstr "🎉 100ste vluchtenboekregistratie — gefeliciteerd!"
 
-#: app/pilots/routes.py:196
+#: app/pilots/routes.py:198
 msgid "🌙 First night flight logged — well done!"
 msgstr "🌙 Eerste nachtvlucht geregistreerd — goed gedaan!"
 
-#: app/pilots/routes.py:217
+#: app/pilots/routes.py:219
 msgid "✈️ First cross-country flight logged — congratulations!"
 msgstr "✈️ Eerste navigatievlucht geregistreerd — gefeliciteerd!"
 
-#: app/pilots/routes.py:267
+#: app/pilots/routes.py:269
 msgid "First solo date"
 msgstr "Datum eerste solovlucht"
 
-#: app/pilots/routes.py:274 app/templates/pilots/profile.html:56
+#: app/pilots/routes.py:276 app/templates/pilots/profile.html:56
 msgid "PPL issue date"
 msgstr "Datum afgifte PPL"
 
-#: app/pilots/routes.py:298
+#: app/pilots/routes.py:300
 msgid "Profile saved."
 msgstr "Profiel opgeslagen."
 
-#: app/pilots/routes.py:435 app/pilots/routes.py:511
+#: app/pilots/routes.py:437 app/pilots/routes.py:513
 msgid "You already have a draft in progress."
 msgstr "U heeft al een concept in bewerking."
 
-#: app/pilots/routes.py:471
+#: app/pilots/routes.py:473
 msgid "Draft created."
 msgstr "Concept aangemaakt."
 
-#: app/pilots/routes.py:508
+#: app/pilots/routes.py:510
 msgid "No active revision to revise yet."
 msgstr "Nog geen actieve revisie om te herzien."
 
-#: app/pilots/routes.py:544
+#: app/pilots/routes.py:546
 msgid "Draft created from your active revision."
 msgstr "Concept aangemaakt op basis van uw actieve revisie."
 
-#: app/pilots/routes.py:567
+#: app/pilots/routes.py:569
 msgid "Unrecognized tag."
 msgstr "Niet-herkende tag."
 
-#: app/pilots/routes.py:574
+#: app/pilots/routes.py:576
 msgid "This tag requires a numeric value."
 msgstr "Deze tag vereist een numerieke waarde."
 
-#: app/pilots/routes.py:589 app/pilots/routes.py:615
+#: app/pilots/routes.py:591 app/pilots/routes.py:617
 msgid "Section title is required."
 msgstr "Sectietitel is verplicht."
 
-#: app/pilots/routes.py:603
+#: app/pilots/routes.py:605
 msgid "Section added."
 msgstr "Sectie toegevoegd."
 
-#: app/pilots/routes.py:619
+#: app/pilots/routes.py:621
 msgid "Section updated."
 msgstr "Sectie bijgewerkt."
 
-#: app/pilots/routes.py:631
+#: app/pilots/routes.py:633
 msgid "Section removed."
 msgstr "Sectie verwijderd."
 
-#: app/pilots/routes.py:692 app/pilots/routes.py:730
+#: app/pilots/routes.py:694 app/pilots/routes.py:732
 msgid "Item label is required."
 msgstr "Label van item is verplicht."
 
-#: app/pilots/routes.py:715
+#: app/pilots/routes.py:717
 msgid "Item added."
 msgstr "Item toegevoegd."
 
-#: app/pilots/routes.py:741
+#: app/pilots/routes.py:743
 msgid "Item updated."
 msgstr "Item bijgewerkt."
 
-#: app/pilots/routes.py:753
+#: app/pilots/routes.py:755
 msgid "Item removed."
 msgstr "Item verwijderd."
 
-#: app/pilots/routes.py:786
+#: app/pilots/routes.py:788
 msgid "No draft to publish."
 msgstr "Geen concept om te publiceren."
 
-#: app/pilots/routes.py:789
+#: app/pilots/routes.py:791
 msgid "Add at least one section before publishing."
 msgstr "Voeg minstens één sectie toe voor u publiceert."
 
-#: app/pilots/routes.py:801
+#: app/pilots/routes.py:803
 msgid "Personal minimums published."
 msgstr "Persoonlijke minima gepubliceerd."
 
-#: app/pilots/routes.py:821
+#: app/pilots/routes.py:823
 msgid "Draft discarded."
 msgstr "Concept verwijderd."
 
-#: app/pilots/routes.py:832
+#: app/pilots/routes.py:834
 msgid "No active personal minimums to print yet."
 msgstr "Nog geen actieve persoonlijke minima om af te drukken."
 
-#: app/pilots/routes.py:1040
+#: app/pilots/routes.py:1088
+msgid "The pre-flight check expired. Open it again to refresh the records."
+msgstr "De controle vóór de vlucht is verlopen. Open ze opnieuw om de gegevens te vernieuwen."
+
+#: app/pilots/routes.py:1185
+msgid "This pre-flight check cannot be linked to that flight."
+msgstr "Deze controle vóór de vlucht kan niet aan die vlucht worden gekoppeld."
+
+#: app/pilots/routes.py:1253
 #, python-format
 msgid "Each debrief answer must be valid text of at most %(count)s characters."
 msgstr "Elk antwoord in de debriefing moet geldige tekst van maximaal %(count)s tekens zijn."
 
-#: app/pilots/routes.py:1497
+#: app/pilots/routes.py:1714
 msgid "Logbook entry saved."
 msgstr "Logboekvermelding opgeslagen."
 
-#: app/pilots/routes.py:1558
+#: app/pilots/routes.py:1775
 msgid "Logbook entry updated."
 msgstr "Logboekvermelding bijgewerkt."
 
-#: app/pilots/routes.py:1604
+#: app/pilots/routes.py:1821
 msgid "Flight removed from your logbook. It stays in the other pilot's logbook."
 msgstr "Vlucht verwijderd uit uw logboek. Ze blijft in het logboek van de andere piloot staan."
 
-#: app/pilots/routes.py:1625
+#: app/pilots/routes.py:1842
 msgid "Logbook entry deleted."
 msgstr "Logboekvermelding verwijderd."
 
-#: app/pilots/routes.py:1963
+#: app/pilots/routes.py:2180
 #, python-format
 msgid "One row matched a flight already in the aircraft log and was merged into it."
 msgid_plural "%(n)d rows matched a flight already in the aircraft log and were merged into it."
 msgstr[0] "Eén rij kwam overeen met een vlucht die al in het logboek van het toestel stond en is ermee samengevoegd."
 msgstr[1] "%(n)d rijen kwamen overeen met vluchten die al in het logboek van het toestel stonden en zijn ermee samengevoegd."
 
-#: app/pilots/routes.py:1991
+#: app/pilots/routes.py:2208
 #, python-format
 msgid "%(imported)d entries imported so far. %(n)d rows look like they might already be in your logbook with different data — please review them below."
 msgstr "%(imported)d vermeldingen tot nu toe geïmporteerd. %(n)d rijen lijken al met andere gegevens in uw logboek te staan — controleer ze hieronder."
 
-#: app/pilots/routes.py:2007 app/pilots/routes.py:2100
+#: app/pilots/routes.py:2224 app/pilots/routes.py:2317
 #, python-format
 msgid "Rows already in your logbook, skipped: %(detail)s"
 msgstr "Rijen die al in uw logboek staan, overgeslagen: %(detail)s"
 
-#: app/pilots/routes.py:2046
+#: app/pilots/routes.py:2263
 msgid "All entries in this file were already in your logbook — nothing new was imported."
 msgstr "Alle vermeldingen in dit bestand stonden al in uw logboek — er is niets nieuws geïmporteerd."
 
-#: app/pilots/routes.py:2058
+#: app/pilots/routes.py:2275
 #, python-format
 msgid "Import complete: one new entry imported."
 msgid_plural "Import complete: %(n)d new entries imported."
 msgstr[0] "Import voltooid: één nieuwe vermelding geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d nieuwe vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:2064
+#: app/pilots/routes.py:2281
 #, python-format
 msgid "One row was already in your logbook and was skipped."
 msgid_plural "%(n)d rows were already in your logbook and were skipped."
 msgstr[0] "Eén rij stond al in uw logboek en werd overgeslagen."
 msgstr[1] "%(n)d rijen stonden al in uw logboek en werden overgeslagen."
 
-#: app/pilots/routes.py:2073
+#: app/pilots/routes.py:2290
 #, python-format
 msgid "Import complete: one entry imported."
 msgid_plural "Import complete: %(n)d entries imported."
 msgstr[0] "Import voltooid: één vermelding geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:2080
+#: app/pilots/routes.py:2297
 msgid "Import complete: no entries imported."
 msgstr "Import voltooid: geen vermeldingen geïmporteerd."
 
-#: app/pilots/routes.py:2085 app/pilots/routes.py:2209
+#: app/pilots/routes.py:2302 app/pilots/routes.py:2426
 #, python-format
 msgid "%(n)d aircraft log entry was also created for your managed aircraft."
 msgid_plural "%(n)d aircraft log entries were also created for your managed aircraft."
 msgstr[0] "%(n)d vliegtuiglogboekvermelding werd ook aangemaakt voor uw beheerd vliegtuig."
 msgstr[1] "%(n)d vliegtuiglogboekvermeldingen werden ook aangemaakt voor uw beheerd vliegtuig."
 
-#: app/pilots/routes.py:2132
+#: app/pilots/routes.py:2349
 #, python-format
 msgid "row %(row)d (source %(src).1f h, computed %(comp).1f h)"
 msgstr "rij %(row)d (bron: %(src).1f u, berekend: %(comp).1f u)"
 
-#: app/pilots/routes.py:2143
+#: app/pilots/routes.py:2360
 #, python-format
 msgid "One row has a total flight time that doesn't match the sum of its components — please review: %(examples)s"
 msgid_plural "%(n)d rows have a total flight time that doesn't match the sum of their components — please review: %(examples)s"
 msgstr[0] "Één rij heeft een totale vluchttijd die niet overeenkomt met de som van de onderdelen — controleer dit: %(examples)s"
 msgstr[1] "%(n)d rijen hebben een totale vluchttijd die niet overeenkomt met de som van de onderdelen — controleer dit: %(examples)s"
 
-#: app/pilots/routes.py:2198
+#: app/pilots/routes.py:2415
 #, python-format
 msgid "Review complete: %(overwritten)d entries updated, %(new)d imported as new, %(kept)d left unchanged."
 msgstr "Controle voltooid: %(overwritten)d vermeldingen bijgewerkt, %(new)d als nieuw geïmporteerd, %(kept)d ongewijzigd gelaten."
 
-#: app/pilots/routes.py:2519
+#: app/pilots/routes.py:2736
 #, python-format
 msgid "Import deleted: one entry removed."
 msgid_plural "Import deleted: all %(count)d entries removed."
 msgstr[0] "Importatie verwijderd: één vermelding verwijderd."
 msgstr[1] "Importatie verwijderd: %(count)d vermeldingen verwijderd."
 
-#: app/pilots/routes.py:2529
+#: app/pilots/routes.py:2746
 #, python-format
 msgid "One flight stays in another pilot's logbook; it was only removed from yours."
 msgid_plural "%(count)d flights stay in other pilots' logbooks; they were only removed from yours."
 msgstr[0] "Eén vlucht blijft in het logboek van een andere piloot staan; ze is alleen uit het uwe verwijderd."
 msgstr[1] "%(count)d vluchten blijven in de logboeken van andere piloten staan; ze zijn alleen uit het uwe verwijderd."
 
-#: app/pilots/routes.py:2731
+#: app/pilots/routes.py:2948
 msgid "No original GPS files are kept for your logbook yet."
 msgstr "Voor je logboek zijn nog geen originele gps-bestanden bewaard."
 
@@ -3834,7 +3845,8 @@ msgstr "Luchtwaardigheid"
 #: app/templates/pilots/entry_form.html:30
 #: app/templates/pilots/flight_tracks.html:24
 #: app/templates/pilots/import_history.html:21
-#: app/templates/pilots/stats.html:16 app/templates/welcome.html:55
+#: app/templates/pilots/preflight.html:8 app/templates/pilots/stats.html:16
+#: app/templates/welcome.html:55
 msgid "Logbook"
 msgstr "Logboek"
 
@@ -3848,7 +3860,7 @@ msgstr "Niet gecategoriseerd"
 
 #: app/pwa/routes.py:189 app/templates/aircraft/flight_detail.html:124
 #: app/templates/base.html:242 app/templates/base.html:363
-#: app/templates/flights/flight_form.html:869
+#: app/templates/flights/flight_form.html:870
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/new.html:71
 #: app/templates/pilots/logbook.html:16
@@ -3974,7 +3986,7 @@ msgid "Dry"
 msgstr "Exclusief brandstof"
 
 #: app/reservations/routes.py:243 app/templates/aircraft/flight_detail.html:82
-#: app/templates/flights/flight_form.html:553
+#: app/templates/flights/flight_form.html:554
 #: app/templates/reservations/settings.html:83
 msgid "Engine time"
 msgstr "Motortijd"
@@ -4358,13 +4370,13 @@ msgstr "Mogelijk lokale tijden"
 
 #: app/services/data_checks.py:120
 #: app/templates/flights/airframe_import_review.html:52
-#: app/templates/flights/flight_form.html:566
+#: app/templates/flights/flight_form.html:567
 msgid "Flight counter start"
 msgstr "Begin vluchtteller"
 
 #: app/services/data_checks.py:121
 #: app/templates/flights/airframe_import_review.html:54
-#: app/templates/flights/flight_form.html:534
+#: app/templates/flights/flight_form.html:535
 msgid "Engine counter start"
 msgstr "Begin motorteller"
 
@@ -4683,13 +4695,13 @@ msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s of geldigheidsdata van medische keuring verlopen binnen %(days)s."
 
 #: app/services/notification_service.py:1256
-#: app/templates/pilots/logbook.html:103
+#: app/templates/pilots/logbook.html:104
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "nog geen overeenkomstige vlucht geregistreerd (comfortzone: %(threshold)s dagen)."
 
 #: app/services/notification_service.py:1261
-#: app/templates/pilots/logbook.html:105
+#: app/templates/pilots/logbook.html:106
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s dagen sinds uw laatste overeenkomstige vlucht (comfortzone: %(threshold)s dagen)."
@@ -4971,7 +4983,7 @@ msgstr "Downloaden"
 #: app/templates/base.html:311 app/templates/base.html:324
 #: app/templates/dashboard.html:819
 #: app/templates/partials/_flight_tracks_map.html:78
-#: app/templates/pilots/logbook.html:111
+#: app/templates/pilots/logbook.html:112
 msgid "Close"
 msgstr "Sluiten"
 
@@ -5019,7 +5031,7 @@ msgid "The demo environment is being reset. Please wait — the page will reload
 msgstr "De demo-omgeving wordt opnieuw ingesteld. Even geduld — de pagina wordt automatisch herladen zodra ze gereed is."
 
 #: app/templates/base.html:185 app/templates/base.html:187
-#: app/templates/base.html:466
+#: app/templates/base.html:467
 msgid "Install app"
 msgstr "App installeren"
 
@@ -5031,7 +5043,7 @@ msgstr "Voeg OpenHangar toe aan uw startscherm voor snelle toegang."
 msgid "Not now"
 msgstr "Niet nu"
 
-#: app/templates/base.html:196 app/templates/base.html:465
+#: app/templates/base.html:196 app/templates/base.html:466
 msgid "Offline"
 msgstr "Offline"
 
@@ -5163,7 +5175,7 @@ msgstr "Status"
 #: app/templates/expenses/expense_form.html:236
 #: app/templates/flights/airframe_import_map.html:160
 #: app/templates/flights/flight_form.html:46
-#: app/templates/flights/flight_form.html:934
+#: app/templates/flights/flight_form.html:935
 #: app/templates/maintenance/amp_declaration_form.html:179
 #: app/templates/maintenance/amp_import_review.html:104
 #: app/templates/maintenance/service_form.html:20
@@ -5176,7 +5188,7 @@ msgstr "Status"
 #: app/templates/passports/link_series.html:11
 #: app/templates/passports/next_edition.html:14
 #: app/templates/passports/vouchers.html:22
-#: app/templates/pilots/entry_form.html:317
+#: app/templates/pilots/entry_form.html:318
 #: app/templates/pilots/import_map.html:170
 #: app/templates/pilots/minimums_edit.html:15
 #: app/templates/places/join_collection.html:5
@@ -5203,55 +5215,55 @@ msgstr "Annuleren"
 msgid "Confirm"
 msgstr "Bevestigen"
 
-#: app/templates/base.html:467
+#: app/templates/base.html:468
 msgid "You're offline — this can't be saved right now. Reconnect and try again."
 msgstr "U bent offline — dit kan nu niet worden opgeslagen. Maak opnieuw verbinding en probeer het opnieuw."
 
-#: app/templates/base.html:470
+#: app/templates/base.html:471
 msgid "Please fill out this field."
 msgstr "Vul dit veld in."
 
-#: app/templates/base.html:471
+#: app/templates/base.html:472
 msgid "Please select an item in the list."
 msgstr "Selecteer een item in de lijst."
 
-#: app/templates/base.html:472
+#: app/templates/base.html:473
 msgid "Please check this box if you want to proceed."
 msgstr "Vink dit vakje aan om door te gaan."
 
-#: app/templates/base.html:473
+#: app/templates/base.html:474
 msgid "Please select one of these options."
 msgstr "Selecteer een van deze opties."
 
-#: app/templates/base.html:475
+#: app/templates/base.html:476
 msgid "Please enter a valid URL."
 msgstr "Voer een geldige URL in."
 
-#: app/templates/base.html:476
+#: app/templates/base.html:477
 msgid "Please match the requested format."
 msgstr "Gebruik de gevraagde opmaak."
 
-#: app/templates/base.html:477
+#: app/templates/base.html:478
 #, python-brace-format
 msgid "Please use at least {min} characters (currently {n})."
 msgstr "Gebruik ten minste {min} tekens (momenteel {n})."
 
-#: app/templates/base.html:478
+#: app/templates/base.html:479
 #, python-brace-format
 msgid "Please use no more than {max} characters (currently {n})."
 msgstr "Gebruik maximaal {max} tekens (momenteel {n})."
 
-#: app/templates/base.html:479
+#: app/templates/base.html:480
 #, python-brace-format
 msgid "Value must be {min} or more."
 msgstr "De waarde moet {min} of hoger zijn."
 
-#: app/templates/base.html:480
+#: app/templates/base.html:481
 #, python-brace-format
 msgid "Value must be {max} or less."
 msgstr "De waarde moet {max} of lager zijn."
 
-#: app/templates/base.html:481
+#: app/templates/base.html:482
 msgid "Please enter a valid value."
 msgstr "Voer een geldige waarde in."
 
@@ -5559,6 +5571,7 @@ msgid "View all"
 msgstr "Alles bekijken"
 
 #: app/templates/dashboard.html:556
+#: app/templates/pilots/_preflight_records.html:7
 msgid "Grounded"
 msgstr "Aan de grond"
 
@@ -5612,10 +5625,10 @@ msgid "Licence & medical"
 msgstr "Licentie & medisch"
 
 #: app/templates/aircraft/detail.html:1066 app/templates/dashboard.html:724
-#: app/templates/flights/flight_form.html:182
+#: app/templates/flights/flight_form.html:183
 #: app/templates/partials/_list_filters.html:49
 #: app/templates/partials/_logbook_table.html:78
-#: app/templates/pilots/entry_form.html:92
+#: app/templates/pilots/entry_form.html:93
 msgid "GPS track"
 msgid_plural "GPS tracks"
 msgstr[0] "GPS-track"
@@ -5636,7 +5649,7 @@ msgstr "Openstaande reserveringen"
 #: app/templates/airworthiness/wishlist_form.html:38
 #: app/templates/config/renter_form.html:83 app/templates/dashboard.html:761
 #: app/templates/flights/airframe_import_review.html:57
-#: app/templates/flights/flight_form.html:923
+#: app/templates/flights/flight_form.html:924
 #: app/templates/maintenance/_amp_export_body.html:285
 #: app/templates/maintenance/hangar_sheet.html:75
 #: app/templates/maintenance/service_form.html:116
@@ -6164,15 +6177,15 @@ msgstr "Brandstoftanks"
 #: app/templates/expenses/expense_form.html:131
 #: app/templates/expenses/expense_form.html:191
 #: app/templates/expenses/expense_form.html:214
-#: app/templates/flights/flight_form.html:183
-#: app/templates/flights/flight_form.html:397
-#: app/templates/flights/flight_form.html:534
-#: app/templates/flights/flight_form.html:544
-#: app/templates/flights/flight_form.html:601
-#: app/templates/flights/flight_form.html:617
-#: app/templates/flights/flight_form.html:641
-#: app/templates/flights/flight_form.html:733
-#: app/templates/flights/flight_form.html:923
+#: app/templates/flights/flight_form.html:184
+#: app/templates/flights/flight_form.html:398
+#: app/templates/flights/flight_form.html:535
+#: app/templates/flights/flight_form.html:545
+#: app/templates/flights/flight_form.html:602
+#: app/templates/flights/flight_form.html:618
+#: app/templates/flights/flight_form.html:642
+#: app/templates/flights/flight_form.html:734
+#: app/templates/flights/flight_form.html:924
 #: app/templates/maintenance/amp_declaration_form.html:66
 #: app/templates/maintenance/amp_declaration_form.html:126
 #: app/templates/maintenance/amp_declaration_form.html:170
@@ -6185,8 +6198,8 @@ msgstr "Brandstoftanks"
 #: app/templates/maintenance/trigger_form.html:165
 #: app/templates/maintenance/trigger_form.html:196
 #: app/templates/maintenance/trigger_form.html:210
-#: app/templates/pilots/entry_form.html:92
-#: app/templates/pilots/entry_form.html:152
+#: app/templates/pilots/entry_form.html:93
+#: app/templates/pilots/entry_form.html:153
 #: app/templates/pwa/share_target.html:85
 #: app/templates/pwa/share_target.html:103 app/templates/users/list.html:225
 #: app/templates/users/list.html:230
@@ -6271,7 +6284,7 @@ msgstr "Alleen getoond op de openbare showcase-pagina (foto's + deze tekst, geen
 #: app/templates/config/settings.html:545
 #: app/templates/documents/edit_form.html:100
 #: app/templates/expenses/expense_form.html:233
-#: app/templates/flights/flight_form.html:932
+#: app/templates/flights/flight_form.html:933
 #: app/templates/maintenance/amp_declaration_form.html:176
 #: app/templates/maintenance/trigger_form.html:217
 #: app/templates/pwa/share_target.html:118
@@ -6305,7 +6318,7 @@ msgstr "Onderdeel toevoegen"
 #: app/templates/maintenance/fleet.html:337
 #: app/templates/maintenance/list.html:118
 #: app/templates/maintenance/trigger_form.html:37
-#: app/templates/pilots/entry_form.html:140
+#: app/templates/pilots/entry_form.html:141
 msgid "Type"
 msgstr "Type"
 
@@ -6662,14 +6675,14 @@ msgid "installed"
 msgstr "geïnstalleerd op"
 
 #: app/templates/aircraft/detail.html:494 app/templates/flights/list.html:30
-#: app/templates/flights/list.html:67 app/templates/pilots/logbook.html:44
-#: app/templates/pilots/logbook.html:77
+#: app/templates/flights/list.html:67 app/templates/pilots/logbook.html:45
+#: app/templates/pilots/logbook.html:78
 msgid "Import GPS"
 msgstr "GPS importeren"
 
 #: app/templates/aircraft/detail.html:499 app/templates/flights/list.html:56
-#: app/templates/flights/list.html:82 app/templates/pilots/logbook.html:47
-#: app/templates/pilots/logbook.html:79
+#: app/templates/flights/list.html:82 app/templates/pilots/logbook.html:48
+#: app/templates/pilots/logbook.html:80
 msgid "Tracks"
 msgstr "Sporen"
 
@@ -6774,7 +6787,7 @@ msgid "Utilization report"
 msgstr "Gebruiksrapport"
 
 #: app/templates/aircraft/detail.html:696 app/templates/flights/list.html:62
-#: app/templates/maintenance/list.html:50 app/templates/pilots/logbook.html:65
+#: app/templates/maintenance/list.html:50 app/templates/pilots/logbook.html:66
 msgid "More"
 msgstr "Meer"
 
@@ -6923,7 +6936,7 @@ msgid "No documents uploaded yet."
 msgstr "Nog geen documenten geüpload."
 
 #: app/templates/aircraft/detail.html:998
-#: app/templates/flights/flight_form.html:640
+#: app/templates/flights/flight_form.html:641
 msgid "Photos"
 msgstr "Foto's"
 
@@ -7108,15 +7121,15 @@ msgstr "Blok aankomst (UTC)"
 
 #: app/templates/aircraft/flight_detail.html:140
 #: app/templates/pilots/entry_detail.html:139
-#: app/templates/pilots/entry_form.html:276
+#: app/templates/pilots/entry_form.html:277
 msgid "Instrument"
 msgstr "Instrumenten"
 
 #: app/templates/aircraft/flight_detail.html:141
-#: app/templates/flights/flight_form.html:907
+#: app/templates/flights/flight_form.html:908
 #: app/templates/partials/_logbook_table.html:33
 #: app/templates/pilots/entry_detail.html:114
-#: app/templates/pilots/entry_form.html:260
+#: app/templates/pilots/entry_form.html:261
 #: app/templates/pilots/paper_logbook_totals.html:58
 msgid "Multi-pilot"
 msgstr "Meerpiloot"
@@ -7126,7 +7139,7 @@ msgid "View full pilot logbook entry"
 msgstr "Volledige vermelding in het pilotenlogboek bekijken"
 
 #: app/templates/aircraft/flight_detail.html:167
-#: app/templates/flights/flight_form.html:742
+#: app/templates/flights/flight_form.html:743
 msgid "Fuel added before flight"
 msgstr "Brandstof toegevoegd vóór vlucht"
 
@@ -7136,12 +7149,12 @@ msgid "Log as expense"
 msgstr "Registreren als uitgave"
 
 #: app/templates/aircraft/flight_detail.html:181
-#: app/templates/flights/flight_form.html:770
+#: app/templates/flights/flight_form.html:771
 msgid "Fuel added after flight"
 msgstr "Brandstof toegevoegd na vlucht"
 
 #: app/templates/aircraft/flight_detail.html:200
-#: app/templates/flights/flight_form.html:800
+#: app/templates/flights/flight_form.html:801
 msgid "Fuel remaining at end of flight"
 msgstr "Resterende brandstof aan einde van vlucht"
 
@@ -7923,7 +7936,7 @@ msgstr "Uitrustingsonderdeel toevoegen"
 
 #: app/templates/airworthiness/avionics_unit_form.html:21
 #: app/templates/airworthiness/equipment_board.html:47
-#: app/templates/auth/setup.html:304 app/templates/flights/flight_form.html:412
+#: app/templates/auth/setup.html:304 app/templates/flights/flight_form.html:413
 #: app/templates/partials/_crew_claims.html:50 app/templates/users/list.html:34
 #: app/templates/users/list.html:172 app/templates/users/list.html:235
 msgid "Role"
@@ -8867,7 +8880,7 @@ msgstr[1] "%(n)d verschillen"
 #: app/templates/partials/_flight_corrections.html:15
 #: app/templates/partials/_pilot_data_checks.html:13
 #: app/templates/partials/_record_integrity_card.html:34
-#: app/templates/pilots/entry_form.html:52 app/templates/places/_visits.html:18
+#: app/templates/pilots/entry_form.html:53 app/templates/places/_visits.html:18
 #: app/templates/reservations/detail.html:76
 #: app/templates/reservations/detail.html:107
 msgid "Flight"
@@ -10288,7 +10301,7 @@ msgstr "Eerste document uploaden"
 
 #: app/templates/documents/pilot_upload_form.html:3
 #: app/templates/documents/pilot_upload_form.html:12
-#: app/templates/pilots/logbook.html:57 app/templates/pilots/logbook.html:86
+#: app/templates/pilots/logbook.html:58 app/templates/pilots/logbook.html:87
 #: app/templates/pilots/profile.html:3 app/templates/pilots/profile.html:11
 msgid "Pilot Profile"
 msgstr "Pilotenprofiel"
@@ -10349,7 +10362,7 @@ msgid "Rename to \"%(cat)s\""
 msgstr "Hernoemen naar \"%(cat)s\""
 
 #: app/templates/documents/reconcile.html:136
-#: app/templates/pilots/logbook.html:41 app/templates/pilots/logbook.html:75
+#: app/templates/pilots/logbook.html:42 app/templates/pilots/logbook.html:76
 msgid "Import"
 msgstr "Importeren"
 
@@ -10523,7 +10536,7 @@ msgid "Operating cost breakdown"
 msgstr "Uitsplitsing operationele kosten"
 
 #: app/templates/expenses/cost_dashboard.html:102
-#: app/templates/flights/flight_form.html:732
+#: app/templates/flights/flight_form.html:733
 msgid "Fuel & oil"
 msgstr "Brandstof en olie"
 
@@ -10659,8 +10672,8 @@ msgid "Quantity"
 msgstr "Hoeveelheid"
 
 #: app/templates/expenses/expense_form.html:198
-#: app/templates/flights/flight_form.html:748
-#: app/templates/flights/flight_form.html:776
+#: app/templates/flights/flight_form.html:749
+#: app/templates/flights/flight_form.html:777
 #: app/templates/refuels/refuel_form.html:37
 msgid "Unit"
 msgstr "Eenheid"
@@ -11106,17 +11119,17 @@ msgid "Keep this aircraft's log as it is for all"
 msgstr "Logboek van dit vliegtuig voor alle rijen ongewijzigd laten"
 
 #: app/templates/flights/airframe_import_review.html:48
-#: app/templates/flights/flight_form.html:491
+#: app/templates/flights/flight_form.html:492
 msgid "Takeoff"
 msgstr "Opstijgen"
 
 #: app/templates/flights/airframe_import_review.html:53
-#: app/templates/flights/flight_form.html:576
+#: app/templates/flights/flight_form.html:577
 msgid "Flight counter end"
 msgstr "Einde vluchtteller"
 
 #: app/templates/flights/airframe_import_review.html:55
-#: app/templates/flights/flight_form.html:544
+#: app/templates/flights/flight_form.html:545
 msgid "Engine counter end"
 msgstr "Einde motorteller"
 
@@ -11264,8 +11277,8 @@ msgid "Your name on this flight"
 msgstr "Uw naam op deze vlucht"
 
 #: app/templates/flights/crew_entry.html:54
-#: app/templates/flights/flight_form.html:421
-#: app/templates/pilots/entry_form.html:74
+#: app/templates/flights/flight_form.html:422
+#: app/templates/pilots/entry_form.html:75
 msgid "Select…"
 msgstr "Selecteer…"
 
@@ -11330,198 +11343,205 @@ msgstr[1] "%(n)s vermeldingen"
 msgid "Edit Flight"
 msgstr "Vlucht bewerken"
 
-#: app/templates/flights/flight_form.html:57
+#: app/templates/flights/flight_form.html:51
+#: app/templates/pilots/entry_form.html:35 app/templates/pilots/logbook.html:23
+#: app/templates/pilots/preflight.html:3 app/templates/pilots/preflight.html:7
+#: app/templates/pilots/preflight_saved.html:8
+msgid "Pre-flight check"
+msgstr "Controle vóór de vlucht"
+
+#: app/templates/flights/flight_form.html:58
 #, python-format
 msgid "This flight will be linked to your reservation of %(start)s – %(end)s."
 msgstr "Deze vlucht wordt gekoppeld aan uw reservering van %(start)s tot %(end)s."
 
-#: app/templates/flights/flight_form.html:67
+#: app/templates/flights/flight_form.html:68
 msgid "Your personal minimums"
 msgstr "Uw persoonlijke minima"
 
-#: app/templates/flights/flight_form.html:70
+#: app/templates/flights/flight_form.html:71
 #, python-format
 msgid "one recency threshold exceeded"
 msgid_plural "%(n)s recency thresholds exceeded"
 msgstr[0] "één recency-drempel overschreden"
 msgstr[1] "%(n)s recency-drempels overschreden"
 
-#: app/templates/flights/flight_form.html:73
+#: app/templates/flights/flight_form.html:74
 msgid "Review them"
 msgstr "Bekijk ze"
 
-#: app/templates/flights/flight_form.html:95
+#: app/templates/flights/flight_form.html:96
 msgid "This flight would overlap another one"
 msgstr "Deze vlucht zou een andere overlappen"
 
-#: app/templates/flights/flight_form.html:96
+#: app/templates/flights/flight_form.html:97
 #, python-format
 msgid "With these changes, this flight would match another entry: %(dep)s→%(arr)s on %(date)s. Saving keeps it as this same flight: nothing new is created."
 msgstr "Met deze wijzigingen zou deze vlucht overeenkomen met een andere invoer: %(dep)s→%(arr)s op %(date)s. Opslaan houdt het dezelfde vlucht: er wordt niets nieuws aangemaakt."
 
-#: app/templates/flights/flight_form.html:101
+#: app/templates/flights/flight_form.html:102
 msgid "Open the other flight"
 msgstr "Open de andere vlucht"
 
-#: app/templates/flights/flight_form.html:105
+#: app/templates/flights/flight_form.html:106
 msgid "Possible duplicate detected"
 msgstr "Mogelijk duplicaat gedetecteerd"
 
-#: app/templates/flights/flight_form.html:109
+#: app/templates/flights/flight_form.html:110
 #, python-format
 msgid "An aircraft log entry for %(dep)s→%(arr)s on %(date)s already exists."
 msgstr "Er bestaat al een vliegtuiglogboekinvoer voor %(dep)s→%(arr)s op %(date)s."
 
-#: app/templates/flights/flight_form.html:114
+#: app/templates/flights/flight_form.html:115
 #, python-format
 msgid "A pilot log entry for %(dep)s→%(arr)s on %(date)s already exists."
 msgstr "Er bestaat al een pilootlogboekinvoer voor %(dep)s→%(arr)s op %(date)s."
 
-#: app/templates/flights/flight_form.html:119
+#: app/templates/flights/flight_form.html:120
 msgid "Choose how to proceed, or continue editing below."
 msgstr "Kies hoe u wilt doorgaan, of ga hieronder verder met bewerken."
 
-#: app/templates/flights/flight_form.html:124
+#: app/templates/flights/flight_form.html:125
 #, python-format
 msgid "You already asked %(names)s to add you to this flight — it appears in your logbook once they approve."
 msgstr "U heeft %(names)s al gevraagd u aan deze vlucht toe te voegen — ze verschijnt in uw logboek zodra het goedgekeurd is."
 
-#: app/templates/flights/flight_form.html:126
+#: app/templates/flights/flight_form.html:127
 #, python-format
 msgid "Were you on this flight? Ask %(names)s to add you to it instead of logging it twice."
 msgstr "Vloog u mee op deze vlucht? Vraag %(names)s om u toe te voegen in plaats van ze twee keer te loggen."
 
-#: app/templates/flights/flight_form.html:134
+#: app/templates/flights/flight_form.html:135
 msgid "Ask to be added to this flight"
 msgstr "Vragen om aan deze vlucht toegevoegd te worden"
 
-#: app/templates/flights/flight_form.html:140
+#: app/templates/flights/flight_form.html:141
 #: app/templates/reservations/downtime_form.html:70
 msgid "Save anyway"
 msgstr "Toch opslaan"
 
-#: app/templates/flights/flight_form.html:142
+#: app/templates/flights/flight_form.html:143
 msgid "Create anyway"
 msgstr "Toch aanmaken"
 
-#: app/templates/flights/flight_form.html:148
+#: app/templates/flights/flight_form.html:149
 msgid "Attach GPS track to existing entry"
 msgstr "GPS-track koppelen aan bestaand item"
 
-#: app/templates/flights/flight_form.html:160
+#: app/templates/flights/flight_form.html:161
 msgid "Editing from GPS import review. Save to confirm this flight and return to the review page."
 msgstr "Bewerken vanuit GPS-importoverzicht. Sla op om deze vlucht te bevestigen en terug te keren naar de overzichtspagina."
 
-#: app/templates/flights/flight_form.html:162
+#: app/templates/flights/flight_form.html:163
 msgid "Back to review"
 msgstr "Terug naar overzicht"
 
-#: app/templates/flights/flight_form.html:196
+#: app/templates/flights/flight_form.html:197
 #, python-format
 msgid "GPS track attached: %(filename)s"
 msgstr "GPS-track bijgevoegd: %(filename)s"
 
-#: app/templates/flights/flight_form.html:201
-#: app/templates/pilots/entry_form.html:96
+#: app/templates/flights/flight_form.html:202
+#: app/templates/pilots/entry_form.html:97
 msgid "GPS track linked"
 msgstr "GPS-track gekoppeld"
 
-#: app/templates/flights/flight_form.html:205
+#: app/templates/flights/flight_form.html:206
 msgid "Flight track preview"
 msgstr "Voorbeeld vluchttraject"
 
-#: app/templates/flights/flight_form.html:211
+#: app/templates/flights/flight_form.html:212
 msgid "Download image"
 msgstr "Afbeelding downloaden"
 
-#: app/templates/flights/flight_form.html:215
+#: app/templates/flights/flight_form.html:216
 msgid "Download GIF"
 msgstr "GIF downloaden"
 
-#: app/templates/flights/flight_form.html:224
-#: app/templates/pilots/entry_form.html:100
+#: app/templates/flights/flight_form.html:225
+#: app/templates/pilots/entry_form.html:101
 msgid "Upload a GPX, KML, or CSV track to auto-fill date, route and times."
 msgstr "Upload een GPX-, KML- of CSV-track om datum, route en tijden automatisch in te vullen."
 
-#: app/templates/flights/flight_form.html:227
-#: app/templates/flights/flight_form.html:230
+#: app/templates/flights/flight_form.html:228
+#: app/templates/flights/flight_form.html:231
 msgid "To import multiple tracks at once, use the"
 msgstr "Om meerdere tracks tegelijk te importeren, gebruik de"
 
-#: app/templates/flights/flight_form.html:228
-#: app/templates/flights/flight_form.html:231
+#: app/templates/flights/flight_form.html:229
+#: app/templates/flights/flight_form.html:232
 msgid "GPS import page"
 msgstr "GPS-importpagina"
 
-#: app/templates/flights/flight_form.html:265
+#: app/templates/flights/flight_form.html:266
 #: app/templates/gps/_review_no_match.html:19
 #: app/templates/gps/import_upload.html:67
 msgid "Select aircraft"
 msgstr "Vliegtuig selecteren"
 
-#: app/templates/flights/flight_form.html:273
+#: app/templates/flights/flight_form.html:274
 msgid "Aircraft not in this OpenHangar instance"
 msgstr "Vliegtuig niet beheerd in deze OpenHangar-instantie"
 
-#: app/templates/flights/flight_form.html:278
+#: app/templates/flights/flight_form.html:279
 msgid "Log in your pilot logbook only. No aircraft logbook entry will be created."
 msgstr "Alleen in uw vliegboek registreren. Er wordt geen vliegtuiglogboekvermelding aangemaakt."
 
-#: app/templates/flights/flight_form.html:298
+#: app/templates/flights/flight_form.html:299
 msgid "Aircraft make / model"
 msgstr "Fabrikant / model"
 
-#: app/templates/flights/flight_form.html:323
+#: app/templates/flights/flight_form.html:324
 msgid "Crew & Role"
 msgstr "Bemanning en rol"
 
-#: app/templates/flights/flight_form.html:326
+#: app/templates/flights/flight_form.html:327
 msgid "My role in this flight"
 msgstr "Mijn rol in deze vlucht"
 
-#: app/templates/flights/flight_form.html:333
+#: app/templates/flights/flight_form.html:334
 msgid "Pilot in command"
 msgstr "Gezagvoerder"
 
-#: app/templates/flights/flight_form.html:341
+#: app/templates/flights/flight_form.html:342
 #: app/templates/gps/import_review.html:83
 msgid "Dual / student"
 msgstr "Dubbel / leerling"
 
-#: app/templates/flights/flight_form.html:349
+#: app/templates/flights/flight_form.html:350
 msgid "Not logging in my pilot logbook"
 msgstr "Niet registreren in mijn vliegboek"
 
-#: app/templates/flights/flight_form.html:367
+#: app/templates/flights/flight_form.html:368
 #, python-format
 msgid "%(name)s will be asked to confirm this flight in their own pilot logbook."
 msgstr "%(name)s wordt gevraagd deze vlucht in het eigen pilotenlogboek te bevestigen."
 
-#: app/templates/flights/flight_form.html:387
-#: app/templates/flights/flight_form.html:404
+#: app/templates/flights/flight_form.html:388
+#: app/templates/flights/flight_form.html:405
 #, python-format
 msgid "Confirmed by %(name)s — only they can change their name and role."
 msgstr "Bevestigd door %(name)s — alleen die piloot kan de eigen naam en rol wijzigen."
 
-#: app/templates/flights/flight_form.html:390
-#: app/templates/flights/flight_form.html:407
+#: app/templates/flights/flight_form.html:391
+#: app/templates/flights/flight_form.html:408
 #, python-format
 msgid "Waiting for %(name)s to confirm this flight."
 msgstr "Wacht op bevestiging van deze vlucht door %(name)s."
 
-#: app/templates/flights/flight_form.html:464
+#: app/templates/flights/flight_form.html:465
 msgid "Times"
 msgstr "Tijden"
 
-#: app/templates/flights/flight_form.html:465
+#: app/templates/flights/flight_form.html:466
 msgid "UTC, optional"
 msgstr "UTC, optioneel"
 
-#: app/templates/flights/flight_form.html:471
+#: app/templates/flights/flight_form.html:472
 msgid "Departure/arrival are engine start/end (block-off/block-on) — used for the pilot logbook. Takeoff/landing are the actual flight segment — used for the airframe logbook."
 msgstr "Vertrek/aankomst zijn motor start/stop (blokstart/blokeinde) — gebruikt voor het vlieglogboek van de piloot. Opstijgen/landen zijn het werkelijke vluchtsegment — gebruikt voor het logboek van het toestel."
 
-#: app/templates/flights/flight_form.html:513
+#: app/templates/flights/flight_form.html:514
 #: app/templates/flights/list.html:14
 #: app/templates/logbook_photos/archive.html:33
 #: app/templates/logbook_photos/detail.html:13
@@ -11532,198 +11552,198 @@ msgstr "Vertrek/aankomst zijn motor start/stop (blokstart/blokeinde) — gebruik
 msgid "Aircraft logbook"
 msgstr "Vliegtuiglogboek"
 
-#: app/templates/flights/flight_form.html:514
+#: app/templates/flights/flight_form.html:515
 msgid "counters, photos, fuel"
 msgstr "tellerstanden, foto's, brandstof"
 
-#: app/templates/flights/flight_form.html:519
+#: app/templates/flights/flight_form.html:520
 msgid "Counters"
 msgstr "Tellers"
 
-#: app/templates/flights/flight_form.html:521
+#: app/templates/flights/flight_form.html:522
 msgid "Decimal hours (1.5) or H:MM colon notation (1:30) both work."
 msgstr "Decimale uren (1.5) of U:MM-notatie met dubbele punt (1:30), beide werken."
 
-#: app/templates/flights/flight_form.html:527
+#: app/templates/flights/flight_form.html:528
 msgid "Counter start differs from the previous flight's end value."
 msgstr "Begin teller wijkt af van de eindwaarde van de vorige vlucht."
 
-#: app/templates/flights/flight_form.html:553
-#: app/templates/flights/flight_form.html:585
+#: app/templates/flights/flight_form.html:554
+#: app/templates/flights/flight_form.html:586
 msgid "auto-computed"
 msgstr "automatisch berekend"
 
-#: app/templates/flights/flight_form.html:559
+#: app/templates/flights/flight_form.html:560
 msgid "Engine counters and departure/arrival times disagree — check for a data entry mistake before saving."
 msgstr "Motortellers en vertrek-/aankomsttijden komen niet overeen — controleer op een invoerfout voordat u opslaat."
 
-#: app/templates/flights/flight_form.html:559
+#: app/templates/flights/flight_form.html:560
 msgid "Computed from the engine counters and/or departure/arrival times."
 msgstr "Berekend op basis van de motortellers en/of de vertrek-/aankomsttijden."
 
-#: app/templates/flights/flight_form.html:591
+#: app/templates/flights/flight_form.html:592
 msgid "Flight counters and takeoff/landing times disagree — check for a data entry mistake before saving."
 msgstr "Vluchttellers en opstijg-/landingstijden komen niet overeen — controleer op een invoerfout voordat u opslaat."
 
-#: app/templates/flights/flight_form.html:591
+#: app/templates/flights/flight_form.html:592
 msgid "Computed from the flight counters (or the engine counters, for aircraft with no separate flight-hour meter) and/or takeoff/landing times."
 msgstr "Berekend op basis van de vluchttellers (of de motortellers, voor toestellen zonder aparte vlieguren-teller) en/of de opstijg-/landingstijden."
 
-#: app/templates/flights/flight_form.html:597
+#: app/templates/flights/flight_form.html:598
 msgid "Nature & Passengers"
 msgstr "Aard &amp; Passagiers"
 
-#: app/templates/flights/flight_form.html:629
+#: app/templates/flights/flight_form.html:630
 #, python-brace-format
 msgid "Photo taken at {time} UTC on {date}."
 msgstr "Foto genomen om {time} UTC op {date}."
 
-#: app/templates/flights/flight_form.html:630
+#: app/templates/flights/flight_form.html:631
 #, python-brace-format
 msgid "Photo taken at about {time} UTC on {date} (this device's time zone)."
 msgstr "Foto genomen rond {time} UTC op {date} (tijdzone van dit toestel)."
 
-#: app/templates/flights/flight_form.html:631
+#: app/templates/flights/flight_form.html:632
 #, python-brace-format
 msgid "Taken at {ident} — {name} ({km} km)."
 msgstr "Genomen op {ident} — {name} ({km} km)."
 
-#: app/templates/flights/flight_form.html:632
+#: app/templates/flights/flight_form.html:633
 msgid "Use as arrival time"
 msgstr "Gebruiken als aankomsttijd"
 
-#: app/templates/flights/flight_form.html:633
+#: app/templates/flights/flight_form.html:634
 msgid "Use as departure time"
 msgstr "Gebruiken als vertrektijd"
 
-#: app/templates/flights/flight_form.html:634
+#: app/templates/flights/flight_form.html:635
 msgid "Use as arrival airfield"
 msgstr "Gebruiken als aankomstvliegveld"
 
-#: app/templates/flights/flight_form.html:635
+#: app/templates/flights/flight_form.html:636
 msgid "Use as departure airfield"
 msgstr "Gebruiken als vertrekvliegveld"
 
-#: app/templates/flights/flight_form.html:636
+#: app/templates/flights/flight_form.html:637
 #, python-brace-format
 msgid "The photo reads {value}."
 msgstr "De foto toont {value}."
 
-#: app/templates/flights/flight_form.html:637
+#: app/templates/flights/flight_form.html:638
 msgid "Use this value"
 msgstr "Deze waarde gebruiken"
 
-#: app/templates/flights/flight_form.html:643
+#: app/templates/flights/flight_form.html:644
 msgid "Saved with this flight, in the place you choose here, unless you upload another photo there."
 msgstr "Bewaard bij deze vlucht, op de plaats die je hier kiest, tenzij je daar een andere foto uploadt."
 
-#: app/templates/flights/flight_form.html:646
+#: app/templates/flights/flight_form.html:647
 msgid "Use the shared photo as"
 msgstr "Gedeelde foto gebruiken als"
 
-#: app/templates/flights/flight_form.html:648
+#: app/templates/flights/flight_form.html:649
 msgid "Flight counter, after the flight"
 msgstr "Vluchtteller, na de vlucht"
 
-#: app/templates/flights/flight_form.html:649
+#: app/templates/flights/flight_form.html:650
 msgid "Engine counter, after the flight"
 msgstr "Motorteller, na de vlucht"
 
-#: app/templates/flights/flight_form.html:650
+#: app/templates/flights/flight_form.html:651
 msgid "Fuel, after the flight"
 msgstr "Brandstof, na de vlucht"
 
-#: app/templates/flights/flight_form.html:651
+#: app/templates/flights/flight_form.html:652
 msgid "Flight counter, before the flight"
 msgstr "Vluchtteller, voor de vlucht"
 
-#: app/templates/flights/flight_form.html:652
+#: app/templates/flights/flight_form.html:653
 msgid "Engine counter, before the flight"
 msgstr "Motorteller, voor de vlucht"
 
-#: app/templates/flights/flight_form.html:656
+#: app/templates/flights/flight_form.html:657
 msgid "Pre-flight photos — taken before departure (e.g. at block-off), for cross-checking the counter readings below."
 msgstr "Foto's vóór de vlucht — genomen vóór het vertrek (bijvoorbeeld bij het loslaten van de blokken), om de tellerstanden hieronder te controleren."
 
-#: app/templates/flights/flight_form.html:664
+#: app/templates/flights/flight_form.html:665
 msgid "Flight counter photo (pre-flight)"
 msgstr "Foto vluchtteller (vóór de vlucht)"
 
-#: app/templates/flights/flight_form.html:677
+#: app/templates/flights/flight_form.html:678
 msgid "Engine counter photo (pre-flight)"
 msgstr "Foto motorteller (vóór de vlucht)"
 
-#: app/templates/flights/flight_form.html:686
+#: app/templates/flights/flight_form.html:687
 msgid "Post-flight photos — taken after shutdown, for the counter/fuel readings above."
 msgstr "Foto's na de vlucht — genomen na het uitschakelen van de motor, voor de teller-/brandstofstanden hierboven."
 
-#: app/templates/flights/flight_form.html:759
+#: app/templates/flights/flight_form.html:760
 msgid "Oil added before flight"
 msgstr "Olie toegevoegd voor de vlucht"
 
-#: app/templates/flights/flight_form.html:787
+#: app/templates/flights/flight_form.html:788
 msgid "Oil added after flight"
 msgstr "Olie toegevoegd na de vlucht"
 
-#: app/templates/flights/flight_form.html:804
+#: app/templates/flights/flight_form.html:805
 msgid "estimated"
 msgstr "geschat"
 
-#: app/templates/flights/flight_form.html:824
+#: app/templates/flights/flight_form.html:825
 msgid "Fill in each tank, or only the total above."
 msgstr "Vul elke tank in, of alleen het totaal hierboven."
 
-#: app/templates/flights/flight_form.html:826
+#: app/templates/flights/flight_form.html:827
 msgid "Tank"
 msgstr "Tank"
 
-#: app/templates/flights/flight_form.html:828
+#: app/templates/flights/flight_form.html:829
 msgid "All tanks"
 msgstr "Alle tanks"
 
-#: app/templates/flights/flight_form.html:840
+#: app/templates/flights/flight_form.html:841
 msgid "Quick-fill from tank fraction"
 msgstr "Snel invullen via tankfractie"
 
-#: app/templates/flights/flight_form.html:845
+#: app/templates/flights/flight_form.html:846
 msgid "Estimated liters for the selected fraction of the selected tank, rounded to the nearest 5 L."
 msgstr "Geschatte liters voor de geselecteerde fractie van de gekozen tank, afgerond op de dichtstbijzijnde 5 L."
 
-#: app/templates/flights/flight_form.html:848
+#: app/templates/flights/flight_form.html:849
 msgid "Define a fuel tank on the aircraft page to get quick fraction-of-tank buttons here."
 msgstr "Definieer een brandstoftank op de vliegtuigpagina om hier snelle fractie-van-tank-knoppen te krijgen."
 
-#: app/templates/flights/flight_form.html:849
+#: app/templates/flights/flight_form.html:850
 msgid "Aircraft settings"
 msgstr "Vliegtuiginstellingen"
 
-#: app/templates/flights/flight_form.html:854
+#: app/templates/flights/flight_form.html:855
 #, python-format
 msgid "Estimated consumption: ~%(est)s L based on engine time"
 msgstr "Geschat verbruik: ~%(est)s L op basis van motortijd"
 
-#: app/templates/flights/flight_form.html:894
+#: app/templates/flights/flight_form.html:895
 msgid "Landings day"
 msgstr "Overdag landingen"
 
-#: app/templates/flights/flight_form.html:926
+#: app/templates/flights/flight_form.html:927
 msgid "Remarks, weather…"
 msgstr "Opmerkingen, weer…"
 
 #: app/templates/flights/list.html:34 app/templates/flights/list.html:69
 #: app/templates/offline/aircraft_logbook.html:3
 #: app/templates/offline/aircraft_logbook.html:11
-#: app/templates/pilots/logbook.html:38 app/templates/pilots/logbook.html:73
+#: app/templates/pilots/logbook.html:39 app/templates/pilots/logbook.html:74
 msgid "Offline logbook"
 msgstr "Offline logboek"
 
 #: app/templates/flights/list.html:40 app/templates/flights/list.html:73
-#: app/templates/pilots/logbook.html:30 app/templates/pilots/logbook.html:69
+#: app/templates/pilots/logbook.html:31 app/templates/pilots/logbook.html:70
 msgid "Update from photos"
 msgstr "Bijwerken vanuit foto’s"
 
 #: app/templates/flights/list.html:44 app/templates/flights/list.html:75
-#: app/templates/pilots/logbook.html:34 app/templates/pilots/logbook.html:71
+#: app/templates/pilots/logbook.html:35 app/templates/pilots/logbook.html:72
 #, python-format
 msgid "One pending photo update"
 msgid_plural "%(n)s pending photo updates"
@@ -11734,7 +11754,7 @@ msgstr[1] "%(n)s updates uit foto’s in afwachting"
 msgid "My flights"
 msgstr "Mijn vluchten"
 
-#: app/templates/flights/list.html:125 app/templates/pilots/logbook.html:167
+#: app/templates/flights/list.html:125 app/templates/pilots/logbook.html:168
 msgid "No flight matches these filters."
 msgstr "Geen vlucht voldoet aan deze filters."
 
@@ -13394,7 +13414,7 @@ msgstr "Offline vlieglogboek"
 #: app/templates/offline/pilot_logbook.html:31
 #: app/templates/partials/_logbook_table.html:27
 #: app/templates/pilots/entry_detail.html:159
-#: app/templates/pilots/entry_form.html:217
+#: app/templates/pilots/entry_form.html:218
 #: app/templates/pilots/import_review.html:54
 msgid "PIC name"
 msgstr "Naam PIC"
@@ -13766,7 +13786,7 @@ msgid "Until"
 msgstr "Tot en met"
 
 #: app/templates/partials/_list_filters.html:65
-#: app/templates/pilots/entry_form.html:214
+#: app/templates/pilots/entry_form.html:215
 msgid "Crew"
 msgstr "Bemanning"
 
@@ -13807,7 +13827,7 @@ msgid "UTC"
 msgstr "UTC"
 
 #: app/templates/partials/_logbook_table.html:29
-#: app/templates/pilots/entry_form.html:235
+#: app/templates/pilots/entry_form.html:236
 msgid "Day"
 msgstr "Dag"
 
@@ -13844,7 +13864,7 @@ msgid "Counter"
 msgstr "Teller"
 
 #: app/templates/partials/_logbook_table.html:66
-#: app/templates/pilots/entry_form.html:135
+#: app/templates/pilots/entry_form.html:136
 msgid "FSTD"
 msgstr "FSTD"
 
@@ -14705,7 +14725,7 @@ msgstr "Datum van de ervaring (optioneel)"
 
 #: app/templates/passports/discussion.html:31
 #: app/templates/passports/target.html:60
-#: app/templates/pilots/entry_form.html:315
+#: app/templates/pilots/entry_form.html:316
 msgid "Save Changes"
 msgstr "Wijzigingen opslaan"
 
@@ -15881,16 +15901,175 @@ msgstr "Wanneer beïnvloedde gemak een beslissing over de veiligheid?"
 msgid "What is one thing I want to work on next time?"
 msgstr "Waar wil ik de volgende keer aan werken?"
 
+#: app/templates/pilots/_preflight_prompts.html:2
+msgid "Can the aircraft do it?"
+msgstr "Kan het luchtvaartuig deze vlucht aan?"
+
+#: app/templates/pilots/_preflight_prompts.html:3
+msgid "Does the expected performance suit the runway and conditions today?"
+msgstr "Passen de verwachte prestaties bij de baan en de omstandigheden van vandaag?"
+
+#: app/templates/pilots/_preflight_prompts.html:4
+msgid "Will loading and balance stay within limits throughout the flight?"
+msgstr "Blijven de belading en het zwaartepunt de hele vlucht binnen de limieten?"
+
+#: app/templates/pilots/_preflight_prompts.html:5
+msgid "Did the walk-around and other pre-flight checks reveal anything that needs attention?"
+msgstr "Is er tijdens de rondgang of andere controles vóór de vlucht iets opgevallen dat aandacht vraagt?"
+
+#: app/templates/pilots/_preflight_prompts.html:7
+msgid "Can I do it?"
+msgstr "Kan ik deze vlucht aan?"
+
+#: app/templates/pilots/_preflight_prompts.html:8
+msgid "Am I comfortable with the expected winds, airspace and terrain?"
+msgstr "Voel ik me vertrouwd met de verwachte wind, het luchtruim en het terrein?"
+
+#: app/templates/pilots/_preflight_prompts.html:9
+msgid "How ready am I to fly today, given my health, rest and focus?"
+msgstr "Hoe goed ben ik vandaag voorbereid om te vliegen, gezien mijn gezondheid, rust en concentratie?"
+
+#: app/templates/pilots/_preflight_prompts.html:10
+msgid "Do I have enough spare capacity to handle worsening conditions?"
+msgstr "Heb ik voldoende ruimte om met verslechterende omstandigheden om te gaan?"
+
+#: app/templates/pilots/_preflight_prompts.html:12
+msgid "Is it legal?"
+msgstr "Voldoet deze vlucht aan de regels?"
+
+#: app/templates/pilots/_preflight_prompts.html:13
+msgid "Have I verified any required aircraft and pilot records that are missing above?"
+msgstr "Heb ik de vereiste documenten van het luchtvaartuig en de piloot gecontroleerd die hierboven ontbreken?"
+
+#: app/templates/pilots/_preflight_prompts.html:14
+msgid "Have I checked the rules and weather minima for this route and airspace?"
+msgstr "Heb ik de regels en weerminima voor deze route en dit luchtruim gecontroleerd?"
+
+#: app/templates/pilots/_preflight_prompts.html:17
+msgid "Acceptable"
+msgstr "Aanvaardbaar"
+
+#: app/templates/pilots/_preflight_prompts.html:17
+msgid "Borderline"
+msgstr "Op de grens"
+
+#: app/templates/pilots/_preflight_prompts.html:17
+msgid "Concern"
+msgstr "Zorgpunt"
+
+#: app/templates/pilots/_preflight_prompts.html:17
+msgid "Unchecked"
+msgstr "Niet gecontroleerd"
+
+#: app/templates/pilots/_preflight_readout.html:4
+#, python-format
+msgid "My assessment at %(time)s"
+msgstr "Mijn beoordeling op %(time)s"
+
+#: app/templates/pilots/_preflight_readout.html:6
+msgid "Several factors were marked borderline."
+msgstr "Meerdere factoren werden als op de grens aangeduid."
+
+#: app/templates/pilots/_preflight_records.html:6
+msgid "Recorded aircraft status"
+msgstr "Geregistreerde status van het luchtvaartuig"
+
+#: app/templates/pilots/_preflight_records.html:7
+msgid "No grounding recorded"
+msgstr "Geen vliegverbod geregistreerd"
+
+#: app/templates/pilots/_preflight_records.html:8
+msgid "ARC coverage through"
+msgstr "Bewijs van luchtwaardigheidsbeoordeling geldig tot en met"
+
+#: app/templates/pilots/_preflight_records.html:9
+#: app/templates/pilots/_preflight_records.html:11
+#: app/templates/pilots/_preflight_records.html:17
+#: app/templates/pilots/_preflight_records.html:29
+#: app/templates/pilots/_preflight_records.html:31
+#: app/templates/pilots/_preflight_records.html:36
+#: app/templates/pilots/_preflight_records.html:43
+msgid "Unavailable"
+msgstr "Niet beschikbaar"
+
+#: app/templates/pilots/_preflight_records.html:10
+msgid "Insurance coverage through"
+msgstr "Verzekeringsdekking tot en met"
+
+#: app/templates/pilots/_preflight_records.html:12
+msgid "Weight and balance"
+msgstr "Gewicht en balans"
+
+#: app/templates/pilots/_preflight_records.html:15
+msgid "Open weight and balance"
+msgstr "Gewicht en balans openen"
+
+#: app/templates/pilots/_preflight_records.html:17
+#: app/templates/pilots/_preflight_records.html:43
+msgid "Available"
+msgstr "Beschikbaar"
+
+#: app/templates/pilots/_preflight_records.html:22
+#: app/templates/pilots/preflight.html:19
+msgid "No aircraft selected"
+msgstr "Geen luchtvaartuig geselecteerd"
+
+#: app/templates/pilots/_preflight_records.html:26
+msgid "My pilot records"
+msgstr "Mijn pilootgegevens"
+
+#: app/templates/pilots/_preflight_records.html:28
+msgid "Medical coverage through"
+msgstr "Medisch attest geldig tot en met"
+
+#: app/templates/pilots/_preflight_records.html:30
+msgid "Licence coverage through"
+msgstr "Vliegbrevet geldig tot en met"
+
+#: app/templates/pilots/_preflight_records.html:32
+msgid "Logged landings in the last 90 days by class or type"
+msgstr "Geregistreerde landingen in de afgelopen 90 dagen per klasse of type"
+
+#: app/templates/pilots/_preflight_records.html:38
+#: app/templates/pilots/logbook.html:61 app/templates/pilots/logbook.html:89
+#: app/templates/pilots/minimums_print.html:3
+#: app/templates/pilots/minimums_start.html:3
+#: app/templates/pilots/minimums_start.html:11
+#: app/templates/pilots/minimums_view.html:3
+#: app/templates/pilots/minimums_view.html:11
+msgid "Personal minimums"
+msgstr "Persoonlijke minima"
+
+#: app/templates/pilots/_preflight_records.html:41
+msgid "Open personal minimums"
+msgstr "Persoonlijke minima openen"
+
 #: app/templates/pilots/debrief.html:13 app/templates/pilots/debriefs.html:3
-#: app/templates/pilots/debriefs.html:7 app/templates/pilots/logbook.html:24
+#: app/templates/pilots/debriefs.html:7 app/templates/pilots/logbook.html:25
 msgid "My debriefs"
 msgstr "Mijn debriefings"
 
-#: app/templates/pilots/debrief.html:18
+#: app/templates/pilots/debrief.html:19
+msgid "Manage linked pre-flight check"
+msgstr "Gekoppelde controle vóór de vlucht beheren"
+
+#: app/templates/pilots/debrief.html:23
+msgid "Link a saved pre-flight check"
+msgstr "Een opgeslagen controle vóór de vlucht koppelen"
+
+#: app/templates/pilots/debrief.html:25
+msgid "Choose a pre-flight check"
+msgstr "Kies een controle vóór de vlucht"
+
+#: app/templates/pilots/debrief.html:30
+msgid "Link pre-flight check"
+msgstr "Controle vóór de vlucht koppelen"
+
+#: app/templates/pilots/debrief.html:35
 msgid "Only you can see these answers. You can leave any question blank."
 msgstr "Alleen jij kunt deze antwoorden zien. Je kunt elke vraag leeg laten."
 
-#: app/templates/pilots/debrief.html:26
+#: app/templates/pilots/debrief.html:43
 msgid "Save debrief"
 msgstr "Debriefing opslaan"
 
@@ -15908,12 +16087,12 @@ msgid "You can add a debrief from a flight in your logbook."
 msgstr "Je kunt een debriefing toevoegen vanuit een vlucht in je logboek."
 
 #: app/templates/pilots/entry_detail.html:20
-#: app/templates/pilots/entry_form.html:61
+#: app/templates/pilots/entry_form.html:62
 msgid "FSTD / Simulator"
 msgstr "FSTD / Simulator"
 
 #: app/templates/pilots/entry_detail.html:98
-#: app/templates/pilots/entry_form.html:291
+#: app/templates/pilots/entry_form.html:292
 #: app/templates/pilots/paper_logbook_totals.html:65
 msgid "Co-pilot"
 msgstr "Co-piloot"
@@ -15927,92 +16106,92 @@ msgstr "Vliegtuiglogboekvermelding bekijken"
 msgid "Edit / New Logbook Entry"
 msgstr "Logboekvermelding bewerken / nieuw"
 
-#: app/templates/pilots/entry_form.html:44
+#: app/templates/pilots/entry_form.html:45
 msgid "Entry type"
 msgstr "Type item"
 
-#: app/templates/pilots/entry_form.html:69
+#: app/templates/pilots/entry_form.html:70
 #: app/templates/pilots/paper_logbook_totals.html:9
 msgid "Simulator session"
 msgstr "Simulatorsessie"
 
-#: app/templates/pilots/entry_form.html:72
+#: app/templates/pilots/entry_form.html:73
 msgid "Device qualification"
 msgstr "Kwalificatie van het toestel"
 
-#: app/templates/pilots/entry_form.html:79
+#: app/templates/pilots/entry_form.html:80
 msgid "EASA FSTD category. Leave empty for a device that is not qualified."
 msgstr "EASA FSTD-categorie. Leeg laten voor een niet-gekwalificeerd toestel."
 
-#: app/templates/pilots/entry_form.html:82
+#: app/templates/pilots/entry_form.html:83
 msgid "Duration (hours)"
 msgstr "Duur (uren)"
 
-#: app/templates/pilots/entry_form.html:85
+#: app/templates/pilots/entry_form.html:86
 msgid "Left empty, it is computed from the session start and end times."
 msgstr "Indien leeg, wordt deze berekend uit de begin- en eindtijd van de sessie."
 
-#: app/templates/pilots/entry_form.html:141
+#: app/templates/pilots/entry_form.html:142
 msgid "Make and model"
 msgstr "Merk en model"
 
-#: app/templates/pilots/entry_form.html:152
+#: app/templates/pilots/entry_form.html:153
 msgid "Device identifier"
 msgstr "Identificatie van het toestel"
 
-#: app/templates/pilots/entry_form.html:162
+#: app/templates/pilots/entry_form.html:163
 msgid "Session"
 msgstr "Sessie"
 
-#: app/templates/pilots/entry_form.html:173
+#: app/templates/pilots/entry_form.html:174
 msgid "Dep. UTC"
 msgstr "Vertrek UTC"
 
-#: app/templates/pilots/entry_form.html:174
+#: app/templates/pilots/entry_form.html:175
 msgid "Start UTC"
 msgstr "Begin UTC"
 
-#: app/templates/pilots/entry_form.html:187
+#: app/templates/pilots/entry_form.html:188
 msgid "Arr. UTC"
 msgstr "Aankomst UTC"
 
-#: app/templates/pilots/entry_form.html:188
+#: app/templates/pilots/entry_form.html:189
 msgid "End UTC"
 msgstr "Einde UTC"
 
-#: app/templates/pilots/entry_form.html:198
+#: app/templates/pilots/entry_form.html:199
 msgid "Departure/arrival above are engine start/end (block-off/block-on). Takeoff/landing below are the actual flight segment, if different."
 msgstr "Vertrek/aankomst hierboven zijn motor start/stop (blokstart/blokeinde). Opstijgen/landen hieronder zijn het werkelijke vluchtsegment, indien anders."
 
-#: app/templates/pilots/entry_form.html:202
+#: app/templates/pilots/entry_form.html:203
 msgid "Takeoff UTC"
 msgstr "Opstijgen UTC"
 
-#: app/templates/pilots/entry_form.html:207
+#: app/templates/pilots/entry_form.html:208
 msgid "Landing UTC"
 msgstr "Landen UTC"
 
-#: app/templates/pilots/entry_form.html:247
+#: app/templates/pilots/entry_form.html:248
 msgid "Flight Time (hours)"
 msgstr "Vluchttijd (uren)"
 
-#: app/templates/pilots/entry_form.html:250
+#: app/templates/pilots/entry_form.html:251
 msgid "Single-pilot S/E"
 msgstr "Eénpiloot S/E"
 
-#: app/templates/pilots/entry_form.html:255
+#: app/templates/pilots/entry_form.html:256
 msgid "Single-pilot M/E"
 msgstr "Eénpiloot M/E"
 
-#: app/templates/pilots/entry_form.html:268
+#: app/templates/pilots/entry_form.html:269
 msgid "Operational Conditions (hours)"
 msgstr "Operationele omstandigheden (uren)"
 
-#: app/templates/pilots/entry_form.html:283
+#: app/templates/pilots/entry_form.html:284
 msgid "Function (hours)"
 msgstr "Functie (uren)"
 
-#: app/templates/pilots/entry_form.html:315
+#: app/templates/pilots/entry_form.html:316
 #: app/templates/pilots/logbook.html:21
 msgid "Add Entry"
 msgstr "Vermelding toevoegen"
@@ -16155,53 +16334,44 @@ msgstr "Excel-bestanden met een groepskoptekstrij boven de kolomnamen worden aut
 msgid "Personal flight record — visible only to you"
 msgstr "Persoonlijk vluchtenrecord — alleen zichtbaar voor u"
 
-#: app/templates/pilots/logbook.html:50 app/templates/pilots/logbook.html:81
+#: app/templates/pilots/logbook.html:51 app/templates/pilots/logbook.html:82
 msgid "Statistics"
 msgstr "Statistieken"
 
-#: app/templates/pilots/logbook.html:53 app/templates/pilots/logbook.html:83
+#: app/templates/pilots/logbook.html:54 app/templates/pilots/logbook.html:84
 #: app/templates/pilots/paper_logbook_totals.html:3
 #: app/templates/pilots/paper_logbook_totals.html:17
 msgid "Paper logbook totals"
 msgstr "Totalen voor het papieren logboek"
 
-#: app/templates/pilots/logbook.html:60 app/templates/pilots/logbook.html:88
-#: app/templates/pilots/minimums_print.html:3
-#: app/templates/pilots/minimums_start.html:3
-#: app/templates/pilots/minimums_start.html:11
-#: app/templates/pilots/minimums_view.html:3
-#: app/templates/pilots/minimums_view.html:11
-msgid "Personal minimums"
-msgstr "Persoonlijke minima"
-
-#: app/templates/pilots/logbook.html:97
+#: app/templates/pilots/logbook.html:98
 msgid "Personal minimums — recency reminder"
 msgstr "Persoonlijke minima — herinnering recency"
 
-#: app/templates/pilots/logbook.html:110
+#: app/templates/pilots/logbook.html:111
 msgid "Review your personal minimums"
 msgstr "Bekijk uw persoonlijke minima"
 
-#: app/templates/pilots/logbook.html:130
+#: app/templates/pilots/logbook.html:131
 msgid "As PIC"
 msgstr "Als PIC"
 
-#: app/templates/pilots/logbook.html:130
+#: app/templates/pilots/logbook.html:131
 msgid "As second crew"
 msgstr "Als tweede bemanningslid"
 
-#: app/templates/pilots/logbook.html:156
+#: app/templates/pilots/logbook.html:157
 #, python-format
 msgid "Totals (one entry)"
 msgid_plural "Totals (all %(n)s entries)"
 msgstr[0] "Totalen (één vermelding)"
 msgstr[1] "Totalen (alle %(n)s vermeldingen)"
 
-#: app/templates/pilots/logbook.html:167
+#: app/templates/pilots/logbook.html:168
 msgid "No logbook entries yet."
 msgstr "Nog geen logboekvermeldingen."
 
-#: app/templates/pilots/logbook.html:169
+#: app/templates/pilots/logbook.html:170
 msgid "Add First Entry"
 msgstr "Eerste vermelding toevoegen"
 
@@ -16512,6 +16682,58 @@ msgstr "Vorige pagina"
 #: app/templates/pilots/paper_logbook_totals.html:100
 msgid "Next page"
 msgstr "Volgende pagina"
+
+#: app/templates/pilots/preflight.html:10
+msgid "Save privately to keep a record of what you considered before departure."
+msgstr "Sla de controle privé op om bij te houden wat je vóór vertrek hebt afgewogen."
+
+#: app/templates/pilots/preflight.html:11
+#: app/templates/pilots/preflight_detail.html:8
+#: app/templates/pilots/preflight_saved.html:3
+#: app/templates/pilots/preflight_saved.html:7
+msgid "My pre-flight checks"
+msgstr "Mijn controles vóór de vlucht"
+
+#: app/templates/pilots/preflight.html:24
+msgid "Show aircraft status"
+msgstr "Status van het luchtvaartuig tonen"
+
+#: app/templates/pilots/preflight.html:35
+msgid "Several factors are borderline. Consider how they combine before deciding whether to depart."
+msgstr "Meerdere factoren zitten op de grens. Beoordeel hun gezamenlijke effect voordat je beslist of je vertrekt."
+
+#: app/templates/pilots/preflight.html:53
+msgid "Save pre-flight check privately"
+msgstr "Controle vóór de vlucht privé opslaan"
+
+#: app/templates/pilots/preflight_detail.html:3
+#: app/templates/pilots/preflight_detail.html:7
+msgid "Saved pre-flight check"
+msgstr "Opgeslagen controle vóór de vlucht"
+
+#: app/templates/pilots/preflight_detail.html:11
+msgid "Open flight debrief"
+msgstr "Vluchtdebriefing openen"
+
+#: app/templates/pilots/preflight_detail.html:13
+msgid "To link this check to a flight, open the flight’s debrief in your logbook."
+msgstr "Open de debriefing van de vlucht in je logboek om deze controle aan de vlucht te koppelen."
+
+#: app/templates/pilots/preflight_detail.html:20
+msgid "Unlink from flight"
+msgstr "Loskoppelen van de vlucht"
+
+#: app/templates/pilots/preflight_detail.html:23
+msgid "Delete this saved pre-flight check?"
+msgstr "Deze opgeslagen controle vóór de vlucht verwijderen?"
+
+#: app/templates/pilots/preflight_detail.html:25
+msgid "Delete pre-flight check"
+msgstr "Controle vóór de vlucht verwijderen"
+
+#: app/templates/pilots/preflight_saved.html:20
+msgid "You have no saved pre-flight checks."
+msgstr "Je hebt geen opgeslagen controles vóór de vlucht."
 
 #: app/templates/pilots/profile.html:12
 msgid "Licence, medical and personal milestones"

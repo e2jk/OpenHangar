@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block title %}{{ _('My pre-flight checks') }} — OpenHangar{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ _('My pre-flight checks') }}</h1>
+    <a class="btn btn-ac-primary" href="{{ url_for('pilots.preflight') }}">{{ _('Pre-flight check') }}</a>
+  </div>
+  {% if rows %}
+  <ul class="list-group">
+    {% for check in rows %}
+    <li class="list-group-item">
+      <a href="{{ url_for('pilots.preflight_detail', check_id=check.id) }}">{{ format_datetime(check.captured_at) }}</a>
+      {% if check.snapshot.aircraft %} · {{ check.snapshot.aircraft.registration }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ _('You have no saved pre-flight checks.') }}</p>
+  {% endif %}
+</div>
+{% endblock %}
