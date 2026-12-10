@@ -9118,8 +9118,8 @@ msgid "Event"
 msgstr "Gebeurtenis"
 
 #: app/templates/config/notifications.html:103
-#: app/templates/config/settings.html:667
-#: app/templates/config/settings.html:680
+#: app/templates/config/settings.html:668
+#: app/templates/config/settings.html:681
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
@@ -9580,7 +9580,7 @@ msgid "Create backup key"
 msgstr "Back-upsleutel maken"
 
 #: app/templates/config/settings.html:328
-#: app/templates/config/settings.html:701
+#: app/templates/config/settings.html:702
 #, python-format
 msgid "%(size)s across one file"
 msgid_plural "%(size)s across %(n)s files"
@@ -9848,175 +9848,179 @@ msgstr "Updaten naar %(version)s? De service herstart binnenkort."
 msgid "Upgrade now"
 msgstr "Nu updaten"
 
-#: app/templates/config/settings.html:628
+#: app/templates/config/settings.html:624
+msgid "Creating pre-upgrade backup…"
+msgstr "Back-up vóór de upgrade maken…"
+
+#: app/templates/config/settings.html:629
 msgid "Up to date"
 msgstr "Bijgewerkt"
 
-#: app/templates/config/settings.html:633
+#: app/templates/config/settings.html:634
 msgid "Refresh version check"
 msgstr "Versiecontrole vernieuwen"
 
-#: app/templates/config/settings.html:642
+#: app/templates/config/settings.html:643
 msgid "One-click upgrades need a one-time update on the server: the cron job must now run openhangar-launcher.sh, which only runs scripts taken from the signed image."
 msgstr "Upgrades met één klik vragen een eenmalige aanpassing op de server: de cronjob moet nu openhangar-launcher.sh starten, dat alleen scripts uit de ondertekende image uitvoert."
 
-#: app/templates/config/settings.html:643
+#: app/templates/config/settings.html:644
 msgid "How to update it"
 msgstr "Hoe u dit aanpast"
 
-#: app/templates/config/settings.html:648
+#: app/templates/config/settings.html:649
 msgid "Last upgrade"
 msgstr "Laatste update"
 
-#: app/templates/config/settings.html:653
+#: app/templates/config/settings.html:654
 msgid "Environment"
 msgstr "Omgeving"
 
-#: app/templates/config/settings.html:657
+#: app/templates/config/settings.html:658
 msgid "Debug: on"
 msgstr "Foutopsporing: aan"
 
-#: app/templates/config/settings.html:659
+#: app/templates/config/settings.html:660
 msgid "Debug: off"
 msgstr "Foutopsporing: uit"
 
-#: app/templates/config/settings.html:664
+#: app/templates/config/settings.html:665
 msgid "Offline support (Service Worker)"
 msgstr "Ondersteuning offline gebruik (Service Worker)"
 
-#: app/templates/config/settings.html:669
+#: app/templates/config/settings.html:670
 msgid "Disabled in dev mode"
 msgstr "Uitgeschakeld in ontwikkelmodus"
 
-#: app/templates/config/settings.html:670
+#: app/templates/config/settings.html:671
 #, python-format
 msgid "Set %(var)s to test offline features locally."
 msgstr "Stel %(var)s in om offline-functies lokaal te testen."
 
-#: app/templates/config/settings.html:673
+#: app/templates/config/settings.html:674
 msgid "Active in this browser"
 msgstr "Actief in deze browser"
 
-#: app/templates/config/settings.html:673
+#: app/templates/config/settings.html:674
 msgid "Not active in this browser"
 msgstr "Niet actief in deze browser"
 
-#: app/templates/config/settings.html:673
+#: app/templates/config/settings.html:674
 msgid "Checking…"
 msgstr "Bezig met controleren…"
 
-#: app/templates/config/settings.html:677
+#: app/templates/config/settings.html:678
 msgid "Instant screens from saved pages"
 msgstr "Directe schermen uit opgeslagen pagina's"
 
-#: app/templates/config/settings.html:682
+#: app/templates/config/settings.html:683
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
-#: app/templates/config/settings.html:684
+#: app/templates/config/settings.html:685
 #, python-format
 msgid "Set by %(var)s on the server. Turn off if users report out-of-date screens."
 msgstr "Ingesteld met %(var)s op de server. Schakel uit als gebruikers verouderde schermen melden."
 
-#: app/templates/config/settings.html:689
+#: app/templates/config/settings.html:690
 msgid "Database size"
 msgstr "Databasegrootte"
 
-#: app/templates/config/settings.html:695
+#: app/templates/config/settings.html:696
 msgid "Upload storage"
 msgstr "Bestandsopslag"
 
-#: app/templates/config/settings.html:700
+#: app/templates/config/settings.html:701
 msgid "Original GPS files"
 msgstr "Originele gps-bestanden"
 
-#: app/templates/config/settings.html:701
+#: app/templates/config/settings.html:702
 #: app/templates/flights/removed_gps_files.html:3
 #: app/templates/flights/removed_gps_files.html:9
 #: app/templates/partials/_entry_detail_map.html:55
 msgid "Removed GPS files"
 msgstr "Weggehaalde GPS-bestanden"
 
-#: app/templates/config/settings.html:706
+#: app/templates/config/settings.html:707
 msgid "Uptime"
 msgstr "Uptime"
 
-#: app/templates/config/settings.html:708
+#: app/templates/config/settings.html:709
 msgid "Uptime 24h"
 msgstr "Uptime 24u"
 
-#: app/templates/config/settings.html:709
+#: app/templates/config/settings.html:710
 msgid "Uptime 30d"
 msgstr "Uptime 30d"
 
-#: app/templates/config/settings.html:713
+#: app/templates/config/settings.html:714
 msgid "Response time"
 msgstr "Responstijd"
 
-#: app/templates/config/settings.html:715
+#: app/templates/config/settings.html:716
 msgid "Response time 24h"
 msgstr "Responstijd 24u"
 
-#: app/templates/config/settings.html:716
+#: app/templates/config/settings.html:717
 msgid "Response time 30d"
 msgstr "Responstijd 30d"
 
-#: app/templates/config/settings.html:722
+#: app/templates/config/settings.html:723
 msgid "Monitoring badges could not be loaded. Check OPENHANGAR_GATUS_ENDPOINT_URL and OPENHANGAR_GATUS_AUTH_HEADER."
 msgstr "Monitoringbadges konden niet worden geladen. Controleer OPENHANGAR_GATUS_ENDPOINT_URL en OPENHANGAR_GATUS_AUTH_HEADER."
 
-#: app/templates/config/settings.html:732
-#: app/templates/config/settings.html:747
+#: app/templates/config/settings.html:733
+#: app/templates/config/settings.html:748
 #: app/templates/config/tenant_list.html:3
 #: app/templates/config/tenant_list.html:11
 msgid "Tenants"
 msgstr "Organisaties"
 
-#: app/templates/config/settings.html:734
+#: app/templates/config/settings.html:735
 msgid "Manage tenants"
 msgstr "Organisaties beheren"
 
-#: app/templates/config/settings.html:738
+#: app/templates/config/settings.html:739
 #, python-format
 msgid "This instance hosts one tenant."
 msgid_plural "This instance hosts %(count)s tenants."
 msgstr[0] "Deze instantie heeft één organisatie."
 msgstr[1] "Deze instantie heeft %(count)s organisaties."
 
-#: app/templates/config/settings.html:740
+#: app/templates/config/settings.html:741
 #: app/templates/config/tenant_list.html:19
 msgid "Add tenant"
 msgstr "Organisatie toevoegen"
 
-#: app/templates/config/settings.html:750
+#: app/templates/config/settings.html:751
 msgid "This is a single-tenant installation. You can add a second tenant to host multiple independent users or organisations on the same instance."
 msgstr "Dit is een installatie met één organisatie. U kunt een tweede organisatie toevoegen om meerdere onafhankelijke gebruikers of organisaties op dezelfde instantie te hosten."
 
-#: app/templates/config/settings.html:752
+#: app/templates/config/settings.html:753
 msgid "Add a second tenant"
 msgstr "Een tweede organisatie toevoegen"
 
-#: app/templates/config/settings.html:758
+#: app/templates/config/settings.html:759
 #: app/templates/config/tenant_create.html:59
 msgid "Log your own flights — no aircraft management, no fleet features."
 msgstr "Log uw eigen vluchten — geen vliegtuigbeheer, geen vlootfuncties."
 
-#: app/templates/config/settings.html:759
+#: app/templates/config/settings.html:760
 #: app/templates/config/tenant_create.html:60
 msgid "Own and manage one or more aircraft. Rental to others is optional."
 msgstr "Bezit en beheer één of meerdere vliegtuigen. Verhuur aan anderen is optioneel."
 
-#: app/templates/config/settings.html:760
+#: app/templates/config/settings.html:761
 #: app/templates/config/tenant_create.html:61
 msgid "Co-own aircraft with others. Co-owners each get their own account with shared access."
 msgstr "Mede-eigenaar van vliegtuigen met anderen. Mede-eigenaars krijgen elk een eigen account met gedeelde toegang."
 
-#: app/templates/config/settings.html:761
+#: app/templates/config/settings.html:762
 #: app/templates/config/tenant_create.html:62
 msgid "Member-based flying club with a shared fleet and club name branding."
 msgstr "Ledenvereniging met een gedeelde vloot en clubnaambranding."
 
-#: app/templates/config/settings.html:762
+#: app/templates/config/settings.html:763
 #: app/templates/config/tenant_create.html:63
 msgid "Training organisation with a shared fleet and school name branding."
 msgstr "Opleidingsorganisatie met een gedeelde vloot en schoolnaambranding."

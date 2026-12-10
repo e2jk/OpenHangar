@@ -371,7 +371,14 @@ function _network(request) {
     /* A server error says nothing about the login: its identity headers can
      * be missing (the request failed before they could be computed), which
      * must not read as a sign-out and lock every tab. */
-    if (response.status >= 500 || response.type === 'opaqueredirect') return response;
+    if (response.type === 'opaqueredirect') return response;
+    if (!response.headers.has('X-OH-Offline-Owner') ||
+        !response.headers.has('X-OH-Offline-Session')) {
+      // A reverse proxy can answer during a restart without knowing the
+      // account. Reject this as a network failure so navigation can fall back.
+      throw new Error('offline-unverified-response');
+    }
+    if (response.status >= 500) return response;
     /* Sent with a login this browser has just replaced (password change) or
      * ended: the newer login's answers decide, not this late one (it used to
      * end the new login and refuse its first page). */
