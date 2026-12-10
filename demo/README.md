@@ -30,7 +30,8 @@ Edit `.env` and fill in all values:
 | `OPENHANGAR_DEMO_POSTGRES_USER` | PostgreSQL username |
 | `OPENHANGAR_DEMO_POSTGRES_PASSWORD` | **Strong** password — not exposed publicly |
 | `OPENHANGAR_DEMO_SECRET_KEY` | Flask secret key — min. 32 random characters |
-| `DEMO_SLOT_COUNT` | Number of isolated visitor slots (default: `20`) |
+| `OPENHANGAR_DEMO_SLOT_COUNT` | Slots created on startup and refresh (default: `5`) |
+| `OPENHANGAR_DEMO_MAX_SLOTS` | Maximum total slots, including slots provisioned on demand (default: `20`) |
 
 Leave `DEMO_NEXT_WIPE_UTC` empty for now — `refresh.sh` writes it automatically.
 

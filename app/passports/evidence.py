@@ -85,16 +85,20 @@ def add_visit(
     )
 
 
-def photo_path(filename: str) -> Path:
-    return Path(current_app.config["UPLOAD_FOLDER"]) / "passport_photos" / filename
+def photo_path(filename: str, *, upload_folder: str | None = None) -> Path:
+    return (
+        Path(upload_folder or current_app.config["UPLOAD_FOLDER"])
+        / "passport_photos"
+        / filename
+    )
 
 
-def save_photo(upload: FileStorage | None) -> str:
+def save_photo(upload: FileStorage | None, *, upload_folder: str | None = None) -> str:
     try:
         data = images.clean_photo(upload)
     except images.PhotoError as exc:
         raise BuilderError(str(exc)) from exc
-    return images.store(photo_path(""), data)
+    return images.store(photo_path("", upload_folder=upload_folder), data)
 
 
 def replace_photo(

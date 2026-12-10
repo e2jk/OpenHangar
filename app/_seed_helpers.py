@@ -16,6 +16,9 @@ import mimetypes
 import os
 import shutil
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
@@ -958,6 +961,33 @@ def seed_fleet(tenant_id: int) -> list:
     return [c172, seminole, robin, jodel]
 
 
+_SEED_UPLOAD_OVERRIDE: ContextVar[str | None] = ContextVar(
+    "seed_upload_override", default=None
+)
+
+
+@contextmanager
+def seed_upload_folder(path: str) -> Iterator[None]:
+    """Stage bundle files for this seed without changing another request's config."""
+    token = _SEED_UPLOAD_OVERRIDE.set(path)
+    try:
+        yield
+    finally:
+        _SEED_UPLOAD_OVERRIDE.reset(token)
+
+
+def _seed_upload_path() -> str:
+    from flask import current_app
+
+    override = _SEED_UPLOAD_OVERRIDE.get()
+    if override is not None:
+        return override
+    try:
+        return str(current_app.config.get("UPLOAD_FOLDER", "/data/uploads"))
+    except RuntimeError:
+        return "/data/uploads"
+
+
 def _copy_seed_doc(
     src_name: str, label: str, upload_folder: str
 ) -> tuple[str, str, int | None]:
@@ -985,12 +1015,7 @@ def _seed_photos(
     jodel: Aircraft,
 ) -> None:
     """Copy bundled seed JPEGs into the upload folder and create AircraftPhoto rows."""
-    from flask import current_app  # pyright: ignore[reportMissingImports]
-
-    try:
-        upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    except RuntimeError:
-        upload_folder = "/data/uploads"
+    upload_folder = _seed_upload_path()
 
     tenant_slug = c172.tenant.slug or "demo"
 
@@ -1196,12 +1221,7 @@ def _seed_documents(
     seminole: Aircraft,
     robin: Aircraft,
 ) -> None:
-    from flask import current_app  # pyright: ignore[reportMissingImports]
-
-    try:
-        upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    except RuntimeError:
-        upload_folder = "/data/uploads"
+    upload_folder = _seed_upload_path()
 
     # (source_file, title, is_sensitive, aircraft, component)
     seed_entries: list[tuple] = [
@@ -1689,12 +1709,7 @@ def seed_pilot_profiles(
     db.session.flush()
 
     # Seed pilot documents (licence + medical scan placeholders)
-    try:
-        from flask import current_app  # pyright: ignore[reportMissingImports]
-
-        upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    except RuntimeError:
-        upload_folder = "/data/uploads"
+    upload_folder = _seed_upload_path()
 
     for src_name, doc_title, dtype, valid in [
         ("pilot_license.pdf", "PPL(A) Licence", DocType.LICENSE, None),
@@ -3599,12 +3614,7 @@ def seed_shared_ownership_tenant(tenant_id: int, user_ids: list) -> None:
 
     _seed_co_owner_billing_data(tenant_id, ac, user_ids)
 
-    from flask import current_app  # pyright: ignore[reportMissingImports]
-
-    try:
-        upload_folder = current_app.config.get("UPLOAD_FOLDER", "/data/uploads")
-    except RuntimeError:
-        upload_folder = "/data/uploads"
+    upload_folder = _seed_upload_path()
 
     tenant = db.session.get(Tenant, tenant_id)
     _seed_one_photo(ac, tenant.slug or "demo", 1, "oo-sh1-left-side.jpg", upload_folder)
@@ -3900,7 +3910,8 @@ def seed_passports(
     if os.path.exists(photo_src):
         with open(photo_src, "rb") as stream:
             filename = evidence.save_photo(
-                FileStorage(stream=stream, filename="oo-grn-taxiing.jpg")
+                FileStorage(stream=stream, filename="oo-grn-taxiing.jpg"),
+                upload_folder=_seed_upload_path(),
             )
         evidence.replace_photo(
             lifetime, participant, target_id(lifetime, "EBSP"), filename

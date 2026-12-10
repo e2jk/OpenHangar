@@ -74,7 +74,8 @@ than by the application — those are documented inline in
 | [`OPENHANGAR_GATUS_ENDPOINT_URL`](#openhangar_gatus_endpoint_url) | No | — | [Monitoring](#monitoring) |
 | [`OPENHANGAR_GATUS_AUTH_HEADER`](#openhangar_gatus_auth_header) | No | — | [Monitoring](#monitoring) |
 | [`OPENHANGAR_DEMO_NEXT_WIPE_UTC`](#openhangar_demo_next_wipe_utc) | No | — | [Demo mode](#demo-mode) |
-| [`OPENHANGAR_DEMO_SLOT_COUNT`](#openhangar_demo_slot_count) | No | `20` | [Demo mode](#demo-mode) |
+| [`OPENHANGAR_DEMO_SLOT_COUNT`](#openhangar_demo_slot_count) | No | `5` | [Demo mode](#demo-mode) |
+| [`OPENHANGAR_DEMO_MAX_SLOTS`](#openhangar_demo_max_slots) | No | `20` | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_DEMO_BUSY_WINDOW_MINUTES`](#openhangar_demo_busy_window_minutes) | No | `60` | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_INSTANCE_URL`](#openhangar_instance_url) | No | — | [Core](#core) |
 | [`OPENHANGAR_SETUP_TOKEN`](#openhangar_setup_token) | No | — | [Core](#core) |
@@ -992,10 +993,23 @@ banner.
 
 ### `OPENHANGAR_DEMO_SLOT_COUNT`
 
-Number of isolated demo slots (independent user sessions) available simultaneously.
+Number of isolated visitor slots provisioned on startup and after each refresh.
+
+- **Default**: `5`
+- Must be a positive integer. Values above `OPENHANGAR_DEMO_MAX_SLOTS` are reduced to that cap.
+
+### `OPENHANGAR_DEMO_MAX_SLOTS`
+
+Maximum total number of demo slots, including the base pool. If all existing
+slots are busy, a visitor gets a newly seeded slot until this limit is reached.
+Additional visitors then see the demo-full page. The next refresh removes the
+overflow and recreates the base pool.
 
 - **Default**: `20`
-- Must be a positive integer.
+- Accepts positive integers up to `100`. Larger values are capped at `100`.
+- Invalid or non-positive values use the default. Lowering the cap takes full
+  effect at the next refresh if the instance already has more slots.
+
 
 ### `OPENHANGAR_DEMO_BUSY_WINDOW_MINUTES`
 
