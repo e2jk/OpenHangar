@@ -15,6 +15,11 @@
 - After an upgrade, a tab opened before it loads its next page in full
   instead of swapping only the page body, so the new styles and scripts
   apply without a forced reload.
+- The app's version is no longer visible to visitors: stylesheet and script
+  links, the offline cache and the page now carry a short code that changes
+  with each upgrade instead of the version number (a hash of the version
+  and a random value of this instance). The admin Configuration page still
+  shows the version.
 
 **Maintenance**
 
