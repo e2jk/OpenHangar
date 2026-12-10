@@ -3556,7 +3556,12 @@ class TestPhase31bCoverage:
         for takeoff, landing in (("08:00", "08:30"), ("", ""), ("23:50", "00:20")):
             resp = self._edit_times(client, acid, second, takeoff, landing)
             assert resp.status_code == 200, (takeoff, landing)
-            assert b"Possible duplicate detected" in resp.data
+            # Editing: worded as an overlap of this same flight, not a new one.
+            page = resp.get_data(as_text=True)
+            assert "This flight would overlap another one" in page
+            assert "nothing new is created" in page
+            assert "Save anyway" in page and "Create anyway" not in page
+            assert f"/flights/{_first}" in page  # the other flight's link
 
     def test_overlap_rules(self):
         from flights.routes import _overlap  # pyright: ignore[reportMissingImports]

@@ -86,8 +86,22 @@
   {# ── Duplicate warning banner ─────────────────────────────────────────────── #}
   {% if duplicate %}
   <div class="alert alert-warning mb-4">
+    {% if flight %}
+    {# Editing: saving keeps this same flight; say what it would clash with. #}
+    <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>{{ _('This flight would overlap another one') }}</h5>
+    <p class="mb-2">{{ _('With these changes, this flight would match another entry: %(dep)s→%(arr)s on %(date)s. Saving keeps it as this same flight: nothing new is created.',
+        dep=duplicate.entry.departure_icao,
+        arr=duplicate.entry.arrival_icao,
+        date=duplicate.entry.date) }}
+      {% if duplicate.entry.aircraft_id %}
+      <a href="{{ url_for('aircraft.flight_detail', aircraft_id=duplicate.entry.aircraft_id, flight_id=duplicate.entry.id) }}" target="_blank" rel="noopener">{{ _('Open the other flight') }}</a>
+      {% endif %}
+    </p>
+    {% else %}
     <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>{{ _('Possible duplicate detected') }}</h5>
-    {% if duplicate.type == 'flight' %}
+    {% endif %}
+    {% if flight %}
+    {% elif duplicate.type == 'flight' %}
       <p class="mb-2">{{ _('An aircraft log entry for %(dep)s→%(arr)s on %(date)s already exists.',
           dep=duplicate.entry.departure_icao,
           arr=duplicate.entry.arrival_icao,
@@ -118,7 +132,11 @@
       {% endif %}
       <button type="submit" form="flight-form" name="duplicate_action" value="create"
               class="btn btn-warning btn-sm">
+        {% if flight %}
+        <i class="bi bi-check-lg me-1"></i>{{ _('Save anyway') }}
+        {% else %}
         <i class="bi bi-plus-lg me-1"></i>{{ _('Create anyway') }}
+        {% endif %}
       </button>
       {% if not duplicate.entry.gps_track_id and (form_gps_geojson or form_gps_filename) %}
       <button type="submit" form="flight-form" name="duplicate_action" value="link_gps"
