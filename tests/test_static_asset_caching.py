@@ -74,12 +74,16 @@ class TestStaticUrlVersioning:
         html = client.get("/login", follow_redirects=True).get_data(as_text=True)
         assert "css/base.css?v=" in html
 
-    def test_version_from_release_env(self, monkeypatch):
+    def test_the_release_version_is_not_given_away(self, monkeypatch):
+        """The release version changes the token (cache busting on upgrade)
+        but doesn't appear in it: it is hashed with the instance's salt."""
         monkeypatch.setenv("OPENHANGAR_VERSION", "9.9.9-test")
         release_app = create_app()
         with release_app.test_request_context():
             url = url_for("static", filename="css/base.css")
-        assert url.endswith("?v=9.9.9-test")
+        token = url.rsplit("?v=", 1)[1]
+        assert "9.9.9" not in url
+        assert len(token) == 8 and int(token, 16) >= 0
 
     def test_version_falls_back_to_mtime_in_development(self, monkeypatch, app):
         """OPENHANGAR_VERSION=development must not produce a constant token

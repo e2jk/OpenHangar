@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import logging.handlers
 import os
@@ -304,6 +305,51 @@ def _static_cache_version(static_folder: str) -> str:
     if version and version != "development":
         return version
     return _static_folder_mtime_token(static_folder)
+
+
+_ASSETS_SALT_KEY = "instance_assets_salt"
+ASSETS_TOKEN_LENGTH = 8
+
+
+def _instance_salt() -> str | None:
+    """A random value of this instance, made once and kept in the database
+    (every worker and every restart reads the same one). None when the
+    database can't be read yet: before the migrations, or during an outage."""
+    from models import AppSetting, db  # pyright: ignore[reportMissingImports]
+    from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+    try:
+        setting = db.session.get(AppSetting, _ASSETS_SALT_KEY)
+        if setting is not None:
+            return str(setting.value)
+        db.session.add(AppSetting(key=_ASSETS_SALT_KEY, value=secrets.token_hex(16)))
+        db.session.commit()
+    except IntegrityError:  # another worker made it first: use theirs
+        db.session.rollback()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return None
+    setting = db.session.get(AppSetting, _ASSETS_SALT_KEY)
+    return str(setting.value) if setting is not None else None
+
+
+def assets_token(app: Flask) -> str:
+    """The version of the static files as the outside sees it: a short hash
+    of the release version (or, in development, the newest file's time) and
+    this instance's salt, so it changes with every upgrade without telling
+    which version runs here. Used in static URLs (?v=), on each page and
+    response (assets_version.js) and in the service worker's cache name.
+    Worked out on first use, once the database is there, then kept."""
+    token = app.config.get("OH_ASSETS_VERSION")
+    if token:
+        return str(token)
+    source = _static_cache_version(app.static_folder or "static")
+    salt = _instance_salt()
+    digest = hashlib.sha256(f"{salt or ''}:{source}".encode()).hexdigest()
+    token = digest[:ASSETS_TOKEN_LENGTH]
+    if salt is not None:
+        app.config["OH_ASSETS_VERSION"] = token  # kept only once salted
+    return token
 
 
 @event.listens_for(Engine, "connect")
@@ -746,20 +792,19 @@ def create_app() -> Flask:
     ).lower() in ("1", "true", "yes")
     _limiter.init_app(app)
 
-    static_version = _static_cache_version(app.static_folder or "static")
-    # The version of the static files: in their URLs (cache busting), on each
-    # page (<meta name="oh-assets">) and on each response, so a tab opened
-    # before an upgrade loads its next page in full (assets_version.js).
-    app.config.setdefault("OH_ASSETS_VERSION", static_version)
+    # The version of the static files, opaque (assets_token): in their URLs
+    # (cache busting), on each page (<meta name="oh-assets">) and on each
+    # response, so a tab opened before an upgrade loads its next page in full
+    # (assets_version.js).
 
     @app.url_defaults
     def _static_cache_bust(endpoint: str, values: dict[str, Any]) -> None:
         if endpoint == "static":
-            values.setdefault("v", static_version)
+            values.setdefault("v", assets_token(app))
 
     @app.context_processor
     def _assets_version() -> dict[str, Any]:
-        return {"oh_assets_version": app.config["OH_ASSETS_VERSION"]}
+        return {"oh_assets_version": assets_token(app)}
 
     @app.before_request
     def _generate_csp_nonce() -> None:
@@ -780,7 +825,7 @@ def create_app() -> Flask:
 
     @app.after_request
     def _security_headers(response: Any) -> Any:
-        response.headers["X-OpenHangar-Assets"] = app.config["OH_ASSETS_VERSION"]
+        response.headers["X-OpenHangar-Assets"] = assets_token(app)
         nonce = getattr(g, "csp_nonce", "")
         response.headers["Content-Security-Policy"] = (
             f"default-src 'self'; "
@@ -984,7 +1029,7 @@ def create_app() -> Flask:
             content = fh.read()
         version = os.environ.get("OPENHANGAR_VERSION", "")
         cache_name = (
-            f"openhangar-{version}"
+            f"openhangar-{assets_token(app)}"  # opaque: not the version
             if version and version != "development"
             # In development, follows the newest static file: a new name on
             # every fetch made the browser reinstall the worker and wipe its
