@@ -675,11 +675,13 @@ class TestServerErrorIsNotASignOut:
         # A failed request may lack its identity headers; reading that as a
         # sign-out would retire the saved pages and lock every open tab.
         worker = (_STATIC_DIR / "js" / "sw.js").read_text()
-        guard = "if (response.status >= 500 || response.type === 'opaqueredirect') return response;"
-        assert guard in worker
-        assert worker.index(guard) < worker.index(
-            "var next = { owner: response.headers"
-        )
+        identity_read = worker.index("var next = { owner: response.headers")
+        for guard in (
+            "if (response.status >= 500) return response;",
+            "if (response.type === 'opaqueredirect') return response;",
+            "throw new Error('offline-unverified-response');",
+        ):
+            assert worker.index(guard) < identity_read
 
 
 class TestReplacedLoginAnswerIsNotASignOut:

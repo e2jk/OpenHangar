@@ -1111,3 +1111,39 @@ def test_a_blank_form_saved_on_another_day_opens_with_today(
         "today => document.getElementById('date').value === today", arg=today
     )
     context.close()
+
+
+def test_proxy_restart_preserves_worker_identity_and_saved_page(
+    isolated_offline_server, traced_browser, monkeypatch
+):
+    app, origin, _, _, _, _ = isolated_offline_server
+    wsgi_app = app.wsgi_app
+    restart = threading.Event()
+
+    def proxy(environ, start_response):
+        if restart.is_set() and environ["PATH_INFO"] == "/pilot/logbook":
+            start_response("404 Not Found", [("Content-Type", "text/plain")])
+            return [b"Proxy router is restarting"]
+        return wsgi_app(environ, start_response)
+
+    monkeypatch.setattr(app, "wsgi_app", proxy)
+    with traced_browser.new_context(service_workers="allow") as context:
+        page = context.new_page()
+        identity = login(page, origin, "Alpha")
+        _wait_for_cached_text(page, "/pilot/logbook", "ALPHA-PRIVATE")
+        second = context.new_page()
+        second.goto(origin + "/pilot/logbook", wait_until="load")
+        restart.set()
+        page.goto(origin + "/pilot/logbook?_swr_fresh=1", wait_until="load")
+        assert "ALPHA-PRIVATE" in page.locator("body").inner_text()
+        assert (
+            second.evaluate("() => OhOfflineIdentity.current().owner")
+            == identity["owner"]
+        )
+        assert (
+            page.evaluate("() => OhOfflineIdentity.current().owner")
+            == identity["owner"]
+        )
+        restart.clear()
+        page.goto(origin + "/pilot/logbook?_swr_fresh=1", wait_until="load")
+        assert "ALPHA-PRIVATE" in page.locator("body").inner_text()

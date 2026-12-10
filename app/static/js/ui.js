@@ -66,7 +66,6 @@ function _ohInit() {
      second submit straight through (HTMX included, since we never called
      preventDefault on that second, real submit). */
   var _ohConfirmModalEl = document.getElementById('oh-confirm-modal');
-  var _ohConfirmPendingForm = null;
 
   function _ohConfirmModal() {
     if (!_ohConfirmModalEl || !window.bootstrap) return null;
@@ -76,8 +75,8 @@ function _ohInit() {
   if (_ohConfirmModalEl && !_ohIsInit(_ohConfirmModalEl)) {
     _ohMarkInit(_ohConfirmModalEl);
     document.getElementById('oh-confirm-modal-confirm').addEventListener('click', function () {
-      var form = _ohConfirmPendingForm;
-      _ohConfirmPendingForm = null;
+      var form = _ohConfirmModalEl.ohPendingForm;
+      _ohConfirmModalEl.ohPendingForm = null;
       var modal = _ohConfirmModal();
       if (modal) modal.hide();
       if (form) {
@@ -86,7 +85,7 @@ function _ohInit() {
       }
     });
     _ohConfirmModalEl.addEventListener('hidden.bs.modal', function () {
-      _ohConfirmPendingForm = null;
+      _ohConfirmModalEl.ohPendingForm = null;
     });
   }
 
@@ -113,7 +112,7 @@ function _ohInit() {
         return;
       }
       document.getElementById('oh-confirm-modal-message').textContent = form.dataset.confirm;
-      _ohConfirmPendingForm = form;
+      _ohConfirmModalEl.ohPendingForm = form;
       modal.show();
     }, true);
   });
@@ -247,6 +246,26 @@ function _ohInit() {
     })();
   }
 
+  var upgradeForm = document.querySelector('[data-upgrade-submit]');
+  var upgradeButton = upgradeForm && upgradeForm.querySelector('button[type="submit"]');
+  if (upgradeButton && !_ohIsInit(upgradeButton)) {
+    _ohMarkInit(upgradeButton);
+    var upgradeLabel = upgradeButton.querySelector('[data-upgrade-label]');
+    var upgradeProgress = upgradeButton.querySelector('[data-upgrade-progress]');
+    function setUpgradeSubmitting(busy) {
+      upgradeButton.disabled = busy;
+      upgradeForm.setAttribute('aria-busy', String(busy));
+      upgradeLabel.hidden = busy;
+      upgradeProgress.hidden = !busy;
+    }
+    upgradeForm.addEventListener('submit', function() {
+      // The confirmation listener stops the first submit in the capture
+      // phase. This runs for the real submit, boosted or full-page.
+      queueMicrotask(function() { setUpgradeSubmitting(true); });
+    });
+    upgradeForm.addEventListener('htmx:afterRequest', function() { setUpgradeSubmitting(false); });
+  }
+
   /* ── One-click upgrade polling (config page only) ──────────────────── */
   var _ohUpgradeBridge = document.getElementById('upgrade-poll-bridge');
   if (_ohUpgradeBridge && !_ohIsInit(_ohUpgradeBridge)) {
@@ -256,15 +275,7 @@ function _ohInit() {
     var _ohUpgradeMsgWait  = _ohUpgradeBridge.dataset.msgTimeout || 'Upgrade taking longer than expected';
     var _ohUpgradeStartVer = _ohUpgradeBridge.dataset.currentVersion || '';
     var _ohUpgradeStartMs  = Date.now();
-    // This bridge only renders when the server already found an in-progress
-    // upgrade (trigger/trigger.running present) at page-load time, so start
-    // "active" rather than waiting to observe a non-idle poll first — an
-    // upgrade that completes faster than one poll interval would otherwise
-    // never trip the done/idle reload check below and poll "idle" forever.
-    var _ohUpgradeActive   = true;
-    var _ohUpgradeWasDown  = false;
-    var _ohUpgradeFailN    = 0;
-
+    var _ohUpgradeWarned   = false;
     // The message is a translation: added as text, never as markup.
     function _ohSetUpgradeBanner(cls, msg) {
       var el = document.getElementById('upgrade-progress-banner');
@@ -276,40 +287,33 @@ function _ohInit() {
     }
 
     function _ohPollUpgrade() {
-      if (Date.now() - _ohUpgradeStartMs > 5 * 60 * 1000) {
+      if (!_ohUpgradeBridge.isConnected) return;
+      if (!_ohUpgradeWarned && Date.now() - _ohUpgradeStartMs > 5 * 60 * 1000) {
+        _ohUpgradeWarned = true;
         _ohSetUpgradeBanner('alert-warning', _ohUpgradeMsgWait);
-        return;
       }
-      fetch(_ohUpgradePollUrl, {credentials: 'same-origin'})
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          _ohUpgradeFailN = 0;
-          var prevDown = _ohUpgradeWasDown;
-          _ohUpgradeWasDown = false;
-          // A version different from the one running when this page loaded
-          // means the new container is already answering — reload regardless
-          // of which trigger.* file state this particular poll happened to
-          // observe (those files live on a bind-mount shared by the outgoing
-          // and incoming container, so no single status read is guaranteed).
-          var versionChanged = _ohUpgradeStartVer && data.version &&
-            data.version !== _ohUpgradeStartVer;
-          if (versionChanged || data.status === 'done' ||
-              (data.status === 'idle' && (_ohUpgradeActive || prevDown))) {
-            window.location.reload();
-            return;
+      fetch(_ohUpgradePollUrl, {credentials: 'same-origin', cache: 'no-store'})
+        .then(function(response) {
+          if (!response.ok || response.redirected ||
+              !response.headers.get('X-OH-Offline-Owner') ||
+              !response.headers.get('X-OH-Offline-Session')) {
+            throw new Error('upgrade-status-unavailable');
           }
+          return response.json();
+        })
+        .then(function(data) {
+          if (!_ohUpgradeBridge.isConnected) return;
           if (data.status === 'failed') {
             _ohSetUpgradeBanner('alert-danger', _ohUpgradeMsgFail);
             return;
           }
-          if (data.status !== 'idle') { _ohUpgradeActive = true; }
+          if (_ohUpgradeStartVer && data.version && data.version !== _ohUpgradeStartVer) {
+            window.location.reload();
+            return;
+          }
           setTimeout(_ohPollUpgrade, 5000);
         })
-        .catch(function() {
-          _ohUpgradeFailN++;
-          if (_ohUpgradeFailN >= 2) { _ohUpgradeWasDown = true; _ohUpgradeActive = true; }
-          setTimeout(_ohPollUpgrade, 3000);
-        });
+        .catch(function() { setTimeout(_ohPollUpgrade, 3000); });
     }
     _ohPollUpgrade();
   }

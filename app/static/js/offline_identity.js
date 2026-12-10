@@ -85,6 +85,10 @@
       // Sent with a login this browser has just replaced or ended: the newer
       // login is not this answer's to end.
       if (response.headers.get('X-OH-Login-Replaced')) throw new Error('offline-account-changed');
+      if (response.status >= 500 || !response.headers.has('X-OH-Offline-Owner') ||
+          !response.headers.has('X-OH-Offline-Session')) {
+        throw new Error('offline-unverified-response');
+      }
       var value = current();
       var deniedSnapshot = response.status === 404 &&
         /^\/api\/offline\/(aircraft\/[^/]+\/logbook|pilot\/logbook)$/.test(String(input));
