@@ -3628,7 +3628,7 @@ class TestPhase31bCoverage:
         # Newest first, 20 a page: the oldest flight is on page 2.
         page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}").text
         assert "2023-10-01" in page and "2023-10-25" not in page
-        assert page.count(" oh-logbook-focus") == 2  # the row and its compact card
+        assert page.count(" oh-logbook-focus") == 3  # card, condensed row, full row
         assert "08:42–09:07" in page  # takeoff–landing when no block times
         # An explicit page wins; an unknown flight opens the first page.
         page = client.get(f"/aircraft/{acid}/flights?flight_row={ids[0]}&page=1").text
@@ -4864,7 +4864,9 @@ class TestAircraftLogbookViewRemembered:
             page = client.get(list_url).text
             assert detail_url.replace("&", "&amp;") in page
             assert edit_url.replace("&", "&amp;") in page
-            assert page.count(f'data-logbook-flight="{fid}"') == 2
+            assert (
+                page.count(f'data-logbook-flight="{fid}"') == 3
+            )  # card, condensed, full
 
             client.get(list_url.split("?")[0])
             assert return_url.replace("&", "&amp;") in client.get(detail_url).text

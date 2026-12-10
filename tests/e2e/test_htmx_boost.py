@@ -1299,7 +1299,9 @@ def test_logbook_back_link_scrolls_to_the_visible_entry(
     toggle = page.locator("[data-oh-logbook-toggle]")
     toggle.set_checked(layout == "compact")
     view = page.locator(f"[data-oh-logbook-{layout}]")
-    row = view.locator("[data-logbook-flight]").last
+    # The compact view holds a card and a condensed row per entry, one of
+    # them hidden by the breakpoint: use the one shown.
+    row = view.locator("[data-logbook-flight]:visible").last
     flight_id = row.get_attribute("data-logbook-flight")
     assert flight_id
 
@@ -1316,4 +1318,6 @@ def test_logbook_back_link_scrolls_to_the_visible_entry(
         f"{live_server_url}/pilot/logbook?flight_row={flight_id}&order=asc&page=2&per_page=10"
     )
     assert page.evaluate("window.__logbookReturnTest") is True
-    expect(view.locator(f'[data-logbook-flight="{flight_id}"]')).to_be_in_viewport()
+    expect(
+        view.locator(f'[data-logbook-flight="{flight_id}"]:visible')
+    ).to_be_in_viewport()

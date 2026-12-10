@@ -54,16 +54,21 @@ tr.clickable-row { cursor: pointer; }
 .logbook-table .col-actions { text-align: center; }
 .logbook-table .oh-fstd-row td { background-color: rgba(13, 110, 253, .06); }
 
-/* ── Logbook compact/detailed view toggle (mobile-friendly default) ─────
-   CSS-only default — usable even if logbook_view_toggle.js fails to load.
-   JS layers a persistent manual override on top via inline styles, which
-   win over this breakpoint rule regardless of viewport width. */
+/* ── Logbook compact/full view toggle ───────────────────────────────────
+   Full: every column, scrolling sideways if the screen is too narrow.
+   Compact: fits the screen: a condensed table, or cards on a phone.
+   CSS-only default (compact below 1200 px), usable even if
+   logbook_view_toggle.js fails to load; the JS layers the remembered
+   choice on top via inline styles, which win over this breakpoint rule. */
 .oh-logbook-detailed { display: block; }
 .oh-logbook-compact { display: none; }
-@media (max-width: 767.98px) {
+@media (max-width: 1199.98px) {
   .oh-logbook-detailed { display: none; }
   .oh-logbook-compact { display: block; }
 }
+/* The condensed table: one line per cell, long names cut with an ellipsis. */
+.oh-logbook-condensed th, .oh-logbook-condensed td { white-space: nowrap; }
+.oh-logbook-condensed .oh-cell-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
 .oh-logbook-compact-item { display: flex; flex-direction: column; gap: .15rem; padding: .65rem .9rem; border-bottom: 1px solid #e2e8f0; }
 .oh-logbook-compact-item:last-child { border-bottom: none; }
 .oh-logbook-compact-row1, .oh-logbook-compact-meta { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
