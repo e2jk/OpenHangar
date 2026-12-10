@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set no_history_cache = flight_debrief is not none %}
 
 {% block title %}
 {%- if entry.entry_type == LogbookEntryType.FSTD -%}
@@ -29,6 +30,7 @@
         {% if entry.entry_type == LogbookEntryType.FSTD and entry.fstd_duration is not none %}· {{ '%g'|format(entry.fstd_duration|float) }} h{% endif %}
       </p>
     </div>
+    <a class="btn btn-ac-ghost btn-sm" href="{{ url_for('pilots.debrief', entry_id=entry.id) }}">{{ _('My flight debrief') }}</a>
     <div class="d-flex gap-2">
       {% if entry.other_linked_user_ids(session.get('user_id')) %}
       <a href="{{ url_for('flights.crew_entry', flight_id=entry.id, **logbook_context()) }}"
@@ -191,6 +193,19 @@
   {% set _detail_track = entry.gps_track %}
   {% set _detail_dep   = entry.departure_icao or '' %}
   {% set _detail_arr   = entry.arrival_icao or '' %}
+  {% if flight_debrief %}
+  <section class="ac-form-card p-4 mb-4">
+    <h2 class="h5">{{ _('My flight debrief') }}</h2>
+    {% from "pilots/_debrief_questions.html" import questions %}
+    <dl class="mb-0">
+      {% for field, question in questions if flight_debrief[field] %}
+      <dt>{{ question }}</dt>
+      <dd class="text-break">{{ flight_debrief[field] }}</dd>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+
   {% include 'partials/_entry_detail_map.html' %}
 
   {% if entry.logbook_photo_update %}

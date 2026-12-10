@@ -47,6 +47,10 @@
     </a>
   </div>
 
+  {% if not flight %}
+  {% include "pilots/_debrief_goal_loader.html" %}
+  {% endif %}
+
   {% if not flight and covering_reservation %}
   <div class="alert alert-light py-2 small mb-3 border">
     <i class="bi bi-calendar-check me-1"></i>

@@ -31,6 +31,10 @@
     </a>
   </div>
 
+  {% if action == 'new' %}
+  {% include "pilots/_debrief_goal_loader.html" %}
+  {% endif %}
+
   <div class="ac-form-card p-4">
     <form method="POST"
           action="{{ url_for('pilots.edit_entry', entry_id=entry.id, **logbook_context()) if action == 'edit' else url_for('pilots.new_entry') }}">

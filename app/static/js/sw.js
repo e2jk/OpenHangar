@@ -147,6 +147,7 @@ var NOT_CACHED_PATTERNS = [
   [/^(?!\/flights\/new$|\/pilot\/logbook\/new$|\/aircraft\/[A-Z0-9][A-Z0-9-]*\/(?:expenses\/add|refuels\/new|snags\/new)$).*\/(new|add|create|edit|upload|service|charge|checkin|checkout|resolve|permissions|publish|settings|config|status)$/,
     'edit or action form — its pre-filled values must be current; other create forms not checked for saved-copy safety yet (the blank forms saved are listed in SWR_ROUTES and SWR_PATTERNS)'],
   [/\/gps-import(\/.*)?$/, 'one-shot GPS-import wizard flow'],
+  [/^\/pilot\/logbook\/debriefs(?:\/|$)/, 'author-only flight reflections and next-flight goals'],
   [/^\/logbook-photos\//, 'pending logbook updates from photos and their private photos — personal, and they change as photos are added or reviewed'],
   [/\/logbook\/import(\/.*)?$/, 'one-shot logbook-import wizard flow'],
   [/\/maintenance\/import(\/.*)?$/, 'one-shot AMP-import wizard flow (upload and review) and its history page'],

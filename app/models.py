@@ -1492,6 +1492,31 @@ class Flight(db.Model):
 # ── Crew invites (ask another pilot to confirm their slot on a flight) ────────
 
 
+class FlightDebrief(db.Model):
+    """Reflections owned by a pilot, independent of the shared flight notes."""
+
+    __tablename__ = "flight_debriefs"
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "flight_id", name="uq_flight_debrief_author"),
+        db.Index("ix_flight_debriefs_flight_id", "flight_id"),
+    )
+    ANSWER_LIMIT = 500
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    flight_id = db.Column(
+        db.Integer, db.ForeignKey("flights.id", ondelete="CASCADE"), nullable=False
+    )
+    surprise = db.Column(db.String(ANSWER_LIMIT))
+    workload = db.Column(db.String(ANSWER_LIMIT))
+    skill = db.Column(db.String(ANSWER_LIMIT))
+    decision = db.Column(db.String(ANSWER_LIMIT))
+    goal = db.Column(db.String(ANSWER_LIMIT))
+    goal_completed_at = db.Column(db.DateTime(timezone=True))
+
+
 class CrewSlot:
     """Which of a Flight row's two identity slots an invite targets."""
 

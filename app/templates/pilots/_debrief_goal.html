@@ -1,0 +1,14 @@
+<div hx-history="false">
+  {% if debrief %}
+  <aside class="ac-form-card p-3 mb-3">
+    <p class="mb-2 text-break"><strong>{{ _('Next-flight goal') }}</strong> · {{ debrief.goal }}</p>
+    <form method="post" action="{{ url_for('pilots.complete_debrief_goal', debrief_id=debrief.id) }}"
+          hx-post="{{ url_for('pilots.complete_debrief_goal', debrief_id=debrief.id) }}"
+          hx-target="closest [hx-history]" hx-swap="outerHTML">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="goal_version" value="{{ goal_version }}">
+      <button class="btn btn-ac-ghost btn-sm" type="submit">{{ _('Mark goal done') }}</button>
+    </form>
+  </aside>
+  {% endif %}
+</div>
