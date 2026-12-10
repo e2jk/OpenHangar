@@ -60,20 +60,20 @@ msgstr[1] "🎉 Het is vandaag %(n)s jaar geleden dat u uw PPL behaalde!"
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Vandaag is het de verjaardag van uw PPL!"
 
-#: app/init.py:1442
+#: app/init.py:1493
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Deze upload is te groot (maximaal %(mb)s MB in totaal). Upload de bestanden in kleinere delen."
 
-#: app/init.py:1468
+#: app/init.py:1519
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Een ingevoerde tekst is te lang, dus er is niets opgeslagen. Maak hem korter en probeer het opnieuw."
 
-#: app/flights/form_parsing.py:467 app/init.py:1473
+#: app/flights/form_parsing.py:477 app/init.py:1524
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Een ingevoerd getal is veel te groot, dus er is niets opgeslagen. Controleer de waarden en probeer het opnieuw."
 
-#: app/init.py:1525
+#: app/init.py:1576
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 
@@ -997,39 +997,39 @@ msgstr "Vink eerst de bevestiging aan."
 msgid "Make a backup of the upgraded database first."
 msgstr "Maak eerst een back-up van de bijgewerkte database."
 
-#: app/config/routes.py:2179
+#: app/config/routes.py:2187
 msgid "The old database will be deleted by the server within a minute or two."
 msgstr "De server verwijdert de oude database binnen een à twee minuten."
 
-#: app/config/routes.py:2275
+#: app/config/routes.py:2283
 msgid "Data checks started in the background."
 msgstr "De gegevenscontroles zijn op de achtergrond gestart."
 
-#: app/config/routes.py:2277
+#: app/config/routes.py:2285
 msgid "Data checks are already running."
 msgstr "De gegevenscontroles zijn al bezig."
 
-#: app/config/routes.py:2307 app/pilots/routes.py:1548
+#: app/config/routes.py:2315 app/pilots/routes.py:1548
 msgid "This difference no longer applies."
 msgstr "Dit verschil is niet meer van toepassing."
 
-#: app/config/routes.py:2318 app/pilots/routes.py:1559
+#: app/config/routes.py:2326 app/pilots/routes.py:1559
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vlucht gecorrigeerd: %(old)s → %(new)s. Verder is niets gewijzigd; de notities van de vlucht vermelden de waarde uit het papieren logboek."
 
-#: app/config/routes.py:2346 app/pilots/routes.py:1582
+#: app/config/routes.py:2354 app/pilots/routes.py:1582
 msgid "Difference dismissed."
 msgstr "Verschil terzijde gelegd."
 
-#: app/config/routes.py:2378
+#: app/config/routes.py:2386
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Eén verschil genegeerd."
 msgstr[1] "%(n)d verschillen genegeerd."
 
-#: app/config/routes.py:2386
+#: app/config/routes.py:2394
 msgid "There are no open differences to dismiss."
 msgstr "Er zijn geen openstaande verschillen om te negeren."
 
@@ -1054,7 +1054,7 @@ msgid "No type set"
 msgstr "Geen type ingesteld"
 
 #: app/documents/routes.py:600 app/documents/routes.py:921
-#: app/documents/routes.py:1038 app/flights/routes.py:2782
+#: app/documents/routes.py:1038 app/flights/routes.py:2785
 #: app/maintenance/routes.py:1033 app/pilots/routes.py:1970
 msgid "Please select a file to upload."
 msgstr "Selecteer een bestand om te uploaden."
@@ -1157,7 +1157,7 @@ msgstr "Document geïmporteerd."
 msgid "File ignored."
 msgstr "Bestand genegeerd."
 
-#: app/expenses/form_parsing.py:54 app/flights/form_parsing.py:109
+#: app/expenses/form_parsing.py:54 app/flights/form_parsing.py:117
 #: app/flights/shared_flight.py:180 app/pilots/form_parsing.py:137
 msgid "Date is required."
 msgstr "Datum is verplicht."
@@ -1456,90 +1456,90 @@ msgid_plural "%(num)d flights stay in pilots' logbooks as flights on another air
 msgstr[0] "Eén vlucht blijft in het logboek van een piloot staan als vlucht met een ander vliegtuig; ze is alleen uit het logboek van dit vliegtuig verwijderd."
 msgstr[1] "%(num)d vluchten blijven in de logboeken van piloten staan als vluchten met een ander vliegtuig; ze zijn alleen uit het logboek van dit vliegtuig verwijderd."
 
-#: app/flights/form_parsing.py:114
+#: app/flights/form_parsing.py:122
 msgid "Date must be a valid date (YYYY-MM-DD)."
 msgstr "Datum moet een geldige datum zijn (JJJJ-MM-DD)."
 
-#: app/flights/form_parsing.py:119
+#: app/flights/form_parsing.py:127
 msgid "Departure airfield is required."
 msgstr "Vertrekvliegveld is verplicht."
 
-#: app/flights/form_parsing.py:121
+#: app/flights/form_parsing.py:129
 msgid "Arrival airfield is required."
 msgstr "Aankomstvliegveld is verplicht."
 
-#: app/flights/form_parsing.py:128
+#: app/flights/form_parsing.py:136
 msgid "Pilot (crew 1) name is required."
 msgstr "Naam van de piloot (bemanning 1) is verplicht."
 
-#: app/flights/form_parsing.py:138
+#: app/flights/form_parsing.py:146
 msgid "Departure time must be a valid UTC time (HH:MM)."
 msgstr "Vertrektijd moet een geldige UTC-tijd zijn (UU:MM)."
 
-#: app/flights/form_parsing.py:143
+#: app/flights/form_parsing.py:151
 msgid "Arrival time must be a valid UTC time (HH:MM)."
 msgstr "Aankomsttijd moet een geldige UTC-tijd zijn (UU:MM)."
 
-#: app/flights/form_parsing.py:155
+#: app/flights/form_parsing.py:163
 msgid "Takeoff time must be a valid UTC time (HH:MM)."
 msgstr "Opstijgtijd moet een geldige UTC-tijd zijn (UU:MM)."
 
-#: app/flights/form_parsing.py:160
+#: app/flights/form_parsing.py:168
 msgid "Landing time must be a valid UTC time (HH:MM)."
 msgstr "Landingstijd moet een geldige UTC-tijd zijn (UU:MM)."
 
-#: app/flights/form_parsing.py:180
+#: app/flights/form_parsing.py:188
 msgid "Counter value must be a positive number (decimal hours or H:MM)."
 msgstr "Tellerwaarde moet een positief getal zijn (decimale uren of U:MM)."
 
-#: app/flights/form_parsing.py:199
+#: app/flights/form_parsing.py:207
 msgid "Flight counter end must not be less than flight counter start."
 msgstr "Einde vluchtteller mag niet lager zijn dan begin vluchtteller."
 
-#: app/flights/form_parsing.py:207
+#: app/flights/form_parsing.py:215
 msgid "Engine counter end must not be less than engine counter start."
 msgstr "Einde motorteller mag niet lager zijn dan begin motorteller."
 
-#: app/flights/form_parsing.py:233
+#: app/flights/form_parsing.py:242
 #, python-format
 msgid "Engine time from the counters (%(counters)s h) doesn't match the departure/arrival times (%(clock)s h) — check for a data entry mistake."
 msgstr "De motortijd op basis van de tellers (%(counters)s h) komt niet overeen met de vertrek-/aankomsttijden (%(clock)s h) — controleer op een invoerfout."
 
-#: app/flights/form_parsing.py:287
+#: app/flights/form_parsing.py:297
 #, python-format
 msgid "Flight time from the counters (%(counters)s h) doesn't match the takeoff/landing times (%(clock)s h) — check for a data entry mistake."
 msgstr "De vluchttijd op basis van de tellers (%(counters)s h) komt niet overeen met de opstijg-/landingstijden (%(clock)s h) — controleer op een invoerfout."
 
-#: app/flights/form_parsing.py:309
+#: app/flights/form_parsing.py:319
 msgid "Passenger count must be a non-negative integer."
 msgstr "Aantal passagiers moet een niet-negatief geheel getal zijn."
 
-#: app/flights/form_parsing.py:320
+#: app/flights/form_parsing.py:330
 msgid "Landing count must be a non-negative integer."
 msgstr "Aantal landingen moet een niet-negatief geheel getal zijn."
 
-#: app/flights/form_parsing.py:333
+#: app/flights/form_parsing.py:343
 msgid "Fuel quantity added before the flight must be a non-negative number."
 msgstr "De hoeveelheid brandstof toegevoegd voor de vlucht moet een positief getal zijn."
 
-#: app/flights/form_parsing.py:348
+#: app/flights/form_parsing.py:358
 msgid "Fuel quantity added after the flight must be a non-negative number."
 msgstr "De hoeveelheid brandstof toegevoegd na de vlucht moet een positief getal zijn."
 
-#: app/flights/form_parsing.py:361
+#: app/flights/form_parsing.py:371
 msgid "Fuel remaining must be a non-negative number."
 msgstr "Resterende brandstof moet een niet-negatief getal zijn."
 
-#: app/flights/form_parsing.py:382
+#: app/flights/form_parsing.py:392
 #, python-format
 msgid "Fuel remaining in tank %(tank)s must be a non-negative number."
 msgstr "De resterende brandstof in tank %(tank)s moet een getal van nul of meer zijn."
 
-#: app/flights/form_parsing.py:402
+#: app/flights/form_parsing.py:412
 msgid "Oil added before the flight must be a non-negative number."
 msgstr "De olie toegevoegd voor de vlucht moet een positief getal zijn."
 
-#: app/flights/form_parsing.py:415
+#: app/flights/form_parsing.py:425
 msgid "Oil added after the flight must be a non-negative number."
 msgstr "De olie toegevoegd na de vlucht moet een positief getal zijn."
 
@@ -1693,201 +1693,201 @@ msgstr "Vliegtuigregistratie is verplicht voor vluchten op andere vliegtuigen."
 msgid "That crew position is already confirmed by %(name)s — pick your own role on this flight."
 msgstr "Die bemanningsplaats is al bevestigd door %(name)s — kies uw eigen rol op deze vlucht."
 
-#: app/flights/routes.py:2335
+#: app/flights/routes.py:2338
 msgid "Could not send the request — this flight can't be claimed."
 msgstr "Het verzoek kon niet verzonden worden — deze vlucht kan niet opgeëist worden."
 
-#: app/flights/routes.py:2344
+#: app/flights/routes.py:2347
 #, python-format
 msgid "Request sent to %(names)s. The flight appears in your logbook once they approve it."
 msgstr "Verzoek verzonden naar %(names)s. De vlucht verschijnt in uw logboek zodra het goedgekeurd is."
 
-#: app/flights/routes.py:2382
+#: app/flights/routes.py:2385
 msgid "GPS track linked to the existing flight entry."
 msgstr "GPS-track gekoppeld aan bestaande vluchtregistratie."
 
-#: app/flights/routes.py:2384
+#: app/flights/routes.py:2387
 msgid "Could not link GPS track — no matching entry found."
 msgstr "Kan GPS-track niet koppelen — geen overeenkomend item gevonden."
 
-#: app/flights/routes.py:2539
+#: app/flights/routes.py:2542
 #, python-format
 msgid "Flight %(dep)s→%(arr)s on %(date)s saved."
 msgstr "Vlucht %(dep)s→%(arr)s op %(date)s opgeslagen."
 
-#: app/flights/routes.py:2569
+#: app/flights/routes.py:2572
 #, python-format
 msgid "Flight %(dep)s→%(arr)s on %(date)s saved to your pilot logbook."
 msgstr "Vlucht %(dep)s→%(arr)s op %(date)s opgeslagen in vluchtlogboek."
 
-#: app/flights/routes.py:2659
+#: app/flights/routes.py:2662
 #, python-format
 msgid "Flight %(label)s removed from the aircraft log. It stays in the pilot logbook of the crew linked to it."
 msgstr "Vlucht %(label)s verwijderd uit het vliegtuiglogboek. Ze blijft in het pilotenlogboek van de gekoppelde bemanning staan."
 
-#: app/flights/routes.py:2676
+#: app/flights/routes.py:2679
 #, python-format
 msgid "Flight %(label)s deleted."
 msgstr "Vlucht %(label)s verwijderd."
 
-#: app/flights/routes.py:2789 app/pilots/routes.py:1976
+#: app/flights/routes.py:2792 app/pilots/routes.py:1976
 msgid "Unsupported format. Please upload a .csv or .xlsx file."
 msgstr "Ongeldig formaat. Upload een .csv- of .xlsx-bestand."
 
-#: app/flights/routes.py:2796 app/maintenance/routes.py:1043
+#: app/flights/routes.py:2799 app/maintenance/routes.py:1043
 #: app/pilots/routes.py:1983
 msgid "File too large (maximum 10 MB)."
 msgstr "Bestand te groot (maximaal 10 MB)."
 
-#: app/flights/routes.py:2857 app/flights/routes.py:3234
-#: app/flights/routes.py:3312 app/flights/routes.py:3448
+#: app/flights/routes.py:2860 app/flights/routes.py:3237
+#: app/flights/routes.py:3315 app/flights/routes.py:3451
 #: app/maintenance/routes.py:1106 app/pilots/routes.py:2038
 #: app/pilots/routes.py:2444 app/pilots/routes.py:2506
 #: app/pilots/routes.py:2625
 msgid "Import session expired. Please upload the file again."
 msgstr "Importsessie verlopen. Upload het bestand opnieuw."
 
-#: app/flights/routes.py:2866 app/flights/routes.py:3239
-#: app/flights/routes.py:3330 app/flights/routes.py:3458
+#: app/flights/routes.py:2869 app/flights/routes.py:3242
+#: app/flights/routes.py:3333 app/flights/routes.py:3461
 #: app/maintenance/routes.py:1112 app/pilots/routes.py:2047
 #: app/pilots/routes.py:2449 app/pilots/routes.py:2524
 #: app/pilots/routes.py:2635
 msgid "Temporary file not found. Please upload the file again."
 msgstr "Tijdelijk bestand niet gevonden. Upload het bestand opnieuw."
 
-#: app/flights/routes.py:2887 app/pilots/routes.py:2059
+#: app/flights/routes.py:2890 app/pilots/routes.py:2059
 msgid "You must map at least one column to 'Date'."
 msgstr "U moet ten minste één kolom aan 'Datum' koppelen."
 
-#: app/flights/routes.py:2979
+#: app/flights/routes.py:2982
 #, python-format
 msgid "Fuel figures were added to one flight already in the log."
 msgid_plural "Fuel figures were added to %(n)d flights already in the log."
 msgstr[0] "Brandstofgegevens werden toegevoegd aan één vlucht die al in het logboek stond."
 msgstr[1] "Brandstofgegevens werden toegevoegd aan %(n)d vluchten die al in het logboek stonden."
 
-#: app/flights/routes.py:2997 app/pilots/routes.py:2336
+#: app/flights/routes.py:3000 app/pilots/routes.py:2336
 #, python-format
 msgid "One cell value could not be parsed and was imported as blank: %(examples)s"
 msgid_plural "%(n)d cell values could not be parsed and were imported as blank: %(examples)s"
 msgstr[0] "Één celwaarde kon niet worden verwerkt en is als leeg geïmporteerd: %(examples)s"
 msgstr[1] "%(n)d celwaarden konden niet worden verwerkt en zijn als leeg geïmporteerd: %(examples)s"
 
-#: app/flights/routes.py:3008
+#: app/flights/routes.py:3011
 msgid "Fuel left per tank was not imported: this aircraft has no fuel tanks configured. Add its tanks on the aircraft's edit page, in the same order as in the log, then import the file again."
 msgstr "De resterende brandstof per tank werd niet geïmporteerd: voor dit vliegtuig zijn geen tanks ingesteld. Voeg de tanks toe op de bewerkpagina van het vliegtuig, in dezelfde volgorde als in het logboek, en importeer het bestand opnieuw."
 
-#: app/flights/routes.py:3019
+#: app/flights/routes.py:3022
 msgid "Fuel left was not imported: this aircraft has no fuel tank capacity configured to convert it into litres. Add its tanks on the aircraft's edit page, then import the file again."
 msgstr "De resterende brandstof werd niet geïmporteerd: voor dit vliegtuig is geen tankinhoud ingesteld om ze naar liters om te rekenen. Voeg de tanks toe op de bewerkpagina van het vliegtuig en importeer het bestand opnieuw."
 
-#: app/flights/routes.py:3029
+#: app/flights/routes.py:3032
 #, python-format
 msgid "One row matched a flight already in a pilot logbook and was merged into it."
 msgid_plural "%(n)d rows matched a flight already in a pilot logbook and were merged into it."
 msgstr[0] "Eén rij kwam overeen met een vlucht die al in een pilotenlogboek stond en is ermee samengevoegd."
 msgstr[1] "%(n)d rijen kwamen overeen met vluchten die al in een pilotenlogboek stonden en zijn ermee samengevoegd."
 
-#: app/flights/routes.py:3057
+#: app/flights/routes.py:3060
 #, python-format
 msgid "%(imported)d flights imported so far. %(n)d rows look like they might already be in this aircraft's log with different data — please review them below."
 msgstr "%(imported)d vluchten tot nu toe geïmporteerd. %(n)d rijen lijken al met andere gegevens in het logboek van dit toestel te staan — controleer ze hieronder."
 
-#: app/flights/routes.py:3073 app/flights/routes.py:3140
+#: app/flights/routes.py:3076 app/flights/routes.py:3143
 #, python-format
 msgid "Rows already in this aircraft's log, skipped: %(detail)s"
 msgstr "Rijen die al in het logboek van dit toestel staan, overgeslagen: %(detail)s"
 
-#: app/flights/routes.py:3082 app/flights/routes.py:3164
+#: app/flights/routes.py:3085 app/flights/routes.py:3167
 #: app/pilots/routes.py:2231 app/pilots/routes.py:2324
 #, python-format
 msgid "Skipped rows: %(detail)s"
 msgstr "Overgeslagen rijen: %(detail)s"
 
-#: app/flights/routes.py:3100
+#: app/flights/routes.py:3103
 msgid "All flights in this file were already in this aircraft's log — nothing new was imported."
 msgstr "Alle vluchten in dit bestand stonden al in het logboek van dit toestel — er is niets nieuws geïmporteerd."
 
-#: app/flights/routes.py:3110
+#: app/flights/routes.py:3113
 #, python-format
 msgid "Import complete: one new flight imported."
 msgid_plural "Import complete: %(n)d new flights imported."
 msgstr[0] "Import voltooid: één nieuwe vlucht geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d nieuwe vluchten geïmporteerd."
 
-#: app/flights/routes.py:3116
+#: app/flights/routes.py:3119
 #, python-format
 msgid "One row was already in this aircraft's log and was skipped."
 msgid_plural "%(n)d rows were already in this aircraft's log and were skipped."
 msgstr[0] "Eén rij stond al in het logboek van dit toestel en werd overgeslagen."
 msgstr[1] "%(n)d rijen stonden al in het logboek van dit toestel en werden overgeslagen."
 
-#: app/flights/routes.py:3125
+#: app/flights/routes.py:3128
 #, python-format
 msgid "Import complete: one flight imported."
 msgid_plural "Import complete: %(n)d flights imported."
 msgstr[0] "Import voltooid: één vlucht geïmporteerd."
 msgstr[1] "Import voltooid: %(n)d vluchten geïmporteerd."
 
-#: app/flights/routes.py:3132
+#: app/flights/routes.py:3135
 msgid "Import complete: no flights imported."
 msgstr "Import voltooid: geen vluchten geïmporteerd."
 
-#: app/flights/routes.py:3148
+#: app/flights/routes.py:3151
 #, python-format
 msgid "row %(row)d: %(kind)s counter starts at %(got).1f but the previous entry ended at %(prev).1f"
 msgstr "regel %(row)d: de %(kind)s-teller begint op %(got).1f terwijl de vorige regel eindigde op %(prev).1f"
 
-#: app/flights/routes.py:3158
+#: app/flights/routes.py:3161
 #, python-format
 msgid " … and %(n)d more"
 msgstr " … en nog %(n)d"
 
-#: app/flights/routes.py:3159
+#: app/flights/routes.py:3162
 #, python-format
 msgid "Counter continuity warnings: %(detail)s"
 msgstr "Waarschuwingen tellercontinuïteit: %(detail)s"
 
-#: app/flights/routes.py:3207
+#: app/flights/routes.py:3210
 #, python-format
 msgid "Review complete: %(overwritten)d flights updated, %(new)d imported as new, %(kept)d left unchanged."
 msgstr "Controle voltooid: %(overwritten)d vluchten bijgewerkt, %(new)d als nieuw geïmporteerd, %(kept)d ongewijzigd gelaten."
 
-#: app/flights/routes.py:3322 app/flights/routes.py:3350
+#: app/flights/routes.py:3325 app/flights/routes.py:3353
 #: app/pilots/routes.py:2516 app/pilots/routes.py:2544
 msgid "Invalid row number."
 msgstr "Ongeldig rijnummer."
 
-#: app/flights/routes.py:3326 app/pilots/routes.py:2520
+#: app/flights/routes.py:3329 app/pilots/routes.py:2520
 msgid "This row has already been resolved."
 msgstr "Deze rij is al verwerkt."
 
-#: app/flights/routes.py:3364 app/pilots/routes.py:2558
+#: app/flights/routes.py:3367 app/pilots/routes.py:2558
 msgid "Invalid selection."
 msgstr "Ongeldige keuze."
 
-#: app/flights/routes.py:3404 app/flights/routes.py:3453
+#: app/flights/routes.py:3407 app/flights/routes.py:3456
 #: app/pilots/routes.py:2597 app/pilots/routes.py:2630
 msgid "Invalid decision."
 msgstr "Ongeldige beslissing."
 
-#: app/flights/routes.py:3502 app/pilots/routes.py:2677
+#: app/flights/routes.py:3505 app/pilots/routes.py:2677
 #, python-format
 msgid "One row's best match was already used by another row — please decide on it below."
 msgid_plural "%(n)d rows' best matches were already used by other rows — please decide on them below."
 msgstr[0] "De beste overeenkomst van één rij werd al door een andere rij gebruikt — beslis hieronder."
 msgstr[1] "De beste overeenkomsten van %(n)d rijen werden al door andere rijen gebruikt — beslis hieronder."
 
-#: app/flights/routes.py:3544
+#: app/flights/routes.py:3547
 #, python-format
 msgid "Import deleted: %(n)d flight entries removed."
 msgstr "Import verwijderd: %(n)d vluchtregels verwijderd."
 
-#: app/flights/routes.py:3575
+#: app/flights/routes.py:3578
 msgid "Import marked as historical: edits to its flights will no longer be blocked by validation on old, imprecise values."
 msgstr "Import gemarkeerd als historisch: wijzigingen aan de bijbehorende vluchten worden niet langer geblokkeerd door validatie van oude, onnauwkeurige waarden."
 
-#: app/flights/routes.py:3583
+#: app/flights/routes.py:3586
 msgid "Import no longer marked as historical: edits to its flights are now subject to the normal validation rules."
 msgstr "Import niet langer gemarkeerd als historisch: wijzigingen aan de bijbehorende vluchten zijn nu weer onderworpen aan de normale validatieregels."
 
@@ -1974,19 +1974,19 @@ msgid "Day landings"
 msgstr "Daglandingen"
 
 #: app/flights/shared_flight.py:155 app/logbook_photos/review.py:105
-#: app/templates/flights/flight_form.html:901
+#: app/templates/flights/flight_form.html:903
 #: app/templates/pilots/entry_detail.html:152
 #: app/templates/pilots/paper_logbook_totals.html:61
 msgid "Night landings"
 msgstr "Nachtlandingen"
 
-#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:877
+#: app/flights/shared_flight.py:156 app/templates/flights/flight_form.html:879
 #: app/templates/pilots/import_map.html:146
 #: app/templates/pilots/paper_logbook_totals.html:62
 msgid "Night time"
 msgstr "Nachtvliegtijd"
 
-#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:885
+#: app/flights/shared_flight.py:157 app/templates/flights/flight_form.html:887
 #: app/templates/pilots/paper_logbook_totals.html:63
 msgid "Instrument time"
 msgstr "Instrumentvliegtijd"
@@ -3860,7 +3860,7 @@ msgstr "Niet gecategoriseerd"
 
 #: app/pwa/routes.py:189 app/templates/aircraft/flight_detail.html:124
 #: app/templates/base.html:242 app/templates/base.html:363
-#: app/templates/flights/flight_form.html:870
+#: app/templates/flights/flight_form.html:872
 #: app/templates/logbook_photos/detail.html:13
 #: app/templates/logbook_photos/new.html:71
 #: app/templates/pilots/logbook.html:16
@@ -5175,7 +5175,7 @@ msgstr "Status"
 #: app/templates/expenses/expense_form.html:236
 #: app/templates/flights/airframe_import_map.html:160
 #: app/templates/flights/flight_form.html:46
-#: app/templates/flights/flight_form.html:935
+#: app/templates/flights/flight_form.html:948
 #: app/templates/maintenance/amp_declaration_form.html:179
 #: app/templates/maintenance/amp_import_review.html:104
 #: app/templates/maintenance/service_form.html:20
@@ -5649,7 +5649,7 @@ msgstr "Openstaande reserveringen"
 #: app/templates/airworthiness/wishlist_form.html:38
 #: app/templates/config/renter_form.html:83 app/templates/dashboard.html:761
 #: app/templates/flights/airframe_import_review.html:57
-#: app/templates/flights/flight_form.html:924
+#: app/templates/flights/flight_form.html:926
 #: app/templates/maintenance/_amp_export_body.html:285
 #: app/templates/maintenance/hangar_sheet.html:75
 #: app/templates/maintenance/service_form.html:116
@@ -6185,7 +6185,7 @@ msgstr "Brandstoftanks"
 #: app/templates/flights/flight_form.html:618
 #: app/templates/flights/flight_form.html:642
 #: app/templates/flights/flight_form.html:734
-#: app/templates/flights/flight_form.html:924
+#: app/templates/flights/flight_form.html:926
 #: app/templates/maintenance/amp_declaration_form.html:66
 #: app/templates/maintenance/amp_declaration_form.html:126
 #: app/templates/maintenance/amp_declaration_form.html:170
@@ -6284,7 +6284,7 @@ msgstr "Alleen getoond op de openbare showcase-pagina (foto's + deze tekst, geen
 #: app/templates/config/settings.html:545
 #: app/templates/documents/edit_form.html:100
 #: app/templates/expenses/expense_form.html:233
-#: app/templates/flights/flight_form.html:933
+#: app/templates/flights/flight_form.html:946
 #: app/templates/maintenance/amp_declaration_form.html:176
 #: app/templates/maintenance/trigger_form.html:217
 #: app/templates/pwa/share_target.html:118
@@ -7126,7 +7126,7 @@ msgid "Instrument"
 msgstr "Instrumenten"
 
 #: app/templates/aircraft/flight_detail.html:141
-#: app/templates/flights/flight_form.html:908
+#: app/templates/flights/flight_form.html:910
 #: app/templates/partials/_logbook_table.html:33
 #: app/templates/pilots/entry_detail.html:114
 #: app/templates/pilots/entry_form.html:261
@@ -7149,12 +7149,12 @@ msgid "Log as expense"
 msgstr "Registreren als uitgave"
 
 #: app/templates/aircraft/flight_detail.html:181
-#: app/templates/flights/flight_form.html:771
+#: app/templates/flights/flight_form.html:772
 msgid "Fuel added after flight"
 msgstr "Brandstof toegevoegd na vlucht"
 
 #: app/templates/aircraft/flight_detail.html:200
-#: app/templates/flights/flight_form.html:801
+#: app/templates/flights/flight_form.html:803
 msgid "Fuel remaining at end of flight"
 msgstr "Resterende brandstof aan einde van vlucht"
 
@@ -10677,7 +10677,7 @@ msgstr "Hoeveelheid"
 
 #: app/templates/expenses/expense_form.html:198
 #: app/templates/flights/flight_form.html:749
-#: app/templates/flights/flight_form.html:777
+#: app/templates/flights/flight_form.html:778
 #: app/templates/refuels/refuel_form.html:37
 msgid "Unit"
 msgstr "Eenheid"
@@ -11681,58 +11681,62 @@ msgstr "Foto motorteller (vóór de vlucht)"
 msgid "Post-flight photos — taken after shutdown, for the counter/fuel readings above."
 msgstr "Foto's na de vlucht — genomen na het uitschakelen van de motor, voor de teller-/brandstofstanden hierboven."
 
-#: app/templates/flights/flight_form.html:760
+#: app/templates/flights/flight_form.html:761
 msgid "Oil added before flight"
 msgstr "Olie toegevoegd voor de vlucht"
 
-#: app/templates/flights/flight_form.html:788
+#: app/templates/flights/flight_form.html:790
 msgid "Oil added after flight"
 msgstr "Olie toegevoegd na de vlucht"
 
-#: app/templates/flights/flight_form.html:805
+#: app/templates/flights/flight_form.html:807
 msgid "estimated"
 msgstr "geschat"
 
-#: app/templates/flights/flight_form.html:825
+#: app/templates/flights/flight_form.html:827
 msgid "Fill in each tank, or only the total above."
 msgstr "Vul elke tank in, of alleen het totaal hierboven."
 
-#: app/templates/flights/flight_form.html:827
+#: app/templates/flights/flight_form.html:829
 msgid "Tank"
 msgstr "Tank"
 
-#: app/templates/flights/flight_form.html:829
+#: app/templates/flights/flight_form.html:831
 msgid "All tanks"
 msgstr "Alle tanks"
 
-#: app/templates/flights/flight_form.html:841
+#: app/templates/flights/flight_form.html:843
 msgid "Quick-fill from tank fraction"
 msgstr "Snel invullen via tankfractie"
 
-#: app/templates/flights/flight_form.html:846
+#: app/templates/flights/flight_form.html:848
 msgid "Estimated liters for the selected fraction of the selected tank, rounded to the nearest 5 L."
 msgstr "Geschatte liters voor de geselecteerde fractie van de gekozen tank, afgerond op de dichtstbijzijnde 5 L."
 
-#: app/templates/flights/flight_form.html:849
+#: app/templates/flights/flight_form.html:851
 msgid "Define a fuel tank on the aircraft page to get quick fraction-of-tank buttons here."
 msgstr "Definieer een brandstoftank op de vliegtuigpagina om hier snelle fractie-van-tank-knoppen te krijgen."
 
-#: app/templates/flights/flight_form.html:850
+#: app/templates/flights/flight_form.html:852
 msgid "Aircraft settings"
 msgstr "Vliegtuiginstellingen"
 
-#: app/templates/flights/flight_form.html:855
+#: app/templates/flights/flight_form.html:857
 #, python-format
 msgid "Estimated consumption: ~%(est)s L based on engine time"
 msgstr "Geschat verbruik: ~%(est)s L op basis van motortijd"
 
-#: app/templates/flights/flight_form.html:895
+#: app/templates/flights/flight_form.html:897
 msgid "Landings day"
 msgstr "Overdag landingen"
 
-#: app/templates/flights/flight_form.html:927
+#: app/templates/flights/flight_form.html:929
 msgid "Remarks, weather…"
 msgstr "Opmerkingen, weer…"
+
+#: app/templates/flights/flight_form.html:939
+msgid "Save anyway: the counters and the times disagree (for example an old record, or values being corrected)."
+msgstr "Toch opslaan: de tellers en de tijden komen niet overeen (bijvoorbeeld een oud verslag, of waarden die worden gecorrigeerd)."
 
 #: app/templates/flights/list.html:34 app/templates/flights/list.html:69
 #: app/templates/offline/aircraft_logbook.html:3

@@ -1,4 +1,9 @@
-# Demo slots grow on demand
+# Editing flights whose counters and times disagree; demo slots on demand
 
+- Editing a flight: after a refused save, the form now shows exactly what
+  was typed (an emptied field used to come back with its saved value). And
+  counters that disagree with the clock times no longer block saving: the
+  form explains which values disagree and saves after you confirm "Save
+  anyway" (#866).
 - Demo instances start with five visitor slots and add more when all are
   busy, up to a configurable limit. The regular wipe resets the pool (#649).

@@ -85,7 +85,10 @@ def flight_is_lenient(fe: Flight | None) -> bool:
 
 
 def parse_flight_fields(
-    f: Mapping[str, str], ac: Aircraft | None, strict: bool = True
+    f: Mapping[str, str],
+    ac: Aircraft | None,
+    strict: bool = True,
+    allow_mismatch: bool = False,
 ) -> tuple[dict[str, Any], list[str]]:
     """Parse + validate the editable FlightEntry fields from raw strings.
 
@@ -100,6 +103,11 @@ def parse_flight_fields(
     Everything else (date required, parse failures, counter-end-before-
     start) still applies regardless: those are new mistakes made today, not
     pre-existing historical imprecision.
+
+    ``allow_mismatch`` (the user confirmed "save anyway" on the form) lets
+    counters and clock times that disagree be saved: records can genuinely
+    disagree (a paper log, a misread counter, times being corrected). The
+    counters still decide the times when both are given.
     """
     errors: list[str] = []
 
@@ -223,6 +231,7 @@ def parse_flight_fields(
 
     if (
         strict
+        and not allow_mismatch
         and engine_time_from_counters is not None
         and engine_time_from_clock is not None
         and abs(engine_time_from_counters - engine_time_from_clock)
@@ -277,6 +286,7 @@ def parse_flight_fields(
 
     if (
         strict
+        and not allow_mismatch
         and flight_time_from_counters is not None
         and flight_time_from_clock is not None
         and abs(flight_time_from_counters - flight_time_from_clock)
