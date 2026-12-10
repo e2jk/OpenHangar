@@ -13,7 +13,7 @@ services:
   # otherwise exits at once. No network; root only to switch to the postgres
   # user and to hand the note in the backups folder to the app.
   openhangar-db-upgrade:
-    image: ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:17e0686f5368f9789dc6eb9059ba54a0ca6e38bfca45a18f72704c33f50605cb
+    image: ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:58a1d1b7140c47c48031d5a152412061f38c6fb781c53f8005601a00792ad8cb
     container_name: openhangar-db-upgrade
     environment:
       POSTGRES_USER: ${OPENHANGAR_POSTGRES_USER}
