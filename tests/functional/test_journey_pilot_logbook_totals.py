@@ -39,10 +39,8 @@ _FSTD_DURATION = 1.5
 
 def _tfoot_cells(html: bytes) -> list[str]:
     tfoot = html.split(b"<tfoot>")[1].split(b"</tfoot>")[0]
-    return [
-        c.decode()
-        for c in re.findall(rb"<td>(?:<strong>)?(.*?)(?:</strong>)?</td>", tfoot)
-    ]
+    cells = re.findall(rb"<td[^>]*>(.*?)</td>", tfoot)
+    return [c.decode() for c in cells[1:]]  # after the "Totals" label
 
 
 def test_pilot_logbook_totals_from_mixed_sources(owner_env, app):
@@ -113,24 +111,25 @@ def test_pilot_logbook_totals_from_mixed_sources(owner_env, app):
 
     logbook = client.get("/pilot/logbook")
     cells = _tfoot_cells(logbook.data)
-    # Column order per pilots/logbook.html's <tfoot>: landings_day,
-    # landings_night, single_pilot_se, single_pilot_me, night_time,
-    # multi_pilot, fstd_duration, total_flight_time, night_time (dup),
-    # instrument_time, function_pic, function_copilot, function_dual,
-    # function_instructor.
+    # Column order per pilots/logbook.html's full columns: landings_day,
+    # landings_night, single_pilot_se, single_pilot_me, multi_pilot,
+    # fstd_duration, total_flight_time, night_time, instrument_time,
+    # function_pic, function_copilot, function_dual, function_instructor,
+    # then the remarks and actions columns (empty).
     assert cells == [
         "1",  # landings_day: standalone only
         "2",  # landings_night: flight only
         "2.5",  # single_pilot_se: 1.0 (standalone) + 1.5 (flight)
         "—",  # single_pilot_me: none
-        "1",  # night_time: 1.0 (flight only)
         "—",  # multi_pilot: none
         "1.5",  # fstd_duration: FSTD entry only -- not folded into flight time
         "2.5",  # total_flight_time: se + me + multi_pilot, excludes FSTD
-        "1",  # night_time (duplicated column)
+        "1",  # night_time: 1.0 (flight only)
         "—",  # instrument_time: none
         "2.5",  # function_pic: 1.0 (standalone) + 1.5 (flight, pilot_role=pic)
         "—",  # function_copilot: none
         "—",  # function_dual: none
         "—",  # function_instructor: none
+        "",  # remarks
+        "",  # actions
     ]
