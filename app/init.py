@@ -1339,6 +1339,15 @@ def create_app() -> Flask:
             _nav_data_checks_open = 0
             _legacy_logbook_data_present = False
             _nav_update_available = False
+        # After a PostgreSQL upgrade, the old database waits to be deleted
+        # (services.postgres_upgrade): one stat, for the instance admin only.
+        _nav_postgres_cleanup = False
+        if _in_request and getattr(_user_flags, "is_instance_admin", False):
+            from services.postgres_upgrade import note_exists
+
+            _nav_postgres_cleanup = note_exists(
+                app.config.get("BACKUP_FOLDER", "/data/backups")
+            )
         _nav_crew_invite_count: Any = 0
         if uid and not _restricted_account:
             from flights.crew_invites import (
@@ -1402,6 +1411,7 @@ def create_app() -> Flask:
             "current_theme": _current_theme(_user_flags, _in_request, session, is_demo),
             "nav_update_available": _nav_update_available,
             "nav_data_checks_open": _nav_data_checks_open,
+            "nav_postgres_cleanup": _nav_postgres_cleanup,
             "nav_crew_invite_count": _nav_crew_invite_count,
             "legacy_logbook_data_present": _legacy_logbook_data_present,
             "oh_debug": app.debug
