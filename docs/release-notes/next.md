@@ -28,3 +28,5 @@
   and rehearsed in CI: it upgrades OpenHangar's database from PostgreSQL 18
   to 19 in place, keeping the old one for rollback. Not used yet: the
   compose files switch to it together with PostgreSQL 19 (#845).
+  It does nothing unless the database itself runs PostgreSQL 19, so an
+  install still pinned to 18 in its `.env` is left as it is.

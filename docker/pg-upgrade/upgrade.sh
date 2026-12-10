@@ -19,6 +19,16 @@ SUPERUSER="${POSTGRES_USER:-postgres}"
 
 log() { echo "openhangar-pg-upgrade: $*"; }
 
+# Only when the database will run the new version: the compose files pass
+# the database's image as DB_IMAGE. A .env still pinning the old version
+# (OPENHANGAR_POSTGRES_IMAGE_TAG) keeps the database where it is; upgrading
+# then would leave a copy the database never uses, and that stale copy
+# would be the one a later switch starts on.
+if [ -n "${DB_IMAGE:-}" ] && ! printf '%s' "$DB_IMAGE" | grep -Eq "(^|/)postgres:$NEW_MAJOR([-.@]|$)"; then
+    log "the database image is $DB_IMAGE, not PostgreSQL $NEW_MAJOR: nothing to do."
+    exit 0
+fi
+
 if [ -s "$NEW/PG_VERSION" ]; then
     log "PostgreSQL $NEW_MAJOR database present: nothing to upgrade."
     exit 0

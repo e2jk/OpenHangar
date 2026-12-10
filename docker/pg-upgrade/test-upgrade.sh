@@ -36,7 +36,15 @@ docker exec "$net-old" psql -U openhangar -d openhangar -qc \
 before=$(rows "$net-old")
 docker stop "$net-old" >/dev/null
 
-docker run --rm -e POSTGRES_USER=openhangar -v "$work/pg:/var/lib/postgresql" -v "$work/backups:/data/backups" "$UPGRADE"
+# A database still pinned to the old image: nothing done.
+docker run --rm -e POSTGRES_USER=openhangar -e DB_IMAGE="$OLD_IMAGE" -v "$work/pg:/var/lib/postgresql" "$UPGRADE" \
+    | grep -q "nothing to do" || { echo "FAIL: upgraded for a database pinned to the old image"; exit 1; }
+folders=$(docker run --rm -v "$work/pg:/pg" "$OLD_IMAGE" ls /pg)
+if printf '%s\n' "$folders" | grep -qx "$(printf '%s' "${NEW_IMAGE#postgres:}" | cut -d- -f1)"; then
+    echo "FAIL: a new-version folder appeared for a database pinned to the old image"; exit 1
+fi
+
+docker run --rm -e POSTGRES_USER=openhangar -e DB_IMAGE="$NEW_IMAGE" -v "$work/pg:/var/lib/postgresql" -v "$work/backups:/data/backups" "$UPGRADE"
 test -s "$work/backups/postgres-upgrade.json" || { echo "FAIL: no upgrade note"; exit 1; }
 
 docker run -d --name "$net-new" --network "$net" "${env[@]}" -v "$work/pg:/var/lib/postgresql" "$NEW_IMAGE" >/dev/null
