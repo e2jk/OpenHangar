@@ -330,20 +330,68 @@ _managed_database_file() {  # _managed_database_file <file> <image> <work dir>
     log "ERROR: the backup of ${web} failed: ${name}-db is left as it is."
     return 1
   fi
-  cp -p "${file}" "${file}.previous"
-  cat "${new}" > "${file}"
+  cp -p "${file}" "${file}.previous" || return 1
+  local roles="" stopped_web=false
+  if grep -Fqx "  ${name}-db-roles:" "${new}"; then
+    roles="${name}-db-roles"
+    if ! grep -Fqx "  ${roles}:" "${file}"; then
+      if ! docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+           stop "${web}"; then
+        log "ERROR: could not stop ${web} for its database role transition."
+        return 1
+      fi
+      stopped_web=true
+    fi
+  fi
   log "Starting ${name}-db with the new file (a major version upgrade can take a while)..."
-  if docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
-       up -d --wait --wait-timeout 3600 "${name}-db"; then
+  if _replace_managed_database "${file}" "${new}" &&
+     _start_managed_database "${name}-db" "${roles}"; then
     log "${name}-db is up."
     return 0
   fi
   log "ERROR: ${name}-db did not start with the new file: putting the previous one back."
   docker logs "${name}-db-upgrade" 2>&1 | tail -n 40 || true
-  cat "${file}.previous" > "${file}"
+  if [ -n "${roles}" ]; then
+    docker logs "${roles}" 2>&1 | tail -n 40 || true
+  fi
+  if ! _replace_managed_database "${file}" "${file}.previous"; then
+    log "ERROR: could not restore ${file##*/}.previous: check it by hand."
+    return 1
+  fi
   docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
     up -d --wait --wait-timeout 600 "${name}-db" || log "ERROR: ${name}-db did not start again either: check it by hand."
+  if [ "${stopped_web}" = true ]; then
+    docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+      up -d "${web}" || log "ERROR: ${web} did not start again either: check it by hand."
+  fi
   return 1
+}
+
+_replace_managed_database() {
+  local file="$1" source="$2" temp
+  temp="$(mktemp "${file}.tmp.XXXXXX")" || return 1
+  if cp -p "${file}" "${temp}" && cat "${source}" > "${temp}" && mv -f "${temp}" "${file}"; then
+    return 0
+  fi
+  rm -f "${temp}"
+  return 1
+}
+
+_start_managed_database() {
+  local database="$1" roles="$2"
+  local compose=(docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}")
+  if [ -n "${roles}" ]; then
+    # The role job waits for SQL itself; database health depends on that job.
+    # An exited one-shot is not a running service, so wait for its exit
+    # separately before waiting on database health.
+    "${compose[@]}" up -d "${database}" "${roles}" || return 1
+    local container status
+    container="$("${compose[@]}" ps --all --quiet "${roles}")" || return 1
+    [ -n "${container}" ] || return 1
+    status="$(timeout 3600 docker wait "${container}")" || return 1
+    [ "${status}" = 0 ] || return 1
+  fi
+  "${compose[@]}" up -d --wait --wait-timeout 3600 "${database}"
 }
 
 _managed_databases() {

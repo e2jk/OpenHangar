@@ -69,8 +69,43 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${@ENV@_POSTGRES_USER}"]
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -q -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+          && test "$$(psql -X -w -U openhangar_bootstrap_admin -d "$$POSTGRES_DB" -Atc
+          'SELECT r.rolname FROM pg_roles r JOIN pg_database d ON d.datdba = r.oid
+          WHERE d.datname = current_database() AND NOT (r.rolsuper OR r.rolcreatedb
+          OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls)')" = "$$POSTGRES_USER"
       interval: 30s
       timeout: 10s
       retries: 5
     restart: unless-stopped
+
+  @NAME@-db-roles:
+    image: @POSTGRES_IMAGE@
+    container_name: @NAME@-db-roles
+    user: "65534:65534"
+    depends_on:
+      @NAME@-db:
+        condition: service_started
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+@ROLES_SCRIPT@
+    environment:
+      PGHOST: ${@ENV@_POSTGRES_HOSTNAME:-@NAME@-db}
+      POSTGRES_DB: ${@ENV@_POSTGRES_DB}
+      POSTGRES_USER: ${@ENV@_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${@ENV@_POSTGRES_PASSWORD}
+    networks:
+@NETWORKS@
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 64m
+    restart: "no"

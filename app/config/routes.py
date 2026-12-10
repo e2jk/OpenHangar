@@ -473,6 +473,7 @@ def index() -> ResponseReturnValue:
         UserInvitation,
     )
     from sqlalchemy import func  # pyright: ignore[reportMissingImports]
+    from sqlalchemy import text as _text
     from users.routes import ROLE_LABELS  # pyright: ignore[reportMissingImports]
 
     tu_self = current_membership()
@@ -521,8 +522,6 @@ def index() -> ResponseReturnValue:
         log.debug("Could not compute versions-behind count: %s", exc)
     db_size: str | None = None
     try:
-        from sqlalchemy import text as _text  # pyright: ignore[reportMissingImports]
-
         _res = db.session.execute(
             _text("SELECT pg_size_pretty(pg_database_size(current_database()))")
         ).scalar()
@@ -608,11 +607,20 @@ def index() -> ResponseReturnValue:
 
     backup_recipients, backup_recipients_from_env = _backup_recipient_config()
     backup_viewer = db.session.get(User, session["user_id"])
+    database_role_is_superuser = bool(
+        backup_viewer
+        and backup_viewer.is_instance_admin
+        and db.engine.dialect.name == "postgresql"
+        and db.session.execute(
+            _text("SELECT rolsuper FROM pg_roles WHERE rolname = current_user")
+        ).scalar_one()
+    )
     return render_template(
         "config/settings.html",
         backup_job_status=manual_backup_status()
         if backup_viewer and backup_viewer.is_instance_admin
         else None,
+        database_role_is_superuser=database_role_is_superuser,
         backup_recipients=backup_recipients,
         backup_recipients_from_env=backup_recipients_from_env,
         records=records,

@@ -399,6 +399,59 @@ leaves out settings the older server doesn't know); if anything fails, the
 restore stops and nothing is restored: restore on a server with the newer
 PostgreSQL version instead.
 
+### Use a limited PostgreSQL login
+
+OpenHangar only needs a PostgreSQL login that owns its database, the
+`public` schema and the application's objects. It does not need
+`SUPERUSER`, `CREATEROLE`, `CREATEDB`, `REPLICATION` or `BYPASSRLS`.
+The application can migrate, back up and restore its own schema as that
+login. Before changing an existing database, take and verify a backup.
+
+For a **managed database**, OpenHangar sets this up on first start or the
+next one-click upgrade. The role job renames the installation superuser to
+`openhangar_bootstrap_admin`, clears its password, and grants ownership to
+the new limited login. The web service keeps its existing username and
+password. The administration role is for local PostgreSQL maintenance from
+inside the database container. Keep the PostgreSQL data directory and Docker
+access private. The transition requires the managed image's local-socket
+trust and password-authenticated network access. A cluster with incompatible
+custom authentication stays on its previous configuration and reports the
+failed upgrade.
+
+For **your own PostgreSQL setup**, create a dedicated limited login using
+your usual credential management. Have your administrator transfer ownership
+of the OpenHangar database, its `public` schema and all OpenHangar objects
+in that database, then point `OPENHANGAR_DATABASE_URL` (or its `_FILE`
+equivalent) at that login and restart the web service. Use your existing
+installation administrator for PostgreSQL upgrades and other cluster tasks.
+
+#### Reverse the managed role change manually
+
+A rollback to the previous managed Compose file normally works with the new
+limited login. To restore the original superuser setup deliberately, stop the
+web and role services, use the previous managed file, and connect from inside
+the database container as `openhangar_bootstrap_admin` over the local socket
+to the OpenHangar database. Verify the backup first. Substitute the configured
+login and database names in this example. In psql, `\password` prompts for
+the existing application password without placing it in shell arguments.
+
+```sql
+BEGIN;
+CREATE ROLE openhangar_role_transition SUPERUSER NOLOGIN;
+SET SESSION AUTHORIZATION openhangar_role_transition;
+ALTER ROLE openhangar RENAME TO openhangar_limited_old;
+ALTER ROLE openhangar_bootstrap_admin RENAME TO openhangar;
+REASSIGN OWNED BY openhangar_limited_old TO openhangar;
+\password openhangar
+DROP ROLE openhangar_limited_old;
+RESET SESSION AUTHORIZATION;
+DROP ROLE openhangar_role_transition;
+COMMIT;
+```
+
+Start the web service with the previous managed file and verify its health.
+Keep the backup until you have verified the restored configuration.
+
 ### Image signature verification
 
 Every image CI publishes to `ghcr.io/e2jk/openhangar` is signed (keyless,

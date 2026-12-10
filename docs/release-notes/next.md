@@ -7,3 +7,6 @@
   anyway" (#866).
 - Demo instances start with five visitor slots and add more when all are
   busy, up to a configurable limit. The regular wipe resets the pool (#649).
+- Managed installations now connect the app to PostgreSQL with a limited
+  login. Existing managed instances switch on their next one-click upgrade,
+  after a backup, using the same web credentials (#857).

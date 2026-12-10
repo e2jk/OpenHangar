@@ -407,13 +407,14 @@ def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
     db.session.remove()
 
     with db.engine.connect() as conn:
-        # Terminate all other connections so DROP SCHEMA can acquire its
-        # ACCESS EXCLUSIVE lock even if the web server left a connection
-        # idle-in-transaction (which would block indefinitely otherwise).
+        # A non-superuser can terminate backends of its own role. Leave
+        # unrelated sessions alone, and bound the wait for any lock they hold.
+        conn.execute(text("SET LOCAL lock_timeout = '10s'"))
         conn.execute(
             text(
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
-                " WHERE datname = current_database() AND pid != pg_backend_pid()"
+                " WHERE datname = current_database() AND usename = current_user"
+                " AND pid != pg_backend_pid()"
             )
         )
         conn.execute(text("DROP SCHEMA public CASCADE"))
