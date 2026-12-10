@@ -2260,7 +2260,10 @@ def _handle_log_flight_post(
         str(landing_count_for_fe) if landing_count_for_fe is not None else ""
     )
     values, field_errors = parse_flight_fields(
-        field_map, ac, strict=not flight_is_lenient(fe)
+        field_map,
+        ac,
+        strict=not flight_is_lenient(fe),
+        allow_mismatch=f.get("confirm_mismatch") == "1",
     )
     errors.extend(field_errors)
 

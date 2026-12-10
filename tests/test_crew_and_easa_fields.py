@@ -463,6 +463,80 @@ class TestNewFields:
         with app.app_context():
             assert Flight.query.filter_by(aircraft_id=acid).count() == 0
 
+    def test_a_confirmed_mismatch_is_saved_with_the_counters_deciding(
+        self, app, client
+    ):
+        """Records can genuinely disagree: "save anyway" on the form lets
+        them through (#866), the counters still deciding the time."""
+        _uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        _login(app, client)
+        resp = _post_flight(
+            client,
+            acid,
+            {
+                "engine_time_counter_start": "500.0",
+                "engine_time_counter_end": "501.8",
+                "departure_time": "09:00",
+                "arrival_time": "10:00",
+                "flight_time_counter_start": "100.0",
+                "flight_time_counter_end": "101.5",
+                "takeoff_time": "09:00",
+                "landing_time": "09:30",
+                "confirm_mismatch": "1",
+            },
+        )
+        assert b"data entry mistake" not in resp.data
+        with app.app_context():
+            fe = Flight.query.filter_by(aircraft_id=acid).one()
+            assert float(fe.engine_time) == 1.8
+            assert float(fe.flight_time) == 1.5
+
+    def test_a_refused_edit_shows_emptied_fields_empty(self, app, client):
+        """After a refused save the form shows what was typed: an emptied
+        field used to come back with its saved value (#866)."""
+        _uid, tid = _create_user_and_tenant(app)
+        acid = _add_aircraft(app, tid)
+        fid = _add_flight(app, acid)
+        with app.app_context():
+            fe = db.session.get(Flight, fid)
+            fe.takeoff_time = time(9, 0)
+            fe.landing_time = time(10, 30)
+            fe.notes = "saved note"
+            db.session.commit()
+        _login(app, client)
+        resp = client.post(
+            f"/flights/{fid}/edit",
+            data={
+                "aircraft_id": str(acid),
+                "date": "2024-01-15",
+                "departure_icao": "EBOS",
+                "arrival_icao": "EBBR",
+                "crew_name_0": "J. Smith",
+                "crew_role_0": "PIC",
+                "flight_time_counter_start": "100.0",
+                "flight_time_counter_end": "101.5",
+                "takeoff_time": "",
+                "landing_time": "",
+                "notes": "",
+                # Refused: engine counters 1.8 h against 1.0 h of clock time.
+                "engine_time_counter_start": "500.0",
+                "engine_time_counter_end": "501.8",
+                "departure_time": "09:00",
+                "arrival_time": "10:00",
+            },
+            follow_redirects=True,
+        )
+        assert b"data entry mistake" in resp.data
+        html = resp.data.decode()
+        for name in ("takeoff_time", "landing_time"):
+            tag = html[html.index(f'name="{name}"') :]
+            assert tag[: tag.index(">")].count('value=""') == 1, name
+        assert "saved note" not in html
+        assert 'value="501.8"' in html
+        with app.app_context():
+            assert db.session.get(Flight, fid).takeoff_time == time(9, 0)
+
     def test_engine_time_within_tolerance_of_clock_times_saves_fine(self, app, client):
         """A few minutes of rounding slop between the counter reading and
         the clock times is expected, not an error."""

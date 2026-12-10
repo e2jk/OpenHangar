@@ -172,10 +172,10 @@
 
           {# GPS batch return tracking fields (preserved across error re-renders) #}
           {% if _gps_return_ac %}
-          <input type="hidden" name="gps_review_return_aircraft_id" value="{{ _gps_return_ac }}">
+          <input type="hidden" name="gps_review_return_aircraft_id" value="{{ request.form.get('gps_review_return_aircraft_id', '') if request.method == 'POST' else (_gps_return_ac) }}">
           {% set _gps_return_seg = gps_review_return_seg_idx if gps_review_return_seg_idx is not none else request.form.get('gps_review_return_seg_idx') %}
           {% if _gps_return_seg is not none %}
-          <input type="hidden" name="gps_review_return_seg_idx" value="{{ _gps_return_seg }}">
+          <input type="hidden" name="gps_review_return_seg_idx" value="{{ request.form.get('gps_review_return_seg_idx', '') if request.method == 'POST' else (_gps_return_seg) }}">
           {% endif %}
           {% endif %}
 
@@ -280,7 +280,7 @@
             </div>
           </div>
           <input type="hidden" name="other_aircraft" id="other_aircraft_hidden"
-                 value="{{ '1' if _other_selected else '0' }}">
+                 value="{{ request.form.get('other_aircraft', '') if request.method == 'POST' else ('1' if _other_selected else '0') }}">
 
           <div id="other-aircraft-fields"{% if not _other_selected %} class="d-none"{% endif %}>
             <div class="row mb-3">
@@ -314,7 +314,7 @@
           <div class="mb-3">
             <label for="date" class="form-label">{{ _('Date') }} <span class="text-danger">*</span></label>
             <input type="date" class="form-control" id="date" name="date"
-                   value="{{ flight.date.isoformat() if flight else (gps_prefill.date if gps_prefill else request.form.get('date', today_date | default(''))) }}"
+                   value="{{ request.form.get('date', '') if request.method == 'POST' else (flight.date.isoformat() if flight else (gps_prefill.date if gps_prefill else request.form.get('date', today_date | default('')))) }}"
                    {% if not flight and not gps_prefill and not request.form.get('date') %}data-oh-default-today{% endif %}
                    required>
           </div>
@@ -382,7 +382,7 @@
               <label for="crew_name_0" class="form-label">{{ _('PIC / Commander') }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" id="crew_name_0" name="crew_name_0"
                      data-name-ac="crew-name-suggestions" autocomplete="off"
-                     value="{{ flight.pic_name if flight else (request.form.get('crew_name_0', '') or (pilot_name_hint | default(''))) }}"
+                     value="{{ request.form.get('crew_name_0', '') if request.method == 'POST' else (flight.pic_name if flight else (request.form.get('crew_name_0', '') or (pilot_name_hint | default('')))) }}"
                      placeholder="e.g. J. Smith" maxlength="128"{% if _locked.get('pic') %} readonly{% endif %}>
               {% if _locked.get('pic') %}
               <div class="form-text"><i class="bi bi-person-check me-1"></i>{{ _('Confirmed by %(name)s — only they can change their name and role.', name=_locked.pic) }}</div>
@@ -399,7 +399,7 @@
                 </label>
                 <input type="text" class="form-control" id="crew_name_1" name="crew_name_1"
                        data-name-ac="crew-name-suggestions" autocomplete="off"
-                       value="{{ (flight.second_crew_name or '') if flight else request.form.get('crew_name_1', '') }}"
+                       value="{{ request.form.get('crew_name_1', '') if request.method == 'POST' else ((flight.second_crew_name or '') if flight else request.form.get('crew_name_1', '')) }}"
                        placeholder="e.g. M. Dupont" maxlength="128"{% if _locked.get('second') %} readonly{% endif %}>
                 {% if _locked.get('second') %}
                 <div class="form-text"><i class="bi bi-person-check me-1"></i>{{ _('Confirmed by %(name)s — only they can change their name and role.', name=_locked.second) }}</div>
@@ -412,7 +412,7 @@
               <div class="col-5">
                 <label for="crew_role_1" class="form-label">{{ _('Role') }}</label>
                 {% if _locked.get('second') %}
-                <input type="hidden" name="crew_role_1" value="{{ flight.second_crew_role or '' }}">
+                <input type="hidden" name="crew_role_1" value="{{ request.form.get('crew_role_1', '') if request.method == 'POST' else (flight.second_crew_role or '') }}">
                 {% endif %}
                 {# On a re-render (validation error, duplicate warning) keep what
                    was submitted — otherwise the role silently resets to blank. #}
@@ -443,7 +443,7 @@
               </label>
               <input type="text" class="form-control text-uppercase" id="departure_icao"
                      name="departure_icao"
-                     value="{{ flight.departure_icao if flight else (gps_prefill.departure_icao if gps_prefill else request.form.get('departure_icao', '')) }}"
+                     value="{{ request.form.get('departure_icao', '') if request.method == 'POST' else (flight.departure_icao if flight else (gps_prefill.departure_icao if gps_prefill else request.form.get('departure_icao', ''))) }}"
                      placeholder="EBOS" required
                      data-airport-ac="{{ url_for('airport_search') }}">
             </div>
@@ -454,7 +454,7 @@
               </label>
               <input type="text" class="form-control text-uppercase" id="arrival_icao"
                      name="arrival_icao"
-                     value="{{ flight.arrival_icao if flight else (gps_prefill.arrival_icao if gps_prefill else request.form.get('arrival_icao', '')) }}"
+                     value="{{ request.form.get('arrival_icao', '') if request.method == 'POST' else (flight.arrival_icao if flight else (gps_prefill.arrival_icao if gps_prefill else request.form.get('arrival_icao', ''))) }}"
                      placeholder="EBBR" required
                      data-airport-ac="{{ url_for('airport_search') }}">
             </div>
@@ -478,12 +478,12 @@
             <div class="col-6">
               <label for="departure_time" class="form-label">{{ _('Departure') }}</label>
               <input type="time" class="form-control" id="departure_time" name="departure_time"
-                     value="{{ flight.departure_time.strftime('%H:%M') if flight and flight.departure_time else (gps_prefill.departure_time if gps_prefill else request.form.get('departure_time', '')) }}">
+                     value="{{ request.form.get('departure_time', '') if request.method == 'POST' else (flight.departure_time.strftime('%H:%M') if flight and flight.departure_time else (gps_prefill.departure_time if gps_prefill else request.form.get('departure_time', ''))) }}">
             </div>
             <div class="col-6">
               <label for="arrival_time" class="form-label">{{ _('Arrival') }}</label>
               <input type="time" class="form-control" id="arrival_time" name="arrival_time"
-                     value="{{ flight.arrival_time.strftime('%H:%M') if flight and flight.arrival_time else (gps_prefill.arrival_time if gps_prefill else request.form.get('arrival_time', '')) }}">
+                     value="{{ request.form.get('arrival_time', '') if request.method == 'POST' else (flight.arrival_time.strftime('%H:%M') if flight and flight.arrival_time else (gps_prefill.arrival_time if gps_prefill else request.form.get('arrival_time', ''))) }}">
             </div>
           </div>
 
@@ -491,12 +491,12 @@
             <div class="col-6">
               <label for="takeoff_time" class="form-label">{{ _('Takeoff') }}</label>
               <input type="time" class="form-control" id="takeoff_time" name="takeoff_time"
-                     value="{{ flight.takeoff_time.strftime('%H:%M') if flight and flight.takeoff_time else request.form.get('takeoff_time', '') }}">
+                     value="{{ request.form.get('takeoff_time', '') if request.method == 'POST' else (flight.takeoff_time.strftime('%H:%M') if flight and flight.takeoff_time else request.form.get('takeoff_time', '')) }}">
             </div>
             <div class="col-6">
               <label for="landing_time" class="form-label">{{ _('Landing time') }}</label>
               <input type="time" class="form-control" id="landing_time" name="landing_time"
-                     value="{{ flight.landing_time.strftime('%H:%M') if flight and flight.landing_time else request.form.get('landing_time', '') }}">
+                     value="{{ request.form.get('landing_time', '') if request.method == 'POST' else (flight.landing_time.strftime('%H:%M') if flight and flight.landing_time else request.form.get('landing_time', '')) }}">
             </div>
           </div>
 
@@ -536,7 +536,7 @@
                 </label>
                 <input type="text" inputmode="decimal" class="form-control" id="engine_time_counter_start"
                        name="engine_time_counter_start"
-                       value="{{ '%.1f'|format(flight.engine_time_counter_start|float) if flight and flight.engine_time_counter_start is not none else (request.form.get('engine_time_counter_start', '') or (counter_hint.engine|string if counter_hint and counter_hint.engine is not none else '')) }}"
+                       value="{{ request.form.get('engine_time_counter_start', '') if request.method == 'POST' else ('%.1f'|format(flight.engine_time_counter_start|float) if flight and flight.engine_time_counter_start is not none else (request.form.get('engine_time_counter_start', '') or (counter_hint.engine|string if counter_hint and counter_hint.engine is not none else ''))) }}"
                        data-expected="{{ counter_hint.engine if counter_hint and counter_hint.engine is not none else '' }}"
                        placeholder="0.0" pattern="^\d+([.:]\d+)?$">
               </div>
@@ -546,7 +546,7 @@
                 </label>
                 <input type="text" inputmode="decimal" class="form-control" id="engine_time_counter_end"
                        name="engine_time_counter_end"
-                       value="{{ '%.1f'|format(flight.engine_time_counter_end|float) if flight and flight.engine_time_counter_end is not none else request.form.get('engine_time_counter_end', '') }}"
+                       value="{{ request.form.get('engine_time_counter_end', '') if request.method == 'POST' else ('%.1f'|format(flight.engine_time_counter_end|float) if flight and flight.engine_time_counter_end is not none else request.form.get('engine_time_counter_end', '')) }}"
                        placeholder="0.0" pattern="^\d+([.:]\d+)?$">
               </div>
               <div class="col-6">
@@ -554,7 +554,7 @@
                   {{ _('Engine time') }} <span class="text-muted small">(h, {{ _('auto-computed') }})</span>
                 </label>
                 <input type="number" class="form-control" id="engine_time" name="engine_time"
-                       value="{{ '%.1f'|format(flight.engine_time|float) if flight and flight.engine_time is not none else '' }}"
+                       value="{{ request.form.get('engine_time', '') if request.method == 'POST' else ('%.1f'|format(flight.engine_time|float) if flight and flight.engine_time is not none else '') }}"
                        step="0.1" readonly tabindex="-1">
                 <div class="form-text" id="engine-time-hint"
                      data-mismatch-text="{{ _('Engine counters and departure/arrival times disagree — check for a data entry mistake before saving.') }}">{{ _('Computed from the engine counters and/or departure/arrival times.') }}</div>
@@ -568,7 +568,7 @@
                 </label>
                 <input type="text" inputmode="decimal" class="form-control" id="flight_time_counter_start"
                        name="flight_time_counter_start"
-                       value="{{ '%.1f'|format(flight.flight_time_counter_start|float) if flight and flight.flight_time_counter_start is not none else (request.form.get('flight_time_counter_start', '') or (counter_hint.flight|string if counter_hint and counter_hint.flight is not none else '')) }}"
+                       value="{{ request.form.get('flight_time_counter_start', '') if request.method == 'POST' else ('%.1f'|format(flight.flight_time_counter_start|float) if flight and flight.flight_time_counter_start is not none else (request.form.get('flight_time_counter_start', '') or (counter_hint.flight|string if counter_hint and counter_hint.flight is not none else ''))) }}"
                        data-expected="{{ counter_hint.flight if counter_hint and counter_hint.flight is not none else '' }}"
                        placeholder="0.0" pattern="^\d+([.:]\d+)?$">
               </div>
@@ -578,7 +578,7 @@
                 </label>
                 <input type="text" inputmode="decimal" class="form-control" id="flight_time_counter_end"
                        name="flight_time_counter_end"
-                       value="{{ '%.1f'|format(flight.flight_time_counter_end|float) if flight and flight.flight_time_counter_end is not none else request.form.get('flight_time_counter_end', '') }}"
+                       value="{{ request.form.get('flight_time_counter_end', '') if request.method == 'POST' else ('%.1f'|format(flight.flight_time_counter_end|float) if flight and flight.flight_time_counter_end is not none else request.form.get('flight_time_counter_end', '')) }}"
                        placeholder="0.0" pattern="^\d+([.:]\d+)?$">
               </div>
               <div class="col-6">
@@ -586,7 +586,7 @@
                   {{ _('Flight time') }} <span class="text-muted small">(h, {{ _('auto-computed') }})</span>
                 </label>
                 <input type="number" class="form-control" id="flight_time" name="flight_time"
-                       value="{{ '%.1f'|format(flight.flight_time|float) if flight and flight.flight_time is not none else (gps_prefill.flight_time_h if gps_prefill else '') }}"
+                       value="{{ request.form.get('flight_time', '') if request.method == 'POST' else ('%.1f'|format(flight.flight_time|float) if flight and flight.flight_time is not none else (gps_prefill.flight_time_h if gps_prefill else '')) }}"
                        step="0.1" readonly tabindex="-1">
                 <div class="form-text" id="flight-time-hint"
                      data-mismatch-text="{{ _('Flight counters and takeoff/landing times disagree — check for a data entry mistake before saving.') }}">{{ _('Computed from the flight counters (or the engine counters, for aircraft with no separate flight-hour meter) and/or takeoff/landing times.') }}</div>
@@ -603,7 +603,7 @@
               </label>
               <input type="text" class="form-control" id="nature_of_flight" name="nature_of_flight"
                      list="nature-suggestions"
-                     value="{{ flight.nature_of_flight or '' if flight else request.form.get('nature_of_flight', '') }}"
+                     value="{{ request.form.get('nature_of_flight', '') if request.method == 'POST' else (flight.nature_of_flight or '' if flight else request.form.get('nature_of_flight', '')) }}"
                      placeholder="e.g. Navigation" maxlength="100">
               <datalist id="nature-suggestions">
                 {% for s in nature_suggestions %}
@@ -618,7 +618,7 @@
                   {{ _('Passengers') }} <span class="text-muted small">({{ _('optional') }})</span>
                 </label>
                 <input type="number" class="form-control" id="passenger_count" name="passenger_count"
-                       value="{{ flight.passenger_count if flight and flight.passenger_count is not none else request.form.get('passenger_count', '') }}"
+                       value="{{ request.form.get('passenger_count', '') if request.method == 'POST' else (flight.passenger_count if flight and flight.passenger_count is not none else request.form.get('passenger_count', '')) }}"
                        min="0" placeholder="0">
               </div>
             </div>
@@ -742,7 +742,7 @@
               <div class="col-5">
                 <label for="fuel_added_before_qty" class="form-label">{{ _('Fuel added before flight') }}</label>
                 <input type="number" class="form-control" id="fuel_added_before_qty" name="fuel_added_before_qty"
-                       value="{{ '%.1f'|format(flight.fuel_added_before_qty|float) if flight and flight.fuel_added_before_qty is not none else '' }}"
+                       value="{{ request.form.get('fuel_added_before_qty', '') if request.method == 'POST' else ('%.1f'|format(flight.fuel_added_before_qty|float) if flight and flight.fuel_added_before_qty is not none else '') }}"
                        step="0.1" min="0" placeholder="e.g. 40.0">
               </div>
               <div class="col-3">
@@ -750,7 +750,8 @@
                 <select class="form-select" id="fuel_added_before_unit" name="fuel_added_before_unit">
                   {% for u in fuel_units %}
                   <option value="{{ u }}"
-                    {% if flight and flight.fuel_added_before_unit == u %}selected
+                    {% if request.method == 'POST' %}{% if request.form.get('fuel_added_before_unit', 'L') == u %}selected{% endif %}
+                    {% elif flight and flight.fuel_added_before_unit == u %}selected
                     {% elif not flight and u == 'L' %}selected{% endif %}>{{ u }}</option>
                   {% endfor %}
                 </select>
@@ -760,7 +761,7 @@
                   {{ _('Oil added before flight') }} <span class="text-muted small">(L)</span>
                 </label>
                 <input type="number" class="form-control" id="oil_added_before_l" name="oil_added_before_l"
-                       value="{{ '%.2f'|format(flight.oil_added_before_l|float) if flight and flight.oil_added_before_l is not none else '' }}"
+                       value="{{ request.form.get('oil_added_before_l', '') if request.method == 'POST' else ('%.2f'|format(flight.oil_added_before_l|float) if flight and flight.oil_added_before_l is not none else '') }}"
                        step="0.05" min="0" placeholder="e.g. 0.5">
               </div>
             </div>
@@ -770,7 +771,7 @@
               <div class="col-5">
                 <label for="fuel_added_after_qty" class="form-label">{{ _('Fuel added after flight') }}</label>
                 <input type="number" class="form-control" id="fuel_added_after_qty" name="fuel_added_after_qty"
-                       value="{{ '%.1f'|format(flight.fuel_added_after_qty|float) if flight and flight.fuel_added_after_qty is not none else '' }}"
+                       value="{{ request.form.get('fuel_added_after_qty', '') if request.method == 'POST' else ('%.1f'|format(flight.fuel_added_after_qty|float) if flight and flight.fuel_added_after_qty is not none else '') }}"
                        step="0.1" min="0" placeholder="e.g. 40.0">
               </div>
               <div class="col-3">
@@ -778,7 +779,8 @@
                 <select class="form-select" id="fuel_added_after_unit" name="fuel_added_after_unit">
                   {% for u in fuel_units %}
                   <option value="{{ u }}"
-                    {% if flight and flight.fuel_added_after_unit == u %}selected
+                    {% if request.method == 'POST' %}{% if request.form.get('fuel_added_after_unit', 'L') == u %}selected{% endif %}
+                    {% elif flight and flight.fuel_added_after_unit == u %}selected
                     {% elif not flight and u == 'L' %}selected{% endif %}>{{ u }}</option>
                   {% endfor %}
                 </select>
@@ -788,7 +790,7 @@
                   {{ _('Oil added after flight') }} <span class="text-muted small">(L)</span>
                 </label>
                 <input type="number" class="form-control" id="oil_added_after_l" name="oil_added_after_l"
-                       value="{{ '%.2f'|format(flight.oil_added_after_l|float) if flight and flight.oil_added_after_l is not none else '' }}"
+                       value="{{ request.form.get('oil_added_after_l', '') if request.method == 'POST' else ('%.2f'|format(flight.oil_added_after_l|float) if flight and flight.oil_added_after_l is not none else '') }}"
                        step="0.05" min="0" placeholder="e.g. 0.5">
               </div>
             </div>
@@ -801,7 +803,7 @@
                   {{ _('Fuel remaining at end of flight') }} <span class="text-muted small">(L)</span>
                 </label>
                 <input type="number" class="form-control" id="fuel_remaining_qty" name="fuel_remaining_qty"
-                       value="{{ '%.1f'|format(flight.fuel_remaining_qty|float) if flight and flight.fuel_remaining_qty is not none else '' }}"
+                       value="{{ request.form.get('fuel_remaining_qty', '') if request.method == 'POST' else ('%.1f'|format(flight.fuel_remaining_qty|float) if flight and flight.fuel_remaining_qty is not none else '') }}"
                        step="0.1" min="0" placeholder="{{ _('estimated') }}">
                 {% if aircraft and aircraft.fuel_tanks %}
                 {% set total_tank_capacity = aircraft.fuel_tanks | sum(attribute='capacity_liters') %}
@@ -817,7 +819,7 @@
                     <label for="fuel_remaining_tank_{{ loop.index0 }}" class="form-label small mb-0">{{ tank.name }} <span class="text-muted">(L)</span></label>
                     <input type="number" class="form-control form-control-sm fuel-tank-input"
                            id="fuel_remaining_tank_{{ loop.index0 }}" name="fuel_remaining_tank_{{ loop.index0 }}"
-                           value="{{ '%.1f'|format(_by_tank[tank.name]|float) if tank.name in _by_tank else '' }}"
+                           value="{{ request.form.get('fuel_remaining_tank_' ~ loop.index0, '') if request.method == 'POST' else ('%.1f'|format(_by_tank[tank.name]|float) if tank.name in _by_tank else '') }}"
                            step="0.1" min="0" max="{{ tank.capacity_liters|float }}">
                   </div>
                   {% endfor %}
@@ -877,7 +879,7 @@
                   {{ _('Night time') }} <span class="text-muted small">(h)</span>
                 </label>
                 <input type="number" class="form-control" id="night_time" name="night_time"
-                       value="{{ flight.night_time if flight and flight.night_time is not none else request.form.get('night_time', '') }}"
+                       value="{{ request.form.get('night_time', '') if request.method == 'POST' else (flight.night_time if flight and flight.night_time is not none else request.form.get('night_time', '')) }}"
                        step="0.1" min="0" placeholder="0.0">
               </div>
               <div class="col-6">
@@ -885,7 +887,7 @@
                   {{ _('Instrument time') }} <span class="text-muted small">(h)</span>
                 </label>
                 <input type="number" class="form-control" id="instrument_time" name="instrument_time"
-                       value="{{ flight.instrument_time if flight and flight.instrument_time is not none else request.form.get('instrument_time', '') }}"
+                       value="{{ request.form.get('instrument_time', '') if request.method == 'POST' else (flight.instrument_time if flight and flight.instrument_time is not none else request.form.get('instrument_time', '')) }}"
                        step="0.1" min="0" placeholder="0.0">
               </div>
             </div>
@@ -894,13 +896,13 @@
               <div class="col-4">
                 <label for="landings_day" class="form-label">{{ _('Landings day') }}</label>
                 <input type="number" class="form-control" id="landings_day" name="landings_day"
-                       value="{{ flight.landings_day if flight and flight.landings_day is not none else (gps_prefill.landing_count if gps_prefill else request.form.get('landings_day', '')) }}"
+                       value="{{ request.form.get('landings_day', '') if request.method == 'POST' else (flight.landings_day if flight and flight.landings_day is not none else (gps_prefill.landing_count if gps_prefill else request.form.get('landings_day', ''))) }}"
                        min="0" placeholder="1">
               </div>
               <div class="col-4">
                 <label for="landings_night" class="form-label">{{ _('Night landings') }}</label>
                 <input type="number" class="form-control" id="landings_night" name="landings_night"
-                       value="{{ flight.landings_night if flight and flight.landings_night is not none else request.form.get('landings_night', '') }}"
+                       value="{{ request.form.get('landings_night', '') if request.method == 'POST' else (flight.landings_night if flight and flight.landings_night is not none else request.form.get('landings_night', '')) }}"
                        min="0" placeholder="0">
               </div>
               <div class="col-4">
@@ -908,7 +910,7 @@
                   {{ _('Multi-pilot') }} <span class="text-muted small">(h)</span>
                 </label>
                 <input type="number" class="form-control" id="multi_pilot" name="multi_pilot"
-                       value="{{ flight.multi_pilot if flight and flight.multi_pilot is not none else request.form.get('multi_pilot', '') }}"
+                       value="{{ request.form.get('multi_pilot', '') if request.method == 'POST' else (flight.multi_pilot if flight and flight.multi_pilot is not none else request.form.get('multi_pilot', '')) }}"
                        step="0.1" min="0" placeholder="0.0">
               </div>
             </div>
@@ -924,7 +926,18 @@
               {{ _('Notes') }} <span class="text-muted small">({{ _('optional') }})</span>
             </label>
             <textarea class="form-control" id="notes" name="notes" rows="2"
-                      placeholder="{{ _('Remarks, weather…') }}">{{ flight.notes or '' if flight else request.form.get('notes', '') }}</textarea>
+                      placeholder="{{ _('Remarks, weather…') }}">{{ request.form.get('notes', '') if request.method == 'POST' else (flight.notes or '' if flight else '') }}</textarea>
+          </div>
+
+          {# Counters and clock times that disagree (the hints above say which):
+             saving needs this confirmation (flight_form.js shows it; the
+             server accepts the mismatch only with it). #}
+          <div id="confirm-mismatch-group" class="form-check mb-3{% if request.form.get('confirm_mismatch') != '1' %} d-none{% endif %}">
+            <input class="form-check-input" type="checkbox" id="confirm_mismatch" name="confirm_mismatch" value="1"
+                   {% if request.form.get('confirm_mismatch') == '1' %}checked{% endif %}>
+            <label class="form-check-label" for="confirm_mismatch">
+              {{ _('Save anyway: the counters and the times disagree (for example an old record, or values being corrected).') }}
+            </label>
           </div>
 
           {# ── Submit / Cancel ───────────────────────────────────────────────── #}

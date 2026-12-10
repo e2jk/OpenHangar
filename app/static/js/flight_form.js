@@ -253,12 +253,19 @@
       if (diff < 0) diff += 24; // crossed midnight
       return diff;
     }
+    // A mismatch asks for an explicit "save anyway" instead of blocking:
+    // records can genuinely disagree. Save stays disabled until it's ticked.
+    var confirmGroup = document.getElementById('confirm-mismatch-group');
+    var confirmBox = document.getElementById('confirm_mismatch');
     function updateSubmitState() {
       var submitBtn = document.getElementById('flight-form-submit');
       if (!submitBtn) return;
       var anyMismatch = Object.keys(mismatchGroups).some(function (k) { return mismatchGroups[k]; });
-      submitBtn.disabled = anyMismatch;
+      if (confirmGroup) confirmGroup.classList.toggle('d-none', !anyMismatch);
+      if (confirmBox && !anyMismatch) confirmBox.checked = false;
+      submitBtn.disabled = anyMismatch && !(confirmBox && confirmBox.checked);
     }
+    if (confirmBox) confirmBox.addEventListener('change', updateSubmitState);
     function wireDurationGroup(key, counterStartId, counterEndId, clockStartId, clockEndId, targetId, hintId) {
       var counterStartEl = document.getElementById(counterStartId);
       var counterEndEl = document.getElementById(counterEndId);
