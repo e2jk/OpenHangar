@@ -21,7 +21,7 @@ docker run -d --name "$SMOKE_DB" --network smoke-net \
   -e POSTGRES_DB="$SMOKE_DB_NAME" \
   -e POSTGRES_USER="$SMOKE_DB_USER" \
   -e POSTGRES_PASSWORD="$SMOKE_DB_PASS" \
-  postgres:18-alpine
+  postgres:19-alpine
 
 docker run -d --name "$SMOKE_WEB" --network smoke-net \
   -p 5001:5000 \

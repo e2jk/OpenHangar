@@ -59,7 +59,7 @@ Without Traefik, a minimal `docker-compose.yml` that exposes port 5000 directly:
 ```yaml
 services:
   openhangar-db:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_DB: openhangar
       POSTGRES_USER: openhangar
@@ -290,6 +290,43 @@ When there are migrations to apply to a database that holds data, the
 container first makes a backup (as **Back up now** does) and migrates only
 once it succeeded; if the backup fails, the container stops without
 touching the database, and the previous image still works on it.
+
+### PostgreSQL major upgrades
+
+A new PostgreSQL major version can't start on the previous one's data:
+PostgreSQL 18 and later keep each version's database in its own folder
+(`<postgres folder>/18/docker`, `<postgres folder>/19/docker`), so a
+database container moved to a new version would start on a new, empty
+database. OpenHangar's compose files therefore run a one-shot
+`openhangar-db-upgrade` service before the database
+(`ghcr.io/e2jk/openhangar-pg-upgrade`):
+
+- when the folder holds the previous version's database and not yet the new
+  one's, it upgrades it with `pg_upgrade`, copying: the old database is left
+  as it was, next to the new one (a few seconds to minutes, and as much free
+  disk space as the database takes — it refuses to start without it);
+- otherwise (a new install, or already upgraded) it exits at once;
+- it does nothing either when the database itself doesn't run the new
+  version: a `.env` that sets `OPENHANGAR_POSTGRES_IMAGE_TAG` to an older
+  image keeps the database where it is. To move on, set it to
+  `postgres:19-alpine` (or remove the line to use the compose file's pinned
+  image) and run `docker compose up -d`.
+
+Afterwards, the instance admin sees a bell and a **PostgreSQL was upgraded**
+section on the Configuration page. Once a backup of the upgraded database has
+succeeded, the old database can be deleted from there (with
+[one-click upgrades](#one-click-upgrades-optional) set up; otherwise the page
+shows the command to run).
+
+To go back before deleting it: stop the stack, set
+`OPENHANGAR_POSTGRES_IMAGE_TAG` to the previous image (e.g.
+`postgres:18-alpine`) and start again; the old database is still there, as
+it was before the upgrade (changes made since are only in the new one).
+
+A setup of your own (like the minimal one above, without that service) needs
+the same: either add the service, as in
+[`docker/docker-compose.yml`](../docker/docker-compose.yml), or keep its
+database image on the version it runs.
 
 ### Image signature verification
 
