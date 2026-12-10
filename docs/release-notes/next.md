@@ -37,12 +37,10 @@
 - Add a private debrief from your flight log to capture what happened and
   what to practise next. Your latest unfinished goal appears when you log
   another flight (#673).
-
 - Run a private pre-flight check from the pilot logbook or when opening a
   new flight form. It groups borderline factors for review. You can save the
   check privately, keep the records as they appeared at the time, and link
   it to your flight debrief (#842).
-
 - Upgrading from the Configuration page: the page shows when it is taking
   the pre-upgrade backup, and stays on the progress screen until the new
   version answers. Open tabs no longer take the restart for a sign-out
@@ -55,6 +53,12 @@
   rows, a second run doing nothing, the old database still starting, and
   nothing done for a database still pinned to 18. CI now tests against
   PostgreSQL 19.
+- One-click upgrades only let an image whose signature was checked in the
+  same run write the database's Compose file (not after a failed download,
+  nor with `OPENHANGAR_ALLOW_UNVERIFIED_UPGRADE=1`), and its generator runs
+  in a locked-down container. Deleting the old database after an upgrade
+  takes the running version from the database image, not from a file the
+  database could change.
 - The database upgrade image writes its note for the admin page without
   following a link left in the backups folder, which could have overwritten
   a database file (#858).
