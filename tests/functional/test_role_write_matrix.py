@@ -313,6 +313,7 @@ _EXCLUDED_ENDPOINTS = {
     # (require_instance_admin), explicitly out of scope for this
     # per-tenant-role matrix.
     "config.trigger_upgrade": "require_instance_admin, not a tenant role",
+    "config.postgres_cleanup": "require_instance_admin, not a tenant role",
     "config.set_backup_recipients": "require_instance_admin, not a tenant role",
     "config.update_map_tiles": "require_instance_admin, not a tenant role",
     "config.update_time_zone": "require_instance_admin, not a tenant role",

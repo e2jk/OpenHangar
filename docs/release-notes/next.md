@@ -6,6 +6,11 @@
   is no longer offered to whoever reaches it first: a page explains what
   probably happened and how to restore a backup.
   `OPENHANGAR_ALLOW_SETUP_WITH_DATA=1` opens the setup deliberately.
+- After a PostgreSQL upgrade, the instance admin is told the previous
+  database is kept next to the new one (the bell and the Configuration
+  page). Once a backup of the upgraded database has succeeded, it can be
+  deleted from the Configuration page with one-click upgrades set up, or
+  the page shows the command to run (#845).
 
 **Maintenance**
 

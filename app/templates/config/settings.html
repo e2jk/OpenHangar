@@ -67,6 +67,37 @@
   </div>
   {% endif %}
 
+  {% if postgres_upgrade %}
+  {% set pg = postgres_upgrade.note %}
+  <div class="ac-form-card p-4 mb-4 border border-warning" id="postgres-cleanup">
+    <h2 class="h6 fw-semibold"><i class="bi bi-database-check me-1"></i>{{ _('PostgreSQL was upgraded from %(old)s to %(new)s', old=pg.old_major, new=pg.new_major) }}</h2>
+    <p class="mb-2">{{ _('On %(date)s the database was upgraded in place. The previous one (about %(size)s MB) is kept next to it, so the upgrade can be undone by going back to the old image. Once everything works, it can be deleted.', date=format_date(pg.upgraded_at), size=pg.old_size_mb) }}</p>
+    {% if postgres_upgrade.requested %}
+    <p class="mb-0 text-muted"><i class="bi bi-hourglass-split me-1"></i>{{ _('Deletion requested: the server deletes the old database within a minute or two.') }}</p>
+    {% elif postgres_upgrade.host_cleanup %}
+    {% if not postgres_upgrade.backed_up %}
+    <p class="mb-2 text-warning-emphasis">{{ _('First make a backup of the upgraded database (Backups below); then the old one can be deleted.') }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('config.postgres_cleanup') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="confirm" value="1" id="pg-cleanup-confirm" required {% if not postgres_upgrade.backed_up %}disabled{% endif %}>
+        <label class="form-check-label" for="pg-cleanup-confirm">{{ _('I confirm the upgraded database works fine, and the old database can be deleted.') }}</label>
+      </div>
+      <button type="submit" class="btn btn-sm btn-ac-danger" {% if not postgres_upgrade.backed_up %}disabled{% endif %}>{{ _('Delete the old database') }}</button>
+    </form>
+    {% else %}
+    <p class="mb-2">{{ _('Without one-click upgrades, delete it on the server, in the folder holding docker-compose.yml:') }}</p>
+    <pre class="mb-2"><code>sudo rm -rf openhangar/data/postgres/{{ pg.old_major }}</code></pre>
+    <form method="post" action="{{ url_for('config.postgres_cleanup') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="dismiss">
+      <button type="submit" class="btn btn-sm btn-ac-ghost">{{ _('Done, hide this') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
   {% if current_user and current_user.is_instance_admin %}
   <form action="{{ url_for('config.update_time_zone') }}" method="post" class="ac-form-card p-4 mb-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

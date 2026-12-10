@@ -78,6 +78,48 @@ _publish() {
 
 dbg "TRIGGER    : ${TRIGGER} ($([ -f "${TRIGGER}" ] && echo "FOUND" || echo "not found"))"
 
+# ── Deleting the database kept from before a PostgreSQL upgrade (#845) ──────
+# The app asks for it, from the admin's confirmation, with an empty file of
+# that fixed name; its content is never read. Everything else is worked out
+# here: the container owning this upgrade folder, the database container of
+# the same compose project, the host folder mounted at /var/lib/postgresql,
+# and the version that database runs. Only folders of older versions are
+# deleted, and only once the running version's own database is there.
+CLEANUP="${UPGRADE_DIR}/cleanup-postgres"
+_cleanup_postgres() {
+  local web project db src running name deleted=0
+  web="$(docker ps -q 2>/dev/null | while read -r cid; do
+    docker inspect "$cid" --format '{{range .Mounts}}{{.Source}}|{{end}}' 2>/dev/null \
+      | tr '|' '\n' | grep -qxF "${UPGRADE_DIR}" && { echo "$cid"; break; }
+  done)"
+  [ -n "${web}" ] || { echo "cleanup: no running container mounts ${UPGRADE_DIR}"; return 1; }
+  project="$(docker inspect "${web}" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
+  db="$(docker ps -q --filter "label=com.docker.compose.project=${project}" | while read -r cid; do
+    docker inspect "$cid" --format '{{range .Mounts}}{{.Destination}}|{{end}}' \
+      | tr '|' '\n' | grep -qxF /var/lib/postgresql && { echo "$cid"; break; }
+  done)"
+  [ -n "${db}" ] || { echo "cleanup: no running database container in ${project}"; return 1; }
+  src="$(docker inspect "${db}" --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Source}}{{end}}{{end}}')"
+  running="$(docker exec "${db}" sh -c 'cat "$PGDATA/PG_VERSION"' | tr -dc '0-9')"
+  [ -n "${running}" ] && [ -d "${src}" ] || { echo "cleanup: database folder or version unknown"; return 1; }
+  # Read through the database image too: the files belong to its user.
+  for name in $(docker run --rm --entrypoint ls -v "${src}:/pg:ro" "$(docker inspect -f '{{.Image}}' "${db}")" /pg); do
+    [[ "${name}" =~ ^[0-9]+$ ]] && [ "${name}" -lt "${running}" ] || continue
+    docker run --rm --entrypoint test -v "${src}:/pg:ro" "$(docker inspect -f '{{.Image}}' "${db}")" \
+      -s "/pg/${running}/docker/PG_VERSION" || { echo "cleanup: no PostgreSQL ${running} database, nothing deleted"; return 1; }
+    echo "cleanup: deleting the PostgreSQL ${name} database kept in ${src}/${name}"
+    docker run --rm --entrypoint rm -v "${src}:/pg" "$(docker inspect -f '{{.Image}}' "${db}")" -rf -- "/pg/${name}"
+    deleted=1
+  done
+  # The note the app shows; the app's own user owns it.
+  docker exec "${web}" sh -c 'rm -f "${OPENHANGAR_BACKUP_FOLDER:-/data/backups}/postgres-upgrade.json"'
+  [ "${deleted}" -eq 1 ] || echo "cleanup: no older database left to delete"
+}
+if [ -f "${CLEANUP}" ]; then
+  rm -f "${CLEANUP}"
+  _cleanup_postgres >>"${LOG}" 2>&1 || echo "cleanup of the old PostgreSQL database failed: see ${LOG}" >&3
+fi
+
 # Nothing to do if no trigger file exists
 [ -f "${TRIGGER}" ] || { dbg "No trigger file — nothing to do."; exit 0; }
 

@@ -585,6 +585,7 @@ def index() -> ResponseReturnValue:
             os.path.join(upgrade_dir, "trigger")
         ) or os.path.exists(os.path.join(upgrade_dir, "trigger.running"))
     upgrade_launcher_missing = bool(upgrade_dir) and not _launcher_seen(upgrade_dir)
+    postgres_upgrade = _postgres_upgrade_state(current_user, upgrade_dir)
     last_upgrade_setting = db.session.get(AppSetting, "last_upgrade_at")
     last_upgrade_at = last_upgrade_setting.value if last_upgrade_setting else None
     app_debug = current_app.debug
@@ -649,6 +650,7 @@ def index() -> ResponseReturnValue:
         gatus_configured=_parse_gatus_env() is not None,
         upgrade_dir_enabled=upgrade_dir_enabled,
         upgrade_launcher_missing=upgrade_launcher_missing,
+        postgres_upgrade=postgres_upgrade,
         upgrade_active=upgrade_active,
         app_debug=app_debug,
         sw_server_enabled=sw_server_enabled,
@@ -2123,6 +2125,61 @@ def _data_check_kind(categories: dict[str, str]) -> str | None:
     if request.method == "POST":
         abort(400)
     return None
+
+
+def _postgres_upgrade_state(user: Any, upgrade_dir: str) -> dict[str, Any] | None:
+    """After a PostgreSQL upgrade, what the instance admin's Configuration
+    page shows about the old database (services.postgres_upgrade)."""
+    from services import postgres_upgrade as pgu
+
+    if user is None or not user.is_instance_admin:
+        return None
+    note = pgu.read_note(current_app.config.get("BACKUP_FOLDER", "/data/backups"))
+    if note is None:
+        return None
+    return {
+        "note": note,
+        "backed_up": pgu.backed_up_since(note),
+        "requested": bool(upgrade_dir) and pgu.cleanup_requested(upgrade_dir),
+        "host_cleanup": bool(upgrade_dir),
+    }
+
+
+@config_bp.route("/postgres-cleanup", methods=["POST"])
+@login_required
+@require_instance_admin
+def postgres_cleanup() -> ResponseReturnValue:
+    """Delete the database kept from before a PostgreSQL upgrade: asked of
+    the host through the upgrade folder, or, without one-click upgrades,
+    the note dismissed once the admin deleted it by hand."""
+    from services import postgres_upgrade as pgu
+
+    backups = current_app.config.get("BACKUP_FOLDER", "/data/backups")
+    note = pgu.read_note(backups)
+    if note is None:
+        return redirect(url_for("config.index"))
+    if request.form.get("action") == "dismiss":
+        pgu.dismiss(backups)
+        flash(_("The note about the old database is dismissed."), "success")
+        return redirect(url_for("config.index"))
+    if not request.form.get("confirm"):
+        flash(_("Tick the confirmation first."), "warning")
+        return redirect(url_for("config.index"))
+    if not pgu.backed_up_since(note):
+        flash(
+            _("Make a backup of the upgraded database first."),
+            "warning",
+        )
+        return redirect(url_for("config.index"))
+    upgrade_dir = os.environ.get("OPENHANGAR_UPGRADE_DIR", "")
+    if not upgrade_dir:
+        return redirect(url_for("config.index"))
+    pgu.request_cleanup(upgrade_dir)
+    flash(
+        _("The old database will be deleted by the server within a minute or two."),
+        "success",
+    )
+    return redirect(url_for("config.index"))
 
 
 @config_bp.route("/data-checks")
