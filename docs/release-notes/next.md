@@ -12,6 +12,9 @@
 - Data checks: opening the Configuration page starts a check in the
   background when flights changed since the last one, so the Data checks
   page is usually up to date by the time it is opened.
+- After an upgrade, a tab opened before it loads its next page in full
+  instead of swapping only the page body, so the new styles and scripts
+  apply without a forced reload.
 
 **Maintenance**
 

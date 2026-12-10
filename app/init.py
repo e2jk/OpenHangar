@@ -747,11 +747,19 @@ def create_app() -> Flask:
     _limiter.init_app(app)
 
     static_version = _static_cache_version(app.static_folder or "static")
+    # The version of the static files: in their URLs (cache busting), on each
+    # page (<meta name="oh-assets">) and on each response, so a tab opened
+    # before an upgrade loads its next page in full (assets_version.js).
+    app.config.setdefault("OH_ASSETS_VERSION", static_version)
 
     @app.url_defaults
     def _static_cache_bust(endpoint: str, values: dict[str, Any]) -> None:
         if endpoint == "static":
             values.setdefault("v", static_version)
+
+    @app.context_processor
+    def _assets_version() -> dict[str, Any]:
+        return {"oh_assets_version": app.config["OH_ASSETS_VERSION"]}
 
     @app.before_request
     def _generate_csp_nonce() -> None:
@@ -772,6 +780,7 @@ def create_app() -> Flask:
 
     @app.after_request
     def _security_headers(response: Any) -> Any:
+        response.headers["X-OpenHangar-Assets"] = app.config["OH_ASSETS_VERSION"]
         nonce = getattr(g, "csp_nonce", "")
         response.headers["Content-Security-Policy"] = (
             f"default-src 'self'; "

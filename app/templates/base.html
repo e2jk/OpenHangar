@@ -24,6 +24,7 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="oh-assets" content="{{ oh_assets_version }}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}OpenHangar{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
@@ -421,6 +422,7 @@
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/prefetch.js') }}"></script>
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/logbook_view_toggle.js') }}"></script>
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/data_checks_status.js') }}"></script>
+  <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/assets_version.js') }}"></script>
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='js/progress_bar.js') }}"></script>
   <!-- Page-specific JS (loaded always; each file guards on its root element) -->
   <script nonce="{{ csp_nonce() }}" src="{{ url_for('static', filename='vendor/canvas-confetti/confetti.browser.min.js') }}"></script>
