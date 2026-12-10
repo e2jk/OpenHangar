@@ -27,11 +27,13 @@ deployment behind a [Traefik](https://traefik.io/) reverse proxy:
 | File | Purpose |
 |---|---|
 | [`docker/docker-compose.yml`](../docker/docker-compose.yml) | Production Compose stack (Traefik + PostgreSQL) |
+| [`docker/openhangar-managed/openhangar.yml`](../docker/openhangar-managed/openhangar.yml) | The database, included by the Compose stack ([the managed database](#the-managed-database)) |
 | [`docker/.env.example`](../docker/.env.example) | All environment variables with documented defaults |
 
-1. Copy both files to your deployment directory, renaming the example:
+1. Copy these files to your deployment directory, renaming the example:
    ```bash
    cp docker/docker-compose.yml /your/deploy/path/
+   cp -r docker/openhangar-managed /your/deploy/path/
    cp docker/.env.example /your/deploy/path/.env
    ```
 2. Edit `.env` — at minimum set `TRAEFIK_ACME_EMAIL`, database password,
@@ -291,42 +293,111 @@ container first makes a backup (as **Back up now** does) and migrates only
 once it succeeded; if the backup fails, the container stops without
 touching the database, and the previous image still works on it.
 
-### PostgreSQL major upgrades
+### The managed database
 
-A new PostgreSQL major version can't start on the previous one's data:
+The database runs from its own Compose file, `openhangar-managed/<name>.yml`,
+which `docker-compose.yml` includes:
+
+```yaml
+include:
+  - openhangar-managed/openhangar.yml
+```
+
+It holds two services: `<name>-db` (PostgreSQL) and `<name>-db-upgrade`,
+which runs once before it (see below). OpenHangar keeps that file up to
+date: with [one-click upgrades](#one-click-upgrades-optional) set up, each
+upgrade (the nightly automatic one included) writes it again from the
+release's own copy, so the database moves to the PostgreSQL version that
+release supports. OpenHangar supports one PostgreSQL version at a time:
+PostgreSQL 19 now. Upgrading by hand instead (`docker compose pull`), bring
+the file up to date the same way after the pull:
+
+```bash
+f=openhangar-managed/openhangar.yml
+docker run --rm -v "$PWD/openhangar-managed:/m:ro" \
+  --entrypoint /usr/local/share/openhangar/managed-database/openhangar-database.sh \
+  ghcr.io/e2jk/openhangar:latest render "/m/${f##*/}" > "$f.new" \
+  && cp "$f" "$f.previous" && mv "$f.new" "$f"
+```
+
+(backup first, then `docker compose up -d`). Don't edit the file; the `.env` variables
+`OPENHANGAR_POSTGRES_DB`, `_USER`, `_PASSWORD`, `_HOSTNAME` and
+`OPENHANGAR_DB_MEM_LIMIT` still apply.
+
+Its first line says which instance it belongs to:
+
+```
+# openhangar-managed-database: web=openhangar-web name=openhangar env=OPENHANGAR data=./openhangar/data/postgres backups=./openhangar/data/backups networks=backend
+```
+
+`web` is the instance's web service, `name` gives the services' names,
+`env` the prefix of its `.env` variables, `data` and `backups` its folders
+(relative to `docker-compose.yml`) and `networks` the networks (declared in
+`docker-compose.yml`) its database joins.
+
+**Several instances in one compose file** (for example a production and a
+demo instance): one file each, each with its own name, `.env` prefix,
+folders and network, all included by `docker-compose.yml`. One upgrade
+brings them all to the same PostgreSQL version. Write a new one with the
+release's own script, from the folder of `docker-compose.yml`:
+
+```bash
+mkdir -p openhangar-managed
+docker run --rm --entrypoint /usr/local/share/openhangar/managed-database/openhangar-database.sh \
+  ghcr.io/e2jk/openhangar:latest new web=demo-web name=demo env=DEMO \
+  data=./demo/postgres backups=./demo/backups networks=demo-backend \
+  > openhangar-managed/demo.yml
+```
+
+**When a release moves to a new PostgreSQL version**, the upgrade backs the
+instance up first (`flask backup-now` in its web service), writes the new
+file (keeping the previous one as `<name>.yml.previous`) and starts the
+database. `<name>-db-upgrade` runs first:
+
+- when the data folder holds the previous version's database and not yet
+  the new one's, it upgrades it with `pg_upgrade`, copying: the old database
+  is left as it was, next to the new one (a few seconds to minutes, and as
+  much free disk space as the database takes; it refuses to start without
+  it);
+- otherwise (a new install, or already upgraded) it exits at once.
+
 PostgreSQL 18 and later keep each version's database in its own folder
-(`<postgres folder>/18/docker`, `<postgres folder>/19/docker`), so a
-database container moved to a new version would start on a new, empty
-database. OpenHangar's compose files therefore run a one-shot
-`openhangar-db-upgrade` service before the database
-(`ghcr.io/e2jk/openhangar-pg-upgrade`):
+(`<postgres folder>/18/docker`, `<postgres folder>/19/docker`): a database
+container simply moved to a new version would start on a new, empty
+database, which is why the upgrade step is needed.
 
-- when the folder holds the previous version's database and not yet the new
-  one's, it upgrades it with `pg_upgrade`, copying: the old database is left
-  as it was, next to the new one (a few seconds to minutes, and as much free
-  disk space as the database takes — it refuses to start without it);
-- otherwise (a new install, or already upgraded) it exits at once;
-- it does nothing either when the database itself doesn't run the new
-  version: a `.env` that sets `OPENHANGAR_POSTGRES_IMAGE_TAG` to an older
-  image keeps the database where it is. To move on, set it to
-  `postgres:19-alpine` (or remove the line to use the compose file's pinned
-  image) and run `docker compose up -d`.
+If the database doesn't start, the previous file goes back and the database
+starts again as it was; the upgrade is reported as failed (the web service
+still gets its new version). Afterwards, the instance admin sees a bell and
+a **PostgreSQL was upgraded** section on the Configuration page. Once a
+backup of the upgraded database has succeeded, the old database can be
+deleted from there.
 
-Afterwards, the instance admin sees a bell and a **PostgreSQL was upgraded**
-section on the Configuration page. Once a backup of the upgraded database has
-succeeded, the old database can be deleted from there (with
-[one-click upgrades](#one-click-upgrades-optional) set up; otherwise the page
-shows the command to run).
+To go back by hand before deleting it: put `<name>.yml.previous` back as
+`<name>.yml` and run `docker compose up -d`; the old database is still
+there, as it was before the upgrade (changes made since are only in the new
+one).
 
-To go back before deleting it: stop the stack, set
-`OPENHANGAR_POSTGRES_IMAGE_TAG` to the previous image (e.g.
-`postgres:18-alpine`) and start again; the old database is still there, as
-it was before the upgrade (changes made since are only in the new one).
+**Moving an existing install to the managed database:** take a backup,
+write the file as above (with your own services' names, `.env` prefix,
+folders and networks: for the reference setup, the values in the first line
+shown above), remove your own `openhangar-db` service (and any
+`OPENHANGAR_POSTGRES_IMAGE_TAG` from `.env`), add the `include:` and run
+`docker compose up -d`. A database still on PostgreSQL 18 is upgraded on
+that start.
 
-A setup of your own (like the minimal one above, without that service) needs
-the same: either add the service, as in
-[`docker/docker-compose.yml`](../docker/docker-compose.yml), or keep its
-database image on the version it runs.
+**A database setup of your own** (like the minimal one above, or a password
+from a file) can stay as it is, but it is then yours to keep on the
+supported PostgreSQL version: add a service like `<name>-db-upgrade` from
+[`docker/openhangar-managed/openhangar.yml`](../docker/openhangar-managed/openhangar.yml)
+before moving its image to a new version.
+
+**Restoring a backup on another server:** backups hold the database as SQL,
+so they restore into the same PostgreSQL version or a newer one. Restoring
+into an older version usually works too (the restore warns about it and
+leaves out settings the older server doesn't know); if anything fails, the
+restore stops and nothing is restored: restore on a server with the newer
+PostgreSQL version instead.
 
 ### Image signature verification
 

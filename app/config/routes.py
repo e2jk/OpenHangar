@@ -2175,6 +2175,14 @@ def postgres_cleanup() -> ResponseReturnValue:
     if not upgrade_dir:
         return redirect(url_for("config.index"))
     pgu.request_cleanup(upgrade_dir)
+    # The host's launcher only runs docker/upgrade.sh when an upgrade is
+    # asked for: the deletion goes with one (and the app is then checked for
+    # a newer release, as on the nightly automatic upgrade).
+    if not os.path.exists(os.path.join(upgrade_dir, "trigger")):
+        from models import User  # pyright: ignore[reportMissingImports]
+
+        user = db.session.get(User, session["user_id"])
+        _write_upgrade_trigger(upgrade_dir, user.email if user else "unknown")
     flash(
         _("The old database will be deleted by the server within a minute or two."),
         "success",

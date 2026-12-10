@@ -87,14 +87,22 @@ dbg "TRIGGER    : ${TRIGGER} ($([ -f "${TRIGGER}" ] && echo "FOUND" || echo "not
 # deleted, and only once the running version's own database is there.
 CLEANUP="${UPGRADE_DIR}/cleanup-postgres"
 _cleanup_postgres() {
-  local web project db src running name deleted=0
+  local web project dbhost db src running name deleted=0
   web="$(docker ps -q 2>/dev/null | while read -r cid; do
     docker inspect "$cid" --format '{{range .Mounts}}{{.Source}}|{{end}}' 2>/dev/null \
       | tr '|' '\n' | grep -qxF "${UPGRADE_DIR}" && { echo "$cid"; break; }
   done)"
   [ -n "${web}" ] || { echo "cleanup: no running container mounts ${UPGRADE_DIR}"; return 1; }
   project="$(docker inspect "${web}" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
+  # This instance's database: the host in the web container's database URL
+  # (several instances may share the compose project), matched to a
+  # container's compose service name or hostname.
+  dbhost="$(docker inspect "${web}" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+    | sed -n 's|^OPENHANGAR_DATABASE_URL=[^@]*@\([^:/]*\).*|\1|p' | head -1)"
+  [ -n "${dbhost}" ] || { echo "cleanup: no database host in the web container's settings"; return 1; }
   db="$(docker ps -q --filter "label=com.docker.compose.project=${project}" | while read -r cid; do
+    docker inspect "$cid" --format '{{index .Config.Labels "com.docker.compose.service"}} {{.Config.Hostname}}' \
+      | tr ' ' '\n' | grep -qxF "${dbhost}" || continue
     docker inspect "$cid" --format '{{range .Mounts}}{{.Destination}}|{{end}}' \
       | tr '|' '\n' | grep -qxF /var/lib/postgresql && { echo "$cid"; break; }
   done)"
@@ -284,6 +292,71 @@ _verify_image_signature() {
   return 1
 }
 
+# ── The managed databases (docs/self-hosting.md, The managed database) ──────
+# docker-compose.yml may include openhangar-managed/<name>.yml files, one per
+# OpenHangar instance sharing it (the file's first line names its web
+# service). Each upgrade regenerates all of them from the verified image's
+# template, so the instances of one compose folder move to a new PostgreSQL
+# version together. For each file that changed: a backup of that instance
+# first (through its own web service), then the new file, then its database
+# is started (its db-upgrade service runs before it). If that fails, its
+# previous file goes back and its database restarts as it was (the upgrade
+# leaves the old database folder untouched until the admin deletes it).
+# Then the web service is recreated as usual.
+_managed_database_file() {  # _managed_database_file <file> <work dir>
+  local file="$1" work="$2" header web name new
+  header="$(head -n 1 "${file}")"
+  web="$(sed -n 's/.* web=\([^ ]*\).*/\1/p' <<< "${header}")"
+  name="$(sed -n 's/.* name=\([^ ]*\).*/\1/p' <<< "${header}")"
+  new="${work}/${file##*/}"
+  if ! OPENHANGAR_DATABASE_TEMPLATE="${work}/template" bash "${work}/render.sh" render "${file}" > "${new}"; then
+    log "ERROR: could not regenerate ${file##*/}: left as it is."
+    return 1
+  fi
+  cmp -s "${new}" "${file}" && return 0
+  log "The database part of this release changed (${file##*/}): backing up ${web} first."
+  if ! docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+       exec -T "${web}" flask backup-now; then
+    log "ERROR: the backup of ${web} failed: ${name}-db is left as it is."
+    return 1
+  fi
+  cp -p "${file}" "${file}.previous"
+  cat "${new}" > "${file}"
+  log "Starting ${name}-db with the new file (a major version upgrade can take a while)..."
+  if docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+       up -d --wait --wait-timeout 3600 "${name}-db"; then
+    log "${name}-db is up."
+    return 0
+  fi
+  log "ERROR: ${name}-db did not start with the new file: putting the previous one back."
+  docker logs "${name}-db-upgrade" 2>&1 | tail -n 40 || true
+  cat "${file}.previous" > "${file}"
+  docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+    up -d --wait --wait-timeout 600 "${name}-db" || log "ERROR: ${name}-db did not start again either: check it by hand."
+  return 1
+}
+
+_managed_databases() {
+  local files=() f digest work ok=0
+  for f in "${COMPOSE_DIR}"/openhangar-managed/*.yml; do
+    [ -f "${f}" ] && [[ "$(head -n 1 "${f}")" == "# openhangar-managed-database:"* ]] && files+=("${f}")
+  done
+  [ "${#files[@]}" -gt 0 ] || { dbg "No managed database files."; return 0; }
+  digest="$(docker image inspect "${IMAGE}" --format '{{index .RepoDigests 0}}' 2>/dev/null || true)"
+  [ -n "${digest}" ] || digest="${IMAGE}"
+  work="$(mktemp -d)"
+  if ! docker run --rm --entrypoint cat "${digest}" /usr/local/share/openhangar/managed-database/openhangar-database.sh > "${work}/render.sh" 2>/dev/null \
+     || ! docker run --rm --entrypoint cat "${digest}" /usr/local/share/openhangar/managed-database/database.yml.template > "${work}/template" 2>/dev/null; then
+    log "This image carries no managed database template: the database files are left as they are."
+    rm -rf "${work}"; return 0
+  fi
+  for f in "${files[@]}"; do
+    _managed_database_file "${f}" "${work}" || ok=1
+  done
+  rm -rf "${work}"
+  return "${ok}"
+}
+
 # ── Pull latest image ──────────────────────────────────────────────────────────
 RECREATE_AT=""
 if {
@@ -305,13 +378,25 @@ if {
     log "WARNING: Image pull failed — continuing with existing image."
   fi
 
-  # ── Recreate the web container ──────────────────────────────────────────────
+  # ── The managed database, then the web container ───────────────────────────
+  # A database that failed to move stays as it was; the web services still
+  # get their new image (they work with either PostgreSQL version), and the
+  # run is reported as failed so the admin sees it.
+  DB_OK=true
+  if [ "${VERIFIED}" = "true" ] && ! _managed_databases; then
+    DB_OK=false
+  fi
   if [ "${VERIFIED}" = "true" ]; then
     RECREATE_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     log "Recreating ${SERVICE}..."
     docker compose --file "${COMPOSE_DIR}/docker-compose.yml" \
       --env-file "${ENV_FILE}" up -d --force-recreate "${SERVICE}"
-    log "Upgrade complete."
+    if [ "${DB_OK}" = "true" ]; then
+      log "Upgrade complete."
+    else
+      log "Upgrade done, but a database could not move to this release's version: see above."
+      false
+    fi
   else
     log "Upgrade aborted."
     false

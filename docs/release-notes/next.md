@@ -1,15 +1,17 @@
 # PostgreSQL 19 with an automatic upgrade; one table for both logbooks
 
-- **PostgreSQL 19.** The compose files now run PostgreSQL 19, and a new
-  one-shot `openhangar-db-upgrade` service upgrades the existing
-  PostgreSQL 18 database before the database starts (`pg_upgrade`, a few
-  seconds to minutes; it needs as much free disk space as the database
-  takes). The old database is kept next to the new one, so going back to
-  the 18 image undoes it. **If your `.env` sets
-  `OPENHANGAR_POSTGRES_IMAGE_TAG=postgres:18-alpine`** (as the example
-  file did), nothing changes until you set it to `postgres:19-alpine` or
-  remove the line. A setup of your own without that service must keep its
-  database image on 18 or add it. See "PostgreSQL major upgrades" in
+- **PostgreSQL 19, kept up to date by OpenHangar.** The database now runs
+  from its own Compose file, `openhangar-managed/openhangar.yml`, which
+  `docker-compose.yml` includes and one-click upgrades (the nightly one
+  included) keep up to date, so the database follows the PostgreSQL version
+  each release supports, one version at a time. On such a change the
+  instance is backed up first, a one-shot `openhangar-db-upgrade` service
+  upgrades the database in place (`pg_upgrade`, a few seconds to minutes,
+  as much free disk space as the database takes), and if the database
+  doesn't start, the previous file is put back and it starts as before.
+  Several instances in one compose file each get their own file. **Existing
+  installs move to it once, by hand** (until then, a database pinned to
+  `postgres:18-alpine` in `.env` stays on 18): see "The managed database" in
   docs/self-hosting.md (#845, #819).
 - When the database has no account but the data folders already hold this
   instance's uploads or backups (most likely a database replaced by an
@@ -22,6 +24,10 @@
   page). Once a backup of the upgraded database has succeeded, it can be
   deleted from the Configuration page with one-click upgrades set up, or
   the page shows the command to run (#845).
+- Restoring a backup is now all or nothing: the first error stops it and
+  nothing is restored (it could leave a database restored in part). A
+  backup from a newer PostgreSQL version restores into an older one when
+  it can, with a warning.
 - The aircraft logbook and the pilot logbook now share one table: the same
   look, columns drawn the same way, and in both a full view (EASA-style
   grouped columns, with departure and arrival places and times and a

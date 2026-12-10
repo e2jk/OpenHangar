@@ -1,0 +1,76 @@
+@HEADER@
+# OpenHangar's database for this instance, generated from the template in
+# OpenHangar's image (docker/managed-database). Do not edit it: one-click
+# upgrades replace it when a release changes the database (a new PostgreSQL
+# major version, upgraded in place by the db-upgrade service below). To
+# change a setting, edit the header line above and regenerate the file; see
+# docs/self-hosting.md (The managed database). Memory limit, user, password
+# and database name come from .env (@ENV@_POSTGRES_..., @ENV@_DB_MEM_LIMIT).
+services:
+  # One-shot, before the database: when the data folder still holds the
+  # previous PostgreSQL major version's database, upgrades it in place with
+  # pg_upgrade (docker/pg-upgrade), keeping the old one for rollback;
+  # otherwise exits at once. No network; root only to switch to the postgres
+  # user and to hand the note in the backups folder to the app.
+  @NAME@-db-upgrade:
+    image: @UPGRADE_IMAGE@
+    container_name: @NAME@-db-upgrade
+    environment:
+      POSTGRES_USER: ${@ENV@_POSTGRES_USER}
+      DB_IMAGE: @POSTGRES_IMAGE@
+    volumes:
+      - @DATA@:/var/lib/postgresql
+      - @BACKUPS@:/data/backups
+    network_mode: none
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    restart: "no"
+
+  @NAME@-db:
+    image: @POSTGRES_IMAGE@
+    container_name: @NAME@-db
+    hostname: ${@ENV@_POSTGRES_HOSTNAME:-@NAME@-db}
+    depends_on:
+      @NAME@-db-upgrade:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: ${@ENV@_POSTGRES_DB}
+      POSTGRES_USER: ${@ENV@_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${@ENV@_POSTGRES_PASSWORD}
+    volumes:
+      - @DATA@:/var/lib/postgresql
+    networks:
+@NETWORKS@
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    # The official postgres image's documented minimal set for initdb and
+    # normal operation.
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    pids_limit: 256
+    mem_limit: ${@ENV@_DB_MEM_LIMIT:-1g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${@ENV@_POSTGRES_USER}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
