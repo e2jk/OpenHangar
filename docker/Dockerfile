@@ -195,6 +195,9 @@ COPY docker/restore.sh /usr/local/bin/restore.sh
 # and the demo's refresh.sh) out of this signed image to run it
 COPY docker/upgrade.sh /usr/local/bin/upgrade.sh
 COPY docker/openhangar-launcher.sh /usr/local/bin/openhangar-launcher.sh
+# The managed database's template and renderer: docker/upgrade.sh copies them
+# out of this signed image to regenerate an instance's database file
+COPY docker/managed-database/ /usr/local/share/openhangar/managed-database/
 
 # Copy entrypoint (executable) and helper script (invoked as `python
 # wait-for-postgres.py`, so it needs no execute bit of its own)

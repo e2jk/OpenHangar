@@ -84,6 +84,11 @@ def test_the_host_is_asked_once_confirmed_after_a_backup(app, client, folders):
     assert not (upgrade / pgu.CLEANUP_REQUEST).exists()
     client.post("/config/postgres-cleanup", data={"confirm": "1"})
     assert (upgrade / pgu.CLEANUP_REQUEST).exists()
+    # The launcher only wakes up for an upgrade: one is asked for too.
+    assert (upgrade / "trigger").exists()
+    (upgrade / pgu.CLEANUP_REQUEST).unlink()
+    client.post("/config/postgres-cleanup", data={"confirm": "1"})  # one pending
+    assert (upgrade / pgu.CLEANUP_REQUEST).exists()
     assert "Deletion requested" in client.get("/config/").text
 
 

@@ -1,0 +1,76 @@
+# openhangar-managed-database: web=openhangar-web name=openhangar env=OPENHANGAR data=./openhangar/data/postgres backups=./openhangar/data/backups networks=backend
+# OpenHangar's database for this instance, generated from the template in
+# OpenHangar's image (docker/managed-database). Do not edit it: one-click
+# upgrades replace it when a release changes the database (a new PostgreSQL
+# major version, upgraded in place by the db-upgrade service below). To
+# change a setting, edit the header line above and regenerate the file; see
+# docs/self-hosting.md (The managed database). Memory limit, user, password
+# and database name come from .env (OPENHANGAR_POSTGRES_..., OPENHANGAR_DB_MEM_LIMIT).
+services:
+  # One-shot, before the database: when the data folder still holds the
+  # previous PostgreSQL major version's database, upgrades it in place with
+  # pg_upgrade (docker/pg-upgrade), keeping the old one for rollback;
+  # otherwise exits at once. No network; root only to switch to the postgres
+  # user and to hand the note in the backups folder to the app.
+  openhangar-db-upgrade:
+    image: ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:17e0686f5368f9789dc6eb9059ba54a0ca6e38bfca45a18f72704c33f50605cb
+    container_name: openhangar-db-upgrade
+    environment:
+      POSTGRES_USER: ${OPENHANGAR_POSTGRES_USER}
+      DB_IMAGE: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    volumes:
+      - ../openhangar/data/postgres:/var/lib/postgresql
+      - ../openhangar/data/backups:/data/backups
+    network_mode: none
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    restart: "no"
+
+  openhangar-db:
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    container_name: openhangar-db
+    hostname: ${OPENHANGAR_POSTGRES_HOSTNAME:-openhangar-db}
+    depends_on:
+      openhangar-db-upgrade:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: ${OPENHANGAR_POSTGRES_DB}
+      POSTGRES_USER: ${OPENHANGAR_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${OPENHANGAR_POSTGRES_PASSWORD}
+    volumes:
+      - ../openhangar/data/postgres:/var/lib/postgresql
+    networks:
+      - backend
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    # The official postgres image's documented minimal set for initdb and
+    # normal operation.
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    pids_limit: 256
+    mem_limit: ${OPENHANGAR_DB_MEM_LIMIT:-1g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${OPENHANGAR_POSTGRES_USER}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped

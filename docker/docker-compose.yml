@@ -1,3 +1,10 @@
+# The database (openhangar-db, and openhangar-db-upgrade which upgrades it to
+# a new PostgreSQL major version) lives in its own file, which one-click
+# upgrades keep up to date: keep it next to this one and don't edit it. See
+# "The managed database" in docs/self-hosting.md.
+include:
+  - openhangar-managed/openhangar.yml
+
 networks:
   # Explicit unprefixed `name:` on every network below: Compose otherwise
   # prefixes network names with the project name (derived from the deploy
@@ -157,88 +164,6 @@ services:
     #   - "traefik.http.services.traefik-dashboard.loadbalancer.passhostheader=true"
     #   - "traefik.http.routers.traefik-dashboard.middlewares=traefik-dashboard-auth"
     #   - "traefik.http.middlewares.traefik-dashboard-auth.basicauth.users=${TRAEFIK_BASIC_AUTH}"
-    restart: unless-stopped
-
-  # One-shot, before the database: when the data folder still holds the
-  # previous PostgreSQL major version's database (and the database below runs
-  # the new one), upgrades it in place with pg_upgrade (docker/pg-upgrade,
-  # #845); otherwise exits at once. The old database stays next to the new
-  # one, so going back to the old image undoes it, until the admin deletes it
-  # from the Configuration page. No network; root only to switch to the
-  # postgres user and to hand the note in the backups folder to the app.
-  openhangar-db-upgrade:
-    image: ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:17e0686f5368f9789dc6eb9059ba54a0ca6e38bfca45a18f72704c33f50605cb
-    container_name: openhangar-db-upgrade
-    environment:
-      POSTGRES_USER: ${OPENHANGAR_POSTGRES_USER}
-      DB_IMAGE: ${OPENHANGAR_POSTGRES_IMAGE_TAG:-postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f}
-    volumes:
-      - ./openhangar/data/postgres:/var/lib/postgresql
-      - ./openhangar/data/backups:/data/backups
-    network_mode: none
-    security_opt:
-      - "no-new-privileges:true"
-    cap_drop:
-      - ALL
-    cap_add:
-      - CHOWN
-      - SETUID
-      - SETGID
-      - FOWNER
-      - DAC_OVERRIDE
-    restart: "no"
-
-  openhangar-db:
-    image: ${OPENHANGAR_POSTGRES_IMAGE_TAG:-postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f}
-    depends_on:
-      openhangar-db-upgrade:
-        condition: service_completed_successfully
-    container_name: openhangar-db
-    hostname: ${OPENHANGAR_POSTGRES_HOSTNAME:-openhangar-db}
-    environment:
-      POSTGRES_DB: ${OPENHANGAR_POSTGRES_DB}
-      POSTGRES_USER: ${OPENHANGAR_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${OPENHANGAR_POSTGRES_PASSWORD}
-      # Optional: secrets from files instead — see the `secrets:` block
-      # at the top of this file. Native to the postgres image itself
-      # (not an OpenHangar-specific mechanism). Remove POSTGRES_PASSWORD
-      # above when using this. NOTE: openhangar-web's OPENHANGAR_DATABASE_URL
-      # below is built from ${OPENHANGAR_POSTGRES_PASSWORD} — switching the
-      # DB password to a file also means overriding OPENHANGAR_DATABASE_URL
-      # (or its own _FILE variant) directly on openhangar-web instead of
-      # relying on that interpolation.
-      # POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    # secrets:
-    #   - postgres_password
-    volumes:
-      - ./openhangar/data/postgres:/var/lib/postgresql
-    networks:
-      - backend
-    security_opt:
-      - "no-new-privileges:true"
-    cap_drop:
-      - ALL
-    # Official postgres image's documented minimal set for initdb + normal
-    # operation, confirmed empirically (postgres:19-alpine boots and accepts
-    # connections cleanly with exactly this set, nothing more).
-    cap_add:
-      - CHOWN
-      - SETUID
-      - SETGID
-      - FOWNER
-      - DAC_OVERRIDE
-    pids_limit: 256
-    mem_limit: ${OPENHANGAR_DB_MEM_LIMIT:-1g}
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${OPENHANGAR_POSTGRES_USER}"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
     restart: unless-stopped
 
   # One-shot, before the web service: hands the data folders to the app's

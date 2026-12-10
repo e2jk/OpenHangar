@@ -851,6 +851,41 @@ class TestCheckEmptyDb:
 # ── Unit tests: _drop_and_restore_schema ─────────────────────────────────────
 
 
+class TestFitDumpToServer:
+    """A dump from a newer PostgreSQL, restored into an older one."""
+
+    DUMP = (
+        b"-- Dumped from database version 19.0\n"
+        b"SET statement_timeout = 0;\n"
+        b"SET some_future_setting = 0;\n"
+        b"CREATE TABLE t (id integer);\n"
+    )
+
+    def test_unknown_settings_are_left_out_and_the_rest_kept(self, capsys):
+        from init import _fit_dump_to_server  # pyright: ignore[reportMissingImports]
+
+        out = _fit_dump_to_server(self.DUMP, {"statement_timeout"}, 19)
+        assert b"SET statement_timeout = 0;" in out
+        assert b"some_future_setting" not in out
+        assert b"CREATE TABLE t (id integer);" in out
+        assert "Leaving out 'SET some_future_setting'" in capsys.readouterr().out
+
+    def test_an_older_server_is_warned_about(self, capsys):
+        from init import _fit_dump_to_server  # pyright: ignore[reportMissingImports]
+
+        _fit_dump_to_server(self.DUMP, {"statement_timeout", "some_future_setting"}, 18)
+        printed = capsys.readouterr().out
+        assert "comes from PostgreSQL 19, and this server runs PostgreSQL 18" in printed
+        assert "Leaving out" not in printed
+
+    def test_same_version_and_no_header_say_nothing(self, capsys):
+        from init import _fit_dump_to_server  # pyright: ignore[reportMissingImports]
+
+        _fit_dump_to_server(self.DUMP, {"statement_timeout", "some_future_setting"}, 19)
+        _fit_dump_to_server(b"SET statement_timeout = 0;\n", {"statement_timeout"}, 18)
+        assert capsys.readouterr().out == ""
+
+
 class TestDropAndRestoreSchema:
     def _mock_conn(self):
         c = MagicMock()
@@ -887,10 +922,12 @@ class TestDropAndRestoreSchema:
 
         cmd = mock_sub.call_args[0][0]
         assert cmd[:2] == ["psql", "--no-password"]
-        assert cmd[2] == "-f"
-        assert cmd[3].endswith(".sql")
+        # All or nothing: never a database restored in part.
+        assert cmd[2:4] == ["--set=ON_ERROR_STOP=1", "--single-transaction"]
+        assert cmd[4] == "-f"
+        assert cmd[5].endswith(".sql")
         # The password travels in the environment, not in the process list.
-        assert cmd[4] == "postgresql://u@h/db"
+        assert cmd[6] == "postgresql://u@h/db"
         assert mock_sub.call_args.kwargs["env"]["PGPASSWORD"] == "p"
 
     def test_raises_on_psql_failure(self, app):

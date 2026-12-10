@@ -360,6 +360,39 @@ def _set_sqlite_fk_pragma(dbapi_connection: Any, _record: Any) -> None:
         cur.close()
 
 
+def _fit_dump_to_server(
+    sql_bytes: bytes, known_settings: set[str], server_major: int
+) -> bytes:
+    """A dump restores into the same PostgreSQL major version or a newer one.
+    Into an older server (a backup taken after an upgrade, restored elsewhere)
+    it usually works too, but a newer pg_dump opens with settings an older
+    server doesn't know: those lines are left out, since they only tune the
+    restoring session. Anything else the older server refuses still stops
+    the restore (psql's ON_ERROR_STOP), with nothing restored."""
+    import re
+
+    match = re.search(
+        rb"^-- Dumped from database version (\d+)", sql_bytes, re.MULTILINE
+    )
+    dumped_major = int(match.group(1)) if match else None
+    if dumped_major is not None and dumped_major > server_major:
+        print(
+            f"WARNING: this backup comes from PostgreSQL {dumped_major}, and this "
+            f"server runs PostgreSQL {server_major}: restoring into an older "
+            "version is not guaranteed. If it fails, restore it on a server "
+            f"with PostgreSQL {dumped_major} or newer."
+        )
+
+    def keep(line: re.Match[bytes]) -> bytes:
+        name = line.group(1).decode("ascii", "replace")
+        if name in known_settings:
+            return line.group(0)
+        print(f"Leaving out 'SET {name}': not a setting of this server.")
+        return b""
+
+    return re.sub(rb"^SET ([a-z_]+) = [^\n;]*;$", keep, sql_bytes, flags=re.MULTILINE)
+
+
 def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
     """Drop the public schema and restore it from a pg_dump byte-string."""
     import subprocess  # nosec B404
@@ -386,6 +419,12 @@ def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
         conn.execute(text("DROP SCHEMA public CASCADE"))
         conn.execute(text("CREATE SCHEMA public"))
         conn.commit()
+        known_settings = {
+            str(row[0]) for row in conn.execute(text("SELECT name FROM pg_settings"))
+        }
+        server_major = (
+            int(conn.execute(text("SHOW server_version_num")).scalar_one()) // 10000
+        )
 
     # Dispose the connection pool so no SQLAlchemy connections linger and
     # block psql's DDL statements with AccessShareLock.
@@ -406,6 +445,8 @@ def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
         flags=re.MULTILINE | re.IGNORECASE,
     )
 
+    sql_bytes = _fit_dump_to_server(sql_bytes, known_settings, server_major)
+
     # Write the dump to a temp file so psql can read it directly rather than
     # via stdin — avoids pipe-buffering hangs on large dumps and lets psql
     # print progress to the terminal in real time.
@@ -416,7 +457,17 @@ def _drop_and_restore_schema(database_url: str, sql_bytes: bytes) -> None:
     try:
         target, password_env = libpq_target(database_url)
         result = subprocess.run(  # nosec B603
-            ["psql", "--no-password", "-f", tmp_path, target],
+            # All or nothing: the first failing statement stops the restore
+            # and rolls it back, instead of a database restored in part.
+            [
+                "psql",
+                "--no-password",
+                "--set=ON_ERROR_STOP=1",
+                "--single-transaction",
+                "-f",
+                tmp_path,
+                target,
+            ],
             env={**os.environ, **password_env},
             timeout=600,
             check=False,  # returncode checked explicitly below
