@@ -648,7 +648,7 @@ msgstr "Uw account is gedeactiveerd. Neem contact op met de beheerder."
 msgid "Your account changed. Please sign in again."
 msgstr "Uw account is gewijzigd. Meld u opnieuw aan."
 
-#: app/auth/routes.py:498 app/auth/routes.py:1149
+#: app/auth/routes.py:498 app/auth/routes.py:1171
 msgid "Invalid authenticator code."
 msgstr "Ongeldige authenticatiecode."
 
@@ -664,97 +664,97 @@ msgstr "Tweefactorauthenticatie is nu actief op uw account."
 msgid "Account creation is disabled in demo mode."
 msgstr "Aanmaken van accounts is uitgeschakeld in demomodus."
 
-#: app/auth/routes.py:736 app/users/routes.py:331
+#: app/auth/routes.py:739 app/users/routes.py:331
 msgid "A valid email address is required."
 msgstr "Een geldig e-mailadres is verplicht."
 
-#: app/auth/routes.py:738 app/auth/routes.py:1107 app/auth/routes.py:1268
+#: app/auth/routes.py:741 app/auth/routes.py:1129 app/auth/routes.py:1290
 #: app/users/routes.py:333
 msgid "Password must be at least 12 characters."
 msgstr "Wachtwoord moet minimaal 12 tekens bevatten."
 
-#: app/auth/routes.py:771 app/auth/routes.py:920
+#: app/auth/routes.py:774 app/auth/routes.py:942
 msgid "Session expired. Please start over."
 msgstr "Sessie verlopen. Begin opnieuw."
 
-#: app/auth/routes.py:782 app/auth/routes.py:1191
+#: app/auth/routes.py:785 app/auth/routes.py:1213
 msgid "Invalid code. Please try again."
 msgstr "Ongeldige code. Probeer opnieuw."
 
-#: app/auth/routes.py:809
+#: app/auth/routes.py:812
 msgid "Please select an option."
 msgstr "Selecteer een optie."
 
-#: app/auth/routes.py:830
+#: app/auth/routes.py:833
 msgid "Please enter a valid number of aircraft (0 or more)."
 msgstr "Voer een geldig aantal vliegtuigen in (0 of meer)."
 
-#: app/auth/routes.py:856
+#: app/auth/routes.py:859
 msgid "Please enter a name."
 msgstr "Voer een naam in."
 
-#: app/auth/routes.py:1014
+#: app/auth/routes.py:1036
 msgid "Setup complete. Welcome to OpenHangar!"
 msgstr "Installatie voltooid. Welkom bij OpenHangar!"
 
-#: app/auth/routes.py:1015 app/templates/dashboard.html:520
+#: app/auth/routes.py:1037 app/templates/dashboard.html:520
 msgid "Add your first aircraft"
 msgstr "Voeg uw eerste vliegtuig toe"
 
-#: app/auth/routes.py:1016
+#: app/auth/routes.py:1038
 msgid "Register your first flight"
 msgstr "Registreer uw eerste vlucht"
 
-#: app/auth/routes.py:1072
+#: app/auth/routes.py:1094
 msgid "Sign-in settings cannot be changed in the demo."
 msgstr "Aanmeldingsinstellingen kunnen in de demo niet worden gewijzigd."
 
-#: app/auth/routes.py:1094
+#: app/auth/routes.py:1116
 msgid "Display name updated."
 msgstr "Weergavenaam bijgewerkt."
 
-#: app/auth/routes.py:1104 app/auth/routes.py:1142
+#: app/auth/routes.py:1126 app/auth/routes.py:1164
 msgid "Current password is incorrect."
 msgstr "Huidig wachtwoord is onjuist."
 
-#: app/auth/routes.py:1110 app/auth/routes.py:1271
+#: app/auth/routes.py:1132 app/auth/routes.py:1293
 #: app/passports/registration.py:60 app/users/routes.py:337
 msgid "Passwords do not match."
 msgstr "Wachtwoorden komen niet overeen."
 
-#: app/auth/routes.py:1121
+#: app/auth/routes.py:1143
 msgid "Password updated successfully."
 msgstr "Wachtwoord succesvol bijgewerkt."
 
-#: app/auth/routes.py:1184
+#: app/auth/routes.py:1206
 msgid "Session expired. Please try again."
 msgstr "Sessie verlopen. Probeer het opnieuw."
 
-#: app/auth/routes.py:1210
+#: app/auth/routes.py:1232
 msgid "Two-factor authentication enabled."
 msgstr "Tweestapsverificatie ingeschakeld."
 
-#: app/auth/routes.py:1221
+#: app/auth/routes.py:1243
 msgid "Your administrator requires two-factor authentication. It cannot be disabled on this account."
 msgstr "Uw beheerder vereist tweefactorauthenticatie. Deze kan niet worden uitgeschakeld op dit account."
 
-#: app/auth/routes.py:1238
+#: app/auth/routes.py:1260
 msgid "Two-factor authentication disabled."
 msgstr "Tweestapsverificatie uitgeschakeld."
 
-#: app/auth/routes.py:1253 app/auth/routes.py:1289
+#: app/auth/routes.py:1275 app/auth/routes.py:1311
 msgid "This reset link has already been used."
 msgstr "Deze herstelkoppeling is al gebruikt."
 
-#: app/auth/routes.py:1258
+#: app/auth/routes.py:1280
 msgid "This reset link has expired. Ask the administrator for a new one."
 msgstr "Deze resetlink is verlopen. Vraag de beheerder om een nieuwe."
 
-#: app/auth/routes.py:1276
+#: app/auth/routes.py:1298
 msgid "User not found."
 msgstr "Gebruiker niet gevonden."
 
-#: app/auth/routes.py:1299
+#: app/auth/routes.py:1321
 msgid "Password reset successfully. You can now log in."
 msgstr "Wachtwoord succesvol opnieuw ingesteld. U kunt nu inloggen."
 
@@ -8401,6 +8401,7 @@ msgid "Set password"
 msgstr "Wachtwoord instellen"
 
 #: app/templates/auth/setup.html:5 app/templates/auth/setup.html:352
+#: app/templates/auth/setup_existing_data.html:3
 #: app/templates/auth/setup_token_required.html:3
 msgid "Setup"
 msgstr "Installatie"
@@ -8605,6 +8606,26 @@ msgstr "Mede-eigenaren"
 #: app/templates/auth/setup.html:411
 msgid "Complete setup"
 msgstr "Configuratie voltooien"
+
+#: app/templates/auth/setup_existing_data.html:11
+msgid "The database is empty, but this instance has data"
+msgstr "De database is leeg, maar deze instantie bevat gegevens"
+
+#: app/templates/auth/setup_existing_data.html:14
+msgid "No account exists in the database, yet the data folders already hold this instance's uploads or backups. This usually means the database was replaced by a new, empty one, for example after a PostgreSQL upgrade. Setting up a new instance here would start from nothing, so setup is closed."
+msgstr "Er bestaat geen account in de database, maar de gegevensmappen bevatten al bestanden of back-ups van deze instantie. Meestal is de database vervangen door een nieuwe, lege, bijvoorbeeld na een PostgreSQL-upgrade. Hier een nieuwe instantie instellen zou vanaf nul beginnen, dus de installatie is gesloten."
+
+#: app/templates/auth/setup_existing_data.html:17
+msgid "After a PostgreSQL upgrade: check that the old database was carried over (see the upgrade notes in the self-hosting guide)."
+msgstr "Na een PostgreSQL-upgrade: controleer of de oude database is overgenomen (zie de upgrade-opmerkingen in de handleiding voor zelf hosten)."
+
+#: app/templates/auth/setup_existing_data.html:18
+msgid "To restore your latest backup into this empty database: docker/restore.sh with the backup file."
+msgstr "Om uw laatste back-up in deze lege database terug te zetten: docker/restore.sh met het back-upbestand."
+
+#: app/templates/auth/setup_existing_data.html:19
+msgid "To really start a new instance with these folders: set OPENHANGAR_ALLOW_SETUP_WITH_DATA=1 and restart."
+msgstr "Om echt een nieuwe instantie met deze mappen te starten: stel OPENHANGAR_ALLOW_SETUP_WITH_DATA=1 in en herstart."
 
 #: app/templates/auth/setup_token_required.html:10
 msgid "Setup link required"
