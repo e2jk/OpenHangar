@@ -373,16 +373,23 @@ def test_logout_permission_loss_and_worker_upgrade_retire_private_cache(
             """() => caches.open('old-unscoped-cache').then(c =>
                  c.put('/pilot/logbook', new Response('ALPHA-OLD-CACHE')))"""
         )
-        # A real upgrade: same /sw.js URL, new content (the cache version comes
-        # from OPENHANGAR_VERSION, read on every request), picked up by update().
+        # A real upgrade: same /sw.js URL, new content, picked up by update().
+        # The cache is named after the opaque assets version, worked out once
+        # per process from OPENHANGAR_VERSION: a new version and a restart,
+        # here a cleared token.
         monkeypatch.setenv("OPENHANGAR_VERSION", "offline-account-browser-test-v2")
+        from init import assets_token  # pyright: ignore[reportMissingImports]
+
+        app.config["OH_ASSETS_VERSION"] = None
+        with app.app_context():
+            upgraded = "openhangar-" + assets_token(app)
         page.evaluate(
             "() => navigator.serviceWorker.getRegistration().then(reg => reg.update())"
         )
         wait_until(
             page,
-            """() => caches.keys().then(names => !names.includes('old-unscoped-cache')
-                 && names.includes('openhangar-offline-account-browser-test-v2'))""",
+            f"""() => caches.keys().then(names => !names.includes('old-unscoped-cache')
+                 && names.includes('{upgraded}'))""",
         )
         wait_for_settled_worker(page)
         with app.app_context():
