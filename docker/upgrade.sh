@@ -108,7 +108,11 @@ _cleanup_postgres() {
   done)"
   [ -n "${db}" ] || { echo "cleanup: no running database container in ${project}"; return 1; }
   src="$(docker inspect "${db}" --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Source}}{{end}}{{end}}')"
-  running="$(docker exec "${db}" sh -c 'cat "$PGDATA/PG_VERSION"' | tr -dc '0-9')"
+  # The version the database image runs, from its configuration (PG_MAJOR,
+  # set by the official image): not a file the database's own user could
+  # write.
+  running="$(docker inspect "${db}" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+    | sed -n 's/^PG_MAJOR=\([0-9]*\)$/\1/p' | head -1)"
   [ -n "${running}" ] && [ -d "${src}" ] || { echo "cleanup: database folder or version unknown"; return 1; }
   # Read through the database image too: the files belong to its user.
   for name in $(docker run --rm --entrypoint ls -v "${src}:/pg:ro" "$(docker inspect -f '{{.Image}}' "${db}")" /pg); do
@@ -286,6 +290,7 @@ _verify_image_signature() {
       --certificate-identity-regexp '^https://github\.com/e2jk/OpenHangar/\.github/workflows/ci\.yml@refs/(pull/[0-9]+/merge|tags/v.*|heads/main)$' \
       "${digest_ref}" >/dev/null 2>&1; then
     log "Signature verified."
+    SIGNATURE_VERIFIED=true
     return 0
   fi
   log "ERROR: cosign signature verification FAILED for ${digest_ref} — this image was not signed by this repository's CI. Aborting upgrade; the currently running container is left untouched."
@@ -303,13 +308,18 @@ _verify_image_signature() {
 # previous file goes back and its database restarts as it was (the upgrade
 # leaves the old database folder untouched until the admin deletes it).
 # Then the web service is recreated as usual.
-_managed_database_file() {  # _managed_database_file <file> <work dir>
-  local file="$1" work="$2" header web name new
+_managed_database_file() {  # _managed_database_file <file> <image> <work dir>
+  local file="$1" image="$2" work="$3" header web name new
   header="$(head -n 1 "${file}")"
   web="$(sed -n 's/.* web=\([^ ]*\).*/\1/p' <<< "${header}")"
   name="$(sed -n 's/.* name=\([^ ]*\).*/\1/p' <<< "${header}")"
   new="${work}/${file##*/}"
-  if ! OPENHANGAR_DATABASE_TEMPLATE="${work}/template" bash "${work}/render.sh" render "${file}" > "${new}"; then
+  # The image's own script writes it, in a container with nothing but the
+  # file to read: no network, no capabilities, read-only.
+  if ! docker run --rm --network none --read-only --cap-drop ALL \
+       --security-opt no-new-privileges:true \
+       --volume "${file}:/managed.yml:ro" --entrypoint bash "${image}" \
+       /usr/local/share/openhangar/managed-database/openhangar-database.sh render /managed.yml > "${new}"; then
     log "ERROR: could not regenerate ${file##*/}: left as it is."
     return 1
   fi
@@ -342,16 +352,17 @@ _managed_databases() {
     [ -f "${f}" ] && [[ "$(head -n 1 "${f}")" == "# openhangar-managed-database:"* ]] && files+=("${f}")
   done
   [ "${#files[@]}" -gt 0 ] || { dbg "No managed database files."; return 0; }
+  # The digest whose signature was just checked, never the floating tag.
   digest="$(docker image inspect "${IMAGE}" --format '{{index .RepoDigests 0}}' 2>/dev/null || true)"
-  [ -n "${digest}" ] || digest="${IMAGE}"
-  work="$(mktemp -d)"
-  if ! docker run --rm --entrypoint cat "${digest}" /usr/local/share/openhangar/managed-database/openhangar-database.sh > "${work}/render.sh" 2>/dev/null \
-     || ! docker run --rm --entrypoint cat "${digest}" /usr/local/share/openhangar/managed-database/database.yml.template > "${work}/template" 2>/dev/null; then
+  [ -n "${digest}" ] || { log "ERROR: no digest for ${IMAGE}: the database files are left as they are."; return 1; }
+  if ! docker run --rm --network none --entrypoint test "${digest}" \
+       -f /usr/local/share/openhangar/managed-database/database.yml.template; then
     log "This image carries no managed database template: the database files are left as they are."
-    rm -rf "${work}"; return 0
+    return 0
   fi
+  work="$(mktemp -d)"
   for f in "${files[@]}"; do
-    _managed_database_file "${f}" "${work}" || ok=1
+    _managed_database_file "${f}" "${digest}" "${work}" || ok=1
   done
   rm -rf "${work}"
   return "${ok}"
@@ -365,6 +376,10 @@ if {
   OLD_ID=$(docker image inspect "${IMAGE}" --format '{{.Id}}' 2>/dev/null || echo "none")
   dbg "Current image digest: ${OLD_ID:0:19}"
   VERIFIED=true
+  # Only a signature checked in this run lets the image write the database's
+  # Compose file (which could otherwise ask for anything on this host): not
+  # a failed pull, nor OPENHANGAR_ALLOW_UNVERIFIED_UPGRADE.
+  SIGNATURE_VERIFIED=false
   if docker pull "${IMAGE}"; then
     NEW_ID=$(docker image inspect "${IMAGE}" --format '{{.Id}}' 2>/dev/null || echo "none")
     dbg "Pulled image digest : ${NEW_ID:0:19}"
@@ -383,8 +398,10 @@ if {
   # get their new image (they work with either PostgreSQL version), and the
   # run is reported as failed so the admin sees it.
   DB_OK=true
-  if [ "${VERIFIED}" = "true" ] && ! _managed_databases; then
-    DB_OK=false
+  if [ "${VERIFIED}" = "true" ] && [ "${SIGNATURE_VERIFIED}" = "true" ]; then
+    _managed_databases || DB_OK=false
+  elif [ "${VERIFIED}" = "true" ]; then
+    log "The image's signature was not checked in this run: the database files are left as they are."
   fi
   if [ "${VERIFIED}" = "true" ]; then
     RECREATE_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
