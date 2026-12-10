@@ -66,7 +66,7 @@ class TestClickableRows:
         page.goto(f"{live_server_url}/aircraft/{ac_id}/flights")
         page.wait_for_load_state("networkidle")
 
-        row = page.locator("tr[data-href]").first
+        row = page.locator("tr[data-href]:visible").first
         row.click()
         page.wait_for_load_state("networkidle")
 
