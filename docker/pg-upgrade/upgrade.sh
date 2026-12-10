@@ -88,12 +88,18 @@ trap - EXIT
 
 # A note for OpenHangar's admin page: the old database can be deleted once
 # the upgraded one works (Configuration → Backups).
+# The folder belongs to the app's user: written under a new name, then
+# renamed over the note, so a symlink left there is replaced, never followed
+# (this runs as root, next to the database folder).
 if [ -d "$NOTE_DIR" ] && [ -w "$NOTE_DIR" ]; then
+    note=$(mktemp "$NOTE_DIR/.postgres-upgrade.XXXXXX")
     printf '{"old_major": %s, "new_major": %s, "upgraded_at": "%s", "old_size_mb": %s, "old_folder": "%s"}\n' \
         "$OLD_MAJOR" "$NEW_MAJOR" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        "$((need_kb / 1024))" "$OLD_MAJOR" > "$NOTE_DIR/postgres-upgrade.json"
+        "$((need_kb / 1024))" "$OLD_MAJOR" > "$note"
+    chmod 644 "$note"
     # OpenHangar (uid 1000) removes it once the old database is deleted.
-    chown 1000:1000 "$NOTE_DIR/postgres-upgrade.json" 2>/dev/null || true
+    chown -h 1000:1000 "$note" 2>/dev/null || true
+    mv -f "$note" "$NOTE_DIR/postgres-upgrade.json"
 fi
 log "done: PostgreSQL $NEW_MAJOR now serves the upgraded database. The old one is"
 log "kept in the postgres folder's $OLD_MAJOR/ subfolder until you delete it."
