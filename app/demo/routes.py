@@ -2,6 +2,7 @@ import logging
 import os
 from datetime import UTC, datetime, timedelta
 
+from demo_seed import reserve_slot
 from extensions import _rate_limiting_disabled  # pyright: ignore[reportMissingImports]
 from extensions import limiter as _limiter
 from flask import (
@@ -63,25 +64,12 @@ def _enter_demo(role: str, *, landegut: bool = False) -> ResponseReturnValue:
     if slot is None:
         # Capture visitor locale before replacing the session.
         visitor_lang = str(_get_locale())
-        cutoff = datetime.now(UTC) - timedelta(minutes=_busy_window_minutes())
-        slot = (
-            DemoSlot.query.filter(
-                db.or_(
-                    DemoSlot.last_activity_at.is_(None),
-                    DemoSlot.last_activity_at < cutoff,
-                )
-            )
-            .order_by(DemoSlot.last_activity_at.asc().nullsfirst())
-            .with_for_update(skip_locked=True)
-            .first()
-        )
+        slot, pool_exists = reserve_slot(timedelta(minutes=_busy_window_minutes()))
         if slot is None:
-            if DemoSlot.query.first() is None:
+            if not pool_exists:
                 return redirect(url_for("index"))
             return render_template("demo_full.html"), 503
 
-        # Save the reservation with any commit made while revoking an old login.
-        slot.last_activity_at = datetime.now(UTC)
         auth_sessions.revoke_current()
         session.clear()
         session["demo_slot_id"] = slot.id

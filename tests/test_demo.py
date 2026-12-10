@@ -122,7 +122,10 @@ def _make_demo_slot(app, slot_id=1, last_activity=None):
         return slot.id, user.id
 
 
-def test_landegut_opens_current_edition_in_the_assigned_slot(demo_app, demo_client):
+def test_landegut_opens_current_edition_in_the_assigned_slot(
+    demo_app, demo_client, monkeypatch
+):
+    monkeypatch.setenv("OPENHANGAR_DEMO_MAX_SLOTS", "2")
     slot_id, user_id = _make_demo_slot(demo_app, slot_id=1)
     second_slot_id, second_user_id = _make_demo_slot(demo_app, slot_id=2)
     today = date.today()
@@ -310,6 +313,7 @@ class TestDemoEnter:
         self, demo_app, demo_client, monkeypatch
     ):
         monkeypatch.setenv("OPENHANGAR_DEMO_BUSY_WINDOW_MINUTES", "30")
+        monkeypatch.setenv("OPENHANGAR_DEMO_MAX_SLOTS", "1")
         recent = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=5)
         _make_demo_slot(demo_app, slot_id=1, last_activity=recent)
         response = demo_client.post("/demo/enter")
@@ -319,6 +323,7 @@ class TestDemoEnter:
         self, demo_app, demo_client, monkeypatch
     ):
         monkeypatch.setenv("OPENHANGAR_DEMO_BUSY_WINDOW_MINUTES", "not-a-number")
+        monkeypatch.setenv("OPENHANGAR_DEMO_MAX_SLOTS", "1")
         recent = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=5)
         _make_demo_slot(demo_app, slot_id=1, last_activity=recent)
         response = demo_client.post("/demo/enter")

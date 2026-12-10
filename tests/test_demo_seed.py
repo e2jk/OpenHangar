@@ -9,7 +9,7 @@ else in the suite calls this function to completion.
 
 from datetime import date
 
-from demo_seed import seed  # pyright: ignore[reportMissingImports]
+import demo_seed  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
     DemoSlot,
     Passport,
@@ -32,7 +32,7 @@ class TestDemoSeedEndToEnd:
         # keep this fast.
         monkeypatch.setenv("OPENHANGAR_DEMO_SLOT_COUNT", "1")
         with app.app_context():
-            seed()
+            demo_seed.seed()
             assert DemoSlot.query.count() == 1
             slot = DemoSlot.query.one()
             assert slot.shared_ownership_tenant_id is not None
@@ -46,8 +46,8 @@ class TestDemoSeedEndToEnd:
         monkeypatch.setenv("OPENHANGAR_ENV", "demo")
         monkeypatch.setenv("OPENHANGAR_DEMO_SLOT_COUNT", "1")
         with app.app_context():
-            seed()
-            seed()
+            demo_seed.seed()
+            demo_seed.seed()
             assert DemoSlot.query.count() == 1
             # The wipe removes the first run's passports and airfield
             # identities (referenced by aircraft home airfields) with its
@@ -123,3 +123,61 @@ class TestDemoSeedEndToEnd:
             assert {f.tenant_id for f in PassportAirfieldIdentity.query} == {
                 slot.tenant_id
             }
+
+    def test_overflow_is_reserved_reused_and_removed_by_refresh(self, app, monkeypatch):
+        from datetime import UTC, datetime, timedelta
+
+        monkeypatch.setenv("OPENHANGAR_ENV", "demo")
+        monkeypatch.setenv("OPENHANGAR_DEMO_SLOT_COUNT", "1")
+        monkeypatch.setenv("OPENHANGAR_DEMO_MAX_SLOTS", "2")
+        window = timedelta(minutes=30)
+        with app.app_context():
+            demo_seed.seed()
+            first, pool_exists = demo_seed.reserve_slot(window)
+            assert pool_exists and first.id == 1
+            added, pool_exists = demo_seed.reserve_slot(window)
+            assert pool_exists and added.id == 2
+            assert added.tenant_id != first.tenant_id
+            assert added.shared_ownership_tenant_id is not None
+            assert added.last_activity_at is not None
+            assert demo_seed.reserve_slot(window) == (None, True)
+            added.last_activity_at = datetime.now(UTC) - timedelta(hours=2)
+            db.session.commit()
+            reused, pool_exists = demo_seed.reserve_slot(window)
+            assert pool_exists and reused.id == added.id
+            demo_seed.seed()
+            assert [slot.id for slot in DemoSlot.query] == [1]
+            assert DemoSlot.query.one().last_activity_at is None
+
+    def test_failed_provisioning_leaves_no_tenants_or_files(self, app, monkeypatch):
+        from datetime import timedelta
+        from pathlib import Path
+
+        import pytest
+        from models import Tenant
+
+        monkeypatch.setenv("OPENHANGAR_ENV", "demo")
+        monkeypatch.setenv("OPENHANGAR_DEMO_SLOT_COUNT", "1")
+        with app.app_context():
+            demo_seed.seed()
+            demo_seed.reserve_slot(timedelta(minutes=30))
+            upload_path = Path(app.config["UPLOAD_FOLDER"])
+            files = sorted(
+                path.relative_to(upload_path) for path in upload_path.rglob("*")
+            )
+            tenant_count = Tenant.query.count()
+            build_slot = demo_seed._build_slot
+
+            def fail_after_seed(*args):
+                build_slot(*args)
+                raise RuntimeError("seed failed")
+
+            monkeypatch.setattr(demo_seed, "_build_slot", fail_after_seed)
+            with pytest.raises(RuntimeError, match="seed failed"):
+                demo_seed.reserve_slot(timedelta(minutes=30))
+            assert DemoSlot.query.count() == 1
+            assert Tenant.query.count() == tenant_count
+            assert (
+                sorted(path.relative_to(upload_path) for path in upload_path.rglob("*"))
+                == files
+            )

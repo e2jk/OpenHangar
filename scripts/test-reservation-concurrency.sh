@@ -6,4 +6,5 @@ set -euo pipefail
 .venv/bin/pytest tests/test_reservation_concurrency_postgres.py \
   tests/test_billing_concurrency_postgres.py \
   tests/test_passport_*postgres.py \
+  tests/test_demo_seed_postgres.py \
   tests/test_postgres_locks_and_migrations.py -o addopts='' -v "$@"
