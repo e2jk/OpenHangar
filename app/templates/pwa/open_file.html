@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+
+{% block title %}{{ _('Open a file') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="pwa-open-file">
+  <h1 class="page-title mb-3">{{ _('Open a file') }}</h1>
+  <p data-file-waiting>{{ _('Open a supported file with the installed OpenHangar app, or use an upload form below.') }}</p>
+  <p data-file-name class="fw-semibold" hidden></p>
+  <p data-file-error role="status" hidden>{{ _('This file could not be opened here. Use an upload form to select it manually.') }}</p>
+  <div class="d-grid gap-2">
+    {% set labels = {'gps': _('GPS import'), 'sheet': _('Logbook import'), 'pdf': _('Aircraft document'), 'photo': _('Logbook photos')} %}
+    {% for kind, label, url, field in destinations %}
+    <a class="btn btn-ac-ghost text-start" href="{{ url }}" data-file-kind="{{ kind }}" data-file-field="{{ field }}">{{ labels[kind] }} · {{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

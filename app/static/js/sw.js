@@ -134,6 +134,7 @@ var NOT_CACHED_ROUTES = {
   '/my/account': 'shows live account balance — staleness here is about money, not a badge',
   '/hangar/secret': 'easter egg',
   '/not-yet-implemented': 'stub page for unshipped features',
+  '/pwa/open-file': 'one-shot file launch chooser',
   '/pwa/shared': 'one-shot Share Target landing flow'
 };
 
