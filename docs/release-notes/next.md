@@ -1,5 +1,13 @@
 # Logbook days in time order; data checks say when they're done
 
+- Logbooks: a compact view that fits the screen, the default below 1200 px
+  wide: a one-line-per-flight table (cards on a phone), with the full
+  table above that width. The "Compact view" switch still remembers your
+  choice, for both logbooks and across pages.
+- Editing a flight whose new times or route match another entry now says
+  that this flight would overlap another one, that saving keeps it as the
+  same flight, links to the other flight, and offers "Save anyway" (it
+  used to read "Possible duplicate" and "Create anyway").
 - Logbooks: within a day, flights are sorted by the time shown (block off,
   or the takeoff when there is none, as in most airframe logbooks), then
   by flight counter where times are missing or equal. Flights with only
