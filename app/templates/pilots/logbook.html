@@ -138,7 +138,10 @@
   {% set entry_context = logbook_context('pilot') %}
 
   {# ── Compact logbook list — default on mobile, see components.css ────────── #}
+  {# ── Compact view — fits the screen: cards on a phone, a condensed table
+       wider (default below 1200 px), see components.css ───────────────── #}
   <div class="ac-form-card p-0 mb-3 oh-logbook-compact" data-oh-logbook-compact>
+    <div class="d-sm-none">
     {% for e in entries %}
     <div class="oh-logbook-compact-item oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-logbook-flight="{{ e.id }}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id, **entry_context) }}">
       <div class="oh-logbook-compact-row1">
@@ -162,6 +165,50 @@
       </div>
     </div>
     {% endfor %}
+    </div>
+    {# Condensed table (576 px and wider): one line per entry, the columns
+       that fit; the EASA columns are in the full view and on the entry's
+       page (the whole row opens it). #}
+    <div class="d-none d-sm-block table-responsive">
+      <table class="table table-hover table-sm mb-0 oh-fs-088 oh-logbook-condensed">
+        <thead class="oh-bg-light">
+          <tr>
+            <th class="ps-3">{{ _('Date') }}</th>
+            <th>{{ _('Aircraft') }}</th>
+            <th>{{ _('Route') }}</th>
+            <th>{{ _('UTC times') }}</th>
+            <th class="text-end">{{ _('Total') }}</th>
+            <th>{{ _('PIC') }}</th>
+            <th class="text-end pe-3">{{ _('Ldg') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+          <tr class="oh-cursor-pointer{% if e.entry_type == LogbookEntryType.FSTD %} oh-fstd-row{% endif %}" data-logbook-flight="{{ e.id }}" data-href="{{ url_for('pilots.view_entry', entry_id=e.id, **entry_context) }}">
+            <td class="ps-3">{{ format_date(e.date, format='dd MMM y') }}</td>
+            <td>
+              {% if e.entry_type == LogbookEntryType.FSTD %}
+              <span class="badge oh-bg-navy-solid oh-fs-08"><i class="bi bi-display me-1"></i>{{ _('FSTD') }}</span>
+              {% else %}
+              <span title="{{ e.display_aircraft_type or '' }}">{{ e.display_registration or '—' }}</span>
+              {% endif %}
+            </td>
+            <td class="fw-semibold oh-text-navy">
+              {% if e.entry_type == LogbookEntryType.FSTD %}{{ e.fstd_type or '—' }}{% else %}
+              <span title="{{ e.departure_icao | airport_name }}">{{ e.departure_icao or '—' }}</span> → <span title="{{ e.arrival_icao | airport_name }}">{{ e.arrival_icao or '—' }}</span>
+              {% if e.night_time %}<i class="bi bi-moon-stars text-muted ms-1 oh-fs-08" title="{{ _('Night flying') }}"></i>{% endif %}
+              {% endif %}
+              {% if e.gps_track_id %}<i class="bi bi-geo-alt text-muted ms-1 oh-fs-08" title="{{ _('GPS track') }}"></i>{% endif %}
+            </td>
+            <td class="text-muted oh-fs-082">{% if e.departure_time and e.arrival_time %}{{ e.departure_time.strftime('%H:%M') }}–{{ e.arrival_time.strftime('%H:%M') }}{% else %}—{% endif %}</td>
+            <td class="text-end fw-semibold oh-text-navy">{{ '%g' % e.total_flight_time if e.total_flight_time is not none else '—' }}</td>
+            <td class="text-muted oh-cell-name" title="{{ e.pic_name or '' }}">{{ e.pic_name or '—' }}</td>
+            <td class="text-end text-muted pe-3 oh-fs-082">{{ ((e.landings_day or 0) + (e.landings_night or 0)) or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
   {# ── Logbook table — detailed view, see components.css ───────────────────── #}

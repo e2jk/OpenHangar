@@ -12,7 +12,8 @@
  */
 (function () {
   var STORAGE_KEY = 'oh-logbook-compact-view';
-  var MOBILE_QUERY = '(max-width: 767.98px)';
+  // Compact (fits the screen) by default below this width; full above.
+  var MOBILE_QUERY = '(max-width: 1199.98px)';
 
   function init() {
     document.querySelectorAll('[data-oh-logbook-views]').forEach(function (root) {
@@ -51,7 +52,12 @@
       var flightId = new URLSearchParams(window.location.search).get('flight_row');
       if (flightId && /^[0-9]+$/.test(flightId)) {
         var visibleView = isCompact ? compact : detailed;
-        var row = visibleView.querySelector('[data-logbook-flight="' + flightId + '"]');
+        // The compact view holds a card and a condensed row for each flight,
+        // one of them hidden by the breakpoint: scroll to the one shown.
+        var row = null;
+        visibleView.querySelectorAll('[data-logbook-flight="' + flightId + '"]').forEach(function (el) {
+          if (!row && el.offsetParent !== null) row = el;
+        });
         if (row) {
           // Run after HTMX's boosted scroll-to-top and the layout switch.
           window.requestAnimationFrame(function () {
