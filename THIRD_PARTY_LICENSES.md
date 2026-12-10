@@ -100,7 +100,7 @@ separate OS process by the container runtime. Running a GPL-licensed
 program as a subprocess — rather than importing/linking its code into your
 own process — is the "mere aggregation" case both GPL and LGPL explicitly
 carve out as not creating a combined/derivative work. The same applies to
-`postgresql18-client`'s `pg_dump`/`psql` binaries, invoked as separate
+`postgresql19-client`'s `pg_dump`/`psql` binaries, invoked as separate
 processes for backup/restore, never imported as a library.
 
 Alpine's own `apk` package manager doesn't publish machine-readable SPDX

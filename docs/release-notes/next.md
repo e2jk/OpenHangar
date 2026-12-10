@@ -34,6 +34,10 @@
 
 **Maintenance**
 
+- The app image moves to Alpine 3.25 and PostgreSQL 19 client tools
+  (`pg_dump`, `psql`), which also back up and restore today's PostgreSQL 18
+  databases: the first step towards a transparent PostgreSQL 19 upgrade
+  (#845). `age` goes from 1.3.2 to 1.4.0.
 - The app factory imports `logging` and `sys` once, at the top of the file,
   instead of again inside functions (CodeQL "module is imported more than
   once" notes).

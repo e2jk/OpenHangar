@@ -20,7 +20,7 @@ RUN python3 install_vendor_assets.py \
 # every C-extension dependency at review time — cryptography, Pillow, bcrypt,
 # argon2-cffi-bindings, cffi, greenlet, markupsafe, psycopg-binary, SQLAlchemy,
 # wrapt), so no compiler or system headers are needed here.
-FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS builder
+FROM python:3.15-alpine3.25@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7 AS builder
 
 COPY requirements/pip-bootstrap.txt /tmp/pip-bootstrap.txt
 COPY requirements/runtime.txt /tmp/requirements.txt
@@ -72,12 +72,12 @@ RUN /venv/bin/pip uninstall -y pip setuptools wheel && \
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 # Lean image: only runtime OS packages + the pre-built venv from the builder.
 # Alpine rootfs (~7 MB) instead of Debian trixie-slim (~81 MB), and
-# postgresql18-client is ~4 MB and pulls no Perl — superseding the old
+# postgresql19-client is ~4 MB and pulls no Perl — superseding the old
 # Debian-specific multi-stage dance (a separate pgclient stage existed
 # purely to avoid postgresql-client-18's ~50 MB Perl dependency via
 # postgresql-client-common; apk's package has no such dependency, so that
 # whole stage is gone).
-FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+FROM python:3.15-alpine3.25@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
 
 ARG VERSION=development
 LABEL org.opencontainers.image.version=${VERSION}
@@ -116,11 +116,13 @@ RUN rm -rf /usr/local/lib/python*/site-packages/pip \
            /usr/local/lib/python*/ensurepip \
            /usr/local/lib/python*/pydoc_data
 
-# postgresql18-client: pg_dump (backups) + psql (restores), matching the
-# postgres:18-alpine server image used elsewhere in this compose stack.
-# libpq: shared library those two binaries need (postgresql18-client already
+# postgresql19-client: pg_dump (backups) + psql (restores). One major version
+# ahead of, or equal to, the postgres server image in the compose stack: a
+# newer pg_dump backs up an older server, an older one refuses a newer server
+# (#845), so the client moves first on a PostgreSQL major upgrade.
+# libpq: shared library those two binaries need (postgresql19-client already
 #   depends on it, but pinning it explicitly documents the requirement and
-#   survives a future postgresql18-client dependency change).
+#   survives a future postgresql19-client dependency change).
 # tzdata: Alpine's musl libc ships no IANA timezone database by default —
 #   Python's zoneinfo module (and any timezone-aware formatting) needs it.
 # bash: docker-entrypoint.sh below is a bash script (restore.sh/upgrade.sh
@@ -153,10 +155,10 @@ ARG APK_CACHE_BUST=unset
 RUN echo "apk-cache-bust: ${APK_CACHE_BUST}" && \
     sed -i '/community/d' /etc/apk/repositories && \
     apk upgrade --no-cache && \
-    apk add --no-cache postgresql18-client libpq tzdata bash pango font-dejavu
+    apk add --no-cache postgresql19-client libpq tzdata bash pango font-dejavu
 
 # Age is in community. Scope that repository to this pinned installation.
-RUN apk add --no-cache --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community age=1.3.2-r1
+RUN apk add --no-cache --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/community age=1.4.0-r0
 
 WORKDIR /app
 
