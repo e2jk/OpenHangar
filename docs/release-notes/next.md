@@ -43,6 +43,11 @@
   check privately, keep the records as they appeared at the time, and link
   it to your flight debrief (#842).
 
+- Upgrading from the Configuration page: the page shows when it is taking
+  the pre-upgrade backup, and stays on the progress screen until the new
+  version answers. Open tabs no longer take the restart for a sign-out
+  ("Your account session changed") or show the offline page (#856).
+
 **Maintenance**
 
 - The upgrade image (`ghcr.io/e2jk/openhangar-pg-upgrade`) is built and
