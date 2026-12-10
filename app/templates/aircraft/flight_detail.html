@@ -18,6 +18,9 @@
       </p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      {% if session.get('user_id') in (entry.pic_user_id, entry.second_crew_user_id) %}
+      <a class="btn btn-ac-ghost btn-sm" href="{{ url_for('pilots.debrief', entry_id=entry.id) }}">{{ _('My flight debrief') }}</a>
+      {% endif %}
       {{ share_button(
            aircraft.registration ~ ' · ' ~ entry.date,
            aircraft.registration ~ ' · ' ~ entry.date ~ ' · ' ~ (entry.departure_icao or '') ~ '→' ~ (entry.arrival_icao or '') ~ ((' · ' ~ entry.flight_time ~ ' h') if entry.flight_time else ''),

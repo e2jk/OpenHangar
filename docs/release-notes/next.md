@@ -18,6 +18,10 @@
   same in both (e.g. 07 Dec 2026). The pilot logbook drops a duplicated
   Night column under Single Pilot (night time stays under Conditions).
 
+- Add a private debrief from your flight log to capture what happened and
+  what to practise next. Your latest unfinished goal appears when you log
+  another flight (#673).
+
 **Maintenance**
 
 - A PostgreSQL upgrade image (`ghcr.io/e2jk/openhangar-pg-upgrade`), built

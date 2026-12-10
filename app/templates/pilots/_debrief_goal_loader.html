@@ -1,0 +1,2 @@
+{# Fetch separately so the offline copy of the blank flight form has no debrief text. #}
+<div hx-history="false" hx-get="{{ url_for('pilots.debrief_goal') }}" hx-trigger="load" hx-swap="outerHTML"></div>

@@ -13,6 +13,7 @@ from datetime import (
 from datetime import (
     timedelta as _td,
 )
+from hashlib import sha256
 from typing import Any
 
 from flask import (  # pyright: ignore[reportMissingImports]
@@ -60,6 +61,7 @@ from models import (  # pyright: ignore[reportMissingImports]
     DocType,
     Document,
     Flight,
+    FlightDebrief,
     FstdType,
     GpsTrack,
     LogbookEntryType,
@@ -975,10 +977,132 @@ def view_entry(entry_id: int) -> ResponseReturnValue:
     return render_template(
         "pilots/entry_detail.html",
         entry=entry,
+        flight_debrief=FlightDebrief.query.filter_by(
+            user_id=uid, flight_id=entry.id
+        ).first(),
         openaip_key=_openaip_key(),
         LogbookEntryType=LogbookEntryType,
         **gps_file_context(entry),
     )
+
+
+# ── Private debriefs ─────────────────────────────────────────────────────────
+
+_DEBRIEF_FIELDS = ("surprise", "workload", "skill", "decision", "goal")
+
+
+def _own_debriefs_query(uid: int):  # type: ignore[no-untyped-def]
+    return (
+        FlightDebrief.query.join(Flight, Flight.id == FlightDebrief.flight_id)
+        .filter(
+            FlightDebrief.user_id == uid,
+            or_(Flight.pic_user_id == uid, Flight.second_crew_user_id == uid),
+        )
+        .order_by(Flight.date.desc(), Flight.id.desc())
+    )
+
+
+@pilots_bp.get("/pilot/logbook/debriefs")
+@login_required
+@require_pilot_access
+def debriefs() -> ResponseReturnValue:
+    rows = (
+        _own_debriefs_query(_current_user_id())
+        .with_entities(FlightDebrief, Flight.date)
+        .all()
+    )
+    return render_template("pilots/debriefs.html", rows=rows)
+
+
+@pilots_bp.route("/pilot/logbook/debriefs/<int:entry_id>", methods=["GET", "POST"])
+@login_required
+@require_pilot_access
+def debrief(entry_id: int) -> ResponseReturnValue:
+    uid = _current_user_id()
+    flights = _my_entries_query(uid).filter(Flight.id == entry_id)
+    if request.method == "POST":
+        # Serialize edits for this flight, including concurrent first saves.
+        flights = flights.with_for_update()
+    entry = flights.first_or_404()
+    saved = FlightDebrief.query.filter_by(user_id=uid, flight_id=entry.id).first()
+    values = {field: getattr(saved, field, None) for field in _DEBRIEF_FIELDS}
+    if request.method == "POST":
+        values = {
+            field: request.form.get(field, "").strip() or None
+            for field in _DEBRIEF_FIELDS
+        }
+        if any(
+            value and (len(value) > FlightDebrief.ANSWER_LIMIT or "\x00" in value)
+            for value in values.values()
+        ):
+            flash(
+                _(
+                    "Each debrief answer must be valid text of at most %(count)s characters.",
+                    count=FlightDebrief.ANSWER_LIMIT,
+                ),
+                "danger",
+            )
+            return render_template(
+                "pilots/debrief.html",
+                entry=entry,
+                values=values,
+                limit=FlightDebrief.ANSWER_LIMIT,
+            ), 422
+        if saved is not None and not any(values.values()):
+            db.session.delete(saved)
+        elif any(values.values()):
+            if saved is None:
+                saved = FlightDebrief(user_id=uid, flight_id=entry.id)
+                db.session.add(saved)
+            if saved.goal != values["goal"]:
+                saved.goal_completed_at = None
+            for field, value in values.items():
+                setattr(saved, field, value)
+        db.session.commit()
+        return redirect(url_for("pilots.view_entry", entry_id=entry.id))
+    return render_template(
+        "pilots/debrief.html",
+        entry=entry,
+        values=values,
+        limit=FlightDebrief.ANSWER_LIMIT,
+    )
+
+
+@pilots_bp.get("/pilot/logbook/debriefs/goal")
+@login_required
+@require_pilot_access
+def debrief_goal() -> ResponseReturnValue:
+    goal = (
+        _own_debriefs_query(_current_user_id())
+        .filter(
+            FlightDebrief.goal.isnot(None), FlightDebrief.goal_completed_at.is_(None)
+        )
+        .first()
+    )
+    return render_template(
+        "pilots/_debrief_goal.html",
+        debrief=goal,
+        goal_version=sha256(goal.goal.encode()).hexdigest() if goal else None,
+    )
+
+
+@pilots_bp.post("/pilot/logbook/debriefs/goal/<int:debrief_id>/done")
+@login_required
+@require_pilot_access
+def complete_debrief_goal(debrief_id: int) -> ResponseReturnValue:
+    saved = (
+        _own_debriefs_query(_current_user_id())
+        .filter(FlightDebrief.id == debrief_id, FlightDebrief.goal.isnot(None))
+        .with_for_update(of=FlightDebrief)
+        .first_or_404()
+    )
+    goal_version = sha256(saved.goal.encode()).hexdigest()
+    if saved.goal_completed_at is None and goal_version == request.form.get(
+        "goal_version"
+    ):
+        saved.goal_completed_at = _datetime.now(UTC)
+        db.session.commit()
+    return redirect(url_for("pilots.debrief_goal"))
 
 
 # ── Logbook list ──────────────────────────────────────────────────────────────

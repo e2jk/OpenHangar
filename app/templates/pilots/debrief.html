@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block title %}{{ _('My flight debrief') }} — OpenHangar{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title">{{ _('My flight debrief') }}</h1>
+      <p class="page-sub">{{ entry.date }} · {{ entry.departure_icao or '—' }} → {{ entry.arrival_icao or '—' }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-ac-ghost" href="{{ url_for('pilots.view_entry', entry_id=entry.id) }}">{{ _('Back to flight') }}</a>
+      <a class="btn btn-ac-ghost" href="{{ url_for('pilots.debriefs') }}">{{ _('My debriefs') }}</a>
+    </div>
+  </div>
+  <form method="post" class="ac-form-card p-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>{{ _('Only you can see these answers. You can leave any question blank.') }}</p>
+    {% from "pilots/_debrief_questions.html" import questions %}
+    {% for field, question in questions %}
+    <div class="mb-3">
+      <label class="form-label" for="debrief-{{ field }}">{{ question }}</label>
+      <textarea class="form-control" id="debrief-{{ field }}" name="{{ field }}" rows="2" maxlength="{{ limit }}">{{ values[field] or '' }}</textarea>
+    </div>
+    {% endfor %}
+    <button class="btn btn-ac-primary" type="submit">{{ _('Save debrief') }}</button>
+  </form>
+</div>
+{% endblock %}

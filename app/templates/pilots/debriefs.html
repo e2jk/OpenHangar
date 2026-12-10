@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set no_history_cache = true %}
+{% block title %}{{ _('My debriefs') }} — OpenHangar{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ _('My debriefs') }}</h1>
+    <a class="btn btn-ac-ghost" href="{{ logbook_list_url() }}">{{ _('Logbook') }}</a>
+  </div>
+  {% if rows %}
+  <ul class="list-group">
+    {% for debrief, flight_date in rows %}
+    <li class="list-group-item">
+      <a href="{{ url_for('pilots.debrief', entry_id=debrief.flight_id) }}">{{ _('Debrief for %(date)s', date=flight_date) }}</a>
+      {% if debrief.goal %}
+      <p class="mb-0 mt-1 text-break">{{ debrief.goal }}{% if debrief.goal_completed_at %} · {{ _('Goal completed') }}{% endif %}</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ _('You can add a debrief from a flight in your logbook.') }}</p>
+  {% endif %}
+</div>
+{% endblock %}
