@@ -4,17 +4,22 @@ import socket
 import tempfile
 import time
 
-# The tests run in UTC, as CI does: many compute "today" with date.today()
-# (the machine's local clock) where the app uses the hangar's date (UTC by
-# default, services/hangar_time.py). On a machine ahead of UTC they disagreed
-# between local midnight and UTC midnight, and dozens of date tests failed.
-os.environ["TZ"] = "UTC"
-time.tzset()
-
 # Cap all socket operations (DNS, TCP, SMTP, HTTP) at 5 s so tests that
 # accidentally make real network calls time out quickly instead of hanging
 # for minutes.  Tests that need the network must mock it.
 socket.setdefaulttimeout(5)
+
+
+def pytest_configure(config):
+    # The unit tests run in UTC, as CI does: many compute "today" with
+    # date.today() (the machine's local clock) where the app uses the
+    # hangar's date (UTC by default, services/hangar_time.py). On a machine
+    # ahead of UTC they disagreed between local midnight and UTC midnight,
+    # and dozens of date tests failed. Not for the browser tests: the browser
+    # and the live server would inherit it, and they keep the machine's zone.
+    if not config.getoption("--e2e"):
+        os.environ["TZ"] = "UTC"
+        time.tzset()
 
 
 def pytest_addoption(parser):
