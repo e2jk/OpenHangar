@@ -1,0 +1,101 @@
+name: PostgreSQL upgrade image
+
+# The one-shot image that upgrades OpenHangar's database to a new PostgreSQL
+# major version in place (docker/pg-upgrade, #845): a rehearsal with
+# synthetic data on every change, and the image (ghcr.io/e2jk/openhangar-pg-upgrade,
+# amd64 + arm64) published from main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docker/pg-upgrade/**'
+      - '.github/workflows/pg-upgrade.yml'
+  pull_request:
+    paths:
+      - 'docker/pg-upgrade/**'
+      - '.github/workflows/pg-upgrade.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pg-upgrade-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/e2jk/openhangar-pg-upgrade
+  # Keep equal to the FROM lines of docker/pg-upgrade/Dockerfile.
+  OLD_POSTGRES: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+  NEW_POSTGRES: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+
+jobs:
+  rehearsal:
+    name: Upgrade rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Lint the upgrade script with shellcheck
+        run: shellcheck docker/pg-upgrade/upgrade.sh docker/pg-upgrade/test-upgrade.sh
+
+      - name: Lint Dockerfile with hadolint
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: docker/pg-upgrade/Dockerfile
+
+      - name: Build and rehearse an 18 → 19 upgrade
+        run: |
+          docker build -f docker/pg-upgrade/Dockerfile -t openhangar-pg-upgrade:test .
+          docker/pg-upgrade/test-upgrade.sh openhangar-pg-upgrade:test "${OLD_POSTGRES}" "${NEW_POSTGRES}"
+
+  image:
+    name: Upgrade image (amd64, arm64)
+    needs: [rehearsal]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write   # GHCR push (main only)
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU (arm64)
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (and on main, push) linux/amd64 + linux/arm64
+        run: |
+          OUTPUT=(--output type=cacheonly)
+          if [ "${PUBLISH}" = "true" ]; then
+            OUTPUT=(--push -t "${IMAGE}:18-to-19" -t "${IMAGE}:sha-${GIT_SHA}")
+          fi
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            -f docker/pg-upgrade/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GIT_SHA}" \
+            --label "org.opencontainers.image.description=OpenHangar PostgreSQL 18 to 19 upgrade (one-shot)" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            "${OUTPUT[@]}" \
+            .
