@@ -369,9 +369,9 @@ coverage==7.17.5 \
     --hash=sha256:f5fb98e77259c8ae4c30dfbc954011544237badbf8392453cb7ad7a511db4272 \
     --hash=sha256:f614dec8b19edd02b8cd909b6f06ff98fab95236393be168e662b73dc86f092f \
     --hash=sha256:f6a8e268767e8bd3fbe5cc91f727fd347ca96b5e4b46016f112786b9048aa91d
-cyclonedx-python-lib==11.12.0 \
-    --hash=sha256:0e807521a921a5c3cb8ce1153f8a61d29eedfe76a46aac2796b7c6b573391a54 \
-    --hash=sha256:16767c4039de90c04e9f03348f8f0ed4b8ff842eaa7eefcad3a95685f970dacf
+cyclonedx-python-lib==11.13.0 \
+    --hash=sha256:e0aaeb8c9c2303af93764cefb4bc7b845ab77673540e7aaa6a650e43733ad7a7 \
+    --hash=sha256:f347c0499befdef9f8265fecc796907c1cbe211bd7d94f576e1596a70d040c36
 execnet==2.1.2 \
     --hash=sha256:63d83bfdd9a23e35b9c6a3261412324f964c2ec8dcd8d3c6916ee9373e0befcd \
     --hash=sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec \
