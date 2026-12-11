@@ -259,8 +259,16 @@ services:
       - OPENHANGAR_PROXY_HOPS=${OPENHANGAR_PROXY_HOPS:-1}
       - OPENHANGAR_TRUSTED_HOSTS=${OPENHANGAR_HOSTNAME},localhost,127.0.0.1
       - OPENHANGAR_SECRET_KEY=${OPENHANGAR_SECRET_KEY}
-      - OPENHANGAR_BACKUP_ENCRYPTION_KEY=${OPENHANGAR_BACKUP_ENCRYPTION_KEY}
+      - OPENHANGAR_SETUP_TOKEN=${OPENHANGAR_SETUP_TOKEN:-}
+      - OPENHANGAR_BACKUP_ENCRYPTION_KEY=${OPENHANGAR_BACKUP_ENCRYPTION_KEY:-}
       - OPENHANGAR_BACKUP_RECIPIENT=${OPENHANGAR_BACKUP_RECIPIENT:-}
+      - OPENHANGAR_BACKUP_TIME=${OPENHANGAR_BACKUP_TIME:-}
+      - OPENHANGAR_BACKUP_RETENTION=${OPENHANGAR_BACKUP_RETENTION:-}
+      - OPENHANGAR_BACKUP_KEEP=${OPENHANGAR_BACKUP_KEEP:-}
+      - OPENHANGAR_BACKUP_KEEP_DAYS=${OPENHANGAR_BACKUP_KEEP_DAYS:-}
+      - OPENHANGAR_BACKUP_KEEP_WEEKS=${OPENHANGAR_BACKUP_KEEP_WEEKS:-}
+      - OPENHANGAR_BACKUP_KEEP_MONTHS=${OPENHANGAR_BACKUP_KEEP_MONTHS:-}
+      - OPENHANGAR_AUTO_UPGRADE=${OPENHANGAR_AUTO_UPGRADE:-}
       # Optional: secrets from files instead of the two plain env vars
       # above — see the `secrets:` block at the top of this file and
       # docs/configuration.md#secrets-from-files. Remove the matching
@@ -270,31 +278,25 @@ services:
       # - OPENHANGAR_BACKUP_ENCRYPTION_KEY_FILE=/run/secrets/openhangar_backup_encryption_key
       # Optional: enable PWA service-worker caching even in debug/dev mode (default off in debug):
       # - OPENHANGAR_SW_ENABLED=true
-      # Optional: session lifetime in days (default 30; increase for PWA/mobile users):
-      # - OPENHANGAR_SESSION_LIFETIME_DAYS=${OPENHANGAR_SESSION_LIFETIME_DAYS}
-      # Optional: OpenAIP API key for aviation map tiles (uncomment and set in .env):
-      # - OPENHANGAR_OPENAIP_API_KEY=${OPENHANGAR_OPENAIP_API_KEY}
-      # Optional SMTP settings for email notifications (uncomment and set in .env).
-      # These can be added after your first login (see docs/configuration.md).
-      # - OPENHANGAR_SMTP_HOST=${OPENHANGAR_SMTP_HOST}
-      # - OPENHANGAR_SMTP_PORT=${OPENHANGAR_SMTP_PORT:-587}
-      # - OPENHANGAR_SMTP_USER=${OPENHANGAR_SMTP_USER}
-      # - OPENHANGAR_SMTP_PASSWORD=${OPENHANGAR_SMTP_PASSWORD}
-      # - OPENHANGAR_SMTP_USE_TLS=${OPENHANGAR_SMTP_USE_TLS:-true}
-      # - OPENHANGAR_SMTP_FROM_ADDRESS=${OPENHANGAR_SMTP_FROM_ADDRESS}
-      # - OPENHANGAR_SMTP_FROM_NAME=${OPENHANGAR_SMTP_FROM_NAME:-OpenHangar}
+      - OPENHANGAR_SESSION_LIFETIME_DAYS=${OPENHANGAR_SESSION_LIFETIME_DAYS:-30}
+      - OPENHANGAR_OPENAIP_API_KEY=${OPENHANGAR_OPENAIP_API_KEY:-}
+      - OPENHANGAR_AIRWORTHINESS_EASA_SYNC_HOUR=${OPENHANGAR_AIRWORTHINESS_EASA_SYNC_HOUR:-}
+      - OPENHANGAR_LOGBOOK_READER_URL=${OPENHANGAR_LOGBOOK_READER_URL:-}
+      - OPENHANGAR_SMTP_HOST=${OPENHANGAR_SMTP_HOST:-}
+      - OPENHANGAR_SMTP_PORT=${OPENHANGAR_SMTP_PORT:-587}
+      - OPENHANGAR_SMTP_USER=${OPENHANGAR_SMTP_USER:-}
+      - OPENHANGAR_SMTP_PASSWORD=${OPENHANGAR_SMTP_PASSWORD:-}
+      - OPENHANGAR_SMTP_USE_TLS=${OPENHANGAR_SMTP_USE_TLS:-true}
+      - OPENHANGAR_SMTP_FROM_ADDRESS=${OPENHANGAR_SMTP_FROM_ADDRESS:-}
+      - OPENHANGAR_SMTP_FROM_NAME=${OPENHANGAR_SMTP_FROM_NAME:-OpenHangar}
       # Optional: public URL of this instance, shown in email footers:
       # - OPENHANGAR_INSTANCE_URL=https://${OPENHANGAR_HOSTNAME}
-      # Optional security alerting channels (uncomment and set in .env):
-      # - OPENHANGAR_ALERT_NTFY_TOPIC_URL=${OPENHANGAR_ALERT_NTFY_TOPIC_URL}
-      # Only needed for a self-hosted ntfy instance whose auth-default-access
-      # isn't "allow" (topics aren't publicly writable by default):
-      # - OPENHANGAR_ALERT_NTFY_TOKEN=${OPENHANGAR_ALERT_NTFY_TOKEN}
-      # - OPENHANGAR_ALERT_EMAIL_TO=${OPENHANGAR_ALERT_EMAIL_TO}
-      # - OPENHANGAR_ALERT_WEBHOOK_URL=${OPENHANGAR_ALERT_WEBHOOK_URL}
-      # Optional Gatus monitoring badges on the config page (uncomment and set in .env):
-      # - OPENHANGAR_GATUS_ENDPOINT_URL=${OPENHANGAR_GATUS_ENDPOINT_URL}
-      # - OPENHANGAR_GATUS_AUTH_HEADER=${OPENHANGAR_GATUS_AUTH_HEADER}
+      - OPENHANGAR_ALERT_NTFY_TOPIC_URL=${OPENHANGAR_ALERT_NTFY_TOPIC_URL:-}
+      - OPENHANGAR_ALERT_NTFY_TOKEN=${OPENHANGAR_ALERT_NTFY_TOKEN:-}
+      - OPENHANGAR_ALERT_EMAIL_TO=${OPENHANGAR_ALERT_EMAIL_TO:-}
+      - OPENHANGAR_ALERT_WEBHOOK_URL=${OPENHANGAR_ALERT_WEBHOOK_URL:-}
+      - OPENHANGAR_GATUS_ENDPOINT_URL=${OPENHANGAR_GATUS_ENDPOINT_URL:-}
+      - OPENHANGAR_GATUS_AUTH_HEADER=${OPENHANGAR_GATUS_AUTH_HEADER:-}
       # Optional: forward gunicorn HTTP access logs to docker logs (stdout):
       # - OPENHANGAR_ACCESS_LOG=1
       # Optional: one-click upgrade from the config page (uncomment with the volume mount below;
