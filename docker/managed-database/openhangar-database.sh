@@ -30,7 +30,7 @@ set -euo pipefail
 set -f
 
 POSTGRES_IMAGE="postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
-UPGRADE_IMAGE="ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:58a1d1b7140c47c48031d5a152412061f38c6fb781c53f8005601a00792ad8cb"
+UPGRADE_IMAGE="ghcr.io/e2jk/openhangar-pg-upgrade:18-to-19@sha256:237fed65c3dcd463da31d65646efe11e12c70ee086eb8f77d9f7ce1b02939bf1"
 
 MARK="# openhangar-managed-database:"
 TEMPLATE="${OPENHANGAR_DATABASE_TEMPLATE:-$(dirname "${BASH_SOURCE[0]}")/database.yml.template}"
