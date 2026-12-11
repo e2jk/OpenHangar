@@ -94,11 +94,20 @@ def _encrypt_bytes(plaintext: bytes, key: bytes) -> bytes:
 
 
 def _get_alembic_head() -> str | None:
-    """Return current Alembic revision from the DB, or None if unavailable."""
-    try:
-        from sqlalchemy import text  # pyright: ignore[reportMissingImports]
+    """Return current Alembic revision from the DB, or None if unavailable.
 
-        return db.session.execute(
+    Checks the table exists first rather than letting the query fail: on
+    PostgreSQL a failed query aborts the transaction, and the backup's own
+    record written next in it would fail too (the demo builds its schema
+    without Alembic, so it has no alembic_version table).
+    """
+    try:
+        from sqlalchemy import inspect, text  # pyright: ignore[reportMissingImports]
+
+        connection = db.session.connection()
+        if not inspect(connection).has_table("alembic_version"):
+            return None
+        return connection.execute(
             text("SELECT version_num FROM alembic_version LIMIT 1")
         ).scalar()
     except Exception:  # noqa: BLE001 -- optional diagnostics probe, any driver/SQL error means "unknown"

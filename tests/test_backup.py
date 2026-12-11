@@ -722,6 +722,60 @@ class TestGetAlembicHead:
             result = _get_alembic_head()
             assert result is None
 
+    def test_missing_table_runs_no_failing_query(self, app):
+        # On PostgreSQL a failed query aborts the transaction, so the backup's
+        # own record could no longer be written: nothing may be queried when
+        # the table is missing (the demo's schema has none).
+        from config.routes import (
+            _get_alembic_head,  # pyright: ignore[reportMissingImports]
+        )
+        from sqlalchemy import event
+
+        with app.app_context():
+            statements = []
+            engine = db.engine
+
+            def listener(*args):
+                statements.append(args[2])
+
+            event.listen(engine, "before_cursor_execute", listener)
+            try:
+                assert _get_alembic_head() is None
+            finally:
+                event.remove(engine, "before_cursor_execute", listener)
+            assert not any("alembic_version LIMIT" in s for s in statements)
+
+    def test_returns_none_when_the_probe_fails(self, app):
+        from config.routes import (
+            _get_alembic_head,  # pyright: ignore[reportMissingImports]
+        )
+
+        with (
+            app.app_context(),
+            patch("sqlalchemy.inspect", side_effect=RuntimeError("probe")),
+        ):
+            assert _get_alembic_head() is None
+
+    def test_reads_the_revision_when_present(self, app):
+        from config.routes import (
+            _get_alembic_head,  # pyright: ignore[reportMissingImports]
+        )
+        from sqlalchemy import text
+
+        with app.app_context():
+            db.session.execute(
+                text("CREATE TABLE alembic_version (version_num VARCHAR(32))")
+            )
+            db.session.execute(
+                text("INSERT INTO alembic_version VALUES ('abc123def456')")
+            )
+            try:
+                assert _get_alembic_head() == "abc123def456"
+            finally:
+                db.session.rollback()
+                db.session.execute(text("DROP TABLE IF EXISTS alembic_version"))
+                db.session.commit()
+
 
 # ── Unit tests: metadata in backup ───────────────────────────────────────────
 
