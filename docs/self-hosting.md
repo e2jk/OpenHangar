@@ -20,10 +20,81 @@ your own Docker host.
 
 ---
 
+## Install with one command
+
+OpenHangar's image carries its own installer. In an **empty** folder on the
+Docker host:
+
+```bash
+mkdir openhangar && cd openhangar
+docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/install" \
+  -e DOCKER_GID="$(stat -c %g /var/run/docker.sock)" \
+  ghcr.io/e2jk/openhangar:latest init
+docker compose up -d
+```
+
+It asks two or three questions, then prints the setup link to open once
+`openhangar-web` is healthy (`docker compose ps`). It offers two setups:
+
+- **traefik**: a public site with its own name and HTTPS from Let's Encrypt,
+  behind the bundled Traefik. First point the name at the server (an A or
+  AAAA record), with ports 80 and 443 reachable from the internet. The
+  installer says what the name resolves to now.
+- **local**: plain HTTP, on this machine only (127.0.0.1, the default) or on
+  your local network. Don't expose this one to the internet.
+
+What it writes, all in the folder you ran it in:
+
+- `docker-compose.yml`, the reference stack for that setup
+  ([`docker/docker-compose.yml`](../docker/docker-compose.yml) or
+  [`docker/docker-compose.local.yml`](../docker/docker-compose.local.yml)), and
+  `openhangar-managed/openhangar.yml` ([the managed database](#the-managed-database)).
+- `traefik/dynamic.yml` ([TLS configuration](#tls-configuration)), traefik setup only.
+- `.env`, readable only by you, with a random database password, session key
+  and **setup token**: the setup page opens only through the printed link, so
+  nobody else can claim the new instance first.
+- The data folders, `openhangar/data/`.
+
+**Backups** are encrypted from day one. The installer creates an
+[age](https://age-encryption.org) key pair, keeps only the public key
+(`OPENHANGAR_BACKUP_RECIPIENT`), and shows the private key **once**: store it
+in your password manager or anywhere off this server, because it's the only
+way to restore a backup. To use a key pair of your own instead, pass
+`--backup-recipient age1…`.
+
+Each question has a flag, for a script or an AI agent: `--mode traefik
+--hostname hangar.example.org --acme-email you@example.org`, or `--mode local
+[--bind <address> --port <port> --lan-host <name>]`, and `--yes` for no
+questions at all (it then fails on anything missing). `--help` lists them.
+The `--user` part makes the files yours rather than root's. `DOCKER_GID`
+passes the Docker socket's group as a number: the installer itself gets no
+access to Docker, which is why you start the stack yourself.
+
+To check the image's signature before running it, see
+[Image signature verification](#image-signature-verification).
+
+**An existing install is never touched.** `init` refuses a folder that
+already holds a `docker-compose.yml`, a `.env` or data. To check an install,
+whether the installer wrote it or you did, run `doctor` in its folder. It
+lists what differs from the reference setup and changes nothing:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/install:ro" \
+  -e DOCKER_GID="$(stat -c %g /var/run/docker.sock)" \
+  ghcr.io/e2jk/openhangar:latest doctor
+```
+
+It reports, among other things: a setting in `.env` that the compose file
+never passes to the app, a placeholder or empty secret, a mounted file that's
+missing (or that Docker replaced with a folder), a wrong Docker socket group,
+and a public site with no setup token.
+
+---
+
 ## Quick start
 
-The `docker/` folder ships with ready-made example files for a production
-deployment behind a [Traefik](https://traefik.io/) reverse proxy:
+To set it up by hand instead of with the installer: the `docker/` folder
+ships with ready-made example files for a production deployment behind a [Traefik](https://traefik.io/) reverse proxy:
 
 | File | Purpose |
 |---|---|
