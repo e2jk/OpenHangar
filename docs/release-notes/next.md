@@ -9,4 +9,5 @@
   busy, up to a configurable limit. The regular wipe resets the pool (#649).
 - Managed installations now connect the app to PostgreSQL with a limited
   login. Existing managed instances switch on their next one-click upgrade,
-  after a backup, using the same web credentials (#857).
+  after a backup, using the same web credentials. The PostgreSQL upgrade
+  image recognizes the renamed bootstrap administrator (#857).
