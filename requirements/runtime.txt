@@ -726,9 +726,9 @@ psycopg-binary==3.3.9 \
 pycparser==3.12 \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
     --hash=sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6
-PyOTP==2.12.1 \
-    --hash=sha256:2f65978d0a0afe5588ec960c810cbb974ba1957ffbf29775d8d4e1b2d4b8984c \
-    --hash=sha256:8d0c4192f3c5d1b1a8792df23b9d8acbb7e70abd2b160962af55c5700edbd236
+PyOTP==2.12.2 \
+    --hash=sha256:1ab818c7b7c2d736af87e617fde7b83851b8e895d242c869db80ee96e98d5b81 \
+    --hash=sha256:6d581512da252dfda3e9099b8d870469f181e736c2f6320d5253eb00d334dc09
 # PDF text: suggest an uploaded document's type and validity dates (#650)
 pypdf==7.3.1 \
     --hash=sha256:2068a8b29c28e498eb1c1fe531c53ef8f9be323252cb42fb9b3d1d3190ea91c3 \
