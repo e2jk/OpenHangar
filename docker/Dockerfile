@@ -198,6 +198,10 @@ COPY docker/openhangar-launcher.sh /usr/local/bin/openhangar-launcher.sh
 # The managed database's template and renderer: docker/upgrade.sh copies them
 # out of this signed image to regenerate an instance's database file
 COPY docker/managed-database/ /usr/local/share/openhangar/managed-database/
+# The reference files the installer (`init`, app/installer) writes into a new
+# install's folder
+COPY docker/docker-compose.yml docker/docker-compose.local.yml /usr/local/share/openhangar/install/
+COPY docker/traefik/dynamic.yml /usr/local/share/openhangar/install/traefik/dynamic.yml
 
 # Copy entrypoint (executable) and helper script (invoked as `python
 # wait-for-postgres.py`, so it needs no execute bit of its own)

@@ -1,6 +1,15 @@
 #!/bin/bash
 set -e
 
+# The installer (`docker run … ghcr.io/e2jk/openhangar init`, or `doctor` to
+# check an existing install): see docs/self-hosting.md. Not the app.
+case "${1:-}" in
+  init|doctor)
+    cd /app
+    exec python -m installer "$@"
+    ;;
+esac
+
 echo ""
 echo "================================"
 echo "OpenHangar ${OPENHANGAR_VERSION:-development} — started at $(date '+%Y-%m-%d %H:%M:%S %Z')"

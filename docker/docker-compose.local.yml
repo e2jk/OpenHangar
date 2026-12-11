@@ -1,0 +1,103 @@
+# OpenHangar without a reverse proxy: plain HTTP on this machine
+# (127.0.0.1) or your local network. For trying it out or home use; anything
+# reachable from the internet should use docker-compose.yml (Traefik, HTTPS).
+#
+# Written by the installer (`docker run … ghcr.io/e2jk/openhangar init
+# --mode local`, see docs/self-hosting.md), which also writes .env. Settings
+# go in .env, not here.
+#
+# The database (openhangar-db, its one-shot upgrade and role jobs) lives in
+# its own file, which one-click upgrades keep up to date: keep it next to
+# this one and don't edit it. See "The managed database" in
+# docs/self-hosting.md.
+include:
+  - openhangar-managed/openhangar.yml
+
+networks:
+  # openhangar-web <-> openhangar-db only, internal: true (no outbound
+  # internet either). No explicit name: Compose prefixes it with the project
+  # name, so it doesn't collide with another stack's network on this host.
+  backend:
+    internal: true
+  # The web service's own network, for the published port and outbound
+  # traffic (airworthiness sync, email, maps). The database never joins it.
+  web: {}
+
+services:
+  # One-shot, before the web service: hands the data folders to the app's
+  # user (uid 1000) when Docker created them as root on a first start. Root
+  # inside this container may only change owners (CHOWN), has no network,
+  # and exits. Folders already owned by uid 1000 are left alone.
+  openhangar-setup:
+    image: ${OPENHANGAR_IMAGE:-ghcr.io/e2jk/openhangar:latest}
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        for d in /data/uploads /data/backups /data/logs /data/upgrade; do
+        if [ -d "$$d" ] && [ "$$(stat -c %u "$$d")" != 1000 ]; then
+        chown 1000:1000 "$$d" && echo "$$d handed to uid 1000";
+        fi; done
+    network_mode: none
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    volumes:
+      - ./openhangar/data/uploads:/data/uploads
+      - ./openhangar/data/backups:/data/backups
+      - ./openhangar/data/logs:/data/logs
+    restart: "no"
+
+  openhangar-web:
+    image: ${OPENHANGAR_IMAGE:-ghcr.io/e2jk/openhangar:latest}
+    container_name: openhangar-web
+    networks:
+      - web
+      - backend
+    # 127.0.0.1 by default: reachable from this machine only. The installer's
+    # --bind sets OPENHANGAR_BIND_ADDRESS for your local network.
+    ports:
+      - "${OPENHANGAR_BIND_ADDRESS:-127.0.0.1}:${OPENHANGAR_PORT:-5000}:5000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: ${OPENHANGAR_WEB_MEM_LIMIT:-1g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      - OPENHANGAR_DATABASE_URL=postgresql://${OPENHANGAR_POSTGRES_USER}:${OPENHANGAR_POSTGRES_PASSWORD}@${OPENHANGAR_POSTGRES_HOSTNAME:-openhangar-db}:5432/${OPENHANGAR_POSTGRES_DB}
+      - OPENHANGAR_DB_HOST=${OPENHANGAR_POSTGRES_HOSTNAME:-openhangar-db}
+      - OPENHANGAR_ENV=production
+      # No proxy in front: the client address is the connection's own.
+      - OPENHANGAR_PROXY_HOPS=0
+      - OPENHANGAR_TRUSTED_HOSTS=${OPENHANGAR_TRUSTED_HOSTS:-localhost,127.0.0.1}
+      # Plain HTTP: browsers only send a Secure cookie back over HTTPS or to
+      # localhost, so a local-network install sets this to false in .env.
+      - OPENHANGAR_SESSION_COOKIE_SECURE=${OPENHANGAR_SESSION_COOKIE_SECURE:-true}
+      - OPENHANGAR_SECRET_KEY=${OPENHANGAR_SECRET_KEY}
+      - OPENHANGAR_SETUP_TOKEN=${OPENHANGAR_SETUP_TOKEN:-}
+      - OPENHANGAR_BACKUP_RECIPIENT=${OPENHANGAR_BACKUP_RECIPIENT:-}
+      - OPENHANGAR_BACKUP_ENCRYPTION_KEY=${OPENHANGAR_BACKUP_ENCRYPTION_KEY:-}
+    volumes:
+      - ./openhangar/data/uploads:/data/uploads
+      - ./openhangar/data/backups:/data/backups
+      - ./openhangar/data/logs:/data/logs
+    depends_on:
+      openhangar-setup:
+        condition: service_completed_successfully
+      openhangar-db:
+        condition: service_healthy
+    restart: unless-stopped

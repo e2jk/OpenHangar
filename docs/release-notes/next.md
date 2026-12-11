@@ -1,5 +1,18 @@
-# Restart other instances after a database role switch
+# Install OpenHangar with one command
 
+- A new install takes one command: `docker run … ghcr.io/e2jk/openhangar
+  init` asks two or three questions, then writes the compose file, a `.env`
+  with fresh secrets and a setup token, and the data folders, and prints the
+  setup link. It sets up a public site behind Traefik (HTTPS) or a local one
+  on plain HTTP. Backups are encrypted from day one: it creates an age key
+  pair and shows the private key once. It never touches an existing install.
+- `doctor` checks an existing install, hand-made or not, and changes nothing.
+  It flags settings in `.env` that never reach the app, placeholder secrets,
+  missing mounted files, a wrong Docker socket group, and a public site with
+  no setup token. See "Install with one command" in the self-hosting guide.
+- "Create backup key" in Configuration → Backup works again. Since v3.92.0 it
+  failed: the image's newer age tool made a post-quantum key pair by default,
+  in a format the app doesn't accept. It makes the classic kind again.
 - On hosts with several instances, a one-click upgrade restarts the other
   instance's web container after its database role switch.
 - The self-hosting guide now includes the missing steps for a Traefik or
