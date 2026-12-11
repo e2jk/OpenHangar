@@ -52,8 +52,8 @@ http:
 tls:
   options:
     # Minimum TLS 1.2, Mozilla "intermediate" cipher suites, as in
-    # docker/traefik/dynamic.yml. Named "default" because the routers match
-    # any host name (Traefik applies named options only to a Host() rule).
+    # docker/traefik/dynamic.yml. The default applies to all HTTPS routers
+    # without a per-router TLS options reference.
     default:
       minVersion: VersionTLS12
       cipherSuites:

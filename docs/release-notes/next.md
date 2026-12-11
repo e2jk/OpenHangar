@@ -11,3 +11,6 @@
   login. Existing managed instances switch on their next one-click upgrade,
   after a backup, using the same web credentials. The PostgreSQL upgrade
   image recognizes the renamed bootstrap administrator (#857).
+- For self-hosters using the supplied Traefik setup, connections opened during
+  a restart can be reused after OpenHangar returns without HTTP 421 errors
+  (#864).

@@ -1,18 +1,16 @@
 # Traefik file-provider dynamic config: TLS hardening (INFRA-07).
 #
-# Traefik's own defaults accept TLS 1.2 with a permissive cipher list. This
-# defines a named TLS options set — minimum TLS 1.2, Mozilla's "intermediate"
-# cipher suites for 1.2 connections (https://ssl-config.mozilla.org/) — that
-# every HTTPS router opts into via a `….tls.options=intermediate@file` label
-# in docker-compose.yml. TLS 1.3 cipher suites are not configurable in Go's
-# crypto/tls (every TLS 1.3 suite it supports is already considered safe), so
-# nothing below is needed for 1.3 connections.
+# The default options apply to every HTTPS router without a label. A named
+# set can cause HTTP 421 when a client reuses a connection opened while its
+# route was absent. The default keeps TLS 1.2 as the minimum and uses Mozilla's
+# intermediate cipher suites for TLS 1.2 (https://ssl-config.mozilla.org/).
+# Go's crypto/tls manages the TLS 1.3 cipher suites.
 #
 # Mounted read-only into the traefik container at /etc/traefik/dynamic.yml
 # and loaded via the --providers.file.filename flag.
 tls:
   options:
-    intermediate:
+    default:
       minVersion: VersionTLS12
       cipherSuites:
         - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256

@@ -774,12 +774,21 @@ the latter with `echo $(htpasswd -nB admin) | sed -e s/\$/\$\$/g`).
 
 ### TLS configuration
 
-Traefik's HTTPS routers reference a hardened TLS options set defined in
-`docker/traefik/dynamic.yml` (mounted read-only, loaded via
-`--providers.file.filename`): minimum TLS 1.2, and the Mozilla
-["intermediate"](https://ssl-config.mozilla.org/) cipher suites for 1.2
-connections. TLS 1.3 needs no configuration — every cipher suite Go's
-`crypto/tls` supports for 1.3 is already considered safe.
+Traefik uses the default TLS options in `docker/traefik/dynamic.yml`
+(mounted read-only and loaded via `--providers.file.filename`) for every
+HTTPS router. This sets TLS 1.2 as the minimum and uses the Mozilla
+["intermediate"](https://ssl-config.mozilla.org/) cipher suites for TLS 1.2.
+Go's `crypto/tls` manages the cipher suites for TLS 1.3. Using the default
+set avoids HTTP 421 on connections opened while a route was absent and
+reused after the route returns.
+
+If your installation still has the named `intermediate` set, copy it to
+`default` under `tls.options` in `dynamic.yml`. Keep both entries during
+the switch so existing routers can still find `intermediate`. Once Traefik
+has reloaded the file, remove the `tls.options=intermediate@file` labels
+from your Compose file and run `docker compose up -d` to recreate the
+containers that used them. Then remove the old `intermediate` entry from
+`dynamic.yml`. Traefik reloads the file automatically.
 
 The Traefik image tag (`TRAEFIK_IMAGE_TAG`) is pinned to a minor (e.g.
 `v3.7`), not left floating on `v3` — check the
