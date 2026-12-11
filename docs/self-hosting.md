@@ -13,7 +13,8 @@ your own Docker host.
 
 ## Prerequisites
 
-- Docker and Docker Compose installed on the host.
+- Docker and Docker Compose installed on the host. The reference stack uses
+  Compose `include`, so it requires Docker Compose v2.20.0 or later.
 - A PostgreSQL database (easiest: an `openhangar-db` service in the same Compose file).
 - *(Optional)* A reverse proxy such as Traefik or nginx for HTTPS.
 
@@ -28,35 +29,61 @@ deployment behind a [Traefik](https://traefik.io/) reverse proxy:
 |---|---|
 | [`docker/docker-compose.yml`](../docker/docker-compose.yml) | Production Compose stack (Traefik + PostgreSQL) |
 | [`docker/openhangar-managed/openhangar.yml`](../docker/openhangar-managed/openhangar.yml) | The database, included by the Compose stack ([the managed database](#the-managed-database)) |
+| [`docker/traefik/dynamic.yml`](../docker/traefik/dynamic.yml) | Traefik's TLS settings, mounted as a file |
 | [`docker/.env.example`](../docker/.env.example) | All environment variables with documented defaults |
 
-1. Copy these files to your deployment directory, renaming the example:
+1. From the repository checkout, copy these files to your deployment
+   directory before the first `docker compose up`. If the Traefik file is
+   missing, Docker creates a directory at that path. If that already
+   happened, remove the empty directory before copying the file.
    ```bash
+   mkdir -p /your/deploy/path/traefik
+   cp docker/traefik/dynamic.yml /your/deploy/path/traefik/
    cp docker/docker-compose.yml /your/deploy/path/
    cp -r docker/openhangar-managed /your/deploy/path/
    cp docker/.env.example /your/deploy/path/.env
    ```
-2. Edit `.env` — at minimum set `TRAEFIK_ACME_EMAIL`, database password,
-   `OPENHANGAR_HOSTNAME`, `OPENHANGAR_SECRET_KEY`, and `OPENHANGAR_BACKUP_ENCRYPTION_KEY`.
-   All app variables begin with `OPENHANGAR_` — see the full
-   [configuration reference](configuration.md) for the complete list.
+2. Edit the deployment directory's `.env` and set `TRAEFIK_ACME_EMAIL`,
+   `OPENHANGAR_HOSTNAME`, `OPENHANGAR_POSTGRES_PASSWORD`, and
+   `OPENHANGAR_SECRET_KEY`. Point the hostname's DNS at the server and make
+   ports 80 and 443 reachable for HTTPS. Set `SOCKET_PROXY_DOCKER_GID` to
+   the number returned by this command on the Docker host:
+
+   ```bash
+   stat -Lc '%g' /var/run/docker.sock
+   ```
+
+   Generate an initial setup token with `openssl rand -hex 16` and set
+   `OPENHANGAR_SETUP_TOKEN` before exposing the new instance. Keep the token
+   private until you create the first account.
+
+   For encrypted backups, set `OPENHANGAR_BACKUP_RECIPIENT` to an age
+   public key and keep the private key off the server. Existing deployments
+   can still use the legacy `OPENHANGAR_BACKUP_ENCRYPTION_KEY`. See the
+   [backup guide](backup_restore.md) for key setup and recovery.
+
 3. *(Optional but recommended)* Verify the published image is genuinely
    signed by this repository's CI before starting the stack — see
    ["Image signature verification"](#image-signature-verification) below
    for the command and what a failure means.
-4. Start the stack:
+4. From the deployment directory, start the stack:
    ```bash
    docker compose up -d
    ```
-5. Open `https://<OPENHANGAR_HOSTNAME>/setup` at once and create the first
-   account: until then, whoever reaches the page first becomes the instance
-   admin. To close that window, set `OPENHANGAR_SETUP_TOKEN` in `.env` first
-   and open `/setup?token=<the token>` instead (see the
-   [configuration reference](configuration.md#openhangar_setup_token)).
+   Use `docker compose ps` to check the web container's health. The
+   in-container [readiness probe](#health-checks) checks database access.
+   Avoid whole-stack `up --wait`: Compose can report a successful exit
+   from the database role job as a startup failure.
+5. Open `https://<OPENHANGAR_HOSTNAME>/setup?token=<the token>` and create
+   the first account. With no setup token, whoever reaches the setup page
+   first can become the instance admin. See the
+   [configuration reference](configuration.md#openhangar_setup_token).
 
 ### Minimal setup (no reverse proxy)
 
-Without Traefik, a minimal `docker-compose.yml` that exposes port 5000 directly:
+Save this as `docker-compose.yml` to run locally without Traefik. Replace
+both copies of `changeme` with the same random database password and set
+a random session key (for example, generate each with `openssl rand -hex 32`).
 
 ```yaml
 services:
@@ -69,22 +96,30 @@ services:
     volumes:
       # PostgreSQL 18+ images: mount /var/lib/postgresql, not .../data
       - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openhangar -d openhangar"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   openhangar-web:
     image: ghcr.io/e2jk/openhangar:latest
     depends_on:
-      - openhangar-db
+      openhangar-db:
+        condition: service_healthy
     environment:
       OPENHANGAR_DATABASE_URL: postgresql://openhangar:changeme@openhangar-db/openhangar
+      OPENHANGAR_ENV: production
       OPENHANGAR_SECRET_KEY: change-this-to-a-long-random-string
       # This minimal example publishes the app directly.
       OPENHANGAR_PROXY_HOPS: 0
+      # OPENHANGAR_SESSION_COOKIE_SECURE: "false" # LAN-only HTTP testing
       # OPENHANGAR_TRUSTED_HOSTS: hangar.example.com,localhost,127.0.0.1
     volumes:
-      - ./openhangar/uploads:/data/uploads
-      - ./openhangar/backups:/data/backups
+      - ./openhangar/data/uploads:/data/uploads
+      - ./openhangar/data/backups:/data/backups
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     # The reference compose's hardening: read-only code, no privilege
     # escalation or capabilities, bounded processes, memory and logs.
     read_only: true
@@ -106,28 +141,25 @@ volumes:
   db_data:
 ```
 
+Create the bind-mount directories before starting. The web container
+runs as uid and gid `1000`, so both folders must be writable by that user:
+
 ```bash
+mkdir -p openhangar/data/uploads openhangar/data/backups
+sudo chown 1000:1000 openhangar/data/uploads openhangar/data/backups
 docker compose up -d
 ```
 
-The application runs on port 5000. Put a reverse proxy in front for HTTPS
-in production.
+Open `http://localhost:5000/setup` on the Docker host. For production
+access from other machines, use an HTTPS reverse proxy. If the proxy is on
+another host or in a container, arrange network access to the app through
+a private interface or shared network and configure the
+[trusted proxy hops and hostnames](#forwarded-headers-and-host-validation).
 
-> **Data folders:** the app runs as an unprivileged user (uid `1000`). On
-> the first `up`, Docker creates the bind-mount folders owned by root; the
-> sample file's one-shot `openhangar-setup` service then hands them to uid
-> `1000` (it may only change owners, has no network, and exits). With a
-> compose file of your own, create them yourself first:
-> `mkdir -p openhangar/data/uploads openhangar/data/backups openhangar/data/logs && sudo chown -R 1000:1000 openhangar/data`.
-> A folder the app still can't write to (some network shares refuse
-> ownership changes) stops the start with a message saying which one and
-> how to fix it.
->
-> **Testing over plain `http://`** from another machine (not `localhost`)?
-> The session cookie is `Secure` by default, so the browser won't send it
-> back over HTTP, and login or setup just reloads with a 400 error. Use HTTPS,
-> or for a LAN-only test set
-> [`OPENHANGAR_SESSION_COOKIE_SECURE=false`](configuration.md#openhangar_session_cookie_secure).
+For plain HTTP testing on a private LAN, bind port 5000 to a LAN address
+and uncomment `OPENHANGAR_SESSION_COOKIE_SECURE` above. Otherwise a browser
+accessing the app over HTTP from another machine won't send the secure
+session cookie and setup or login can fail.
 
 ---
 
@@ -142,7 +174,8 @@ Key variables to set in production:
 |---|---|
 | `OPENHANGAR_DATABASE_URL` | PostgreSQL connection string |
 | `OPENHANGAR_SECRET_KEY` | Long random string — protects session cookies (`openssl rand -hex 32`) |
-| `OPENHANGAR_BACKUP_ENCRYPTION_KEY` | Encrypts backup files; keep this separate from the backups themselves |
+| `OPENHANGAR_BACKUP_RECIPIENT` | Preferred age public key for encrypting backups. Store the private key separately |
+| `OPENHANGAR_BACKUP_ENCRYPTION_KEY` | Legacy symmetric backup key. Store it separately from the backups |
 | `OPENHANGAR_RESTORE_ENCRYPTION_KEY` | *(optional)* Key used only when restoring — set this on a server whose backup key differs from the backup's origin (e.g. restoring a production backup onto a dev server); if unset the restore script prompts interactively |
 | `OPENHANGAR_SMTP_HOST` | Required to enable email notifications (also set `OPENHANGAR_SMTP_FROM_ADDRESS`, `OPENHANGAR_SMTP_USER`, `OPENHANGAR_SMTP_PASSWORD`) |
 
@@ -216,13 +249,16 @@ reader's own settings (CPU threads, port, model folder) are in
 
 ## Backups
 
-OpenHangar produces encrypted ZIP backups of the database dump and all uploaded
+OpenHangar produces ZIP backups of the database dump and all uploaded
 files — documents, photos, and the original GPS log files kept from every GPS
-import (the database itself only stores a simplified track). See the [backup & restore guide](backup_restore.md) for configuration,
-the full restore procedure, and the backup file format.
+import (the database itself only stores a simplified track). Configure an
+age recipient for encryption, or use a legacy symmetric key during migration.
+Without either, archives are unencrypted. See the
+[backup & restore guide](backup_restore.md) for setup, recovery and file formats.
 
 **Scheduling and retention are built in** — set `OPENHANGAR_BACKUP_TIME` (and
-optionally `OPENHANGAR_BACKUP_RETENTION`) as environment variables and the
+optionally `OPENHANGAR_BACKUP_RETENTION`) in the reference stack's `.env`,
+then apply the changes with `docker compose up -d openhangar-web`. The
 container backs itself up daily and prunes old archives with no host-side
 cron job required. See [built-in daily scheduling](backup_restore.md#built-in-daily-scheduling-recommended)
 for the variables and the two retention schemes (simple count, or
@@ -303,8 +339,9 @@ include:
   - openhangar-managed/openhangar.yml
 ```
 
-It holds two services: `<name>-db` (PostgreSQL) and `<name>-db-upgrade`,
-which runs once before it (see below). OpenHangar keeps that file up to
+It holds three services: `<name>-db` (PostgreSQL), `<name>-db-upgrade`
+(which runs once before PostgreSQL starts), and `<name>-db-roles` (which
+sets up the limited application login). OpenHangar keeps that file up to
 date: with [one-click upgrades](#one-click-upgrades-optional) set up, each
 upgrade (the nightly automatic one included) writes it again from the
 release's own copy, so the database moves to the PostgreSQL version that
@@ -524,14 +561,23 @@ amount of one-time host-side setup.
 
 **Setup:**
 
-**Step 1 — Add the volume mount** to `docker-compose.yml`:
+**Step 1 — Enable the upgrade volume mount** on both `openhangar-web`
+and `openhangar-setup` in the reference `docker-compose.yml`:
 
 ```yaml
-volumes:
-  - ./openhangar/data/uploads:/data/uploads
-  - ./openhangar/data/backups:/data/backups
-  - ./openhangar/data/upgrade:/data/upgrade   # add this line
+  - ./openhangar/data/upgrade:/data/upgrade
 ```
+
+The setup job gives uid `1000` ownership of the new directory. For a
+custom Compose file without the setup job, create the directory before
+starting Docker and hand it to the app user:
+
+```bash
+mkdir -p openhangar/data/upgrade
+sudo chown 1000:1000 openhangar/data/upgrade
+```
+
+The host user running the launcher also needs write access to this directory.
 
 **Step 2 — Enable the feature** by adding the environment variable to the
 `openhangar-web` service in `docker-compose.yml`:
@@ -553,15 +599,19 @@ verifying the image it comes from ([`cosign`](#image-signature-verification)
 must be installed on the host):
 
 ```bash
-cd /opt/openhangar
-docker pull ghcr.io/e2jk/openhangar:latest
+cd /opt/openhangar &&
+image=ghcr.io/e2jk/openhangar:latest
+docker pull "$image" &&
+digest="$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')" &&
+test -n "$digest" &&
 cosign verify \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github\.com/e2jk/OpenHangar/\.github/workflows/ci\.yml@refs/(pull/[0-9]+/merge|tags/v.*|heads/main)$' \
-  "$(docker image inspect ghcr.io/e2jk/openhangar:latest --format '{{index .RepoDigests 0}}')"
-docker run --rm --entrypoint cat ghcr.io/e2jk/openhangar:latest \
-  /usr/local/bin/openhangar-launcher.sh > openhangar-launcher.sh
-chmod 755 openhangar-launcher.sh
+  "$digest" &&
+docker run --rm --entrypoint cat "$digest" \
+  /usr/local/bin/openhangar-launcher.sh > openhangar-launcher.sh.new &&
+chmod 755 openhangar-launcher.sh.new &&
+mv openhangar-launcher.sh.new openhangar-launcher.sh
 ```
 
 **Step 5 — Set up the cron job** on the Docker host:
