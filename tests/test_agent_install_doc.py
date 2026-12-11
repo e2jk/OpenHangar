@@ -7,7 +7,10 @@ drift at test time.
 """
 
 import re
+import shlex
 from pathlib import Path
+
+from installer import cli
 
 _ROOT = Path(__file__).resolve().parent.parent
 _DOC = (_ROOT / "docs" / "agent-install.md").read_text(encoding="utf-8")
@@ -36,11 +39,7 @@ class TestAgentInstallDoc:
     def test_referenced_repo_files_exist(self):
         """Every raw.githubusercontent URL must point at a real file on main."""
         paths = re.findall(re.escape(_RAW_PREFIX) + r"([\w./-]+)", _DOC)
-        # "$BASE/<file>" downloads are relative to the docker/ folder.
-        paths += ["docker/" + p for p in re.findall(r'"\$BASE/([\w./-]+)"', _DOC)]
-        # Skip folder prefixes such as "BASE=…/main/docker" — files only.
-        paths = [p for p in paths if "." in Path(p).name]
-        assert paths, "expected at least one downloadable file reference"
+        assert paths, "expected the agent guide link"
         for rel in paths:
             assert (_ROOT / rel).is_file(), f"{rel} referenced but missing"
 
@@ -75,22 +74,22 @@ class TestAgentInstallDoc:
         for anchor in re.findall(r"\]\(#([\w-]+)\)", _DOC):
             assert anchor in anchors, f"#{anchor} does not exist in agent-install.md"
 
-    def test_raspberry_pi_placeholders_match_compose_file(self):
-        """The sed placeholders must still exist in the Pi compose file."""
-        compose = (_ROOT / "docker" / "docker-compose.raspberry-pi.yml").read_text(
-            encoding="utf-8"
+    def test_installer_commands_match_cli(self) -> None:
+        commands = re.findall(
+            r"ghcr\.io/e2jk/openhangar:latest ((?:init|doctor)[^`]*)```", _DOC
         )
-        for placeholder in re.findall(r"s/(CHANGE_THIS_\w+)/", _DOC):
-            assert placeholder in compose, f"{placeholder} gone from Pi compose file"
-        assert "OPENHANGAR_SESSION_COOKIE_SECURE=false" in compose
-
-    def test_env_example_keys_match(self):
-        """The .env keys the guide rewrites must still exist in .env.example."""
-        env_example = (_ROOT / "docker" / ".env.example").read_text(encoding="utf-8")
-        for key in re.findall(r"s/\^([A-Z0-9_]+)=", _DOC):
-            assert re.search(rf"^{key}=", env_example, re.MULTILINE), (
-                f"{key} not found in docker/.env.example"
-            )
+        local, traefik, doctor = [
+            cli._parser().parse_args(shlex.split(command.replace("\\\n", " ")))
+            for command in commands
+        ]
+        assert local.command == "init"
+        assert local.mode == "local"
+        assert local.yes and local.port == "8087"
+        assert local.bind_address and local.lan_host
+        assert traefik.command == "init"
+        assert traefik.mode == "traefik"
+        assert traefik.yes and traefik.hostname and traefik.acme_email
+        assert doctor.command == "doctor"
 
     def test_readme_features_agent_install(self):
         readme = (_ROOT / "README.md").read_text(encoding="utf-8")
