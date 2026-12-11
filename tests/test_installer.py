@@ -202,11 +202,11 @@ class TestInstall:
         real_write = generate._write
         calls = []
 
-        def failing_write(path, text, written, mode=0o644):
+        def failing_write(path, text, written, private=False):
             calls.append(path)
             if len(calls) == 3:
                 raise OSError("disk full")
-            real_write(path, text, written, mode)
+            real_write(path, text, written, private)
 
         monkeypatch.setattr(generate, "_write", failing_write)
         (tmp_path / "keep.txt").write_text("mine")
@@ -335,7 +335,7 @@ class TestDoctor:
         _hand_install(tmp_path, env + "OPENHANGAR_ALERT_NTFY_TOKEN=change-me-token\n")
         (tmp_path / "traefik" / "dynamic.yml").unlink()
         (tmp_path / "traefik" / "dynamic.yml").mkdir()
-        os.chmod(tmp_path / ".env", 0o644)
+        os.chmod(tmp_path / ".env", 0o640)
         text = _messages(doctor.check(tmp_path, docker_gid=972))
         assert "warning: .env can be read by other users" in text
         assert (
@@ -628,7 +628,7 @@ class TestDoctorCommand:
 
     def test_warnings_only(self, tmp_path, capsys):
         generate.install(tmp_path, Settings(mode="local"))
-        os.chmod(tmp_path / ".env", 0o644)
+        os.chmod(tmp_path / ".env", 0o640)
         assert cli.main(["doctor", "--dir", str(tmp_path)]) == 0
         assert (
             "0 problem(s), 1 warning(s). Nothing was changed."

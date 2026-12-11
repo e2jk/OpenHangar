@@ -258,13 +258,20 @@ def setup_url(settings: Settings, token: str) -> str:
     return f"http://{host}:{settings.port}/setup?token={token}"
 
 
-def _write(path: Path, text: str, written: list[Path], mode: int = 0o644) -> None:
-    """Write ``path`` atomically (a temporary file renamed over it)."""
+def _write(path: Path, text: str, written: list[Path], private: bool = False) -> None:
+    """Write ``path`` atomically (a temporary file renamed over it).
+
+    A private file (.env, with the secrets) is readable by its owner only.
+    The others get the usual permissions of a new file (the umask), as a
+    copy with `cp` would: Traefik reads dynamic.yml from inside its container.
+    """
     tmp = path.with_name(f".{path.name}.tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
-    with os.fdopen(fd, "w") as fh:
+    if private:
+        fh = os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w")
+    else:
+        fh = tmp.open("x")
+    with fh:
         fh.write(text)
-    os.chmod(tmp, mode)  # the umask may have narrowed it
     os.replace(tmp, path)
     written.append(path)
 
@@ -330,7 +337,10 @@ def install(directory: Path, settings: Settings) -> Result:
             _write(directory / "traefik" / "dynamic.yml", dynamic, written)
         _write(directory / "docker-compose.yml", compose, written)
         _write(
-            directory / ".env", env_text(settings, values, recipient), written, 0o600
+            directory / ".env",
+            env_text(settings, values, recipient),
+            written,
+            private=True,
         )
     except OSError as exc:
         _undo(directory, written, made_dirs)
