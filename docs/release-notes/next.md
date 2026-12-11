@@ -20,3 +20,5 @@
 - The reference Compose stack now applies the initial setup token and forwards
   documented backup, automatic upgrade, and optional integration settings
   from `.env`.
+- The AI-assistant guide now uses the installer for local and HTTPS setups
+  and the read-only `doctor` check for existing deployments (#879).
