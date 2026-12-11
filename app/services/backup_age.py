@@ -28,7 +28,9 @@ def generate_key() -> tuple[str, str]:
     """Return the generated public key and private identity without saving either."""
     try:
         result = subprocess.run(  # nosec B603 B607 -- fixed executable and arguments
-            ["age-keygen"],
+            # Classic X25519: age 1.4 makes a post-quantum hybrid pair by default
+            # (age1pq…), which this app neither validates nor shows usefully.
+            ["age-keygen", "-pq=false"],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,

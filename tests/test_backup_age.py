@@ -23,7 +23,7 @@ def test_public_key_parser() -> None:
 
 def test_generate_key_reads_pair_in_memory(monkeypatch: pytest.MonkeyPatch) -> None:
     def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-        assert args == ["age-keygen"]
+        assert args == ["age-keygen", "-pq=false"]
         assert kwargs["check"]
         return subprocess.CompletedProcess(
             args, 0, f"# public key: {PUBLIC}\n{SECRET}\n"
