@@ -120,8 +120,8 @@ services:
       - "--global.sendAnonymousUsage=false"
     volumes:
       - ./traefik/acme:/etc/traefik/acme
-      # TLS hardening (minimum TLS 1.2, Mozilla intermediate cipher suites) —
-      # referenced by every HTTPS router's tls.options label below.
+      # TLS hardening (minimum TLS 1.2, Mozilla intermediate cipher suites) as
+      # Traefik's default TLS options: every HTTPS router gets it, no label.
       - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
     depends_on:
       - socket-proxy
@@ -160,7 +160,6 @@ services:
     #   - "traefik.http.routers.traefik-dashboard.entrypoints=websecure"
     #   - "traefik.http.routers.traefik-dashboard.tls=true"
     #   - "traefik.http.routers.traefik-dashboard.tls.certresolver=letsencrypt"
-    #   - "traefik.http.routers.traefik-dashboard.tls.options=intermediate@file"
     #   - "traefik.http.services.traefik-dashboard.loadbalancer.passhostheader=true"
     #   - "traefik.http.routers.traefik-dashboard.middlewares=traefik-dashboard-auth"
     #   - "traefik.http.middlewares.traefik-dashboard-auth.basicauth.users=${TRAEFIK_BASIC_AUTH}"
@@ -225,7 +224,6 @@ services:
       - "traefik.http.routers.openhangar.entrypoints=websecure"
       - "traefik.http.routers.openhangar.tls=true"
       - "traefik.http.routers.openhangar.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.openhangar.tls.options=intermediate@file"
       - "traefik.http.services.openhangar.loadbalancer.server.port=5000"
       - "traefik.http.services.openhangar.loadbalancer.passhostheader=true"
       - "traefik.http.routers.openhangar.middlewares=openhangar-compress,openhangar-headers"
@@ -248,7 +246,6 @@ services:
       - "traefik.http.routers.openhangar-auth.entrypoints=websecure"
       - "traefik.http.routers.openhangar-auth.tls=true"
       - "traefik.http.routers.openhangar-auth.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.openhangar-auth.tls.options=intermediate@file"
       - "traefik.http.routers.openhangar-auth.service=openhangar"
       - "traefik.http.routers.openhangar-auth.middlewares=openhangar-auth-ratelimit,openhangar-compress,openhangar-headers"
       - "traefik.http.middlewares.openhangar-auth-ratelimit.ratelimit.average=5"
