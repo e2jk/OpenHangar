@@ -299,6 +299,18 @@ _GOOD_ENV = (
 )
 
 
+def _readable_by_others(path: Path) -> None:
+    """Re-create ``path`` as a plain new file under the common umask (022),
+    the way a .env copied by hand ends up readable by every user."""
+    text = path.read_text()
+    path.unlink()
+    previous = os.umask(0o022)
+    try:
+        path.write_text(text)
+    finally:
+        os.umask(previous)
+
+
 def _messages(findings: list[doctor.Finding]) -> str:
     return "\n".join(f"{f.level}: {f.message}" for f in findings)
 
@@ -335,7 +347,7 @@ class TestDoctor:
         _hand_install(tmp_path, env + "OPENHANGAR_ALERT_NTFY_TOKEN=change-me-token\n")
         (tmp_path / "traefik" / "dynamic.yml").unlink()
         (tmp_path / "traefik" / "dynamic.yml").mkdir()
-        os.chmod(tmp_path / ".env", 0o640)
+        _readable_by_others(tmp_path / ".env")
         text = _messages(doctor.check(tmp_path, docker_gid=972))
         assert "warning: .env can be read by other users" in text
         assert (
@@ -628,7 +640,7 @@ class TestDoctorCommand:
 
     def test_warnings_only(self, tmp_path, capsys):
         generate.install(tmp_path, Settings(mode="local"))
-        os.chmod(tmp_path / ".env", 0o640)
+        _readable_by_others(tmp_path / ".env")
         assert cli.main(["doctor", "--dir", str(tmp_path)]) == 0
         assert (
             "0 problem(s), 1 warning(s). Nothing was changed."
