@@ -1,4 +1,4 @@
-# Editing flights whose counters and times disagree; demo slots on demand
+# Flight edits that disagree; demo slots on demand; no more Traefik 421
 
 - Editing a flight: after a refused save, the form now shows exactly what
   was typed (an emptied field used to come back with its saved value). And
@@ -11,3 +11,8 @@
   login. Existing managed instances switch on their next one-click upgrade,
   after a backup, using the same web credentials. The PostgreSQL upgrade
   image recognizes the renamed bootstrap administrator (#857).
+- Behind the reference Traefik setup, a browser or monitor could get
+  "421 Misdirected Request" on every page after a container restart or a
+  reboot, until it reconnected. The hardened TLS settings are now Traefik's
+  default set, with no per-router label. Existing installs: see "TLS
+  configuration" in the self-hosting guide for the three-step switch (#864).

@@ -774,12 +774,33 @@ the latter with `echo $(htpasswd -nB admin) | sed -e s/\$/\$\$/g`).
 
 ### TLS configuration
 
-Traefik's HTTPS routers reference a hardened TLS options set defined in
+Traefik's default TLS options are replaced by a hardened set defined in
 `docker/traefik/dynamic.yml` (mounted read-only, loaded via
 `--providers.file.filename`): minimum TLS 1.2, and the Mozilla
 ["intermediate"](https://ssl-config.mozilla.org/) cipher suites for 1.2
-connections. TLS 1.3 needs no configuration — every cipher suite Go's
-`crypto/tls` supports for 1.3 is already considered safe.
+connections. Every HTTPS router gets it, with no `tls.options` label. TLS 1.3
+needs no configuration — every cipher suite Go's `crypto/tls` supports for
+1.3 is already considered safe.
+
+Keep it as the *default* set rather than a named one that routers opt into:
+a browser or monitor that connects while a router is missing (its container
+being recreated, an upgrade, a reboot) gets the default settings, and once
+the router is back Traefik refuses every request on that connection with
+`421 Misdirected Request`, for as long as the client keeps it open.
+
+**Installed before this change?** Your `dynamic.yml` defines the set as
+`intermediate:` and your routers carry a
+`traefik.http.routers.<name>.tls.options=intermediate@file` label. To switch
+without an outage:
+
+1. In `traefik/dynamic.yml`, add a copy of the `intermediate:` block named
+   `default:` (keep both for now: a router naming a set that no longer
+   exists stops working). Traefik reloads the file by itself if it watches
+   it; otherwise `docker compose restart traefik`.
+2. Remove every `tls.options=intermediate@file` label from
+   `docker-compose.yml`, and run `docker compose up -d` to recreate the
+   containers whose labels changed.
+3. Delete the `intermediate:` block.
 
 The Traefik image tag (`TRAEFIK_IMAGE_TAG`) is pinned to a minor (e.g.
 `v3.7`), not left floating on `v3` — check the
@@ -787,7 +808,7 @@ The Traefik image tag (`TRAEFIK_IMAGE_TAG`) is pinned to a minor (e.g.
 to a newer minor; patch releases within that minor are picked up
 automatically on every `docker compose pull`.
 
-**If you add or change a `tls.options` or middleware label yourself**:
+**If you add or change a middleware or other router label yourself**:
 Docker labels are baked into a container at creation time — recreating
 Traefik alone is not enough. Every *app* container whose router references
 the changed label needs `docker compose up -d <service>` (or a plain
