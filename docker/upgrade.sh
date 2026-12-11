@@ -307,7 +307,8 @@ _verify_image_signature() {
 # is started (its db-upgrade service runs before it). If that fails, its
 # previous file goes back and its database restarts as it was (the upgrade
 # leaves the old database folder untouched until the admin deletes it).
-# Then the web service is recreated as usual.
+# Restart any other web service stopped for its role transition. The
+# web service that triggered the upgrade is recreated at the end.
 _managed_database_file() {  # _managed_database_file <file> <image> <work dir>
   local file="$1" image="$2" work="$3" header web name new
   header="$(head -n 1 "${file}")"
@@ -347,6 +348,10 @@ _managed_database_file() {  # _managed_database_file <file> <image> <work dir>
   if _replace_managed_database "${file}" "${new}" &&
      _start_managed_database "${name}-db" "${roles}"; then
     log "${name}-db is up."
+    if [ "${stopped_web}" = true ] && [ "${web}" != "${SERVICE}" ]; then
+      docker compose --file "${COMPOSE_DIR}/docker-compose.yml" --env-file "${ENV_FILE}" \
+        up -d "${web}" || log "ERROR: ${web} did not start after its database role transition: check it by hand."
+    fi
     return 0
   fi
   log "ERROR: ${name}-db did not start with the new file: putting the previous one back."

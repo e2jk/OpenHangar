@@ -104,3 +104,86 @@ def test_render_refuses_a_file_it_did_not_write(tmp_path: Path) -> None:
     assert _run("render", str(edited)).returncode != 0
     assert _run("unknown").returncode == 2
     assert _new(colour="red").returncode != 0
+
+
+@pytest.mark.parametrize("restart_status", [0, 1])
+def test_upgrade_restarts_other_web_after_role_transition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, restart_status: int
+) -> None:
+    managed = tmp_path / "openhangar-managed"
+    managed.mkdir()
+    for name in ("demo", "prod"):
+        (managed / f"{name}.yml").write_text(
+            f"# openhangar-managed-database: web={name}-web name={name}\nservices:\n"
+        )
+    (tmp_path / ".env").write_text(
+        "OPENHANGAR_SERVICE=prod-web\nOPENHANGAR_IMAGE=openhangar:test\n"
+    )
+    (tmp_path / "trigger").touch()
+    commands = tmp_path / "docker-commands"
+    docker = tmp_path / "docker"
+    docker.write_text(
+        r"""#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >> "$DOCKER_COMMANDS"
+case "$*" in
+    "image inspect "*|"pull "*) echo openhangar@test ;;
+    "run "*"--entrypoint test "*) ;;
+    "run "*)
+        while [ "$1" != --volume ]; do shift; done
+        file=${2%:/managed.yml:ro}
+        cat "$file"
+        printf '  %s-db-roles:\n' "$(basename "$file" .yml)"
+        ;;
+    "compose "*" ps --all --quiet "*) echo role-job ;;
+    "compose "*" up -d demo-web") exit "$RESTART_STATUS" ;;
+    "compose "*|"image prune "*) ;;
+    "wait role-job") echo 0 ;;
+    *) exit 99 ;;
+esac
+"""
+    )
+    docker.chmod(0o755)
+    cosign = tmp_path / "cosign"
+    cosign.write_text("#!/usr/bin/env bash\nexit 0\n")
+    cosign.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
+    monkeypatch.setenv("DOCKER_COMMANDS", str(commands))
+    monkeypatch.setenv("RESTART_STATUS", str(restart_status))
+    monkeypatch.setenv("OPENHANGAR_SCRIPT_DIR", str(tmp_path))
+    monkeypatch.setenv("OPENHANGAR_UPGRADE_HOST_DIR", str(tmp_path))
+
+    result = subprocess.run(  # nosec B603 - runs the repo's script with fake Docker
+        ["bash", str(ROOT / "docker" / "upgrade.sh")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    log = (tmp_path / "upgrade.log").read_text()
+    assert (tmp_path / "trigger.done").is_file(), log
+    compose = (
+        f"compose --file {tmp_path}/docker-compose.yml --env-file {tmp_path}/.env "
+    )
+    calls = [
+        line.removeprefix(compose)
+        for line in commands.read_text().splitlines()
+        if line.startswith(compose)
+    ]
+    assert calls == [
+        "exec -T demo-web flask backup-now",
+        "stop demo-web",
+        "up -d demo-db demo-db-roles",
+        "ps --all --quiet demo-db-roles",
+        "up -d --wait --wait-timeout 3600 demo-db",
+        "up -d demo-web",
+        "exec -T prod-web flask backup-now",
+        "stop prod-web",
+        "up -d prod-db prod-db-roles",
+        "ps --all --quiet prod-db-roles",
+        "up -d --wait --wait-timeout 3600 prod-db",
+        "up -d --force-recreate prod-web",
+    ]
+    assert ("ERROR: demo-web did not start" in log) == bool(restart_status)
+    assert "demo-db is up." in log
+    assert "Upgrade complete." in log
