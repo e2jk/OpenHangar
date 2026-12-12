@@ -22,3 +22,7 @@
   from `.env`.
 - The AI-assistant guide now uses the installer for local and HTTPS setups
   and the read-only `doctor` check for existing deployments (#879).
+- Clearer wording in a few places: the "Borderline" pre-flight self-check
+  answer reads "À la limite" in French (no longer the same word as "Limite"
+  elsewhere), and the Dutch "Logbook import" choice when opening a file reads
+  "Logboekimport".
