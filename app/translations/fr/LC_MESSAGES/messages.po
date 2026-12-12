@@ -15967,7 +15967,7 @@ msgstr "Acceptable"
 
 #: app/templates/pilots/_preflight_prompts.html:17
 msgid "Borderline"
-msgstr "Limite"
+msgstr "À la limite"
 
 #: app/templates/pilots/_preflight_prompts.html:17
 msgid "Concern"

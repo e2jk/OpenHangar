@@ -17574,7 +17574,7 @@ msgstr "Gps-import"
 
 #: app/templates/pwa/open_file.html:13
 msgid "Logbook import"
-msgstr "Logboek importeren"
+msgstr "Logboekimport"
 
 #: app/templates/pwa/share_target.html:3 app/templates/pwa/share_target.html:10
 msgid "Shared files"
