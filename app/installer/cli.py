@@ -83,6 +83,12 @@ def _parser() -> argparse.ArgumentParser:
         help="no questions: take the flags and defaults, fail on anything missing",
     )
 
+    init.add_argument(
+        "--no-print-secrets",
+        action="store_true",
+        help="omit the private setup link from output; requires --backup-recipient",
+    )
+
     check = sub.add_parser(
         "doctor",
         help="check an existing install (changes nothing)",
@@ -272,6 +278,27 @@ def _init(args: argparse.Namespace, read: Callable[[str], str]) -> int:
             "only sets up new ones and changed nothing. To check this one: run the same "
             "command with `doctor` instead of `init`."
         )
+    if args.no_print_secrets and not args.backup_recipient:
+        raise InstallError(
+            "--no-print-secrets requires --backup-recipient with the user's age public key. "
+            "To generate a backup key instead, run in the user's private terminal."
+        )
+    if not interactive:
+        if not args.mode:
+            raise InstallError(
+                "Pass --mode local or --mode traefik with --yes for unattended setup. "
+                "Traefik also needs --hostname, --acme-email and DOCKER_GID. "
+                "See init --help."
+            )
+        if args.mode == "traefik" and not (
+            args.hostname and args.acme_email and _docker_gid() is not None
+        ):
+            raise InstallError(
+                "Unattended Traefik setup requires --hostname, --acme-email and "
+                'a numeric DOCKER_GID (Docker: -e DOCKER_GID="$(stat -Lc %g '
+                '/var/run/docker.sock)"). Pass all three with --yes.'
+            )
+
     settings = _settings(args, asker)
     if settings.mode == "traefik":
         for note in _dns_preflight(settings.hostname):
@@ -298,7 +325,13 @@ def _init(args: argparse.Namespace, read: Callable[[str], str]) -> int:
     print("Next, in this folder:")
     print("    docker compose up -d")
     print("Then wait until openhangar-web is healthy (docker compose ps), and open:")
-    print(f"    {result.setup_url}")
+    if args.no_print_secrets:
+        print(
+            "    Open the site's /setup?token=<token> using OPENHANGAR_SETUP_TOKEN "
+            "from .env. Read it privately on the host."
+        )
+    else:
+        print(f"    {result.setup_url}")
     if settings.mode == "traefik":
         print(
             "The first HTTPS request can take a minute: Let's Encrypt issues the certificate then."

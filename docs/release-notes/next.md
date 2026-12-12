@@ -26,3 +26,5 @@
   answer reads "À la limite" in French (no longer the same word as "Limite"
   elsewhere), and the Dutch "Logbook import" choice when opening a file reads
   "Logboekimport".
+- Unattended installs explain which options are required and can keep the
+  private setup link out of captured output when given an age public key.

@@ -521,7 +521,8 @@ class TestInit:
         assert answers.questions[-1].startswith("Type 'saved'")
         assert "1. traefik" in capsys.readouterr().out
 
-    def test_traefik_needs_the_socket_group(self, tmp_path, capsys):
+    def test_traefik_needs_the_socket_group(self, tmp_path, monkeypatch, tty, capsys):
+        monkeypatch.delenv("DOCKER_GID", raising=False)
         code = cli.main(
             [
                 "init",
@@ -533,7 +534,6 @@ class TestInit:
                 "hangar.example.org",
                 "--acme-email",
                 "a@example.org",
-                "--yes",
             ]
         )
         assert code == 2
@@ -577,6 +577,46 @@ class TestInit:
     def test_local_defaults_without_a_terminal(self, tmp_path):
         assert cli.main(["init", "--dir", str(tmp_path), "--mode", "local"]) == 0
         assert _env(tmp_path)["OPENHANGAR_BIND_ADDRESS"] == "127.0.0.1"
+
+    def test_unattended_missing_mode_lists_choices(self, tmp_path, capsys):
+        assert cli.main(["init", "--dir", str(tmp_path), "--yes"]) == 2
+        error = capsys.readouterr().err
+        assert "--mode local or --mode traefik" in error
+        assert list(tmp_path.iterdir()) == []
+
+    def test_unattended_traefik_lists_all_requirements(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.delenv("DOCKER_GID", raising=False)
+        assert cli.main(["init", "--dir", str(tmp_path), "--mode", "traefik"]) == 2
+        error = capsys.readouterr().err
+        assert all(
+            flag in error for flag in ("--hostname", "--acme-email", "DOCKER_GID")
+        )
+        assert list(tmp_path.iterdir()) == []
+
+    def test_unattended_secret_safe_output(self, tmp_path, tty, capsys):
+        options = [
+            "init",
+            "--dir",
+            str(tmp_path),
+            "--mode",
+            "local",
+            "--yes",
+            "--no-print-secrets",
+        ]
+        answers = _Answers()
+        assert cli.main(options, read=answers) == 2
+        assert "--backup-recipient" in capsys.readouterr().err
+        assert list(tmp_path.iterdir()) == []
+        assert cli.main([*options, "--backup-recipient", RECIPIENT], read=answers) == 0
+        out = capsys.readouterr().out
+        env = _env(tmp_path)
+        assert env["OPENHANGAR_BACKUP_RECIPIENT"] == RECIPIENT
+        assert env["OPENHANGAR_SETUP_TOKEN"] not in out
+        assert IDENTITY not in out
+        assert "Read it privately" in out
+        assert not answers.questions
 
     def test_not_a_folder(self, tmp_path, capsys):
         assert cli.main(["init", "--dir", str(tmp_path / "missing"), "--yes"]) == 2
