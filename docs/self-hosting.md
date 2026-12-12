@@ -70,6 +70,14 @@ The `--user` part makes the files yours rather than root's. `DOCKER_GID`
 passes the Docker socket's group as a number: the installer itself gets no
 access to Docker, which is why you start the stack yourself.
 
+For non-interactive automation, omit Docker's `-i` and `-t` flags and
+pass `--yes`. To keep private values out of captured output, pass an
+existing age public key with `--backup-recipient` and add
+`--no-print-secrets`. The user can read the setup token privately from
+`.env`. If you need the installer to generate a backup key, run it in a
+private terminal. A non-interactive run prints the key once without
+waiting for confirmation.
+
 To check the image's signature before running it, see
 [Image signature verification](#image-signature-verification).
 
