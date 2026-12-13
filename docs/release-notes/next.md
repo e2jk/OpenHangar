@@ -40,3 +40,5 @@
   grid.
 - The browser test of the logbook-photo grid now checks that each line's
   photo strip really loads (it had been saved in the wrong folder).
+- The page-corners editor sends you back to itself by an address built
+  on the server, not the one the request came with (code scanning).
