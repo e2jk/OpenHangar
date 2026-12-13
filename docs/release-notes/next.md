@@ -25,3 +25,5 @@
   misuse" from SQLite) is fixed: while testing, the data checks the
   Configuration page starts now run in the request rather than in a
   background thread that shared the tests' database connection.
+- Unused code flagged by code scanning removed from the several-flights
+  grid.
