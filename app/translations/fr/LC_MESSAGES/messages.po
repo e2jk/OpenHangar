@@ -1038,7 +1038,7 @@ msgstr "Il n’y a aucune différence à ignorer."
 msgid "Licence"
 msgstr "Licence"
 
-#: app/documents/routes.py:90 app/services/notification_service.py:907
+#: app/documents/routes.py:90 app/services/notification_service.py:914
 msgid "Medical certificate"
 msgstr "Certificat médical"
 
@@ -1407,12 +1407,12 @@ msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
 #: app/reservations/routes.py:863 app/reservations/routes.py:977
-#: app/reservations/routes.py:1306 app/services/notification_service.py:689
-#: app/services/notification_service.py:719
-#: app/services/notification_service.py:795
-#: app/services/notification_service.py:862
-#: app/services/notification_service.py:1020
-#: app/services/notification_service.py:1087 app/snags/routes.py:267
+#: app/reservations/routes.py:1306 app/services/notification_service.py:696
+#: app/services/notification_service.py:726
+#: app/services/notification_service.py:802
+#: app/services/notification_service.py:869
+#: app/services/notification_service.py:1027
+#: app/services/notification_service.py:1094 app/snags/routes.py:267
 #: app/snags/routes.py:317 app/templates/aircraft/wb_list.html:30
 #: app/templates/auth/setup.html:365 app/templates/base.html:224
 #: app/templates/base.html:348 app/templates/config/renter_form.html:33
@@ -1890,8 +1890,8 @@ msgstr "🎉 Vous venez de dépasser %(hours)s heures de vol !"
 msgid "Upload a JPEG, PNG or WebP photo."
 msgstr "Envoyez une photo JPEG, PNG ou WebP."
 
-#: app/flights/routes.py:1097 app/logbook_photos/routes.py:327
-#: app/logbook_photos/routes.py:418
+#: app/flights/routes.py:1097 app/logbook_photos/routes.py:333
+#: app/logbook_photos/routes.py:425
 msgid "Some values need a correction: nothing was saved."
 msgstr "Certaines valeurs doivent être corrigées : rien n’a été enregistré."
 
@@ -2437,28 +2437,28 @@ msgstr "Ce nom est trop long."
 msgid "Lower than where the previous row ended (%(start)s)."
 msgstr "Inférieur à la fin de la ligne précédente (%(start)s)."
 
-#: app/logbook_photos/routes.py:172
+#: app/logbook_photos/routes.py:177
 msgid "Add at least one photo of a logbook page."
 msgstr "Ajoutez au moins une photo d’une page de carnet."
 
-#: app/logbook_photos/routes.py:177
+#: app/logbook_photos/routes.py:182
 msgid "Choose the aircraft whose logbook you photographed."
 msgstr "Choisissez l’avion dont vous avez photographié le carnet."
 
-#: app/logbook_photos/routes.py:215
+#: app/logbook_photos/routes.py:220
 msgid "Photos saved. Review them when you're ready, on any device."
 msgstr "Photos enregistrées. Vérifiez-les quand vous voulez, sur n’importe quel appareil."
 
-#: app/logbook_photos/routes.py:337 app/logbook_photos/routes.py:433
+#: app/logbook_photos/routes.py:344 app/logbook_photos/routes.py:441
 #, python-format
 msgid "Flights added: %(added)s. Recorded flights completed: %(completed)s."
 msgstr "Vols ajoutés : %(added)s. Vols enregistrés complétés : %(completed)s."
 
-#: app/logbook_photos/routes.py:559
+#: app/logbook_photos/routes.py:567
 msgid "The corners could not be read: place them again."
 msgstr "Les coins n’ont pas pu être lus : placez-les à nouveau."
 
-#: app/logbook_photos/routes.py:614
+#: app/logbook_photos/routes.py:626
 msgid "Logbook photos discarded."
 msgstr "Photos de carnet supprimées."
 
@@ -4642,29 +4642,29 @@ msgid "Upload a valid JPEG, PNG or WebP photo (up to 20 megapixels)."
 msgstr "Téléversez une photo JPEG, PNG ou WebP valide (20 mégapixels maximum)."
 
 #: app/services/notification_service.py:474
-#: app/services/notification_service.py:1690
+#: app/services/notification_service.py:1697
 #: app/templates/email/notif/welcome.html:1 app/users/routes.py:271
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Bonjour %(name)s,"
 
-#: app/services/notification_service.py:671
+#: app/services/notification_service.py:678
 #, python-format
 msgid "Maintenance overdue: %(name)s on %(reg)s"
 msgstr "Maintenance en retard : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:678
+#: app/services/notification_service.py:685
 #, python-format
 msgid "Maintenance overdue: %(name)s"
 msgstr "Maintenance en retard : %(name)s"
 
-#: app/services/notification_service.py:682
+#: app/services/notification_service.py:689
 #, python-format
 msgid "%(name)s on %(reg)s is overdue."
 msgstr "%(name)s sur %(reg)s est en retard."
 
-#: app/services/notification_service.py:690
-#: app/services/notification_service.py:720
+#: app/services/notification_service.py:697
+#: app/services/notification_service.py:727
 #: app/templates/airworthiness/equipment_board.html:105
 #: app/templates/airworthiness/wishlist_form.html:21
 #: app/templates/maintenance/fleet.html:172
@@ -4674,44 +4674,44 @@ msgstr "%(name)s sur %(reg)s est en retard."
 msgid "Item"
 msgstr "Tâche"
 
-#: app/services/notification_service.py:701
+#: app/services/notification_service.py:708
 #, python-format
 msgid "Maintenance due soon: %(name)s on %(reg)s"
 msgstr "Maintenance à venir : %(name)s sur %(reg)s"
 
-#: app/services/notification_service.py:708
+#: app/services/notification_service.py:715
 #, python-format
 msgid "Maintenance due soon: %(name)s"
 msgstr "Maintenance à venir : %(name)s"
 
-#: app/services/notification_service.py:712
+#: app/services/notification_service.py:719
 #, python-format
 msgid "%(name)s on %(reg)s is coming due."
 msgstr "%(name)s sur %(reg)s arrive à échéance."
 
-#: app/services/notification_service.py:774
+#: app/services/notification_service.py:781
 #, python-format
 msgid "Insurance expiring in one day: %(reg)s"
 msgid_plural "Insurance expiring in %(days)s days: %(reg)s"
 msgstr[0] "Assurance expirant dans un jour : %(reg)s"
 msgstr[1] "Assurance expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:782
+#: app/services/notification_service.py:789
 #, python-format
 msgid "Insurance expiring soon: %(reg)s"
 msgstr "Assurance bientôt expirée : %(reg)s"
 
-#: app/services/notification_service.py:786
+#: app/services/notification_service.py:793
 #, python-format
 msgid "The insurance for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The insurance for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'assurance de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:796
-#: app/services/notification_service.py:863
-#: app/services/notification_service.py:949
-#: app/services/notification_service.py:1022
+#: app/services/notification_service.py:803
+#: app/services/notification_service.py:870
+#: app/services/notification_service.py:956
+#: app/services/notification_service.py:1029
 #: app/templates/aircraft/detail.html:1190
 #: app/templates/config/renters_list.html:32 app/templates/dashboard.html:254
 #: app/templates/dashboard.html:274 app/templates/dashboard.html:293
@@ -4722,135 +4722,135 @@ msgstr[1] "L'assurance de %(reg)s expire le %(date)s (%(days)s jours restants)."
 msgid "Expires"
 msgstr "Expire"
 
-#: app/services/notification_service.py:797
-#: app/services/notification_service.py:864
-#: app/services/notification_service.py:950
+#: app/services/notification_service.py:804
+#: app/services/notification_service.py:871
+#: app/services/notification_service.py:957
 msgid "Days left"
 msgstr "Jours restants"
 
-#: app/services/notification_service.py:843
+#: app/services/notification_service.py:850
 #, python-format
 msgid "ARC expiring in one day: %(reg)s"
 msgid_plural "ARC expiring in %(days)s days: %(reg)s"
 msgstr[0] "ARC expirant dans un jour : %(reg)s"
 msgstr[1] "ARC expirant dans %(days)s jours : %(reg)s"
 
-#: app/services/notification_service.py:850
+#: app/services/notification_service.py:857
 #, python-format
 msgid "ARC expiring soon: %(reg)s"
 msgstr "ARC bientôt expiré : %(reg)s"
 
-#: app/services/notification_service.py:853
+#: app/services/notification_service.py:860
 #, python-format
 msgid "The ARC for %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "The ARC for %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "L'ARC de %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "L'ARC de %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:908
-#: app/services/notification_service.py:1150
+#: app/services/notification_service.py:915
+#: app/services/notification_service.py:1157
 msgid "medical certificate"
 msgstr "certificat médical"
 
-#: app/services/notification_service.py:916
-#: app/services/notification_service.py:917 app/templates/dashboard.html:308
+#: app/services/notification_service.py:923
+#: app/services/notification_service.py:924 app/templates/dashboard.html:308
 msgid "SEP endorsement"
 msgstr "Qualification SEP"
 
-#: app/services/notification_service.py:930
+#: app/services/notification_service.py:937
 #, python-format
 msgid "%(label)s expiring in one day"
 msgid_plural "%(label)s expiring in %(days)s days"
 msgstr[0] "%(label)s expirant dans un jour"
 msgstr[1] "%(label)s expirant dans %(days)s jours"
 
-#: app/services/notification_service.py:937
+#: app/services/notification_service.py:944
 #, python-format
 msgid "%(label)s expiring soon"
 msgstr "%(label)s bientôt expiré"
 
-#: app/services/notification_service.py:940
+#: app/services/notification_service.py:947
 #, python-format
 msgid "Your %(label_lower)s expires on %(date)s (one day remaining)."
 msgid_plural "Your %(label_lower)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "Votre %(label_lower)s expire le %(date)s (un jour restant)."
 msgstr[1] "Votre %(label_lower)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:998
+#: app/services/notification_service.py:1005
 #, python-format
 msgid "Document expiring in one day: %(title)s"
 msgid_plural "Document expiring in %(days)s days: %(title)s"
 msgstr[0] "Document expirant dans un jour : %(title)s"
 msgstr[1] "Document expirant dans %(days)s jours : %(title)s"
 
-#: app/services/notification_service.py:1006
+#: app/services/notification_service.py:1013
 #, python-format
 msgid "Document expiring soon: %(title)s"
 msgstr "Document bientôt expiré : %(title)s"
 
-#: app/services/notification_service.py:1010
+#: app/services/notification_service.py:1017
 #, python-format
 msgid "'%(title)s' on %(reg)s expires on %(date)s (one day remaining)."
 msgid_plural "'%(title)s' on %(reg)s expires on %(date)s (%(days)s days remaining)."
 msgstr[0] "« %(title)s » sur %(reg)s expire le %(date)s (un jour restant)."
 msgstr[1] "« %(title)s » sur %(reg)s expire le %(date)s (%(days)s jours restants)."
 
-#: app/services/notification_service.py:1021
-#: app/services/notification_service.py:1088
+#: app/services/notification_service.py:1028
+#: app/services/notification_service.py:1095
 #: app/templates/documents/list.html:140
 msgid "Document"
 msgstr "Document"
 
-#: app/services/notification_service.py:1058
-#: app/services/notification_service.py:1155
+#: app/services/notification_service.py:1065
+#: app/services/notification_service.py:1162
 msgid "unknown"
 msgstr "inconnu"
 
-#: app/services/notification_service.py:1064
+#: app/services/notification_service.py:1071
 #, python-format
 msgid "Airworthiness review due in one day: %(ref)s on %(reg)s"
 msgid_plural "Airworthiness review due in %(days)s days: %(ref)s on %(reg)s"
 msgstr[0] "Révision de navigabilité dans un jour : %(ref)s sur %(reg)s"
 msgstr[1] "Révision de navigabilité dans %(days)s jours : %(ref)s sur %(reg)s"
 
-#: app/services/notification_service.py:1073
+#: app/services/notification_service.py:1080
 #, python-format
 msgid "Airworthiness review due: %(ref)s"
 msgstr "Révision de navigabilité : %(ref)s"
 
-#: app/services/notification_service.py:1077
+#: app/services/notification_service.py:1084
 #, python-format
 msgid "Document %(ref)s on %(reg)s requires review by %(date)s (one day)."
 msgid_plural "Document %(ref)s on %(reg)s requires review by %(date)s (%(days)s days)."
 msgstr[0] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (un jour)."
 msgstr[1] "Le document %(ref)s sur %(reg)s doit être révisé avant le %(date)s (%(days)s jours)."
 
-#: app/services/notification_service.py:1089
+#: app/services/notification_service.py:1096
 #: app/templates/maintenance/fleet.html:174
 #: app/templates/maintenance/hangar_sheet.html:48
 #: app/templates/maintenance/list.html:119
 msgid "Due"
 msgstr "Échéance"
 
-#: app/services/notification_service.py:1149
+#: app/services/notification_service.py:1156
 msgid "authorization"
 msgstr "autorisation"
 
-#: app/services/notification_service.py:1161
+#: app/services/notification_service.py:1168
 #, python-format
 msgid "%(label)s expires %(date)s"
 msgstr "%(label)s expire le %(date)s"
 
-#: app/services/notification_service.py:1173
+#: app/services/notification_service.py:1180
 #, python-format
 msgid "One renter authorization"
 msgid_plural "%(n)s renter authorizations"
 msgstr[0] "Une autorisation de location"
 msgstr[1] "%(n)s autorisations de location"
 
-#: app/services/notification_service.py:1179
-#: app/services/notification_service.py:1467
-#: app/services/notification_service.py:1470 app/templates/dashboard.html:296
+#: app/services/notification_service.py:1186
+#: app/services/notification_service.py:1474
+#: app/services/notification_service.py:1477 app/templates/dashboard.html:296
 #: app/templates/dashboard.html:314 app/templates/pilots/profile.html:145
 #, python-format
 msgid "one day"
@@ -4858,129 +4858,129 @@ msgid_plural "%(n)s days"
 msgstr[0] "un jour"
 msgstr[1] "%(n)s jours"
 
-#: app/services/notification_service.py:1189
+#: app/services/notification_service.py:1196
 #, python-format
 msgid "One renter authorization expiring soon"
 msgid_plural "%(n)s renter authorizations expiring soon"
 msgstr[0] "Une autorisation de location arrivant bientôt à expiration"
 msgstr[1] "%(n)s autorisations de location arrivant bientôt à expiration"
 
-#: app/services/notification_service.py:1195
+#: app/services/notification_service.py:1202
 msgid "Renter authorizations expiring soon"
 msgstr "Autorisations de location bientôt expirées"
 
-#: app/services/notification_service.py:1198
+#: app/services/notification_service.py:1205
 #, python-format
 msgid "%(items)s or medical validity dates expire within %(days)s."
 msgstr "%(items)s ou dates de validité médicale expirent dans %(days)s."
 
-#: app/services/notification_service.py:1256
+#: app/services/notification_service.py:1263
 #: app/templates/pilots/logbook.html:107
 #, python-format
 msgid "no matching flight on record yet (comfort zone: %(threshold)s days)."
 msgstr "aucun vol correspondant enregistré pour l'instant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1261
+#: app/services/notification_service.py:1268
 #: app/templates/pilots/logbook.html:109
 #, python-format
 msgid "%(days)s days since your last matching flight (comfort zone: %(threshold)s days)."
 msgstr "%(days)s jours depuis votre dernier vol correspondant (zone de confort : %(threshold)s jours)."
 
-#: app/services/notification_service.py:1272
+#: app/services/notification_service.py:1279
 #, python-format
 msgid "Personal minimums: one recency threshold exceeded"
 msgid_plural "Personal minimums: %(n)s recency thresholds exceeded"
 msgstr[0] "Minimums personnels : un seuil de récence dépassé"
 msgstr[1] "Minimums personnels : %(n)s seuils de récence dépassés"
 
-#: app/services/notification_service.py:1278
+#: app/services/notification_service.py:1285
 #: app/templates/config/notifications.html:47
 msgid "Personal minimums recency reminder"
 msgstr "Rappel de récence — minimums personnels"
 
-#: app/services/notification_service.py:1281
+#: app/services/notification_service.py:1288
 #, python-format
 msgid "You have exceeded one recency threshold in your personal minimums."
 msgid_plural "You have exceeded %(n)s recency thresholds in your personal minimums."
 msgstr[0] "Vous avez dépassé un seuil de récence dans vos minimums personnels."
 msgstr[1] "Vous avez dépassé %(n)s seuils de récence dans vos minimums personnels."
 
-#: app/services/notification_service.py:1370
+#: app/services/notification_service.py:1377
 #, python-format
 msgid "ARC expired on %(date)s"
 msgstr "ARC expiré le %(date)s"
 
-#: app/services/notification_service.py:1381
+#: app/services/notification_service.py:1388
 #, python-format
 msgid "ARC expires on %(date)s (one day remaining)"
 msgid_plural "ARC expires on %(date)s (%(days)s days remaining)"
 msgstr[0] "ARC expire le %(date)s (un jour restant)"
 msgstr[1] "ARC expire le %(date)s (%(days)s jours restants)"
 
-#: app/services/notification_service.py:1410
+#: app/services/notification_service.py:1417
 #, python-format
 msgid "One item pending review"
 msgid_plural "%(n)s items pending review"
 msgstr[0] "Un élément en attente de révision"
 msgstr[1] "%(n)s éléments en attente de révision"
 
-#: app/services/notification_service.py:1422
+#: app/services/notification_service.py:1429
 #, python-format
 msgid "One deferred item"
 msgid_plural "%(n)s deferred items"
 msgstr[0] "Un élément différé"
 msgstr[1] "%(n)s éléments différés"
 
-#: app/services/notification_service.py:1434
+#: app/services/notification_service.py:1441
 #, python-format
 msgid "Open question on %(ref)s, no update since %(date)s"
 msgstr "Question ouverte sur %(ref)s, sans mise à jour depuis le %(date)s"
 
-#: app/services/notification_service.py:1450
+#: app/services/notification_service.py:1457
 #, python-format
 msgid "Weekly airworthiness digest: one item needs attention"
 msgid_plural "Weekly airworthiness digest: %(n)s items need attention"
 msgstr[0] "Résumé hebdomadaire de navigabilité : un élément requiert votre attention"
 msgstr[1] "Résumé hebdomadaire de navigabilité : %(n)s éléments requièrent votre attention"
 
-#: app/services/notification_service.py:1456
+#: app/services/notification_service.py:1463
 #: app/templates/config/notifications.html:54
 msgid "Weekly airworthiness digest"
 msgstr "Résumé hebdomadaire de navigabilité"
 
-#: app/services/notification_service.py:1459
+#: app/services/notification_service.py:1466
 #, python-format
 msgid "These airworthiness items across the hangar's aircraft still need attention: items pending review or deferred, ARCs expiring within %(days)s, and open questions without an update for %(stale)s or more."
 msgstr "Ces éléments de navigabilité des aéronefs du hangar requièrent encore votre attention : éléments en attente de révision ou différés, ARC expirant d'ici %(days)s, et questions ouvertes sans mise à jour depuis %(stale)s ou plus."
 
-#: app/services/notification_service.py:1548
+#: app/services/notification_service.py:1555
 #, python-format
 msgid "%(kind)s: one new"
 msgid_plural "%(kind)s: %(n)s new"
 msgstr[0] "%(kind)s : un nouveau"
 msgstr[1] "%(kind)s : %(n)s nouveaux"
 
-#: app/services/notification_service.py:1562
+#: app/services/notification_service.py:1569
 #, python-format
 msgid "Data checks: one new difference to review"
 msgid_plural "Data checks: %(n)s new differences to review"
 msgstr[0] "Vérifications des données : un nouvel écart à examiner"
 msgstr[1] "Vérifications des données : %(n)s nouveaux écarts à examiner"
 
-#: app/services/notification_service.py:1568
+#: app/services/notification_service.py:1575
 #: app/templates/config/notifications.html:55
 msgid "Weekly data checks digest"
 msgstr "Résumé hebdomadaire des vérifications des données"
 
-#: app/services/notification_service.py:1571
+#: app/services/notification_service.py:1578
 msgid "Since the last digest, the daily data checks found new differences between logged flights and their GPS tracks or counters. Review them under Configuration → Data checks: use the GPS value, correct the logbook, or dismiss them."
 msgstr "Depuis le dernier résumé, les vérifications quotidiennes ont trouvé de nouveaux écarts entre les vols enregistrés et leurs traces GPS ou leurs compteurs. Examinez-les dans Configuration → Vérifications des données : utilisez la valeur GPS, corrigez le carnet ou écartez-les."
 
-#: app/services/notification_service.py:1689
+#: app/services/notification_service.py:1696
 msgid "Welcome to your OpenHangar instance"
 msgstr "Bienvenue dans votre instance OpenHangar"
 
-#: app/services/notification_service.py:1692
+#: app/services/notification_service.py:1699
 msgid ""
 "Welcome to OpenHangar! Your instance is set up and email delivery is working.\n"
 "\n"
@@ -6069,7 +6069,7 @@ msgstr "Cette fonctionnalité n’est pas encore disponible — elle est prévue
 #: app/templates/config/tenant_create.html:16 app/templates/errors/403.html:23
 #: app/templates/errors/404.html:23 app/templates/gps/import_upload.html:25
 #: app/templates/logbook_photos/corners.html:15
-#: app/templates/logbook_photos/detail.html:109
+#: app/templates/logbook_photos/detail.html:110
 #: app/templates/logbook_photos/new.html:36
 #: app/templates/maintenance/amp_export.html:16
 #: app/templates/maintenance/hangar_sheet.html:9
@@ -7104,7 +7104,7 @@ msgstr "Photos"
 #: app/templates/airworthiness/document_form.html:62
 #: app/templates/airworthiness/stc_form.html:48
 #: app/templates/airworthiness/wishlist_form.html:43
-#: app/templates/logbook_photos/detail.html:73
+#: app/templates/logbook_photos/detail.html:74
 #: app/templates/maintenance/amp_declaration_form.html:247
 msgid "Add"
 msgstr "Ajouter"
@@ -11158,7 +11158,7 @@ msgid "Recorded: kept as it is"
 msgstr "Enregistré : conservé tel quel"
 
 #: app/templates/flights/_grid_table.html:15
-#: app/templates/logbook_photos/detail.html:48
+#: app/templates/logbook_photos/detail.html:49
 msgid "Hard to read"
 msgstr "Difficile à lire"
 
@@ -11751,7 +11751,7 @@ msgstr "Départ/arrivée correspondent au démarrage/arrêt moteur (bloc départ
 #: app/templates/logbook_photos/archive.html:33
 #: app/templates/logbook_photos/corners.html:11
 #: app/templates/logbook_photos/detail.html:13
-#: app/templates/logbook_photos/detail.html:166
+#: app/templates/logbook_photos/detail.html:169
 #: app/templates/logbook_photos/new.html:48
 #: app/templates/partials/_logbook_table.html:105
 #: app/templates/pilots/entry_detail.html:180
@@ -12462,7 +12462,7 @@ msgstr "Une copie scannée de chaque carnet papier, faite des photos de ses page
 
 #: app/templates/logbook_photos/archive.html:13
 #: app/templates/logbook_photos/detail.html:3
-#: app/templates/logbook_photos/detail.html:105
+#: app/templates/logbook_photos/detail.html:106
 #: app/templates/pwa/open_file.html:13
 msgid "Logbook photos"
 msgstr "Photos de carnet"
@@ -12499,7 +12499,7 @@ msgstr "Aucune page de carnet photographiée pour l’instant. Les photos ajout�
 
 #: app/templates/logbook_photos/corners.html:3
 #: app/templates/logbook_photos/corners.html:9
-#: app/templates/logbook_photos/detail.html:20
+#: app/templates/logbook_photos/detail.html:21
 msgid "Place the page corners"
 msgstr "Placer les coins de la page"
 
@@ -12585,162 +12585,171 @@ msgstr "page de gauche ou double page"
 msgid "corners placed by hand"
 msgstr "coins placés à la main"
 
-#: app/templates/logbook_photos/detail.html:81
+#: app/templates/logbook_photos/detail.html:17
+msgid "The original photo was deleted: this is the page straightened from it."
+msgstr "La photo d’origine a été supprimée : voici la page redressée à partir de celle-ci."
+
+#: app/templates/logbook_photos/detail.html:82
 #, python-format
 msgid "Photo: %(value)s"
 msgstr "Photo : %(value)s"
 
-#: app/templates/logbook_photos/detail.html:114
+#: app/templates/logbook_photos/detail.html:115
 msgid "These photos have been reviewed and their flights saved."
 msgstr "Ces photos ont été vérifiées et leurs vols enregistrés."
 
-#: app/templates/logbook_photos/detail.html:117
+#: app/templates/logbook_photos/detail.html:116
+#, python-format
+msgid "The original photos are kept until %(date)s, then only the straightened pages."
+msgstr "Les photos d’origine sont conservées jusqu’au %(date)s, ensuite seulement les pages redressées."
+
+#: app/templates/logbook_photos/detail.html:120
 msgid "The photos are being read. This takes a few minutes: reload this page to see the proposed flights."
 msgstr "Les photos sont en cours de lecture. Cela prend quelques minutes : rechargez cette page pour voir les vols proposés."
 
-#: app/templates/logbook_photos/detail.html:122
+#: app/templates/logbook_photos/detail.html:125
 msgid "The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still."
 msgstr "La page du carnet n’a pas été trouvée sur la photo. Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct, en tenant le téléphone immobile."
 
-#: app/templates/logbook_photos/detail.html:123
-#: app/templates/logbook_photos/detail.html:142
+#: app/templates/logbook_photos/detail.html:126
+#: app/templates/logbook_photos/detail.html:145
 msgid "Or show where the page is: use “Place the page corners” under the photo."
 msgstr "Ou indiquez où se trouve la page : utilisez « Placer les coins de la page » sous la photo."
 
-#: app/templates/logbook_photos/detail.html:125
+#: app/templates/logbook_photos/detail.html:128
 #, python-format
 msgid "The logbook reader could not read these photos (%(error)s)."
 msgstr "Le lecteur de carnets n’a pas pu lire ces photos (%(error)s)."
 
-#: app/templates/logbook_photos/detail.html:129
+#: app/templates/logbook_photos/detail.html:132
 msgid "Read again"
 msgstr "Relire"
 
-#: app/templates/logbook_photos/detail.html:134
+#: app/templates/logbook_photos/detail.html:137
 msgid "Reading these pages and proposing the flights they contain comes next; for now the photos are kept here."
 msgstr "La lecture de ces pages et la proposition des vols qu’elles contiennent arrivent bientôt ; pour l’instant, les photos sont conservées ici."
 
-#: app/templates/logbook_photos/detail.html:140
+#: app/templates/logbook_photos/detail.html:143
 msgid "The aircraft logbook photo could not be read."
 msgstr "La photo du carnet de vol cellule n’a pas pu être lue."
 
-#: app/templates/logbook_photos/detail.html:140
+#: app/templates/logbook_photos/detail.html:143
 msgid "The pilot logbook photo could not be read."
 msgstr "La photo du carnet de vol du pilote n’a pas pu être lue."
 
-#: app/templates/logbook_photos/detail.html:141
+#: app/templates/logbook_photos/detail.html:144
 msgid "Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still."
 msgstr "Reprenez-la bien à la verticale, sur un fond uni, à l’abri du soleil direct, en tenant le téléphone immobile."
 
-#: app/templates/logbook_photos/detail.html:147
+#: app/templates/logbook_photos/detail.html:150
 msgid "The logbook reader of this server is too old to use the corners placed by hand: it looked for the pages itself. Ask the server’s administrator to update the reader."
 msgstr "Le lecteur de carnets de ce serveur est trop ancien pour utiliser les coins placés à la main : il a cherché les pages lui-même. Demandez à l’administrateur du serveur de mettre le lecteur à jour."
 
-#: app/templates/logbook_photos/detail.html:153
+#: app/templates/logbook_photos/detail.html:156
 msgid "Show or hide the photos"
 msgstr "Afficher ou masquer les photos"
 
-#: app/templates/logbook_photos/detail.html:156
+#: app/templates/logbook_photos/detail.html:159
 msgid "Show as a grid"
 msgstr "Afficher en grille"
 
-#: app/templates/logbook_photos/detail.html:163
+#: app/templates/logbook_photos/detail.html:166
 msgid "Where your logbooks in OpenHangar stop"
 msgstr "Où s’arrêtent vos carnets dans OpenHangar"
 
-#: app/templates/logbook_photos/detail.html:167
+#: app/templates/logbook_photos/detail.html:170
 #, python-format
 msgid "counters %(flight)s / %(engine)s"
 msgstr "compteurs %(flight)s / %(engine)s"
 
-#: app/templates/logbook_photos/detail.html:168
+#: app/templates/logbook_photos/detail.html:171
 msgid "no flight with counters recorded yet"
 msgstr "aucun vol avec compteurs enregistré pour l’instant"
 
-#: app/templates/logbook_photos/detail.html:172
+#: app/templates/logbook_photos/detail.html:175
 msgid "Your pilot logbook"
 msgstr "Votre carnet de vol"
 
-#: app/templates/logbook_photos/detail.html:174
+#: app/templates/logbook_photos/detail.html:177
 msgid "no flight recorded yet"
 msgstr "aucun vol enregistré pour l’instant"
 
-#: app/templates/logbook_photos/detail.html:184
+#: app/templates/logbook_photos/detail.html:187
 #, python-format
 msgid "One new flight"
 msgid_plural "%(n)s new flights"
 msgstr[0] "Un nouveau vol"
 msgstr[1] "%(n)s nouveaux vols"
 
-#: app/templates/logbook_photos/detail.html:185
+#: app/templates/logbook_photos/detail.html:188
 msgid "Check each value against its photo above it; values with a yellow border were hard to read. Untick a row to leave it out."
 msgstr "Vérifiez chaque valeur avec sa photo au-dessus ; les valeurs bordées de jaune étaient difficiles à lire. Décochez une ligne pour l’écarter."
 
-#: app/templates/logbook_photos/detail.html:186
+#: app/templates/logbook_photos/detail.html:189
 msgid "Flights also in your pilot logbook show its values too, and are saved as one flight."
 msgstr "Les vols présents aussi dans votre carnet de vol en affichent les valeurs et sont enregistrés comme un seul vol."
 
-#: app/templates/logbook_photos/detail.html:193
+#: app/templates/logbook_photos/detail.html:196
 msgid "From your pilot logbook"
 msgstr "De votre carnet de vol"
 
-#: app/templates/logbook_photos/detail.html:216
+#: app/templates/logbook_photos/detail.html:219
 #, python-format
 msgid "One recorded flight the photos can complete"
 msgid_plural "%(n)s recorded flights the photos can complete"
 msgstr[0] "Un vol enregistré que les photos peuvent compléter"
 msgstr[1] "%(n)s vols enregistrés que les photos peuvent compléter"
 
-#: app/templates/logbook_photos/detail.html:217
+#: app/templates/logbook_photos/detail.html:220
 msgid "Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept."
 msgstr "Les valeurs mises en évidence manquent au vol enregistré : cochez celles à ajouter (les valeurs difficiles à lire sont décochées au départ). Quand la photo indique autre chose que ce qui est enregistré, la valeur enregistrée est conservée."
 
-#: app/templates/logbook_photos/detail.html:222
+#: app/templates/logbook_photos/detail.html:225
 #, python-format
 msgid "One flight already recorded"
 msgid_plural "%(n)s flights already recorded"
 msgstr[0] "Un vol déjà enregistré"
 msgstr[1] "%(n)s vols déjà enregistrés"
 
-#: app/templates/logbook_photos/detail.html:227
+#: app/templates/logbook_photos/detail.html:230
 #, python-format
 msgid "One flight only in your pilot logbook"
 msgid_plural "%(n)s flights only in your pilot logbook"
 msgstr[0] "Un vol présent uniquement dans votre carnet de vol"
 msgstr[1] "%(n)s vols présents uniquement dans votre carnet de vol"
 
-#: app/templates/logbook_photos/detail.html:228
+#: app/templates/logbook_photos/detail.html:231
 msgid "Saved in your pilot logbook, like an imported entry."
 msgstr "Enregistré dans votre carnet de vol, comme une entrée importée."
 
-#: app/templates/logbook_photos/detail.html:245
+#: app/templates/logbook_photos/detail.html:248
 #, python-format
 msgid "One recorded flight your pilot logbook can complete"
 msgid_plural "%(n)s recorded flights your pilot logbook can complete"
 msgstr[0] "Un vol enregistré que votre carnet de vol peut compléter"
 msgstr[1] "%(n)s vols enregistrés que votre carnet de vol peut compléter"
 
-#: app/templates/logbook_photos/detail.html:250
+#: app/templates/logbook_photos/detail.html:253
 #, python-format
 msgid "One pilot logbook row already recorded"
 msgid_plural "%(n)s pilot logbook rows already recorded"
 msgstr[0] "Une ligne du carnet de vol déjà enregistrée"
 msgstr[1] "%(n)s lignes du carnet de vol déjà enregistrées"
 
-#: app/templates/logbook_photos/detail.html:255
+#: app/templates/logbook_photos/detail.html:258
 #: app/templates/logbook_photos/grid.html:18
 msgid "Save these flights"
 msgstr "Enregistrer ces vols"
 
-#: app/templates/logbook_photos/detail.html:256
+#: app/templates/logbook_photos/detail.html:259
 msgid "Nothing is saved until you press this button."
 msgstr "Rien n’est enregistré avant que vous appuyiez sur ce bouton."
 
-#: app/templates/logbook_photos/detail.html:258
+#: app/templates/logbook_photos/detail.html:261
 msgid "No new flights were found on these pages."
 msgstr "Aucun nouveau vol n’a été trouvé sur ces pages."
 
-#: app/templates/logbook_photos/detail.html:268
+#: app/templates/logbook_photos/detail.html:271
 msgid "Discard these photos"
 msgstr "Supprimer ces photos"
 

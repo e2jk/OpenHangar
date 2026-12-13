@@ -611,6 +611,13 @@ def run_daily_checks(app: Any) -> None:
                 )
 
                 purge_expired(app.config.get("UPLOAD_FOLDER", "/data/uploads"))
+                from services import (  # pyright: ignore[reportMissingImports]
+                    logbook_photo_retention,
+                )
+
+                logbook_photo_retention.run(
+                    app.config.get("UPLOAD_FOLDER", "/data/uploads")
+                )
                 from services.tracks_gif_cache import (  # pyright: ignore[reportMissingImports]
                     cleanup_stale_gifs,
                 )

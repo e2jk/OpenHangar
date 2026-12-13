@@ -67,6 +67,7 @@ than by the application — those are documented inline in
 | [`OPENHANGAR_OPENAIP_API_KEY`](#openhangar_openaip_api_key) | No | — | [Maps](#maps) |
 | [`OPENHANGAR_GEOCODER_URL`](#openhangar_geocoder_url) | No | `https://nominatim.openstreetmap.org` | [Maps](#maps) |
 | [`OPENHANGAR_LOGBOOK_READER_URL`](#openhangar_logbook_reader_url) | No | *(off)* | [Logbook reader](#logbook-reader) |
+| [`OPENHANGAR_LOGBOOK_PHOTO_KEEP_MONTHS`](#openhangar_logbook_photo_keep_months) | No | `6` | [Logbook reader](#logbook-reader) |
 | [`OPENHANGAR_READER_THREADS`](#openhangar_reader_threads) | No | *(number of CPUs)* | [Logbook reader](#logbook-reader) |
 | [`OPENHANGAR_READER_PORT`](#openhangar_reader_port) | No | `8080` | [Logbook reader](#logbook-reader) |
 | [`OPENHANGAR_READER_MODEL_DIR`](#openhangar_reader_model_dir) | No | `/models` | [Logbook reader](#logbook-reader) |
@@ -859,6 +860,26 @@ See [Self-hosting → Logbook photo reading](self-hosting.md#logbook-photo-readi
   pinned version checked against its SHA-256) on first start into its
   `/models` volume, and only then reports ready. It needs no API key and
   makes no other outside connection.
+
+### `OPENHANGAR_LOGBOOK_PHOTO_KEEP_MONTHS`
+
+How long the original logbook photos are kept once their flights are saved.
+
+- **Default:** `6` (months).
+- **Format:** a whole number of months; `0` keeps the originals for ever.
+  Anything else is ignored, with a warning in the log (the default is used).
+- **Effect:** each logbook photo is kept twice: as taken, and as the page
+  the reader straightened from it (what the logbook archive shows). The
+  original is what allows placing the page corners by hand when the
+  straightening went wrong, so it is kept while the update is pending and
+  for this many months after its flights are saved. The daily job then
+  moves it to the trash (`_trash/` in the uploads folder), and deletes it
+  from there 30 days later. A photo the reader couldn't straighten keeps
+  its original: it is the only image of that page. Until it goes, the
+  update's page says when.
+- **Use case:** a longer time to be able to fix a straightened page long
+  after; `0` to keep every photo as taken; a shorter time to save disk
+  space and backup size.
 
 The three variables below are read by the reader container itself (set them
 on the `reader` service, not on the web one). The defaults suit most setups.

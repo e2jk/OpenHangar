@@ -331,6 +331,10 @@ arrow keys move the handle in focus, finely, or five times faster with
 Shift. **Save and read again** reads the photos again from these corners;
 **Let the reader find the pages again** forgets them.
 
+Once the flights of an update are saved, its original photos are kept for
+6 months (your server's administrator can change this), then only the
+straightened pages: the update's page says until when.
+
 The review is laid out like the paper pages: each value sits under the
 photo of its own cell, so you can check it at a glance, and values that
 were hard to read are highlighted. Rows fall into three groups:

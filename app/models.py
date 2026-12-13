@@ -5542,6 +5542,9 @@ class LogbookPhotoUpdate(db.Model):
     )
     # Reading by the logbook reader (#695): None when it isn't enabled;
     # "queued", then "done" (rows proposed) or "failed" (reading_error).
+    # When its flights were saved: its photos' originals go to the trash
+    # some months later (#890, services.logbook_photo_retention).
+    saved_at = db.Column(db.DateTime(timezone=True), nullable=True)
     reading_status = db.Column(db.String(16), nullable=True)
     reading_error = db.Column(db.String(32), nullable=True)
     reading_result = db.Column(db.Text, nullable=True)  # JSON list of rows
@@ -5583,3 +5586,9 @@ class LogbookPhoto(db.Model):
     # fractions of the photo's width and height (a lone photo of a spread
     # holds both pages, left first). None: the reader finds the pages.
     corners = db.Column(db.JSON, nullable=True)
+    # The original photo, once its page was straightened and its update
+    # saved some months ago, goes to the trash (#890): its path there
+    # (relative to UPLOAD_FOLDER) until it is purged a month later, and when.
+    # `filename` then no longer exists; the straightened page stays.
+    original_trash = db.Column(db.String(160), nullable=True)
+    original_trashed_at = db.Column(db.DateTime(timezone=True), nullable=True)

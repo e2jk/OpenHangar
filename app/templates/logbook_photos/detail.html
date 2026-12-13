@@ -14,6 +14,7 @@
         {% if update.photos|selectattr('spread', 'gt', 1)|list %}— {{ _('Spread %(n)s', n=p.spread) }}{% endif %}
         — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
         {% if p.corners %}<span class="badge text-bg-secondary ms-1">{{ _('corners placed by hand') }}</span>{% endif %}
+        {% if p.original_trashed_at %}<span class="d-block small">{{ _('The original photo was deleted: this is the page straightened from it.') }}</span>{% endif %}
         {% if update.status != 'saved' %}
         <a class="btn btn-sm btn-outline-secondary ms-1 py-0" data-page-corners-link
            href="{{ url_for('logbook_photos.corners', update_id=update.id, book=p.book, spread=p.spread) }}">
@@ -111,7 +112,9 @@
   </div>
 
   {% if update.status == 'saved' %}
-  <div class="alert alert-success">{{ _('These photos have been reviewed and their flights saved.') }}</div>
+  <div class="alert alert-success">{{ _('These photos have been reviewed and their flights saved.') }}
+    {% if originals_kept_until %}<div class="small mt-1" id="logbook-originals-kept-until">{{ _('The original photos are kept until %(date)s, then only the straightened pages.', date=originals_kept_until.date().isoformat()) }}</div>{% endif %}
+  </div>
   {% elif update.reading_status == 'queued' %}
   <div class="alert alert-info" id="logbook-reading-queued">
     <i class="bi bi-hourglass-split me-1"></i>{{ _('The photos are being read. This takes a few minutes: reload this page to see the proposed flights.') }}
