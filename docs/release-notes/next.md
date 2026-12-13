@@ -1,4 +1,20 @@
 # Log several flights at once
 
+- **Log several flights at once:** a compact, spreadsheet-like grid (on a
+  large screen) to type in a run of flights, one per line, with the columns
+  of the airframe and pilot logbooks. The date, registration, pilot, next departure
+  and counters carry down from one line to the next. With a start counter,
+  both times give the end counter, and both counters give the end time
+  (values worked out are in italics; typed ones are never changed). Times
+  that disagree with the counters turn red, and missing values only warn.
+  Airfields are suggested as you type, dates have a calendar, fuel left can
+  be a fraction like 3/8, and each flight can have a one-line note. Find it
+  on "Log a flight" and next to "Update from photos" (#885).
+- **Logbook photos in the grid:** what was read from logbook photos can
+  also be shown in that grid, one line per paper line with the photo of
+  the line underneath, to check and correct it in a layout close to the
+  paper logbook. Recorded flights are locked; only the values they lack
+  can be added. The review page stays as it is: **Show as a grid** and
+  **Show as the review page** switch between the two.
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.

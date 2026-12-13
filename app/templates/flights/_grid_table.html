@@ -1,0 +1,93 @@
+{# The several-flights grid (#885), drawn the same on the "Log several
+   flights at once" page and the logbook-photo grid view. Import it with
+   context: it reads columns, labels, short_labels, groups, separators,
+   lines, errors, notes_max, aircraft_data, own_name and max_lines, and on
+   the logbook-photo view metas, update and form. #}
+
+{% macro grid_cell(i, column, line, meta) %}
+{% set key = 'r' ~ i ~ '_' ~ column.name %}
+{% set value = line.get(column.name, '') %}
+{% set error = errors.get(key) %}
+{% set locked = meta and column.name in meta.locked %}
+{% set conflict = meta.conflicts.get(column.name) if meta else none %}
+{% set doubtful = meta and column.name in meta.doubtful and not locked %}
+{% set classes = (' is-invalid' if error else '') ~ (' oh-grid-locked' if locked else '') ~ (' oh-grid-doubt' if doubtful else '') ~ (' oh-grid-conflict' if conflict else '') %}
+{% set tip = error or (_('The photo says %(value)s: the recorded value is kept.', value=conflict) if conflict else (_('Recorded: kept as it is') if locked else (_('Hard to read') if doubtful else labels[column.name]))) %}
+<td{% if column.name in separators %} class="oh-grid-sep"{% endif %}>
+  {% if column.kind == 'role' %}
+  <select class="form-select{{ classes }}" name="{{ key }}" data-col="{{ column.name }}"
+          aria-label="{{ labels[column.name] }}" title="{{ tip }}"{% if locked %} disabled{% endif %}>
+    <option value="pic"{% if value in ('', 'pic') %} selected{% endif %}>{{ _('PIC') }}</option>
+    <option value="dual"{% if value == 'dual' %} selected{% endif %}>{{ _('Dual') }}</option>
+    <option value="none"{% if value == 'none' %} selected{% endif %} title="{{ _('Not in my logbook') }}">—</option>
+  </select>
+  {% else %}
+  <input class="form-control{{ classes }}" type="text" name="{{ key }}" value="{{ value }}"
+         data-col="{{ column.name }}" aria-label="{{ labels[column.name] }}" autocomplete="off"
+         {% if locked %}readonly{% endif %}
+         {% if column.kind in ('time', 'counter', 'count', 'duration') %}inputmode="decimal"{% endif %}
+         {% if column.kind == 'date' %}placeholder="DD/MM"{% elif column.kind == 'time' %}placeholder="HH:MM"{% elif column.kind == 'fuel' %}placeholder="3/8"{% endif %}
+         {% if column.kind == 'icao' and not locked %}data-airport-ac="{{ url_for('airport_search') }}"{% endif %}
+         {% if column.kind == 'notes' %}maxlength="{{ notes_max }}"{% endif %}
+         title="{{ tip }}">
+  {% if column.kind == 'date' and not locked %}<button type="button" class="oh-grid-cal" tabindex="-1" data-grid-cal
+          title="{{ _('Choose a date (Alt+Down)') }}" aria-label="{{ _('Choose a date') }}"><i class="bi bi-calendar3"></i></button>{% endif %}
+  {% endif %}
+</td>
+{% endmacro %}
+
+{% macro grid_table(action, submit_label) %}
+<form method="POST" action="{{ action }}" id="flight-grid" autocomplete="off"
+      data-aircraft="{{ aircraft_data | tojson | forceescape }}"
+      data-own-name="{{ own_name }}" data-max-lines="{{ max_lines }}">
+  <input type="hidden" name="rows" value="{{ lines|length }}" data-grid-rows>
+  {% if errors %}<p class="small text-danger mb-1">{{ _('Hover a red-framed cell to see what to correct.') }}</p>{% endif %}
+  <div class="oh-grid-scroll mb-2">
+    <table class="table table-sm table-borderless oh-grid-table mb-0">
+      <thead>
+        <tr class="oh-grid-groups">
+          <th></th>
+          {% for label, span in groups %}<th colspan="{{ span }}" scope="colgroup"{% if not loop.first %} class="oh-grid-sep"{% endif %}>{{ label }}</th>{% endfor %}
+        </tr>
+        <tr>
+          <th scope="col">#</th>
+          {% for c in columns %}<th scope="col" title="{{ labels[c.name] }}"{% if c.name in separators %} class="oh-grid-sep"{% endif %}>{{ short_labels[c.name] }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        {% set i = loop.index0 %}
+        {% set meta = metas[i] if metas is defined and metas and i < metas|length else none %}
+        <tr data-grid-line{% if meta and meta.recorded %} class="oh-grid-recorded"{% endif %}>
+          <td class="text-muted oh-mono text-nowrap" data-grid-number{% if meta and meta.label %} title="{{ meta.label }}"{% endif %}>
+            {%- if meta and meta.key -%}
+            <input type="hidden" name="r{{ i }}_row" value="{{ meta.key }}">
+            {%- if meta.recorded -%}<i class="bi bi-lock" title="{{ _('Recorded flight: only the values it lacks can be added') }}"></i>
+            {%- else -%}<input class="form-check-input me-1" type="checkbox" name="r{{ i }}_include" value="1" data-grid-include
+                   aria-label="{{ _('Save this flight') }}" title="{{ _('Untick to leave this line out') }}"
+                   {% if not form or form.get('r' ~ i ~ '_include') == '1' %}checked{% endif %}>
+            {%- endif -%}
+            {%- endif -%}
+            <span data-grid-index>{{ loop.index }}</span>
+          </td>
+          {% for c in columns %}{{ grid_cell(i, c, line, meta) }}{% endfor %}
+        </tr>
+        {% if meta and meta.strips %}
+        <tr class="oh-grid-strip" aria-hidden="true">
+          <td></td>
+          <td colspan="{{ columns|length }}">
+            {% for book, number in meta.strips %}<img alt="" loading="lazy" src="{{ url_for('logbook_photos.strip', update_id=update.id, book=book, row=number) }}">{% endfor %}
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <button type="submit" class="btn btn-sm btn-ac-primary"><i class="bi bi-check2-circle me-1"></i>{{ submit_label }}</button>
+    <span class="small text-muted" data-grid-missing hidden>{{ _('Some values are missing (amber): the flights are saved anyway.') }}</span>
+    <span class="small text-warning-emphasis" data-grid-confirm hidden>{{ _('Some values are missing (amber). Click Save again to save the flights anyway.') }}</span>
+  </div>
+</form>
+{% endmacro %}

@@ -139,6 +139,9 @@
             data-bs-target="#logbook-photo-panel" aria-expanded="false" aria-controls="logbook-photo-panel">
       <i class="bi bi-images me-1"></i>{{ _('Show or hide the photos') }}
     </button>
+    <a href="{{ url_for('logbook_photos.grid_page', update_id=update.id) }}" class="btn btn-sm btn-outline-secondary d-none d-lg-inline-block" id="logbook-grid-link">
+      <i class="bi bi-table me-1"></i>{{ _('Show as a grid') }}
+    </a>
   </p>
   <div class="collapse mb-4" id="logbook-photo-panel">{{ photo_grid(update) }}</div>
 

@@ -248,6 +248,47 @@ into its original import, your pilot logbook, or another aircraft's.
 
 ---
 
+### Logging several flights at once
+
+To type in a run of flights, for example a few lines of a paper logbook, use
+**Log several flights at once** on your pilot logbook or an aircraft's flights
+(on a large screen). It is a compact grid, one flight per line, with the
+columns of the airframe and pilot logbooks side by side.
+
+- **Values carry down.** The date, registration and pilot carry down to the
+  next line until you change them. Each destination becomes the next
+  departure, and each counter's end becomes the next line's start. The
+  first line starts from the aircraft's latest saved flight.
+- **The page grows.** Start typing in the last line and a new one appears
+  below it. Enter and the up and down arrows move between lines.
+- **One aircraft or several.** A registration of the fleet makes a flight
+  in that aircraft's logbook. Any other registration goes only into your
+  own pilot logbook. Change the registration where the aircraft changes,
+  and the lines below follow.
+- **Your role.** **Me** says whether the flight goes in your logbook: as
+  PIC, as dual, or not at all (**—**, another pilot's flight). Typing
+  another pilot's name sets it to **—**.
+- **Times and counters complete each other.** For the flight counter
+  (takeoff and landing) and the engine counter (off and on): with the start
+  counter and both times, the end counter is worked out; with both counters
+  and the start time, the end time is. Durations too. Worked-out values are
+  in italics and follow every change, down to the next lines (a calculated
+  end is the next line's start). A value you type is never changed: type
+  over a worked-out value to keep yours, clear it to have it worked out
+  again.
+- **Checks.** When clock times and counters disagree by more than 0.2 h, or
+  a counter ends below where it starts, the times and counters turn red. Once you leave a line, its missing values turn
+  amber. They never stop the save: if some weren't shown yet, the first
+  click on Save shows them and the second saves, to be completed later. Only a value that can't be read
+  (a time like 25:70) stops the save.
+- **Helpers.** From and To suggest airfields as you type (code or name).
+  Dates can be typed as 13/11, 13.11.25 or 2025-11-13, or picked with the
+  calendar in the cell (Alt+Down). Fuel left takes litres or a fraction of
+  the tanks, like 3/8 (rounded to the nearest 5 L). Notes take one line of
+  comments.
+
+---
+
 ### Updating logbooks from photos
 
 Flights written in a paper logbook — the aircraft's airframe logbook, your
@@ -300,6 +341,18 @@ your block and function times, with you as its pilot. A flight in only one
 book stays on its own: another pilot's flight only appears in the aircraft's
 logbook; a flight on another aircraft only in yours (it is saved in your
 logbook like an imported entry).
+
+On a large screen, **Show as a grid** shows the same reading in the grid of
+[Logging several flights at once](#logging-several-flights-at-once): one
+line per paper line, in the order of the page, with the photo of that line
+underneath — the closest to the paper logbook. New flights can be corrected
+there, or unticked to leave them out, and the grid's helpers work as when
+typing flights (carried values, counters and times worked out and checked).
+Recorded flights are locked (shown with a padlock): only the values they
+lack can be added, and a value the photo reads differently keeps the
+recorded one (point at it to see what the photo says). Hard-to-read values
+have a dotted frame. An empty line at the bottom takes a flight the photos
+missed. **Show as the review page** goes back; both save the same way.
 
 Nothing is saved until you press **Save these flights**. Counters of new
 airframe rows continue from the row above, and a value that doesn't fit
