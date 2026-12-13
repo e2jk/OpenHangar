@@ -64,7 +64,6 @@ COLUMNS: tuple[GridColumn, ...] = (
     GridColumn("notes", "notes", False),
 )
 NOTES_MAX = 1000
-_BY_NAME = {c.name: c for c in COLUMNS}
 
 
 def labels() -> dict[str, str]:
