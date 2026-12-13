@@ -33,6 +33,7 @@ def test_start_runs_once_in_an_app_context(
         return 0
 
     monkeypatch.setattr(data_check_runner.threading, "Thread", DeferredThread)
+    monkeypatch.setitem(app.config, "DATA_CHECKS_IN_BACKGROUND", True)
     monkeypatch.setattr(data_check_runner, "refresh_open_count", refresh)
     with app.app_context():
         assert data_check_runner.status(1) is None
@@ -142,5 +143,28 @@ def test_thread_start_failure_releases_local_slot(
     with app.app_context():
         with monkeypatch.context() as patch:
             patch.setattr(data_check_runner.threading, "Thread", UnavailableThread)
+            patch.setitem(app.config, "DATA_CHECKS_IN_BACKGROUND", True)
             assert not data_check_runner.start(app, 1)
         assert data_check_runner.run(1)
+
+
+def test_runs_in_the_request_when_testing(
+    app: Flask, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not in a thread of its own while testing: it would share the tests'
+    one database connection with the next request."""
+    calls: list[int] = []
+
+    def refresh(tenant_id: int, *, force: bool) -> int:
+        calls.append(tenant_id)
+        return 0
+
+    def no_thread(**_kwargs: Any) -> None:
+        raise AssertionError("no thread while testing")
+
+    monkeypatch.setattr(data_check_runner, "refresh_open_count", refresh)
+    monkeypatch.setattr(data_check_runner.threading, "Thread", no_thread)
+    with app.app_context():
+        assert data_check_runner.start(app, 3)
+        assert calls == [3]
+        assert data_check_runner.status(3) == "completed"

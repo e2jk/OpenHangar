@@ -109,10 +109,19 @@ def _worker(slot: tuple[Flask, int], force: bool) -> None:
 
 
 def start(app: Flask, tenant_id: int, *, force: bool = False) -> bool:
-    """Dispatch a check, returning False when dispatch is already pending."""
+    """Dispatch a check, returning False when dispatch is already pending.
+
+    In the background, unless `DATA_CHECKS_IN_BACKGROUND` (app config) is
+    off, as it is when testing: the tests' requests all share one SQLite
+    connection, and a check still running when the test's next request
+    came in used it at the same time ("bad parameter or other API misuse").
+    """
     slot = (app, tenant_id)
     if not _claim(slot):
         return False
+    if not app.config.get("DATA_CHECKS_IN_BACKGROUND", not app.testing):
+        _worker(slot, force)
+        return True
     try:
         threading.Thread(
             target=_worker, args=(slot, force), name="data-checks", daemon=True

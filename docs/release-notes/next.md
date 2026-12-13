@@ -18,3 +18,10 @@
   **Show as the review page** switch between the two.
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.
+
+**Maintenance**
+
+- A test that sometimes failed at random ("bad parameter or other API
+  misuse" from SQLite) is fixed: while testing, the data checks the
+  Configuration page starts now run in the request rather than in a
+  background thread that shared the tests' database connection.
