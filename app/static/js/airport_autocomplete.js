@@ -90,7 +90,11 @@
       fetch(endpoint + '?q=' + encodeURIComponent(q))
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (input.value.trim() === q) buildDropdown(d.results || []);
+          // Not once the user has moved on: a late answer would leave a list
+          // open under a field nobody is typing in.
+          if (input.value.trim() === q && document.activeElement === input) {
+            buildDropdown(d.results || []);
+          }
         })
         .catch(function () { closeDropdown(); });
     }
