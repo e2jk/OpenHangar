@@ -565,7 +565,14 @@ def corners(update_id: int, book: str, spread: int) -> ResponseReturnValue:
                 ]
             except (TypeError, ValueError):
                 flash(_("The corners could not be read: place them again."), "warning")
-                return redirect(request.url)
+                return redirect(
+                    url_for(
+                        "logbook_photos.corners",
+                        update_id=update.id,
+                        book=book,
+                        spread=spread,
+                    )
+                )
             for photo, quads in zip(photos, placed, strict=True):
                 photo.corners = quads
         db.session.commit()
