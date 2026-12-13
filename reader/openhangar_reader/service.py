@@ -2,8 +2,14 @@
 
 GET  /health -> {"ready": bool, "error": str|null}
 POST /read   {"layout": "airframe-be", "photos": [{"slot": "left"|"right",
-              "jpeg_b64": "..."}], "context": {...}}
-             -> {"rows": [...]} (see airframe.read_airframe)
+              "jpeg_b64": "...", "corners": [[[x, y] * 4] per page]}],
+              "context": {...}}
+             corners (optional, #888): where the user placed each page's
+             corners, as fractions of the photo's width and height; the
+             page isn't looked for then. One photo holds both pages (two
+             sets of corners, left page first), two photos one page each.
+             -> {"rows": [...], "corners": bool} (see airframe.read_airframe;
+                corners: the user's corners were used)
              -> 422 {"error": "logbook-not-found" | "unknown-layout" | ...}
 POST /counter {"photo": {"jpeg_b64": "..."}, "previous": float|null,
                "kind": "flight"|"engine"}
@@ -37,7 +43,14 @@ from . import cleanup, joint
 from .airframe import read_airframe
 from .counter import read_counter
 from .model import Reader, ensure_model
-from .pages import LAYOUTS, cut_cells, orient, straighten, straighten_page
+from .pages import (
+    LAYOUTS,
+    cut_cells,
+    orient,
+    page_from_corners,
+    straighten,
+    straighten_page,
+)
 from .pilot import read_pilot
 
 log = logging.getLogger("openhangar_reader")
@@ -83,11 +96,39 @@ def _join(pages: list[np.ndarray]) -> np.ndarray:
     )
 
 
+def corners_of(photos: list[dict[str, Any]]) -> list[list[list[float]]] | None:
+    """The pages' corners the user placed (#888), one set of four per page
+    (left page first), or None when not given for every photo. ValueError
+    when given but not usable."""
+    given = [p.get("corners") for p in photos]
+    if not any(given):
+        return None
+    pages = 2 if len(photos) == 1 else 1
+    quads: list[list[list[float]]] = []
+    for corners in given:
+        if not isinstance(corners, list) or len(corners) != pages:
+            raise ValueError("corners for every page")
+        for quad in corners:
+            if not isinstance(quad, list) or len(quad) != 4:
+                raise ValueError("four corners")
+            points = []
+            for point in quad:
+                if not isinstance(point, list) or len(point) != 2:
+                    raise ValueError("a corner is two numbers")
+                x, y = (float(v) for v in point)
+                if not (0 <= x <= 1 and 0 <= y <= 1):
+                    raise ValueError("corners on the photo")
+                points.append([x, y])
+            quads.append(points)
+    return quads
+
+
 def _cells(
     images: list[np.ndarray],
     layout: Any,
     strips: dict[int, np.ndarray],
     columns: dict[str, tuple[int, int]],
+    corners: list[list[list[float]]] | None = None,
 ) -> tuple[dict[Any, np.ndarray], list[np.ndarray]] | None:
     """The cells of the spread (and each row's strip), and the straightened
     image of each photo they were cut from. One photo: the straightened
@@ -95,7 +136,22 @@ def _cells(
     straightening would crop further), the photo as it is. Two photos: each
     page straightened on its own, joined where they meet."""
     attempts: list[tuple[list[np.ndarray], bool]] = []
-    if len(images) == 2:
+    if corners is not None:
+        # Where the user says the pages are: only there (#888).
+        sources = images if len(images) == 2 else images * 2
+        with contextlib.suppress(ValueError):
+            attempts.append(
+                (
+                    [
+                        page_from_corners(img, quad, layout, side)
+                        for img, quad, side in zip(
+                            sources, corners, ("left", "right"), strict=True
+                        )
+                    ],
+                    True,
+                )
+            )
+    elif len(images) == 2:
         with contextlib.suppress(ValueError):
             attempts.append(
                 (
@@ -106,7 +162,7 @@ def _cells(
                     True,
                 )
             )
-    for prepare in (straighten, orient):
+    for prepare in (straighten, orient) if corners is None else ():
         with contextlib.suppress(ValueError):
             attempts.append(([prepare(img, layout) for img in images], False))
     for pages, separate in attempts:
@@ -114,9 +170,11 @@ def _cells(
         # The left page sets the height, so it keeps its width.
         split = pages[0].shape[1] if separate else None
         try:
-            return cut_cells(joined, layout, strips, columns, split=split), pages
+            cells = cut_cells(joined, layout, strips, columns, split=split)
         except ValueError:
             continue
+        # One image per photo: a photo's two pages (corners placed) joined.
+        return cells, pages if len(pages) == len(images) else [joined]
     return None
 
 
@@ -169,9 +227,13 @@ def _book(
         ]
     except (KeyError, binascii.Error, UnidentifiedImageError, OSError, ValueError):
         return 422, {"error": "bad-photo"}, {}
+    try:
+        corners = corners_of(sorted(photos, key=lambda p: p.get("slot") != "left"))
+    except (TypeError, ValueError):
+        return 422, {"error": "bad-corners"}, {}
     strips: dict[int, np.ndarray] = {}
     columns: dict[str, tuple[int, int]] = {}
-    found = _cells(images, layout, strips, columns)
+    found = _cells(images, layout, strips, columns, corners)
     if found is None:
         return 422, {"error": "logbook-not-found"}, {}
     cells, pages = found
@@ -187,7 +249,10 @@ def _book(
             for field, (x0, x1) in columns.items()
         }
     # One straightened image per photo, in the photos' order (left first).
-    return 200, {"rows": rows, "pages": [_page_image(p) for p in pages]}, cells
+    body = {"rows": rows, "pages": [_page_image(p) for p in pages]}
+    if corners is not None:
+        body["corners"] = True  # used: an older reader leaves this out
+    return 200, body, cells
 
 
 def read(payload: dict[str, Any], reader: Any) -> tuple[int, dict[str, Any]]:

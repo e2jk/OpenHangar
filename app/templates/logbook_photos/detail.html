@@ -13,6 +13,12 @@
         {{ _('Aircraft logbook') if p.book == 'airframe' else _('Pilot logbook') }}
         {% if update.photos|selectattr('spread', 'gt', 1)|list %}— {{ _('Spread %(n)s', n=p.spread) }}{% endif %}
         — {{ _('right page') if p.slot == 'right' else _('left page or spread') }}
+        {% if p.corners %}<span class="badge text-bg-secondary ms-1">{{ _('corners placed by hand') }}</span>{% endif %}
+        {% if update.status != 'saved' %}
+        <a class="btn btn-sm btn-outline-secondary ms-1 py-0" data-page-corners-link
+           href="{{ url_for('logbook_photos.corners', update_id=update.id, book=p.book, spread=p.spread) }}">
+          <i class="bi bi-bounding-box-circles me-1"></i>{{ _('Place the page corners') }}</a>
+        {% endif %}
       </figcaption>
     </figure>
   </div>
@@ -114,6 +120,7 @@
   <div class="alert alert-warning">
     {% if update.reading_error == 'logbook-not-found' %}
     {{ _('The logbook page could not be found in the photo. Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}
+    {{ _('Or show where the page is: use “Place the page corners” under the photo.') }}
     {% else %}
     {{ _('The logbook reader could not read these photos (%(error)s).', error=update.reading_error) }}
     {% endif %}
@@ -131,9 +138,15 @@
   {% for book, error in book_errors.items() %}
   <div class="alert alert-warning">
     {{ _('The aircraft logbook photo could not be read.') if book == 'airframe' else _('The pilot logbook photo could not be read.') }}
-    {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}{% endif %}
+    {% if error == 'logbook-not-found' %}{{ _('Retake it from straight above, on a plain background, out of direct sunlight, holding the phone still.') }}
+    {{ _('Or show where the page is: use “Place the page corners” under the photo.') }}{% endif %}
   </div>
   {% endfor %}
+  {% if corners_ignored %}
+  <div class="alert alert-warning" id="logbook-corners-ignored">
+    {{ _('The logbook reader of this server is too old to use the corners placed by hand: it looked for the pages itself. Ask the server’s administrator to update the reader.') }}
+  </div>
+  {% endif %}
   <p>
     <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse"
             data-bs-target="#logbook-photo-panel" aria-expanded="false" aria-controls="logbook-photo-panel">

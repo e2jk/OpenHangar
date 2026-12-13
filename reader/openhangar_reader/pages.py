@@ -480,6 +480,26 @@ def straighten_page(photo: np.ndarray, layout: "Layout", side: str) -> np.ndarra
         if quad is not None and cv2.contourArea(quad.astype(np.float32)) < 0.9 * area
         else photo
     )
+    return upright_page(page, layout, side)
+
+
+def page_from_corners(
+    photo: np.ndarray, corners: list[list[float]], layout: "Layout", side: str
+) -> np.ndarray:
+    """One page cut out along the four corners the user placed on the photo
+    (#888: fractions of its width and height, in any order), straightened,
+    and turned upright."""
+    h, w = photo.shape[:2]
+    quad = order_corners(np.array([[x * w, y * h] for x, y in corners], np.float32))
+    if cv2.contourArea(quad) < 0.01 * w * h:
+        raise ValueError("corners too close together")
+    return upright_page(warp(photo, quad), layout, side)
+
+
+def upright_page(page: np.ndarray, layout: "Layout", side: str) -> np.ndarray:
+    """A straightened page ("left" or "right"), turned the way its half of
+    the column template fits best (a single page can be shot any way
+    round)."""
     template = layout.left_bounds if side == "left" else layout.right_bounds
     span = template[-1] - template[0]
     best: tuple[int, np.ndarray] | None = None

@@ -380,7 +380,7 @@ def read_update(update_id: int) -> None:
         Path(current_app.config.get("UPLOAD_FOLDER", "/data/uploads"))
         / "logbook-photos"
     )
-    spreads: dict[int, dict[str, list[dict[str, str]]]] = {}
+    spreads: dict[int, dict[str, list[dict[str, Any]]]] = {}
     sent: dict[tuple[int, str], list[Any]] = {}  # the photos, as the reader orders them
     for p in (
         LogbookPhoto.query.filter_by(update_id=update.id)
@@ -388,14 +388,13 @@ def read_update(update_id: int) -> None:
         .all()
     ):
         sent.setdefault((p.spread, p.book), []).append(p)
-        spreads.setdefault(p.spread, {}).setdefault(p.book, []).append(
-            {
-                "slot": p.slot,
-                "jpeg_b64": base64.b64encode(
-                    (folder / p.filename).read_bytes()
-                ).decode(),
-            }
-        )
+        photo: dict[str, Any] = {
+            "slot": p.slot,
+            "jpeg_b64": base64.b64encode((folder / p.filename).read_bytes()).decode(),
+        }
+        if p.corners:
+            photo["corners"] = p.corners  # placed by hand (#888)
+        spreads.setdefault(p.spread, {}).setdefault(p.book, []).append(photo)
     context: dict[str, Any] = {}
     today = date.today()
     wanted = {book for photos in spreads.values() for book in photos}
@@ -433,6 +432,12 @@ def read_update(update_id: int) -> None:
         for book in books:
             got = body.get(book) if status == 200 else None
             if isinstance(got, dict) and isinstance(got.get("rows"), list):
+                placed = any("corners" in p for p in books[book]["photos"])
+                if placed and got.get("corners") is not True:
+                    # A reader from before #888 looks for the pages itself.
+                    ignored = result.setdefault("corners_ignored", [])
+                    if book not in ignored:
+                        ignored.append(book)
                 rows = [r for r in got["rows"] if not _duplicate(r)]
                 _keep_snippets(rows, folder)
                 _keep_pages(sent.get((number, book), []), got.get("pages"), folder)

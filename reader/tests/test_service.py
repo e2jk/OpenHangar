@@ -154,6 +154,95 @@ def test_read_a_spread_in_two_photos():
         assert max(img.size) <= service.PAGE_MAX_SIDE
 
 
+def _tilted(spread, dst, size=(4200, 2200)):
+    """The spread photographed at an angle on a cluttered table (the page
+    detection is fooled by the stripes: only the corners find it)."""
+    h, w = spread.shape[:2]
+    src = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+    table = np.zeros((size[1], size[0], 3), np.uint8)
+    table[:, ::40] = 255  # stripes
+    warped = cv2.warpPerspective(
+        spread, cv2.getPerspectiveTransform(src, np.float32(dst)), size
+    )
+    mask = cv2.warpPerspective(
+        np.full((h, w), 255, np.uint8),
+        cv2.getPerspectiveTransform(src, np.float32(dst)),
+        size,
+    )
+    table[mask > 0] = warped[mask > 0]
+    return table
+
+
+def _fractions(points, size=(4200, 2200)):
+    return [[x / size[0], y / size[1]] for x, y in points]
+
+
+def _with_corners(payload, *corners):
+    for photo, quads in zip(payload["photos"], corners, strict=True):
+        photo["corners"] = quads
+    return payload
+
+
+def test_a_spread_in_one_photo_from_the_corners_placed():
+    spread = ruled_spread()
+    dst = [[400, 300], [3800, 420], [3750, 1800], [350, 1700]]
+    photo = _tilted(spread, dst)
+    # Each page's corners: the spread's outline, split at its middle fold.
+    top = [(dst[0][0] + dst[1][0]) / 2, (dst[0][1] + dst[1][1]) / 2]
+    bottom = [(dst[3][0] + dst[2][0]) / 2, (dst[3][1] + dst[2][1]) / 2]
+    left = _fractions([dst[0], top, bottom, dst[3]])
+    right = _fractions([top, dst[1], dst[2], bottom])
+    # Any order: the corners are sorted.
+    status, body = service.read(
+        _with_corners(_payload(_jpeg(photo)), [left[::-1], right]), _NoText()
+    )
+    assert status == 200 and body["corners"] is True
+    (page,) = body["pages"]  # both pages, joined: one image for the photo
+    with Image.open(io.BytesIO(base64.b64decode(page))) as img:
+        assert img.size[0] > 2 * img.size[1]
+
+
+def test_a_spread_in_two_photos_from_the_corners_placed():
+    spread = ruled_spread()
+    mid = spread.shape[1] // 2
+    halves = [spread[:, :mid], spread[:, mid:]]
+    corners = []
+    photos = []
+    for half in halves:
+        dst = [[300, 200], [2000, 260], [1950, 1500], [280, 1450]]
+        photos.append(_jpeg(_tilted(half, dst, (2300, 1700))))
+        corners.append([_fractions(dst, (2300, 1700))])
+    payload = _payload(*photos)
+    payload["photos"][1]["slot"] = "right"
+    status, body = service.read(_with_corners(payload, *corners), _NoText())
+    assert status == 200 and body["corners"] is True and len(body["pages"]) == 2
+
+
+@pytest.mark.parametrize(
+    "corners",
+    [
+        [[[0, 0], [1, 0], [1, 1], [0, 1]]],  # one page for a spread in one photo
+        [[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 0], [1, 1], [0, 1]]],  # 3 corners
+        [[[0, 0], [1, 0], [1, 1], [0, 2]], [[0, 0], [1, 0], [1, 1], [0, 1]]],  # off
+        [[[0, 0], [1, 0], [1, 1], [0]], [[0, 0], [1, 0], [1, 1], [0, 1]]],
+        [[[0, 0], [1, 0], [1, 1], "x"], [[0, 0], [1, 0], [1, 1], [0, 1]]],
+        [[[0, 0], [1, 0], [1, 1], ["a", 1]], [[0, 0], [1, 0], [1, 1], [0, 1]]],
+        "everywhere",
+    ],
+)
+def test_corners_that_cant_be_used(corners):
+    payload = _with_corners(_payload(_jpeg(ruled_spread())), corners)
+    assert service.read(payload, _NoText()) == (422, {"error": "bad-corners"})
+
+
+def test_corners_that_dont_find_the_table():
+    """A readable photo, but corners too close together: the page is not
+    looked for elsewhere."""
+    tiny = [[[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01]]] * 2
+    payload = _with_corners(_payload(_jpeg(ruled_spread())), tiny)
+    assert service.read(payload, _NoText()) == (422, {"error": "logbook-not-found"})
+
+
 def test_page_images_are_scaled_down_to_the_archive_size():
     big = np.full((100, service.PAGE_MAX_SIDE * 2, 3), 255, np.uint8)
     with Image.open(io.BytesIO(base64.b64decode(service._page_image(big)))) as img:

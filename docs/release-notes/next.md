@@ -16,6 +16,12 @@
   paper logbook. Recorded flights are locked; only the values they lack
   can be added. The review page stays as it is: **Show as a grid** and
   **Show as the review page** switch between the two.
+- **Place the page corners by hand:** when the logbook reader can't find
+  the page in a photo, drag four handles onto the corners of each page
+  (eight on a photo of a whole spread) instead of retaking it. A magnifier
+  helps place them, a preview shows the page straightened, and the photos
+  are read again from them. It needs the logbook reader image of this
+  release; an older one says it ignored the corners (#888).
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.
 
@@ -27,3 +33,5 @@
   background thread that shared the tests' database connection.
 - Unused code flagged by code scanning removed from the several-flights
   grid.
+- The browser test of the logbook-photo grid now checks that each line's
+  photo strip really loads (it had been saved in the wrong folder).

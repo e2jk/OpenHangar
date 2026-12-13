@@ -320,6 +320,17 @@ guide), the photos are read in the background — this takes a few minutes;
 reload the update's page to see the result. The reading runs on your own
 server: no photo is sent anywhere else.
 
+If the reader can't find the page in a photo (or finds the wrong outline),
+you don't have to retake it: **Place the page corners**, under each photo,
+shows the photo with four handles per page — eight on a photo of the whole
+spread, blue for the left page and orange for the right one. Drag each
+handle onto a corner of the page's printed table; a magnifier shows the
+spot under your finger, and a preview shows the page straightened from the
+corners (its rows level, its columns upright when they are right). The
+arrow keys move the handle in focus, finely, or five times faster with
+Shift. **Save and read again** reads the photos again from these corners;
+**Let the reader find the pages again** forgets them.
+
 The review is laid out like the paper pages: each value sits under the
 photo of its own cell, so you can check it at a glance, and values that
 were hard to read are highlighted. Rows fall into three groups:

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Place the page corners') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="page-header mb-3">
+    <div>
+      <h1 class="page-title h4 mb-1"><i class="bi bi-bounding-box-circles me-2"></i>{{ _('Place the page corners') }}</h1>
+      <p class="page-sub mb-0">
+        {{ _('Aircraft logbook') if book == 'airframe' else _('Pilot logbook') }}{% if spread > 1 %} — {{ _('Spread %(n)s', n=spread) }}{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('logbook_photos.detail', update_id=update.id) }}" class="btn btn-ac-ghost">
+      <i class="bi bi-arrow-left me-1"></i>{{ _('Back') }}
+    </a>
+  </div>
+  <p class="small text-muted">
+    {% if pages == 2 %}{{ _('Drag the handles onto the four corners of the printed table of each page: blue for the left page, orange for the right page.') }}
+    {% else %}{{ _('Drag the handles onto the four corners of the printed table of the page.') }}{% endif %}
+    {{ _('The preview shows the page straightened from them: its rows should be level and its columns upright. A handle can also be moved with the arrow keys.') }}
+  </p>
+
+  <form method="POST" id="page-corners-form">
+    {% for photo in photos %}
+    <div class="mb-4" data-corners-editor data-input="corners_{{ photo.id }}"
+         data-corners="{{ placed[photo.id] | tojson | forceescape }}"
+         data-labels="{{ {
+           'left': _('Left page'), 'right': _('Right page'), 'page': _('Page'),
+           'corners': [_('top left corner'), _('top right corner'), _('bottom right corner'), _('bottom left corner')]
+         } | tojson | forceescape }}">
+      {% if photos|length > 1 %}<h2 class="h6">{{ _('Left page') if photo.slot == 'left' else _('Right page') }}</h2>{% endif %}
+      <input type="hidden" name="corners_{{ photo.id }}" value="{{ placed[photo.id] | tojson }}">
+      <div class="oh-corners-stage">
+        <img alt="{{ _('Logbook photo') }}" draggable="false"
+             src="{{ url_for('logbook_photos.photo', update_id=update.id, photo_id=photo.id) }}">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="oh-corners-loupe" hidden></div>
+      </div>
+      <div class="oh-corners-preview mt-2" aria-label="{{ _('Preview of the straightened page') }}"></div>
+    </div>
+    {% endfor %}
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <button type="submit" class="btn btn-ac-primary">
+        <i class="bi bi-arrow-repeat me-1"></i>{{ _('Save and read again') if reader_enabled else _('Save the corners') }}
+      </button>
+      {% if photos|selectattr('corners')|list %}
+      <button type="submit" name="action" value="clear" class="btn btn-outline-secondary">
+        {{ _('Let the reader find the pages again') }}
+      </button>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
