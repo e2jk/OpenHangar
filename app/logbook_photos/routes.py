@@ -8,6 +8,7 @@ the proposed rows shown (#695); the full review screen (#696) comes next.
 
 import io
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,11 @@ from models import (  # pyright: ignore[reportMissingImports]
     db,
 )
 from PIL import Image
-from services import images, logbook_reader  # pyright: ignore[reportMissingImports]
+from services import (  # pyright: ignore[reportMissingImports]
+    images,
+    logbook_photo_retention,
+    logbook_reader,
+)
 from utils import (  # pyright: ignore[reportMissingImports]
     accessible_aircraft,
     current_membership,
@@ -281,6 +286,7 @@ def _review_page(
             columns=review.COLUMNS,
             pilot_extra=review.PILOT_EXTRA,
             reader_enabled=logbook_reader.reader_url() is not None,
+            originals_kept_until=logbook_photo_retention.kept_until(update),
         ),
         status,
     )
@@ -331,6 +337,7 @@ def save(update_id: int) -> ResponseReturnValue:
         db.session.add(flight)
     review.apply(changes, session["user_id"])
     update.status = LogbookPhotoUpdateStatus.SAVED
+    update.saved_at = datetime.now(UTC)  # its originals go some months later
     db.session.commit()
     flash(
         _(
@@ -427,6 +434,7 @@ def grid_save(update_id: int) -> ResponseReturnValue:
         if role != "none":
             apply_pilot_identity(flight, aircraft, uid, role)
     update.status = LogbookPhotoUpdateStatus.SAVED
+    update.saved_at = datetime.now(UTC)  # its originals go some months later
     db.session.commit()
     flash(
         _(
@@ -594,7 +602,11 @@ def photo(update_id: int, photo_id: int) -> ResponseReturnValue:
     match = next((p for p in _photos(update) if p.id == photo_id), None)
     if match is None:
         abort(404)
-    response = send_from_directory(_folder(), match.filename, mimetype="image/jpeg")
+    # Once the original is gone (#890), the page straightened from it.
+    name = match.page_filename if match.original_trashed_at else match.filename
+    if not name:
+        abort(404)
+    response = send_from_directory(_folder(), name, mimetype="image/jpeg")
     response.headers["Cache-Control"] = "private, max-age=3600"
     return response
 

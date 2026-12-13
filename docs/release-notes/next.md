@@ -22,6 +22,11 @@
   helps place them, a preview shows the page straightened, and the photos
   are read again from them. It needs the logbook reader image of this
   release; an older one says it ignored the corners (#888).
+- **Original logbook photos are no longer kept for ever:** once the page
+  in a photo has been straightened and its flights saved, the photo as
+  taken is kept for 6 months (`OPENHANGAR_LOGBOOK_PHOTO_KEEP_MONTHS`, 0
+  keeps it for ever), then goes to the trash and is deleted a month later.
+  The straightened page stays in the logbook archive (#890).
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.
 
