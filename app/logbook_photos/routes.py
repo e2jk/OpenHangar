@@ -273,6 +273,7 @@ def _review_page(
             update=update,
             groups=groups,
             book_errors=result.get("errors") or {},
+            corners_ignored=result.get("corners_ignored") or [],
             last_recorded=_last_recorded(update) if groups is not None else {},
             form=form or {},
             errors=errors or {},
@@ -487,6 +488,92 @@ def cell(update_id: int, book: str, row: int, column: str) -> ResponseReturnValu
     response.mimetype = "image/jpeg"
     response.headers["Cache-Control"] = "private, max-age=3600"
     return response
+
+
+# ── Page corners placed by hand (#888) ──────────────────────────────────────
+
+
+def _default_corners(pages: int) -> list[list[list[float]]]:
+    """Where the handles start: a little inside the photo's edges, split
+    in the middle for a spread in one photo."""
+    if pages == 1:
+        return [[[0.08, 0.08], [0.92, 0.08], [0.92, 0.92], [0.08, 0.92]]]
+    return [
+        [[0.05, 0.08], [0.5, 0.08], [0.5, 0.92], [0.05, 0.92]],
+        [[0.5, 0.08], [0.95, 0.08], [0.95, 0.92], [0.5, 0.92]],
+    ]
+
+
+def _parse_corners(text: str | None, pages: int) -> list[list[list[float]]]:
+    """The corners sent by the editor: *pages* sets of four points on the
+    photo, each a fraction of its width and height. ValueError otherwise."""
+    corners = json.loads(text or "")
+    if not isinstance(corners, list) or len(corners) != pages:
+        raise ValueError("corners for every page")
+    out = []
+    for quad in corners:
+        if not isinstance(quad, list) or len(quad) != 4:
+            raise ValueError("four corners per page")
+        points = []
+        for point in quad:
+            if not isinstance(point, list) or len(point) != 2:
+                raise ValueError("a corner is two numbers")
+            x, y = (float(v) for v in point)
+            if not (0 <= x <= 1 and 0 <= y <= 1):
+                raise ValueError("a corner off the photo")
+            points.append([round(x, 4), round(y, 4)])
+        out.append(points)
+    return out
+
+
+@logbook_photos_bp.route(
+    "/logbook-photos/<int:update_id>/<string:book>/spreads/<int:spread>/corners",
+    methods=["GET", "POST"],
+)
+@login_required
+@require_pilot_access
+def corners(update_id: int, book: str, spread: int) -> ResponseReturnValue:
+    """Place the corners of the pages of one logbook's spread on its photos
+    (one photo: both pages; two photos: one page each), then read again."""
+    update = _own_update(update_id)
+    photos = sorted(
+        (p for p in _photos(update) if p.book == book and p.spread == spread),
+        key=lambda p: p.slot != "left",
+    )
+    if not photos:
+        abort(404)
+    if update.status != LogbookPhotoUpdateStatus.PENDING:
+        return redirect(url_for("logbook_photos.detail", update_id=update.id))
+    pages = 2 if len(photos) == 1 else 1
+    if request.method == "POST":
+        if request.form.get("action") == "clear":
+            for photo in photos:
+                photo.corners = None
+        else:
+            try:
+                placed = [
+                    _parse_corners(request.form.get(f"corners_{p.id}"), pages)
+                    for p in photos
+                ]
+            except (TypeError, ValueError):
+                flash(_("The corners could not be read: place them again."), "warning")
+                return redirect(request.url)
+            for photo, quads in zip(photos, placed, strict=True):
+                photo.corners = quads
+        db.session.commit()
+        if logbook_reader.reader_url() is not None:
+            _start_reading(update)
+        return redirect(url_for("logbook_photos.detail", update_id=update.id))
+    return render_template(
+        "logbook_photos/corners.html",
+        update=update,
+        book=book,
+        spread=spread,
+        photos=photos,
+        pages=pages,
+        placed={p.id: p.corners or _default_corners(pages) for p in photos},
+        reader_enabled=logbook_reader.reader_url() is not None,
+    )
 
 
 @logbook_photos_bp.route("/logbook-photos/<int:update_id>/read", methods=["POST"])

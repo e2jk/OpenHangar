@@ -5578,3 +5578,8 @@ class LogbookPhoto(db.Model):
     # corrected, upright), kept for the logbook archive (#690); None until
     # it is read, or when the reader couldn't straighten it.
     page_filename = db.Column(db.String(64), nullable=True)
+    # Where the user placed the corners of each page on the photo (#888),
+    # when the reader couldn't find them: [[[x, y] * 4] per page], as
+    # fractions of the photo's width and height (a lone photo of a spread
+    # holds both pages, left first). None: the reader finds the pages.
+    corners = db.Column(db.JSON, nullable=True)
