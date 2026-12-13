@@ -163,7 +163,7 @@ def _seed_reading(app, seed) -> int:
         return {"value": value, "source": source}
 
     with app.app_context():
-        folder = Path(app.config["UPLOAD_FOLDER"]) / "logbook_photos"
+        folder = Path(app.config["UPLOAD_FOLDER"]) / "logbook-photos"
         folder.mkdir(parents=True, exist_ok=True)
         buffer = io.BytesIO()
         Image.new("RGB", (800, 30), "white").save(buffer, "JPEG")
@@ -232,6 +232,9 @@ def test_logbook_photos_in_the_grid(logged_in_page, live_server_url, live_app, s
     # it starts from carried from the line above.
     expect(_cell(page, 1, "to")).to_have_class(re.compile(r"\boh-grid-doubt\b"))
     expect(page.locator(".oh-grid-strip img")).to_have_count(1)
+    page.wait_for_function(
+        "() => document.querySelector('.oh-grid-strip img').naturalWidth > 0"
+    )
     expect(_cell(page, 1, "from")).to_have_value("EBNM")
     # Recorded lines take nothing carried down: no counters filled in.
     expect(_cell(page, 0, "flight_start")).to_have_value("")
