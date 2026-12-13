@@ -26,6 +26,7 @@ from flask import (
 )
 from flask.typing import ResponseReturnValue  # pyright: ignore[reportMissingImports]
 from flask_babel import gettext as _
+from flights import grid  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
     Flight,
     LogbookPhoto,
@@ -44,7 +45,7 @@ from utils import (  # pyright: ignore[reportMissingImports]
     user_can_access_aircraft,
 )
 
-from logbook_photos import review  # pyright: ignore[reportMissingImports]
+from logbook_photos import grid_view, review  # pyright: ignore[reportMissingImports]
 
 logbook_photos_bp = Blueprint("logbook_photos", __name__)
 
@@ -294,23 +295,28 @@ def detail(update_id: int) -> ResponseReturnValue:
     return _review_page(update, groups)
 
 
-@logbook_photos_bp.route("/logbook-photos/<int:update_id>/save", methods=["POST"])
-@login_required
-@require_pilot_access
-def save(update_id: int) -> ResponseReturnValue:
-    update = _own_update(update_id)
-    result = _result(update)
-    if (
-        not result
-        or update.status != LogbookPhotoUpdateStatus.PENDING
-        or (
+def _can_save(update: LogbookPhotoUpdate, result: dict[str, Any]) -> bool:
+    """A reading to review and save: read, not saved yet, and (for an
+    airframe logbook) on an aircraft the user can still log flights on."""
+    return bool(result) and (
+        update.status == LogbookPhotoUpdateStatus.PENDING
+        and not (
             result.get("airframe")
             and (
                 update.aircraft_id is None
                 or not user_can_access_aircraft(update.aircraft_id)
             )
         )
-    ):
+    )
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/save", methods=["POST"])
+@login_required
+@require_pilot_access
+def save(update_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    result = _result(update)
+    if not _can_save(update, result):
         return redirect(url_for("logbook_photos.detail", update_id=update.id))
     groups = review.build(result, update.aircraft_id)
     outcome, changes = review.save(
@@ -336,6 +342,121 @@ def save(update_id: int) -> ResponseReturnValue:
     if update.aircraft_id is not None and result.get("airframe"):
         return redirect(url_for("flights.list_flights", aircraft_id=update.aircraft_id))
     return redirect(url_for("pilots.logbook"))
+
+
+# ── The same reading in the several-flights grid (#885) ─────────────────────
+
+
+def _grid_page(
+    update: LogbookPhotoUpdate,
+    groups: dict[str, dict[str, list[review.Row]]],
+    lines: list[dict[str, str]],
+    metas: list[grid_view.Meta],
+    form: Any = None,
+    errors: dict[str, str] | None = None,
+    status: int = 200,
+) -> ResponseReturnValue:
+    from flights.routes import grid_context  # pyright: ignore[reportMissingImports]
+
+    fleet = accessible_aircraft(update.tenant_id).all()
+    # One empty line after what was read, for a flight the photos missed.
+    if not lines or grid.used(lines[-1]) or metas[-1].key:
+        lines = [*lines, {}]
+        metas = [*metas, grid_view.Meta()]
+    return (
+        render_template(
+            "logbook_photos/grid.html",
+            update=update,
+            metas=metas,
+            form=form or {},
+            **grid_context(fleet, lines, errors or {}),
+        ),
+        status,
+    )
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/grid")
+@login_required
+@require_pilot_access
+def grid_page(update_id: int) -> ResponseReturnValue:
+    update = _own_update(update_id)
+    result = _result(update)
+    if not _can_save(update, result):
+        return redirect(url_for("logbook_photos.detail", update_id=update.id))
+    groups = review.build(result, update.aircraft_id)
+    registration = update.aircraft.registration if update.aircraft else ""
+    lines, metas = grid_view.build(groups, registration, session["user_id"])
+    return _grid_page(update, groups, lines, metas)
+
+
+@logbook_photos_bp.route("/logbook-photos/<int:update_id>/grid", methods=["POST"])
+@login_required
+@require_pilot_access
+def grid_save(update_id: int) -> ResponseReturnValue:
+    from flights.routes import (  # pyright: ignore[reportMissingImports]
+        _get_counter_hint,
+        apply_pilot_identity,
+    )
+
+    update = _own_update(update_id)
+    result = _result(update)
+    if not _can_save(update, result):
+        return redirect(url_for("logbook_photos.detail", update_id=update.id))
+    uid = session["user_id"]
+    groups = review.build(result, update.aircraft_id)
+    fleet = accessible_aircraft(update.tenant_id).all()
+    saved = grid_view.save(
+        request.form,
+        groups,
+        {grid.registration_key(ac.registration): ac for ac in fleet},
+        _get_counter_hint,
+        uid,
+    )
+    if saved.out.errors:
+        db.session.rollback()  # completions of recorded flights included
+        flash(_("Some values need a correction: nothing was saved."), "warning")
+        metas = grid_view.metas_for(request.form, saved.lines, groups, uid)
+        return _grid_page(
+            update, groups, saved.lines, metas, request.form, saved.out.errors, 400
+        )
+    for flight, aircraft, role in saved.out.created:
+        flight.source = "import"
+        flight.logbook_photo_update_id = update.id  # the pages stay with it
+        db.session.add(flight)
+        if role != "none":
+            apply_pilot_identity(flight, aircraft, uid, role)
+    update.status = LogbookPhotoUpdateStatus.SAVED
+    db.session.commit()
+    flash(
+        _(
+            "Flights added: %(added)s. Recorded flights completed: %(completed)s.",
+            added=len(saved.out.created),
+            completed=len(saved.completed),
+        ),
+        "success",
+    )
+    if update.aircraft_id is not None and result.get("airframe"):
+        return redirect(url_for("flights.list_flights", aircraft_id=update.aircraft_id))
+    return redirect(url_for("pilots.logbook"))
+
+
+@logbook_photos_bp.route(
+    "/logbook-photos/<int:update_id>/<string:book>/rows/<int:row>.jpg"
+)
+@login_required
+@require_pilot_access
+def strip(update_id: int, book: str, row: int) -> ResponseReturnValue:
+    """A whole row as photographed (shown under its grid line)."""
+    update = _own_update(update_id)
+    rows = _result(update).get(book) if book in ("airframe", "pilot") else None
+    match = next((r for r in rows or [] if r.get("row") == row), None)
+    if match is None or not match.get("snippet"):
+        abort(404)
+    if not (_folder() / match["snippet"]).is_file():
+        abort(404)
+    response = send_from_directory(_folder(), match["snippet"], mimetype="image/jpeg")
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
 
 
 @logbook_photos_bp.route(

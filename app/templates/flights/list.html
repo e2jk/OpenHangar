@@ -39,6 +39,10 @@
          class="btn btn-ac-ghost d-none d-lg-inline-block">
         <i class="bi bi-camera me-1"></i>{{ _('Update from photos') }}
       </a>
+      <a href="{{ url_for('flights.flight_grid', aircraft_id=aircraft.id) }}"
+         class="btn btn-ac-ghost d-none d-lg-inline-block">
+        <i class="bi bi-table me-1"></i>{{ _('Log several flights at once') }}
+      </a>
       {% set oh_pending_photos = pending_photo_updates() %}{% if oh_pending_photos %}
       <a href="{{ url_for('logbook_photos.pending') }}" class="btn btn-ac-ghost d-none d-lg-inline-block" id="pending-photo-updates">
         <i class="bi bi-hourglass-split me-1"></i>{{ ngettext('One pending photo update', '%(n)s pending photo updates', oh_pending_photos, n=oh_pending_photos) }}

@@ -67,8 +67,7 @@ def _pilot_row(number, linked=None, status="new", flight_id=None, **extra):
     }
 
 
-@pytest.fixture
-def both(app, client):
+def read_both(app, client):
     """An update read from both books: airframe row 1 is pilot row 6;
     pilot row 7 is only in the pilot logbook (another aircraft); pilot
     row 5 completes a recorded flight of the hangar's aircraft."""
@@ -127,6 +126,11 @@ def both(app, client):
             "aircraft": ac,
             "recorded": recorded.id,
         }
+
+
+@pytest.fixture
+def both(app, client):
+    return read_both(app, client)
 
 
 FORM = {

@@ -51,6 +51,8 @@
       if (reference) reference.value = item.reference || '';
       hint.textContent = item.name;
       closeDropdown();
+      // For pages that react to the value (it changed without an input event).
+      input.dispatchEvent(new CustomEvent('airport-ac:chosen', { bubbles: true }));
     }
 
     function buildDropdown(results) {
@@ -139,6 +141,9 @@
         .catch(function () {});
     }
   }
+
+  // For inputs a page adds later (a new line of the several-flights grid).
+  window.ohAirportAc = initAirportAc;
 
   function _initAll() {
     document.querySelectorAll('[data-airport-ac]').forEach(initAirportAc);

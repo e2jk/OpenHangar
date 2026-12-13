@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "flights/_grid_table.html" import grid_table with context %}
+
+{% block title %}{{ _('Logbook photos as a grid') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+    <div>
+      <h1 class="page-title h4 mb-1"><i class="bi bi-camera me-2"></i>{{ _('Logbook photos as a grid') }}
+        {% if update.aircraft %}<span class="oh-reg-plate ms-2">{{ update.aircraft.registration }}</span>{% endif %}</h1>
+      <p class="small text-muted mb-2">{{ _('One line per paper line, with its photo underneath. New flights can be corrected, or unticked to leave them out. Recorded flights (locked) only take the values they lack, never a change. Hard-to-read values have a dotted frame.') }}</p>
+    </div>
+    <a href="{{ url_for('logbook_photos.detail', update_id=update.id) }}" class="btn btn-sm btn-ac-ghost" id="logbook-review-link">
+      <i class="bi bi-list-check me-1"></i>{{ _('Show as the review page') }}
+    </a>
+  </div>
+  {{ grid_table(url_for('logbook_photos.grid_save', update_id=update.id), _('Save these flights')) }}
+</div>
+{% endblock %}

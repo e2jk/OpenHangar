@@ -128,6 +128,7 @@ var NOT_CACHED_ROUTES = {
   '/expenses/fee-checks': 'live expense worklist; linked and reviewed fees must disappear immediately',
   '/config/data-checks': 'admin worklist recomputed on each visit; a cached copy would still list differences just corrected or dismissed',
   '/flights/removed-gps-files': 'short-lived trash list; a cached copy would offer to restore files already restored or purged',
+  '/flights/grid': 'several flights at once; each line starts from the latest saved counters, which a cached copy would show out of date',
   '/pilot/minimums/history': 'revision history list, infrequent access',
   '/pilot/minimums/print': 'printable snapshot, no repeat-visit value',
   '/pilot/logbook/paper-totals': 'paper page boundaries and totals reflect the current logbook entries',

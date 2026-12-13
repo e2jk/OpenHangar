@@ -52,8 +52,7 @@ def _new_row(number, end, engine, start=None, engine_start=None, **extra):
     return {"row": number, "status": "new", "flight_id": None, "fields": fields}
 
 
-@pytest.fixture
-def page(app, client):
+def read_page(app, client):
     """A read page: row 1 complete, row 2 completes a recorded flight (and
     conflicts on its takeoff), rows 3 and 4 are new."""
     uid, _tid, ac = _world(app)
@@ -142,6 +141,11 @@ def page(app, client):
             "enrich": enrich.id,
             "user": uid,
         }
+
+
+@pytest.fixture
+def page(app, client):
+    return read_page(app, client)
 
 
 def _form(**override):

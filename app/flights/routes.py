@@ -91,6 +91,7 @@ from utils import (
 )  # pyright: ignore[reportMissingImports]
 from werkzeug.utils import secure_filename
 
+from flights import grid  # pyright: ignore[reportMissingImports]
 from flights.crew_invites import (  # pyright: ignore[reportMissingImports]
     accept_invite,
     claim_option,
@@ -1026,6 +1027,126 @@ def component_logbook(aircraft_id: int, component_id: int) -> ResponseReturnValu
         tbo_hours=tbo_hours,
         tbo_remaining=tbo_remaining,
     )
+
+
+# ── Several flights at once (#885) ─────────────────────────────────────────────
+
+
+def grid_context(
+    fleet: list[Aircraft],
+    lines: list[dict[str, str]],
+    errors: dict[str, str],
+) -> dict[str, Any]:
+    """What the several-flights grid needs (also the logbook-photo grid
+    view's)."""
+    user = db.session.get(User, int(session["user_id"]))
+    return {
+        "columns": grid.COLUMNS,
+        "labels": grid.labels(),
+        "short_labels": grid.short_labels(),
+        "groups": grid.groups(),
+        "separators": grid.separators(),
+        "lines": lines,
+        "errors": errors,
+        "aircraft_data": {
+            grid.registration_key(ac.registration): {
+                "registration": ac.registration,
+                "capacity": grid.fuel_capacity(ac),
+                **_get_counter_hint(ac.id),
+            }
+            for ac in fleet
+        },
+        "own_name": user.display_name if user else "",
+        "max_lines": grid.MAX_LINES,
+        "notes_max": grid.NOTES_MAX,
+    }
+
+
+def _grid_page(
+    fleet: list[Aircraft],
+    lines: list[dict[str, str]],
+    errors: dict[str, str],
+    status: int = 200,
+) -> ResponseReturnValue:
+    rows = max(
+        5, max((i for i, line in enumerate(lines) if grid.used(line)), default=-1) + 2
+    )
+    lines = lines + [{} for _i in range(rows - len(lines))]
+    return (
+        render_template(
+            "flights/grid.html", **grid_context(fleet, lines[:rows], errors)
+        ),
+        status,
+    )
+
+
+@flights_bp.route("/flights/grid", methods=["GET", "POST"])
+@login_required
+@require_pilot_access
+def flight_grid() -> ResponseReturnValue:
+    tid = _tenant_id()
+    uid = int(session["user_id"])
+    fleet = accessible_aircraft(tid).all()
+    if request.method == "POST":
+        outcome, lines = grid.save(
+            request.form,
+            {grid.registration_key(ac.registration): ac for ac in fleet},
+            _get_counter_hint,
+        )
+        if outcome.errors:
+            flash(_("Some values need a correction: nothing was saved."), "warning")
+            return _grid_page(fleet, lines, outcome.errors, 400)
+        if not outcome.created:
+            flash(_("No flight to save: the grid is empty."), "warning")
+            return _grid_page(fleet, lines, {}, 400)
+        for fe, ac, role in outcome.created:
+            db.session.add(fe)
+            if role != "none":
+                apply_pilot_identity(fe, ac, uid, role)
+        db.session.commit()
+        for fe, ac, _role in outcome.created:
+            if ac is not None:
+                activity(
+                    "flight.logged",
+                    flight_id=fe.id,
+                    aircraft_id=ac.id,
+                    dep=fe.departure_icao,
+                    arr=fe.arrival_icao,
+                    date=str(fe.date),
+                )
+        flash(
+            ngettext(
+                "One flight saved.",
+                "%(n)s flights saved.",
+                len(outcome.created),
+                n=len(outcome.created),
+            ),
+            "success",
+        )
+        aircraft_ids = {ac.id for _fe, ac, _r in outcome.created if ac is not None}
+        if len(aircraft_ids) == 1 and all(ac for _fe, ac, _r in outcome.created):
+            return redirect(
+                url_for("flights.list_flights", aircraft_id=aircraft_ids.pop())
+            )
+        if any(role != "none" for _fe, _ac, role in outcome.created):
+            return redirect(url_for("pilots.logbook"))
+        return redirect(url_for("flights.fleet_flights"))
+
+    first: dict[str, str] = {"role": "pic"}
+    user = db.session.get(User, uid)
+    if user is not None:
+        first["pilot"] = user.display_name
+    preselect_id = request.args.get("aircraft_id", type=db_id)
+    aircraft = next((a for a in fleet if a.id == preselect_id), None)
+    if aircraft is None and len(fleet) == 1:
+        aircraft = fleet[0]
+    if aircraft is not None:
+        first["registration"] = aircraft.registration
+        hint = _get_counter_hint(aircraft.id)
+        for counter in ("flight", "engine"):
+            if hint[counter] is not None:
+                first[f"{counter}_start"] = f"{hint[counter]:.1f}"
+    return _grid_page(fleet, [first], {})
 
 
 # ── Unified log / edit flight ─────────────────────────────────────────────────

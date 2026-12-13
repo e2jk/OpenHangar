@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "flights/_grid_table.html" import grid_table with context %}
+
+{% block title %}{{ _('Log several flights at once') }} — OpenHangar{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <h1 class="page-title h4 mb-1"><i class="bi bi-table me-2"></i>{{ _('Log several flights at once') }}</h1>
+  <p class="small text-muted mb-2">{{ _('One flight per line. Date, registration, pilot, the next departure and the counters carry down. Red: times and counters disagree. Amber: missing, saved anyway. Fuel: litres or 3/8.') }}</p>
+  {{ grid_table(url_for('flights.flight_grid'), _('Save the flights')) }}
+</div>
+{% endblock %}
