@@ -2,7 +2,8 @@
 # demo/refresh.sh — wipe and refresh the OpenHangar demo instance.
 #
 # Recommended cron setup — run every 3 hours, through the launcher (which
-# verifies the image's signature and runs this script out of it):
+# verifies the image's signature and runs this script out of it). The demo's
+# countdown banner follows this entry's schedule (minute and hour fields, UTC):
 #   7 */3 * * * /opt/openhangar/openhangar-launcher.sh refresh >> /var/log/openhangar-demo.log 2>&1
 #
 # NOTE: All logic is wrapped in main() so that bash parses the entire function
@@ -49,16 +50,40 @@ SERVICE="${CONTAINER}"
 
 log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
 
-# ── 1. Compute and write next wipe timestamp ──────────────────────────────────
-NEXT_WIPE=$(date -u -d "+3 hours" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null \
-  || date -u -v+3H +"%Y-%m-%dT%H:%M:%SZ")  # macOS fallback
-log "Next wipe scheduled at: ${NEXT_WIPE}"
-
-# Update OPENHANGAR_DEMO_NEXT_WIPE_UTC in the .env file (create the line if absent)
-if grep -q "^OPENHANGAR_DEMO_NEXT_WIPE_UTC=" "${ENV_FILE}"; then
-  sed -i "s|^OPENHANGAR_DEMO_NEXT_WIPE_UTC=.*|OPENHANGAR_DEMO_NEXT_WIPE_UTC=${NEXT_WIPE}|" "${ENV_FILE}"
+# ── 1. The reset schedule, for the countdown banner ─────────────────────────
+# Taken from the crontab entry that runs this script, so the banner always
+# follows the actual cron setup; the app works out the next reset from it
+# (OPENHANGAR_DEMO_WIPE_CRON). Handed to the container below, not written
+# anywhere. Without such an entry (e.g. a cron.d file), the schedule set in
+# .env is used, else the old "now + 3 hours" written into .env.
+WIPE_CRON="$(crontab -l 2>/dev/null \
+  | grep -E '^[[:space:]]*[0-9*]' \
+  | grep -E 'openhangar-launcher\.sh[[:space:]]+refresh|/refresh\.sh' \
+  | head -1 | awk '{print $1, $2, $3, $4, $5}' || true)"
+if [ -n "${WIPE_CRON}" ]; then
+  log "Reset schedule from the crontab: ${WIPE_CRON}"
 else
-  echo "OPENHANGAR_DEMO_NEXT_WIPE_UTC=${NEXT_WIPE}" >> "${ENV_FILE}"
+  WIPE_CRON="$(_env_val OPENHANGAR_DEMO_WIPE_CRON)"
+  [ -n "${WIPE_CRON}" ] && log "Reset schedule from .env: ${WIPE_CRON}"
+fi
+if [ -n "${WIPE_CRON}" ]; then
+  if [ "$(date +%z)" != "+0000" ]; then
+    log "WARNING: this server's clock is not on UTC ($(date +%Z)): the demo reads the schedule as UTC, so its countdown will be off."
+  fi
+  # The time this script used to write is no longer used: drop it.
+  if grep -q "^OPENHANGAR_DEMO_NEXT_WIPE_UTC=" "${ENV_FILE}"; then
+    sed -i "/^OPENHANGAR_DEMO_NEXT_WIPE_UTC=/d" "${ENV_FILE}"
+    log "Removed OPENHANGAR_DEMO_NEXT_WIPE_UTC from .env (the schedule replaces it)."
+  fi
+else
+  NEXT_WIPE=$(date -u -d "+3 hours" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null \
+    || date -u -v+3H +"%Y-%m-%dT%H:%M:%SZ")  # macOS fallback
+  log "No reset schedule found; next wipe written as: ${NEXT_WIPE}"
+  if grep -q "^OPENHANGAR_DEMO_NEXT_WIPE_UTC=" "${ENV_FILE}"; then
+    sed -i "s|^OPENHANGAR_DEMO_NEXT_WIPE_UTC=.*|OPENHANGAR_DEMO_NEXT_WIPE_UTC=${NEXT_WIPE}|" "${ENV_FILE}"
+  else
+    echo "OPENHANGAR_DEMO_NEXT_WIPE_UTC=${NEXT_WIPE}" >> "${ENV_FILE}"
+  fi
 fi
 
 # ── 2. Recreate the web container from the verified image ────────────────────
@@ -74,7 +99,7 @@ else
   log "Image unchanged -- recreating web container..."
 fi
 # A variable set here overrides .env for Compose's interpolation.
-OPENHANGAR_DEMO_IMAGE="${IMAGE}" docker compose --file "${COMPOSE_DIR}/docker-compose.yml" \
+OPENHANGAR_DEMO_IMAGE="${IMAGE}" OPENHANGAR_DEMO_WIPE_CRON="${WIPE_CRON}" docker compose --file "${COMPOSE_DIR}/docker-compose.yml" \
   --env-file "${ENV_FILE}" up -d --force-recreate "${SERVICE}"
 
 # ── 3. Wait for the wiped and reseeded demo to serve again ───────────────────

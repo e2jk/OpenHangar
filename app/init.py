@@ -1290,10 +1290,10 @@ def create_app() -> Flask:
             current_membership,
         )
 
+        from demo import wipe_schedule
+
         is_demo = flask_env == "demo"
-        demo_next_wipe_utc = (
-            os.environ.get("OPENHANGAR_DEMO_NEXT_WIPE_UTC") if is_demo else None
-        )
+        demo_next_wipe_utc = wipe_schedule.next_wipe_utc() if is_demo else None
         repo_url = os.environ.get(
             "OPENHANGAR_REPO_URL", "https://github.com/e2jk/OpenHangar"
         )

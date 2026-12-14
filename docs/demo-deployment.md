@@ -105,8 +105,9 @@ a dismissible banner at the top of every page:
 
 > ⚠ The demo database resets in **X h Y min Z s**. Any changes you make will be lost.
 
-The countdown is calculated client-side from `DEMO_NEXT_WIPE_UTC`, which is
-written to the `.env` file by `demo/refresh.sh` before each wipe.
+The countdown is calculated client-side from the next reset, which the app
+works out from the reset schedule: the cron entry that runs `demo/refresh.sh`,
+which hands it to the container as `OPENHANGAR_DEMO_WIPE_CRON`.
 
 ---
 
