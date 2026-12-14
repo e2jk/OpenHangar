@@ -105,7 +105,7 @@ class TestRun:
         assert _run(app, SAVED + timedelta(days=400)) == (0, 0)
 
     def test_kept_when_the_straightened_page_is_missing(self, app, client):
-        _update_id, _photo_id, _filename = _saved_update(app, client)
+        _saved_update(app, client)
         (_folder(app) / "page-straightened.jpg").unlink()
         assert _run(app, SAVED + timedelta(days=400)) == (0, 0)
 
