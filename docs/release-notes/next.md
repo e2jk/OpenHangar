@@ -46,3 +46,5 @@
   photo strip really loads (it had been saved in the wrong folder).
 - The page-corners editor sends you back to itself by an address built
   on the server, not the one the request came with (code scanning).
+- Unused variables flagged by code scanning removed from a logbook-photo
+  test.
