@@ -130,4 +130,6 @@ def next_wipe() -> ResponseReturnValue:
     """Return the scheduled next wipe time for the browser reload-detection logic."""
     from flask import jsonify
 
-    return jsonify({"next_wipe": os.environ.get("OPENHANGAR_DEMO_NEXT_WIPE_UTC")}), 200
+    from demo import wipe_schedule
+
+    return jsonify({"next_wipe": wipe_schedule.next_wipe_utc()}), 200

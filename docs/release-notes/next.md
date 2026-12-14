@@ -29,6 +29,10 @@
   The straightened page stays in the logbook archive (#890).
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.
+- **The demo's reset countdown follows its cron schedule:** the demo works
+  out its next reset from the crontab entry that resets it, whatever the
+  schedule, and the reset script no longer rewrites `.env` every time
+  (#893).
 
 **Maintenance**
 
