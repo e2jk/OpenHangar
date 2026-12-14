@@ -74,6 +74,7 @@ than by the application — those are documented inline in
 | [`OPENHANGAR_AIRWORTHINESS_EASA_SYNC_HOUR`](#openhangar_airworthiness_easa_sync_hour) | No | *(random 1–5)* | [Airworthiness](#airworthiness) |
 | [`OPENHANGAR_GATUS_ENDPOINT_URL`](#openhangar_gatus_endpoint_url) | No | — | [Monitoring](#monitoring) |
 | [`OPENHANGAR_GATUS_AUTH_HEADER`](#openhangar_gatus_auth_header) | No | — | [Monitoring](#monitoring) |
+| [`OPENHANGAR_DEMO_WIPE_CRON`](#openhangar_demo_wipe_cron) | No | *(from the crontab)* | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_DEMO_NEXT_WIPE_UTC`](#openhangar_demo_next_wipe_utc) | No | — | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_DEMO_SLOT_COUNT`](#openhangar_demo_slot_count) | No | `5` | [Demo mode](#demo-mode) |
 | [`OPENHANGAR_DEMO_MAX_SLOTS`](#openhangar_demo_max_slots) | No | `20` | [Demo mode](#demo-mode) |
@@ -1003,13 +1004,32 @@ Name of the web container that `restore.sh` restores into.
 
 These variables are only meaningful when `OPENHANGAR_ENV=demo`.
 
+### `OPENHANGAR_DEMO_WIPE_CRON`
+
+The demo's reset schedule, as the first five fields of a cron line. The
+countdown banner shows the next reset worked out from it.
+
+- **Default:** `demo/refresh.sh` reads it from the crontab entry that runs it
+  and hands it to the container, so you normally don't set it. Set it in
+  `.env` only when that entry isn't in the user's crontab (e.g. a `cron.d`
+  file).
+- **Format:** minute and hour fields as cron takes them (numbers, lists,
+  ranges, `*/N`); the day fields must be `*`. Example: `7 */3 * * *`. Read
+  as UTC: the server's cron should run on UTC (`refresh.sh` warns when it
+  doesn't). Anything else is ignored, with a warning in the log, and the
+  banner shows no time.
+- **Effect:** the next reset is the first time the schedule matches after
+  the container started (each reset recreates it), so a restart between
+  resets doesn't change it. Cron's own rules apply: `*/5` in the hour field
+  is 00, 05, 10, 15 and 20 every day.
+
 ### `OPENHANGAR_DEMO_NEXT_WIPE_UTC`
 
-ISO-8601 datetime of the next scheduled demo wipe. Shown in the pre-wipe countdown
-banner.
+ISO-8601 datetime of the next scheduled demo wipe, the older way of showing
+it. Used only when `OPENHANGAR_DEMO_WIPE_CRON` is not set.
 
-- This variable is normally written automatically by `demo/refresh.sh` after
-  each wipe run; you do not need to set it manually.
+- `demo/refresh.sh` writes it into `.env` ("now + 3 hours") only when it
+  finds no reset schedule; when it does, it removes this line.
 - Example: `2024-06-01T09:07:00Z`
 
 ### `OPENHANGAR_DEMO_SLOT_COUNT`

@@ -33,7 +33,8 @@ Edit `.env` and fill in all values:
 | `OPENHANGAR_DEMO_SLOT_COUNT` | Slots created on startup and refresh (default: `5`) |
 | `OPENHANGAR_DEMO_MAX_SLOTS` | Maximum total slots, including slots provisioned on demand (default: `20`) |
 
-Leave `DEMO_NEXT_WIPE_UTC` empty for now — `refresh.sh` writes it automatically.
+The countdown banner follows the schedule of the cron entry that runs
+`refresh.sh` (below): there's nothing to set for it.
 
 ### 2. Start the stack
 
@@ -97,7 +98,7 @@ EOF
 
 Each time `refresh.sh` runs:
 
-1. **Writes the next wipe timestamp** to `.env` (`DEMO_NEXT_WIPE_UTC = now + 3 h`) — the app reads this to show the countdown banner.
+1. **Reads the reset schedule** from its own crontab entry (or `OPENHANGAR_DEMO_WIPE_CRON` in `.env`) and hands it to the container, which works out the next reset for the countdown banner. Nothing is written to `.env`.
 2. **Recreates the app container** from the image the launcher has just pulled and verified, by its digest (`OPENHANGAR_VERIFIED_IMAGE`): the script refuses to run without it. In demo mode every start rebuilds the schema and reseeds all visitor slots, so this is the wipe.
 3. **Waits for the container to be healthy** again (up to 10 minutes: the reseed takes a few minutes on a small server), and exits with an error if it isn't.
 4. **Prunes dangling Docker images** (`docker image prune -f`) to reclaim disk space.

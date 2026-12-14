@@ -448,6 +448,27 @@ class TestDemoNextWipe:
         assert response.status_code == 200
         assert response.json["next_wipe"] is None
 
+    def test_next_wipe_from_the_cron_schedule(
+        self, demo_app, demo_client, demo_captured_templates, monkeypatch
+    ):
+        from datetime import UTC, datetime
+
+        from demo import wipe_schedule
+
+        monkeypatch.setenv("OPENHANGAR_DEMO_WIPE_CRON", "7 */3 * * *")
+        monkeypatch.setenv("OPENHANGAR_DEMO_NEXT_WIPE_UTC", "2001-01-01T00:00:00Z")
+        monkeypatch.setattr(
+            wipe_schedule,
+            "container_started",
+            lambda: datetime.now(UTC).replace(second=0, microsecond=0),
+        )
+        got = demo_client.get("/demo/next-wipe").json["next_wipe"]
+        assert got and got > datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        assert got.endswith(":07:00Z") and int(got[11:13]) % 3 == 0
+        demo_client.get("/")
+        _, context = demo_captured_templates[0]
+        assert context["demo_next_wipe_utc"] == got
+
     def test_next_wipe_not_registered_in_normal_mode(self, app, client):
         response = client.get("/demo/next-wipe")
         assert response.status_code == 404

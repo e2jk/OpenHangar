@@ -29,6 +29,10 @@
   The straightened page stays in the logbook archive (#890).
 - The airfield suggestions no longer open under a field you have already
   left when the answer comes in late.
+- **The demo's reset countdown follows its cron schedule:** the demo works
+  out its next reset from the crontab entry that resets it, whatever the
+  schedule, and the reset script no longer rewrites `.env` every time
+  (#893).
 
 **Maintenance**
 
@@ -42,3 +46,5 @@
   photo strip really loads (it had been saved in the wrong folder).
 - The page-corners editor sends you back to itself by an address built
   on the server, not the one the request came with (code scanning).
+- Unused variables flagged by code scanning removed from a logbook-photo
+  test.
