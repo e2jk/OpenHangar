@@ -610,38 +610,47 @@
   <div class="ac-form-card p-3 mb-4 oh-fs-09" id="version-check-card">
     <div class="row mb-2">
       <div class="col-sm-4 fw-semibold text-muted">{{ _('Version') }}</div>
-      <div class="col-sm-8 text-muted font-monospace">
-        <span id="build-version">{{ current_version }}</span>
-        {% if auto_upgrade_enabled %}
-        <span class="badge bg-info text-dark ms-2 fw-normal" title="{{ _('A newer version is installed automatically right after each successful scheduled backup.') }}">
-          <i class="bi bi-alarm me-1"></i>{{ _('Auto-upgrade: on') }}
-        </span>
-        {% endif %}
-        {% if update_available %}
-        <span class="badge bg-warning text-dark ms-2 fw-normal">
-          <i class="bi bi-arrow-up-circle me-1"></i>{{ _('Update available: %(version)s', version=latest_version) }}{% if versions_behind %} ({{ ngettext('one version behind', '%(n)s versions behind', versions_behind, n=versions_behind) }}){% endif %}
-        </span>
-        <a href="{{ repo_url }}/blob/main/docs/self-hosting.md#upgrades" target="_blank" rel="noopener" class="ms-2 small">{{ _('How to upgrade') }}</a>
-        {% if upgrade_dir_enabled and not upgrade_active and current_user and current_user.is_instance_admin %}
-        <form method="post" action="{{ url_for('config.trigger_upgrade') }}" class="d-inline ms-2"
-              hx-swap="innerHTML show:none" data-upgrade-submit data-scroll-anchor="version-check-card"
-              data-confirm="{{ _('Upgrade to %(version)s? The service will restart shortly.', version=latest_version) }}">
-          <button type="submit" class="btn btn-warning btn-sm">
-            <span data-upgrade-label><i class="bi bi-arrow-up-circle me-1"></i>{{ _('Upgrade now') }}</span>
-            <span data-upgrade-progress hidden><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ _('Creating pre-upgrade backup…') }}</span>
-          </button>
-        </form>
-        {% endif %}
-        {% elif latest_version and not update_available %}
-        <span class="badge bg-success ms-2 fw-normal">{{ _('Up to date') }}</span>
-        {% endif %}
-        {% if current_user and current_user.is_instance_admin %}
-        <form method="post" action="{{ url_for('config.check_version') }}" class="d-inline ms-2"
-              hx-swap="innerHTML show:none" data-scroll-anchor="version-check-card">
-          <button type="submit" class="btn btn-link btn-sm p-0 text-muted" title="{{ _('Refresh version check') }}">
-            <i class="bi bi-arrow-clockwise"></i>
-          </button>
-        </form>
+      <div class="col-sm-8 text-muted">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="build-version" class="font-monospace">{{ current_version }}</span>
+          {% if update_available %}
+          <span class="badge bg-warning text-dark fw-normal">
+            <i class="bi bi-arrow-up-circle me-1"></i>{{ _('Update available: %(version)s', version=latest_version) }}{% if versions_behind %} ({{ ngettext('one version behind', '%(n)s versions behind', versions_behind, n=versions_behind) }}){% endif %}
+          </span>
+          {% elif latest_version %}
+          <span class="badge bg-success fw-normal"><i class="bi bi-check-circle me-1"></i>{{ _('Up to date') }}</span>
+          {% endif %}
+          {% if auto_upgrade_enabled %}
+          <span class="badge bg-info text-dark fw-normal" title="{{ _('A newer version is installed automatically right after each successful scheduled backup.') }}">
+            <i class="bi bi-alarm me-1"></i>{{ _('Auto-upgrade: on') }}
+          </span>
+          {% endif %}
+        </div>
+        {% set can_upgrade = update_available and upgrade_dir_enabled and not upgrade_active and current_user and current_user.is_instance_admin %}
+        {% if update_available or (current_user and current_user.is_instance_admin) %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+          {% if can_upgrade %}
+          <form method="post" action="{{ url_for('config.trigger_upgrade') }}" class="d-inline"
+                hx-swap="innerHTML show:none" data-upgrade-submit data-scroll-anchor="version-check-card"
+                data-confirm="{{ _('Upgrade to %(version)s? The service will restart shortly.', version=latest_version) }}">
+            <button type="submit" class="btn btn-warning btn-sm">
+              <span data-upgrade-label><i class="bi bi-arrow-up-circle me-1"></i>{{ _('Upgrade now') }}</span>
+              <span data-upgrade-progress hidden><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ _('Creating pre-upgrade backup…') }}</span>
+            </button>
+          </form>
+          {% endif %}
+          {% if current_user and current_user.is_instance_admin %}
+          <form method="post" action="{{ url_for('config.check_version') }}" class="d-inline"
+                hx-swap="innerHTML show:none" data-scroll-anchor="version-check-card">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-clockwise me-1"></i>{{ _('Check for updates') }}
+            </button>
+          </form>
+          {% endif %}
+          {% if update_available %}
+          <a href="{{ repo_url }}/blob/main/docs/self-hosting.md#upgrades" target="_blank" rel="noopener" class="small text-nowrap">{{ _('How to upgrade') }}</a>
+          {% endif %}
+        </div>
         {% endif %}
       </div>
     </div>

@@ -115,7 +115,7 @@ msgstr "Copiloot"
 msgid "Student"
 msgstr "Student"
 
-#: app/flights/grid.py:121 app/models.py:2546
+#: app/flights/grid.py:120 app/models.py:2546
 #: app/pilots/personal_minimums.py:55 app/templates/aircraft/wb_config.html:163
 #: app/templates/aircraft/wb_config.html:195
 #: app/templates/aircraft/wb_config.html:244
@@ -1358,8 +1358,8 @@ msgstr "%(name)s heeft u aan een vlucht toegevoegd"
 msgid "%(name)s logged a flight with you on board. Confirm it to add it to your pilot logbook, or decline if it isn't yours."
 msgstr "%(name)s heeft een vlucht gelogd met u aan boord. Bevestig ze om ze aan uw pilotenlogboek toe te voegen, of weiger als het niet uw vlucht is."
 
-#: app/flights/crew_invites.py:493 app/flights/grid.py:72
-#: app/flights/grid.py:101 app/flights/shared_flight.py:142
+#: app/flights/crew_invites.py:493 app/flights/grid.py:71
+#: app/flights/grid.py:100 app/flights/shared_flight.py:142
 #: app/logbook_photos/review.py:93 app/refuels/routes.py:184
 #: app/services/data_checks.py:117 app/templates/aircraft/flight_detail.html:49
 #: app/templates/aircraft/gps_import_history.html:47
@@ -1545,7 +1545,7 @@ msgstr "De olie toegevoegd voor de vlucht moet een positief getal zijn."
 msgid "Oil added after the flight must be a non-negative number."
 msgstr "De olie toegevoegd na de vlucht moet een positief getal zijn."
 
-#: app/flights/grid.py:73 app/flights/shared_flight.py:143
+#: app/flights/grid.py:72 app/flights/shared_flight.py:143
 #: app/logbook_photos/review.py:95 app/templates/aircraft/aircraft_form.html:27
 #: app/templates/flights/flight_form.html:297
 #: app/templates/maintenance/_amp_export_body.html:46
@@ -1556,7 +1556,7 @@ msgstr "De olie toegevoegd na de vlucht moet een positief getal zijn."
 msgid "Registration"
 msgstr "Kenteken"
 
-#: app/flights/grid.py:74 app/flights/grid.py:103
+#: app/flights/grid.py:73 app/flights/grid.py:102
 #: app/logbook_photos/review.py:94 app/templates/base.html:235
 #: app/templates/base.html:359 app/templates/dashboard.html:758
 #: app/templates/landing.html:33 app/templates/landing.html:241
@@ -1569,80 +1569,80 @@ msgstr "Kenteken"
 msgid "Pilot"
 msgstr "Piloot"
 
-#: app/flights/grid.py:75
+#: app/flights/grid.py:74
 msgid "My role"
 msgstr "Mijn rol"
 
-#: app/flights/grid.py:76 app/flights/grid.py:105
+#: app/flights/grid.py:75 app/flights/grid.py:104
 #: app/logbook_photos/review.py:96 app/templates/expenses/fee_review.html:29
 #: app/templates/passports/detail.html:57 app/templates/passports/print.html:20
 #: app/templates/reports/utilization.html:44
 msgid "From"
 msgstr "Van"
 
-#: app/flights/grid.py:77 app/flights/grid.py:106
+#: app/flights/grid.py:76 app/flights/grid.py:105
 #: app/logbook_photos/review.py:97 app/templates/expenses/fee_review.html:33
 #: app/templates/reports/utilization.html:49
 msgid "To"
 msgstr "Naar"
 
-#: app/flights/grid.py:78 app/logbook_photos/review.py:100
+#: app/flights/grid.py:77 app/logbook_photos/review.py:100
 msgid "Block off"
 msgstr "Blok af"
 
-#: app/flights/grid.py:79 app/flights/shared_flight.py:149
+#: app/flights/grid.py:78 app/flights/shared_flight.py:149
 #: app/logbook_photos/review.py:98
 msgid "Takeoff time"
 msgstr "Opstijgtijd"
 
-#: app/flights/grid.py:80 app/flights/shared_flight.py:150
+#: app/flights/grid.py:79 app/flights/shared_flight.py:150
 #: app/logbook_photos/review.py:99
 #: app/templates/flights/airframe_import_review.html:49
 #: app/templates/flights/flight_form.html:505
 msgid "Landing time"
 msgstr "Landingstijd"
 
-#: app/flights/grid.py:81 app/logbook_photos/review.py:101
+#: app/flights/grid.py:80 app/logbook_photos/review.py:101
 msgid "Block on"
 msgstr "Blok aan"
 
-#: app/flights/grid.py:82 app/services/data_checks.py:120
+#: app/flights/grid.py:81 app/services/data_checks.py:120
 #: app/templates/flights/airframe_import_review.html:52
 #: app/templates/flights/flight_form.html:575
 msgid "Flight counter start"
 msgstr "Begin vluchtteller"
 
-#: app/flights/grid.py:83 app/templates/flights/airframe_import_review.html:53
+#: app/flights/grid.py:82 app/templates/flights/airframe_import_review.html:53
 #: app/templates/flights/flight_form.html:585
 msgid "Flight counter end"
 msgstr "Einde vluchtteller"
 
-#: app/flights/grid.py:84 app/flights/shared_flight.py:151
+#: app/flights/grid.py:83 app/flights/shared_flight.py:151
 #: app/reservations/routes.py:243 app/templates/aircraft/flight_detail.html:76
 #: app/templates/flights/flight_form.html:594
 #: app/templates/reservations/settings.html:84
 msgid "Flight time"
 msgstr "Vluchttijd"
 
-#: app/flights/grid.py:85 app/services/data_checks.py:121
+#: app/flights/grid.py:84 app/services/data_checks.py:121
 #: app/templates/flights/airframe_import_review.html:54
 #: app/templates/flights/flight_form.html:543
 msgid "Engine counter start"
 msgstr "Begin motorteller"
 
-#: app/flights/grid.py:86 app/templates/flights/airframe_import_review.html:55
+#: app/flights/grid.py:85 app/templates/flights/airframe_import_review.html:55
 #: app/templates/flights/flight_form.html:553
 msgid "Engine counter end"
 msgstr "Einde motorteller"
 
-#: app/flights/grid.py:87 app/reservations/routes.py:243
+#: app/flights/grid.py:86 app/reservations/routes.py:243
 #: app/templates/aircraft/flight_detail.html:82
 #: app/templates/flights/flight_form.html:562
 #: app/templates/reservations/settings.html:83
 msgid "Engine time"
 msgstr "Motortijd"
 
-#: app/flights/grid.py:88 app/flights/grid.py:133
+#: app/flights/grid.py:87 app/flights/grid.py:132
 #: app/logbook_photos/review.py:103 app/reports/routes.py:147
 #: app/templates/aircraft/flight_detail.html:98
 #: app/templates/flights/airframe_import_review.html:50
@@ -1656,14 +1656,14 @@ msgstr "Motortijd"
 msgid "Landings"
 msgstr "Landingen"
 
-#: app/flights/grid.py:89 app/flights/shared_flight.py:155
+#: app/flights/grid.py:88 app/flights/shared_flight.py:155
 #: app/logbook_photos/review.py:105 app/templates/flights/flight_form.html:911
 #: app/templates/pilots/entry_detail.html:152
 #: app/templates/pilots/paper_logbook_totals.html:61
 msgid "Night landings"
 msgstr "Nachtlandingen"
 
-#: app/flights/grid.py:90 app/flights/grid.py:118
+#: app/flights/grid.py:89 app/flights/grid.py:117
 #: app/logbook_photos/review.py:108
 #: app/templates/aircraft/flight_detail.html:139
 #: app/templates/offline/pilot_logbook.html:34
@@ -1675,17 +1675,17 @@ msgstr "Nachtlandingen"
 msgid "Night"
 msgstr "Nacht"
 
-#: app/flights/grid.py:91 app/logbook_photos/review.py:102
+#: app/flights/grid.py:90 app/logbook_photos/review.py:102
 #: app/templates/flights/airframe_import_review.html:51
 #: app/templates/flights/flight_form.html:626
 msgid "Passengers"
 msgstr "Passagiers"
 
-#: app/flights/grid.py:92
+#: app/flights/grid.py:91
 msgid "Fuel left"
 msgstr "Resterende brandstof"
 
-#: app/flights/grid.py:93 app/flights/grid.py:122
+#: app/flights/grid.py:92 app/flights/grid.py:121
 #: app/templates/aircraft/flight_detail.html:116
 #: app/templates/airworthiness/adsb_board.html:63
 #: app/templates/airworthiness/adsb_form.html:65
@@ -1709,32 +1709,32 @@ msgstr "Resterende brandstof"
 msgid "Notes"
 msgstr "Notities"
 
-#: app/flights/grid.py:102
+#: app/flights/grid.py:101
 msgid "Reg."
 msgstr "Reg."
 
-#: app/flights/grid.py:104
+#: app/flights/grid.py:103
 msgid "Me"
 msgstr "Ik"
 
-#: app/flights/grid.py:107
+#: app/flights/grid.py:106
 msgid "Off"
 msgstr "Uit"
 
-#: app/flights/grid.py:108
+#: app/flights/grid.py:107
 msgid "T/O"
 msgstr "Opst."
 
-#: app/flights/grid.py:109 app/templates/offline/aircraft_logbook.html:34
+#: app/flights/grid.py:108 app/templates/offline/aircraft_logbook.html:34
 #: app/templates/partials/_logbook_table.html:28
 msgid "Ldg"
 msgstr "Ldg"
 
-#: app/flights/grid.py:110
+#: app/flights/grid.py:109
 msgid "On"
 msgstr "In"
 
-#: app/flights/grid.py:111 app/flights/grid.py:114
+#: app/flights/grid.py:110 app/flights/grid.py:113
 #: app/reservations/routes.py:864 app/reservations/routes.py:978
 #: app/reservations/routes.py:1307 app/templates/dashboard.html:759
 #: app/templates/reservations/calendar.html:137
@@ -1746,7 +1746,7 @@ msgstr "In"
 msgid "Start"
 msgstr "Begin"
 
-#: app/flights/grid.py:112 app/flights/grid.py:115
+#: app/flights/grid.py:111 app/flights/grid.py:114
 #: app/reservations/routes.py:865 app/reservations/routes.py:979
 #: app/reservations/routes.py:1308 app/templates/dashboard.html:760
 #: app/templates/reservations/calendar.html:138
@@ -1758,11 +1758,11 @@ msgstr "Begin"
 msgid "End"
 msgstr "Einde"
 
-#: app/flights/grid.py:113 app/flights/grid.py:116
+#: app/flights/grid.py:112 app/flights/grid.py:115
 msgid "Time"
 msgstr "Duur"
 
-#: app/flights/grid.py:117 app/templates/airworthiness/dashboard.html:68
+#: app/flights/grid.py:116 app/templates/airworthiness/dashboard.html:68
 #: app/templates/config/data_checks.html:56
 #: app/templates/documents/list.html:102 app/templates/documents/list.html:104
 #: app/templates/partials/_logbook_list_controls.html:68
@@ -1773,19 +1773,19 @@ msgstr "Duur"
 msgid "All"
 msgstr "Alle"
 
-#: app/flights/grid.py:119
+#: app/flights/grid.py:118
 msgid "Night (h)"
 msgstr "Nacht (u)"
 
-#: app/flights/grid.py:120 app/templates/offline/aircraft_logbook.html:35
+#: app/flights/grid.py:119 app/templates/offline/aircraft_logbook.html:35
 msgid "Pax"
 msgstr "Pax"
 
-#: app/flights/grid.py:130
+#: app/flights/grid.py:129
 msgid "Clock"
 msgstr "Klok"
 
-#: app/flights/grid.py:131 app/logbook_photos/review.py:106
+#: app/flights/grid.py:130 app/logbook_photos/review.py:106
 #: app/templates/flights/fleet.html:31
 #: app/templates/flights/flight_form.html:668
 #: app/templates/flights/flight_form.html:699
@@ -1797,7 +1797,7 @@ msgstr "Klok"
 msgid "Flight counter"
 msgstr "Vluchtteller"
 
-#: app/flights/grid.py:132 app/logbook_photos/review.py:107
+#: app/flights/grid.py:131 app/logbook_photos/review.py:107
 #: app/templates/flights/fleet.html:32
 #: app/templates/flights/flight_form.html:681
 #: app/templates/flights/flight_form.html:712
@@ -1809,61 +1809,61 @@ msgstr "Vluchtteller"
 msgid "Engine counter"
 msgstr "Motorteller"
 
-#: app/flights/grid.py:166
+#: app/flights/grid.py:165
 msgid "Enter a date as DD/MM/YYYY."
 msgstr "Voer een datum in als DD/MM/JJJJ."
 
-#: app/flights/grid.py:190
+#: app/flights/grid.py:189
 msgid "Enter a fraction like 3/8."
 msgstr "Voer een breuk in zoals 3/8."
 
-#: app/flights/grid.py:193
+#: app/flights/grid.py:192
 msgid "This aircraft has no fuel tank defined: enter the litres."
 msgstr "Voor dit toestel is geen brandstoftank ingesteld: voer de liters in."
 
-#: app/flights/grid.py:199 app/flights/grid.py:201
+#: app/flights/grid.py:198 app/flights/grid.py:200
 msgid "Enter litres, or a fraction like 3/8."
 msgstr "Voer liters in, of een breuk zoals 3/8."
 
-#: app/flights/grid.py:290
+#: app/flights/grid.py:289
 #, python-format
 msgid "Lower than the counter's start (%(start)s)."
 msgstr "Lager dan de beginstand van de teller (%(start)s)."
 
-#: app/flights/grid.py:317
+#: app/flights/grid.py:316
 msgid "Choose PIC, dual or not in my logbook."
 msgstr "Kies PIC, dual of niet in mijn logboek."
 
-#: app/flights/grid.py:322
+#: app/flights/grid.py:321
 msgid "Enter the registration."
 msgstr "Voer de registratie in."
 
-#: app/flights/grid.py:324 app/logbook_photos/review.py:422
+#: app/flights/grid.py:323 app/logbook_photos/review.py:422
 #: app/logbook_photos/review.py:502
 msgid "A flight needs a date."
 msgstr "Een vlucht heeft een datum nodig."
 
-#: app/flights/grid.py:326
+#: app/flights/grid.py:325
 msgid "This date is in the future."
 msgstr "Deze datum ligt in de toekomst."
 
-#: app/flights/grid.py:329 app/logbook_photos/grid_view.py:265
+#: app/flights/grid.py:328 app/logbook_photos/grid_view.py:265
 msgid "This note is too long."
 msgstr "Deze notitie is te lang."
 
-#: app/flights/grid.py:355
+#: app/flights/grid.py:354
 msgid "More night landings than landings in all."
 msgstr "Meer nachtlandingen dan landingen in totaal."
 
-#: app/flights/grid.py:367
+#: app/flights/grid.py:366
 msgid "This aircraft is not in the fleet: the flight can only go in your own logbook (PIC or dual)."
 msgstr "Dit toestel hoort niet bij de vloot: de vlucht kan alleen in je eigen logboek (PIC of dual)."
 
-#: app/flights/grid.py:373
+#: app/flights/grid.py:372
 msgid "Counters are only kept for fleet aircraft."
 msgstr "Tellers worden alleen bijgehouden voor toestellen van de vloot."
 
-#: app/flights/grid.py:375
+#: app/flights/grid.py:374
 msgid "Fuel is only kept for fleet aircraft."
 msgstr "Brandstof wordt alleen bijgehouden voor toestellen van de vloot."
 
@@ -2458,7 +2458,7 @@ msgstr "Vluchten toegevoegd: %(added)s. Geregistreerde vluchten aangevuld: %(com
 msgid "The corners could not be read: place them again."
 msgstr "De hoeken konden niet worden gelezen: plaats ze opnieuw."
 
-#: app/logbook_photos/routes.py:626
+#: app/logbook_photos/routes.py:633
 msgid "Logbook photos discarded."
 msgstr "Logboekfoto’s verwijderd."
 
@@ -9265,8 +9265,8 @@ msgid "Event"
 msgstr "Gebeurtenis"
 
 #: app/templates/config/notifications.html:103
-#: app/templates/config/settings.html:675
-#: app/templates/config/settings.html:688
+#: app/templates/config/settings.html:684
+#: app/templates/config/settings.html:697
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
@@ -9735,7 +9735,7 @@ msgid "Create backup key"
 msgstr "Back-upsleutel maken"
 
 #: app/templates/config/settings.html:335
-#: app/templates/config/settings.html:709
+#: app/templates/config/settings.html:718
 #, python-format
 msgid "%(size)s across one file"
 msgid_plural "%(size)s across %(n)s files"
@@ -9970,212 +9970,212 @@ msgstr "Systeem"
 msgid "Version"
 msgstr "Versie"
 
-#: app/templates/config/settings.html:616
-msgid "A newer version is installed automatically right after each successful scheduled backup."
-msgstr "Een nieuwere versie wordt automatisch geïnstalleerd direct na elke geslaagde geplande back-up."
-
-#: app/templates/config/settings.html:617
-msgid "Auto-upgrade: on"
-msgstr "Automatisch bijwerken: aan"
-
-#: app/templates/config/settings.html:622
+#: app/templates/config/settings.html:618
 #, python-format
 msgid "Update available: %(version)s"
 msgstr "Update beschikbaar: %(version)s"
 
-#: app/templates/config/settings.html:622
+#: app/templates/config/settings.html:618
 #, python-format
 msgid "one version behind"
 msgid_plural "%(n)s versions behind"
 msgstr[0] "één versie achter"
 msgstr[1] "%(n)s versies achter"
 
-#: app/templates/config/settings.html:624
-msgid "How to upgrade"
-msgstr "Hoe te upgraden"
+#: app/templates/config/settings.html:621
+msgid "Up to date"
+msgstr "Bijgewerkt"
 
-#: app/templates/config/settings.html:628
+#: app/templates/config/settings.html:624
+msgid "A newer version is installed automatically right after each successful scheduled backup."
+msgstr "Een nieuwere versie wordt automatisch geïnstalleerd direct na elke geslaagde geplande back-up."
+
+#: app/templates/config/settings.html:625
+msgid "Auto-upgrade: on"
+msgstr "Automatisch bijwerken: aan"
+
+#: app/templates/config/settings.html:635
 #, python-format
 msgid "Upgrade to %(version)s? The service will restart shortly."
 msgstr "Updaten naar %(version)s? De service herstart binnenkort."
 
-#: app/templates/config/settings.html:630
+#: app/templates/config/settings.html:637
 msgid "Upgrade now"
 msgstr "Nu updaten"
 
-#: app/templates/config/settings.html:631
+#: app/templates/config/settings.html:638
 msgid "Creating pre-upgrade backup…"
 msgstr "Back-up vóór de upgrade maken…"
 
-#: app/templates/config/settings.html:636
-msgid "Up to date"
-msgstr "Bijgewerkt"
+#: app/templates/config/settings.html:646
+msgid "Check for updates"
+msgstr "Op updates controleren"
 
-#: app/templates/config/settings.html:641
-msgid "Refresh version check"
-msgstr "Versiecontrole vernieuwen"
+#: app/templates/config/settings.html:651
+msgid "How to upgrade"
+msgstr "Hoe te upgraden"
 
-#: app/templates/config/settings.html:650
+#: app/templates/config/settings.html:659
 msgid "One-click upgrades need a one-time update on the server: the cron job must now run openhangar-launcher.sh, which only runs scripts taken from the signed image."
 msgstr "Upgrades met één klik vragen een eenmalige aanpassing op de server: de cronjob moet nu openhangar-launcher.sh starten, dat alleen scripts uit de ondertekende image uitvoert."
 
-#: app/templates/config/settings.html:651
+#: app/templates/config/settings.html:660
 msgid "How to update it"
 msgstr "Hoe u dit aanpast"
 
-#: app/templates/config/settings.html:656
+#: app/templates/config/settings.html:665
 msgid "Last upgrade"
 msgstr "Laatste update"
 
-#: app/templates/config/settings.html:661
+#: app/templates/config/settings.html:670
 msgid "Environment"
 msgstr "Omgeving"
 
-#: app/templates/config/settings.html:665
+#: app/templates/config/settings.html:674
 msgid "Debug: on"
 msgstr "Foutopsporing: aan"
 
-#: app/templates/config/settings.html:667
+#: app/templates/config/settings.html:676
 msgid "Debug: off"
 msgstr "Foutopsporing: uit"
 
-#: app/templates/config/settings.html:672
+#: app/templates/config/settings.html:681
 msgid "Offline support (Service Worker)"
 msgstr "Ondersteuning offline gebruik (Service Worker)"
 
-#: app/templates/config/settings.html:677
+#: app/templates/config/settings.html:686
 msgid "Disabled in dev mode"
 msgstr "Uitgeschakeld in ontwikkelmodus"
 
-#: app/templates/config/settings.html:678
+#: app/templates/config/settings.html:687
 #, python-format
 msgid "Set %(var)s to test offline features locally."
 msgstr "Stel %(var)s in om offline-functies lokaal te testen."
 
-#: app/templates/config/settings.html:681
+#: app/templates/config/settings.html:690
 msgid "Active in this browser"
 msgstr "Actief in deze browser"
 
-#: app/templates/config/settings.html:681
+#: app/templates/config/settings.html:690
 msgid "Not active in this browser"
 msgstr "Niet actief in deze browser"
 
-#: app/templates/config/settings.html:681
+#: app/templates/config/settings.html:690
 msgid "Checking…"
 msgstr "Bezig met controleren…"
 
-#: app/templates/config/settings.html:685
+#: app/templates/config/settings.html:694
 msgid "Instant screens from saved pages"
 msgstr "Directe schermen uit opgeslagen pagina's"
 
-#: app/templates/config/settings.html:690
+#: app/templates/config/settings.html:699
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
-#: app/templates/config/settings.html:692
+#: app/templates/config/settings.html:701
 #, python-format
 msgid "Set by %(var)s on the server. Turn off if users report out-of-date screens."
 msgstr "Ingesteld met %(var)s op de server. Schakel uit als gebruikers verouderde schermen melden."
 
-#: app/templates/config/settings.html:697
+#: app/templates/config/settings.html:706
 msgid "Database size"
 msgstr "Databasegrootte"
 
-#: app/templates/config/settings.html:703
+#: app/templates/config/settings.html:712
 msgid "Upload storage"
 msgstr "Bestandsopslag"
 
-#: app/templates/config/settings.html:708
+#: app/templates/config/settings.html:717
 msgid "Original GPS files"
 msgstr "Originele gps-bestanden"
 
-#: app/templates/config/settings.html:709
+#: app/templates/config/settings.html:718
 #: app/templates/flights/removed_gps_files.html:3
 #: app/templates/flights/removed_gps_files.html:9
 #: app/templates/partials/_entry_detail_map.html:55
 msgid "Removed GPS files"
 msgstr "Weggehaalde GPS-bestanden"
 
-#: app/templates/config/settings.html:714
+#: app/templates/config/settings.html:723
 msgid "Uptime"
 msgstr "Uptime"
 
-#: app/templates/config/settings.html:716
+#: app/templates/config/settings.html:725
 msgid "Uptime 24h"
 msgstr "Uptime 24u"
 
-#: app/templates/config/settings.html:717
+#: app/templates/config/settings.html:726
 msgid "Uptime 30d"
 msgstr "Uptime 30d"
 
-#: app/templates/config/settings.html:721
+#: app/templates/config/settings.html:730
 msgid "Response time"
 msgstr "Responstijd"
 
-#: app/templates/config/settings.html:723
+#: app/templates/config/settings.html:732
 msgid "Response time 24h"
 msgstr "Responstijd 24u"
 
-#: app/templates/config/settings.html:724
+#: app/templates/config/settings.html:733
 msgid "Response time 30d"
 msgstr "Responstijd 30d"
 
-#: app/templates/config/settings.html:730
+#: app/templates/config/settings.html:739
 msgid "Monitoring badges could not be loaded. Check OPENHANGAR_GATUS_ENDPOINT_URL and OPENHANGAR_GATUS_AUTH_HEADER."
 msgstr "Monitoringbadges konden niet worden geladen. Controleer OPENHANGAR_GATUS_ENDPOINT_URL en OPENHANGAR_GATUS_AUTH_HEADER."
 
-#: app/templates/config/settings.html:740
-#: app/templates/config/settings.html:755
+#: app/templates/config/settings.html:749
+#: app/templates/config/settings.html:764
 #: app/templates/config/tenant_list.html:3
 #: app/templates/config/tenant_list.html:11
 msgid "Tenants"
 msgstr "Organisaties"
 
-#: app/templates/config/settings.html:742
+#: app/templates/config/settings.html:751
 msgid "Manage tenants"
 msgstr "Organisaties beheren"
 
-#: app/templates/config/settings.html:746
+#: app/templates/config/settings.html:755
 #, python-format
 msgid "This instance hosts one tenant."
 msgid_plural "This instance hosts %(count)s tenants."
 msgstr[0] "Deze instantie heeft één organisatie."
 msgstr[1] "Deze instantie heeft %(count)s organisaties."
 
-#: app/templates/config/settings.html:748
+#: app/templates/config/settings.html:757
 #: app/templates/config/tenant_list.html:19
 msgid "Add tenant"
 msgstr "Organisatie toevoegen"
 
-#: app/templates/config/settings.html:758
+#: app/templates/config/settings.html:767
 msgid "This is a single-tenant installation. You can add a second tenant to host multiple independent users or organisations on the same instance."
 msgstr "Dit is een installatie met één organisatie. U kunt een tweede organisatie toevoegen om meerdere onafhankelijke gebruikers of organisaties op dezelfde instantie te hosten."
 
-#: app/templates/config/settings.html:760
+#: app/templates/config/settings.html:769
 msgid "Add a second tenant"
 msgstr "Een tweede organisatie toevoegen"
 
-#: app/templates/config/settings.html:766
+#: app/templates/config/settings.html:775
 #: app/templates/config/tenant_create.html:59
 msgid "Log your own flights — no aircraft management, no fleet features."
 msgstr "Log uw eigen vluchten — geen vliegtuigbeheer, geen vlootfuncties."
 
-#: app/templates/config/settings.html:767
+#: app/templates/config/settings.html:776
 #: app/templates/config/tenant_create.html:60
 msgid "Own and manage one or more aircraft. Rental to others is optional."
 msgstr "Bezit en beheer één of meerdere vliegtuigen. Verhuur aan anderen is optioneel."
 
-#: app/templates/config/settings.html:768
+#: app/templates/config/settings.html:777
 #: app/templates/config/tenant_create.html:61
 msgid "Co-own aircraft with others. Co-owners each get their own account with shared access."
 msgstr "Mede-eigenaar van vliegtuigen met anderen. Mede-eigenaars krijgen elk een eigen account met gedeelde toegang."
 
-#: app/templates/config/settings.html:769
+#: app/templates/config/settings.html:778
 #: app/templates/config/tenant_create.html:62
 msgid "Member-based flying club with a shared fleet and club name branding."
 msgstr "Ledenvereniging met een gedeelde vloot en clubnaambranding."
 
-#: app/templates/config/settings.html:770
+#: app/templates/config/settings.html:779
 #: app/templates/config/tenant_create.html:63
 msgid "Training organisation with a shared fleet and school name branding."
 msgstr "Opleidingsorganisatie met een gedeelde vloot en schoolnaambranding."

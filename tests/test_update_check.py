@@ -581,6 +581,17 @@ class TestConfigVersionDisplay:
         assert b"Update available" in resp.data
         assert b"How to upgrade" in resp.data
 
+    def test_up_to_date_offers_only_a_check(self, app, client):
+        uid = _setup_admin(app)
+        _login(client, uid)
+        with app.app_context():
+            db.session.add(AppSetting(key="latest_version", value="0.15.0"))
+            db.session.commit()
+        with patch.dict("os.environ", {"OPENHANGAR_VERSION": "0.15.0"}):
+            html = client.get("/config/").get_data(as_text=True)
+        assert "Up to date" in html and "Check for updates" in html
+        assert "How to upgrade" not in html and "data-upgrade-submit" not in html
+
     def test_shows_versions_behind_count(self, app, client):
         uid = _setup_admin(app)
         _login(client, uid)
