@@ -484,6 +484,57 @@ class TestNoArticleOnlyDuplicateStrings:
         )
 
 
+_SHORT_STRING_MAX_WORDS = 4
+
+# Short source strings that may share one translation in a locale, each with
+# the reason. A group is the source strings sharing it, per locale.
+_ALLOWED_SHARED_SHORT_TRANSLATIONS: frozenset[tuple[str, frozenset[str]]] = frozenset(
+    {
+        # "History" (a tab) and "Historical" (a past record's badge) are
+        # both "Historique" in French; nothing else reads well.
+        ("fr", frozenset({"History", "Historical"})),
+        # Excel tab-name keywords (pgettext "excel tab name" in
+        # app/pilots/logbook_import.py): synonyms matched against a sheet's
+        # name, never shown, so sharing a translation is the point.
+        ("fr", frozenset({"flight log", "logbook"})),
+        ("fr", frozenset({"journal", "log"})),
+        ("nl", frozenset({"flight log", "logbook"})),
+    }
+)
+
+
+class TestShortStringsKeepDistinctTranslations:
+    @pytest.mark.parametrize("lang,po_path", _po_files())
+    def test_no_short_strings_share_a_translation(self, lang, po_path):
+        # Two different short labels translated the same (e.g. "Time" and
+        # "Duration" both "Durée") are usually one of them translated for the
+        # wrong meaning, and trip Weblate's "reused translation" check once
+        # pushed. Long sentences are left to Weblate; strings that differ
+        # only in capitals are the same label, not a clash.
+        po = polib.pofile(po_path)
+        groups: dict[tuple[str | None, str], set[str]] = {}
+        for e in po:
+            if e.obsolete or e.msgid_plural or not e.msgstr:
+                continue
+            if len(e.msgid.split()) > _SHORT_STRING_MAX_WORDS:
+                continue
+            groups.setdefault((e.msgctxt, e.msgstr), set()).add(e.msgid)
+
+        offenders = [
+            (msgstr, sorted(msgids))
+            for (_ctx, msgstr), msgids in groups.items()
+            if len({m.casefold() for m in msgids}) > 1
+            and (lang, frozenset(msgids)) not in _ALLOWED_SHARED_SHORT_TRANSLATIONS
+        ]
+        assert offenders == [], (
+            f"{len(offenders)} {lang} translation(s) shared by different short "
+            "source strings — give each its own word, or add a documented "
+            "exception to _ALLOWED_SHARED_SHORT_TRANSLATIONS in "
+            "tests/test_i18n.py if they truly mean the same:\n"
+            + "\n".join(f"  {s!r} ← {m!r}" for s, m in offenders[:10])
+        )
+
+
 # ── Theme switcher ────────────────────────────────────────────────────────────
 
 
