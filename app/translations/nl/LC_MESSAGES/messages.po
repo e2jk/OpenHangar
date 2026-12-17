@@ -1760,7 +1760,7 @@ msgstr "Einde"
 
 #: app/flights/grid.py:112 app/flights/grid.py:115
 msgid "Time"
-msgstr "Duur"
+msgstr "Tijd"
 
 #: app/flights/grid.py:116 app/templates/airworthiness/dashboard.html:68
 #: app/templates/config/data_checks.html:56
