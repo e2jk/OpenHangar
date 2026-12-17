@@ -1,8 +1,9 @@
-# A tidier version line on the Configuration page
+# Routine dependency updates merge on their own
 
-- **A tidier version line on the Configuration page:** the version and its
-  badges (update available, up to date, automatic upgrades) sit on one
-  line, and the actions on the next: **Upgrade now** and a labelled
-  **Check for updates** button of the same size (it replaces the small
-  arrow), then the link on how to upgrade, which no longer breaks across
-  two lines.
+**Maintenance**
+
+- Dependency updates for cryptography, setuptools and WeasyPrint, which
+  bump their major version on almost every release, and for certifi and
+  pytz, whose major version is the year, now merge on their own once CI
+  passes, like other routine updates. Other major updates are still
+  reviewed by hand.

@@ -40,6 +40,12 @@
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "description": "Major updates can break things: reviewed by hand, never merged automatically."
+    },
+    {
+      "matchPackageNames": ["cryptography", "setuptools", "weasyprint", "certifi", "pytz"],
+      "matchUpdateTypes": ["major"],
+      "automerge": true,
+      "description": "Exceptions to the rule above: these bump the major version on (almost) every release (cryptography, setuptools, weasyprint) or use the year as the major (certifi, pytz), so a major update here is routine, and CI covers it like any other update."
     }
   ],
   "osvVulnerabilityAlerts": true,
