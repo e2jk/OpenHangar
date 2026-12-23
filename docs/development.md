@@ -566,6 +566,15 @@ actionlint, a quick check against the last coverage run, pip-audit, the
 Alembic migration chain, and translation completeness. Each tool is skipped
 with a message (not a failure) if it isn't installed locally.
 
+pip-audit there, like pip-audit and OSV-Scanner in CI, fails only on a
+vulnerability the change brings in (a new package, or a bump to an affected
+version). One the baseline already has — `origin/main` for the hook, the pull
+request's base or the latest release in CI — is reported as known and doesn't
+block: an advisory published against a package nobody touched would otherwise
+stop every change, dependency updates included, until upstream ships a fix. It
+stays an open alert in the Security tab until it's fixed
+(`scripts/pip_audit_new.py`, `.github/scripts/vuln_baseline.sh`).
+
 **Enable it once per clone:**
 
 ```bash
