@@ -173,8 +173,10 @@ class TestMain:
         assert "::error title=Vulnerability::pillow 13.0.0: CVE-9 (fixed in: 14)" in out
 
     def test_clean(self, repo, monkeypatch, capsys):
-        self._fake_audit(monkeypatch, _report(_dep("a", "1")), None)
-        assert pan.main(["requirements/ci.txt"]) == 0
+        seen = self._fake_audit(monkeypatch, _report(_dep("a", "1")), None)
+        # An absolute path (as the pre-push hook passes) reads the same files.
+        assert pan.main([str(repo / "requirements" / "ci.txt")]) == 0
+        assert seen[0][1] == ["requirements/ci.txt", "requirements/runtime.txt"]
         assert "1 dependencies audited" in capsys.readouterr().out
 
     def test_audit_failure_exits_2(self, repo, monkeypatch, capsys):
@@ -193,8 +195,16 @@ def test_git_show_reads_a_ref(tmp_path, monkeypatch):
     (tmp_path / "f.txt").write_text("hello\n")
     subprocess.run(["git", "add", "f.txt"], check=True)
     subprocess.run([*git, "commit", "-qm", "x"], check=True)
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "g.txt").write_text("in sub\n")
+    subprocess.run(["git", "add", "sub/g.txt"], check=True)
+    subprocess.run([*git, "commit", "-qm", "y"], check=True)
     read = pan._git_show("HEAD")
     assert read("f.txt") == "hello\n"
+    # Relative to the current directory, not the repository root.
+    monkeypatch.chdir(tmp_path / "sub")
+    assert pan._git_show("HEAD")("g.txt") == "in sub\n"
+    monkeypatch.chdir(tmp_path)
     assert read("missing.txt") is None
     assert pan._read_file("f.txt") == "hello\n"
     assert pan._read_file("missing.txt") is None

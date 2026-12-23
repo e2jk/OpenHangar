@@ -149,7 +149,8 @@ def _describe(finding: Finding) -> str:
 def _git_show(ref: str) -> Callable[[str], str | None]:
     def read(path: str) -> str | None:
         proc = subprocess.run(
-            ["git", "show", f"{ref}:{path}"],
+            # "./": relative to the current directory, as every path here is.
+            ["git", "show", f"{ref}:./{path}"],
             capture_output=True,
             text=True,
             check=False,
@@ -170,6 +171,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", help="write the full report for the current files")
     parser.add_argument("requirements", nargs="+")
     args = parser.parse_args(argv)
+    # Relative to here: `git show REF:PATH` can't read an absolute path, and
+    # the baseline would then look empty — every vulnerability "new".
+    args.requirements = [os.path.relpath(p) for p in args.requirements]
     in_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
     try:
