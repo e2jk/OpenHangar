@@ -447,6 +447,11 @@ not `&nbsp;`.
 `.github/workflows/ci.yml` runs, in order: ruff → mypy → bandit → pip-audit →
 translation completeness check → tests (with coverage) → coverage badge update → docs
 Pages deploy. Same checks as above, run centrally — not a separate set of rules.
+The dependency-vulnerability checks (pip-audit, OSV-Scanner, and the pre-push
+hook's pip-audit) fail only on a vulnerability the change brings in: one already on
+the baseline (the PR's base, the latest release, `origin/main`) is a warning and
+stays open in the Security tab, so an advisory without a fix doesn't block
+unrelated changes. Don't add `--ignore-vuln` to get past one.
 
 ### What "done" means
 A change is done when all of the above pass AND:
