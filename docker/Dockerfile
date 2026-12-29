@@ -47,7 +47,7 @@ RUN python -m venv /venv && \
     /venv/bin/pip install --no-cache-dir --no-compile --require-hashes -r /tmp/requirements.txt
 
 # Babel ships CLDR locale data for every locale on Earth (~30 MB); the app
-# serves en, fr, nl, sv, de. Keep root.dat + those locales (including regional
+# serves en, fr, nl, sv, de, es. Keep root.dat + those locales (including regional
 # variants such as fr_BE/nl_BE that a browser may send). Must list every
 # SUPPORTED_LOCALES entry: tests/test_language_support.py checks it.
 RUN find /venv/lib/python*/site-packages/babel/locale-data/ -name '*.dat' \
@@ -56,6 +56,7 @@ RUN find /venv/lib/python*/site-packages/babel/locale-data/ -name '*.dat' \
         ! -name 'nl.dat' ! -name 'nl_*.dat' \
         ! -name 'sv.dat' ! -name 'sv_*.dat' \
         ! -name 'de.dat' ! -name 'de_*.dat' \
+        ! -name 'es.dat' ! -name 'es_*.dat' \
         -delete
 
 # The runtime never installs packages — drop pip (and friends) from the venv.
