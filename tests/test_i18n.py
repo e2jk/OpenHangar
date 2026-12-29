@@ -514,7 +514,6 @@ _ALLOWED_SHARED_SHORT_TRANSLATIONS: frozenset[tuple[str, frozenset[str]]] = froz
         ("de", frozenset({"Propeller", "Propellers"})),
         ("de", frozenset({"Renter", "Renters"})),
         ("de", frozenset({"Counter", "Counters"})),
-        ("de", frozenset({"Clear filter", "Clear filters"})),
         ("de", frozenset({"Revoke", "Revoked"})),
     }
 )
