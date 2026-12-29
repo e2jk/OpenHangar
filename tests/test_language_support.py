@@ -86,7 +86,7 @@ class TestAddLanguageScript:
     @pytest.mark.parametrize(
         ("code", "problem"),
         [
-            ("de", None),
+            ("it", None),
             ("pt_BR", None),
             ("fr", "already exists"),
             ("xx", "not a language code"),
@@ -104,7 +104,7 @@ class TestAddLanguageScript:
         length = User.__table__.c.language.type.length
         assert script("add_language").MAX_CODE_LENGTH == length
 
-    @pytest.mark.parametrize("code", ["fr", "nl", "sv"])
+    @pytest.mark.parametrize("code", ["fr", "nl", "sv", "de"])
     def test_menu_entry_matches_the_ones_in_use(self, script, code):
         line = script("add_language").locale_meta_line(code)
         meta = LOCALE_META[code]
@@ -121,10 +121,10 @@ class TestAddLanguageScript:
         monkeypatch.setattr(
             module.subprocess, "run", lambda cmd, check: commands.append(cmd)
         )
-        assert module.main(["de"]) == 0
+        assert module.main(["it"]) == 0
         assert commands[0][-1].endswith("update_i18n.sh")
-        assert commands[1][1] == "init" and commands[1][-1] == "de"
-        assert "German" in capsys.readouterr().out
+        assert commands[1][1] == "init" and commands[1][-1] == "it"
+        assert "Italian" in capsys.readouterr().out
 
         assert module.main(["fr"]) == 1
         assert len(commands) == 2
@@ -254,8 +254,8 @@ class TestGlossaryScript:
     def test_missing_word_fails(self, script, monkeypatch, capsys):
         module = script("check_glossary")
         assert module.main(["sv"]) == 0
-        assert module.main(["de"]) == 1
-        assert "de: no agreed word for: aircraft logbook" in capsys.readouterr().out
+        assert module.main(["xx"]) == 1
+        assert "xx: no agreed word for: aircraft logbook" in capsys.readouterr().out
 
     def test_csv_for_weblate(self, script, tmp_path):
         path = tmp_path / "sv.csv"

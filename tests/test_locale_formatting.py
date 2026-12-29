@@ -24,7 +24,7 @@ class TestBabelFormatting:
         assert format_date(date(2026, 7, 9), format="long", locale=loc)
         assert format_decimal(1234.5, locale=loc)
 
-    @pytest.mark.parametrize("locale", ["fr_BE", "nl_BE", "en_GB", "sv_FI"])
+    @pytest.mark.parametrize("locale", ["fr_BE", "nl_BE", "en_GB", "sv_FI", "de_AT"])
     def test_regional_variants_format(self, locale):
         """Regional variants a browser may send must keep working — the
         Dockerfile prune keeps their .dat files for this."""
@@ -40,10 +40,11 @@ class TestAcceptLanguageNegotiation:
             ("fr-BE,fr;q=0.9", b'lang="fr"'),
             ("nl-BE,nl;q=0.9", b'lang="nl"'),
             ("sv-SE,sv;q=0.9", b'lang="sv"'),
+            ("de-CH,de;q=0.9", b'lang="de"'),
             ("fr", b'lang="fr"'),
             ("nl", b'lang="nl"'),
             ("en", b'lang="en"'),
-            ("de", b'lang="en"'),  # unsupported → default
+            ("it", b'lang="en"'),  # unsupported → default
         ],
     )
     def test_login_page_negotiates_locale(self, client, header, marker):

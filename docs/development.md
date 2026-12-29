@@ -689,7 +689,7 @@ app/                    Flask application package
   migrations/           Alembic migration scripts
   templates/            Jinja2 templates (base.html + per-blueprint)
   static/               CSS, JS, images (vendor/ is installed, not committed)
-  translations/         .po files (fr, nl, sv); .mo generated at build time
+  translations/         .po files (fr, nl, sv, de); .mo generated at build time
   init.py               App factory, Babel setup, global routes
   models.py             SQLAlchemy models (all of them)
 

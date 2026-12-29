@@ -56,7 +56,7 @@ Each person you then invite to your installation is assigned a **role** that con
 - **Email notifications** — per-user preferences for maintenance, airworthiness, reservation, pilot-currency, and crew-confirmation alerts, plus weekly airworthiness and data-checks digests.
 - **Progressive Web App** — installable on mobile; recently opened pages and a read-only copy of your aircraft and pilot logbooks stay readable offline.
 - **Security** — role-based access with per-aircraft permissions, optional TOTP 2FA, and encrypted AES-256-GCM backups with built-in scheduling and retention (see [backup & restore guide](backup_restore.md)).
-- **Multi-language** — English, French, Dutch, Swedish; language selectable per user.
+- **Multi-language** — English, French, Dutch, Swedish, German; language selectable per user.
 
 ---
 
@@ -828,7 +828,7 @@ The aircraft detail page adapts to each role: the sections shown, the actions av
 
 ## Contributing translations
 
-OpenHangar is available in English, French, Dutch, and Swedish. If you'd like to help
+OpenHangar is available in English, French, Dutch, Swedish and German. If you'd like to help
 translate it into another language, or improve an existing translation, visit
 [hosted.weblate.org](https://hosted.weblate.org/engage/openhangar/) — no technical knowledge or
 Git access required, just a free Weblate account.
