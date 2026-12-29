@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from datetime import date
 from typing import Any
 
-from flask_babel import format_date
+from flask_babel import format_date, pgettext
 from flask_babel import gettext as _
 from models import Flight, Place, PlaceVisit, PlaceVisitDismissal, User, db
 from sqlalchemy import func
@@ -134,10 +134,16 @@ def panel(tenant_id: int, user_id: int, place: Place) -> dict[str, Any]:
         on_last: list[str] = []
         for visit in visits:
             label = labels[visit.user_id]
-            if visit.visit_date == last and label not in on_last:
+            if (
+                visit.visit_date == last
+                and visit.user_id != user_id
+                and label not in on_last
+            ):
                 on_last.append(label)
-        # "you" reads best last: "by Anna and you".
-        on_last.sort(key=lambda label: label == _("you"))
+        # "you" reads best last: "by Anna and you". Its own string: many
+        # languages have another word for it after "by" than on its own.
+        if any(v.visit_date == last and v.user_id == user_id for v in visits):
+            on_last.append(str(pgettext("last visited by", "you")))
         summary = _(
             "Last visited %(date)s by %(people)s",
             date=format_date(last, "long"),

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import pytest
 from flask import Flask, render_template
 from flask.testing import FlaskClient
+from flask_babel import force_locale
 from models import Flight, PlaceVisit, db
 from places import visits
 from places.access import PlaceError
@@ -176,12 +177,17 @@ def test_panel_summary_history_and_former_members(
         with app.test_request_context():
             mine = visits.panel(p["tenant"], p["creator"], castle)
             theirs = visits.panel(p["tenant"], p["reader"], castle)
+            with force_locale("de"):
+                german = visits.panel(p["tenant"], p["creator"], castle)
             page = render_template(
                 "places/_visits.html", place=castle, visit_panel=mine
             )
     assert mine["summary"] == (
         "Last visited May 3, 2026 by a former member, reader and you"
     )
+    # Another word for "you" after "by" than on its own.
+    assert german["summary"].endswith("reader und Ihnen")
+    assert "Sie" in {v["by"] for v in german["history"]}
     assert [v["date"] for v in mine["history"]] == [date(2026, 5, 3)] * 3 + [
         date(2026, 1, 9)
     ]

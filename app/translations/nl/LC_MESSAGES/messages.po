@@ -4,64 +4,76 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
-msgstr "Project-Id-Version: PROJECT VERSION\nReport-Msgid-Bugs-To: EMAIL@ADDRESS\nPOT-Creation-Date: 2026-07-05 20:57+0000\nPO-Revision-Date: 2026-12-29 18:30+0000\nLast-Translator: z97febao <229379+e2jk@users.noreply.github.com>\nLanguage: nl\nLanguage-Team: Dutch <https://hosted.weblate.org/projects/openhangar/openhangar/nl/>\nPlural-Forms: nplurals=2; plural=n != 1;\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nGenerated-By: Babel 2.18.0\nX-Generator: Weblate 2027.1.0.dev0\n"
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-05 20:57+0000\n"
+"PO-Revision-Date: 2026-12-29 18:30+0000\n"
+"Last-Translator: z97febao <229379+e2jk@users.noreply.github.com>\n"
+"Language: nl\n"
+"Language-Team: Dutch <https://hosted.weblate.org/projects/openhangar/openhangar/nl/>\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:127
+#: app/init.py:128
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Eerste vlucht van de Concorde — André Turcat aan de besturing, Toulouse (1969)"
 
-#: app/init.py:133
+#: app/init.py:134
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh landt op Le Bourget — eerste solo transatlantische vlucht (1927)"
 
-#: app/init.py:140
+#: app/init.py:141
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot steekt het Kanaal over — eerste oversteek per vliegtuig (1909)"
 
-#: app/init.py:147
+#: app/init.py:148
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier en d'Arlandes — eerste bemande vrije ballonvlucht, Parijs (1783)"
 
-#: app/init.py:153
+#: app/init.py:154
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Eerste vlucht: 17 december 1903 — 12 seconden, 37 meter. (gebroeders Wright)"
 
-#: app/init.py:250
+#: app/init.py:251
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 Het is vandaag één jaar geleden dat u uw eerste solovlucht maakte!"
 msgstr[1] "🎉 Het is vandaag %(n)s jaar geleden dat u uw eerste solovlucht maakte!"
 
-#: app/init.py:257
+#: app/init.py:258
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 Vandaag is het de verjaardag van uw eerste solovlucht!"
 
-#: app/init.py:263
+#: app/init.py:264
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 Het is vandaag één jaar geleden dat u uw PPL behaalde!"
 msgstr[1] "🎉 Het is vandaag %(n)s jaar geleden dat u uw PPL behaalde!"
 
-#: app/init.py:269
+#: app/init.py:270
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Vandaag is het de verjaardag van uw PPL!"
 
-#: app/init.py:1498
+#: app/init.py:1499
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Deze upload is te groot (maximaal %(mb)s MB in totaal). Upload de bestanden in kleinere delen."
 
-#: app/init.py:1524
+#: app/init.py:1525
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Een ingevoerde tekst is te lang, dus er is niets opgeslagen. Maak hem korter en probeer het opnieuw."
 
-#: app/flights/form_parsing.py:477 app/init.py:1529
+#: app/flights/form_parsing.py:477 app/init.py:1530
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Een ingevoerd getal is veel te groot, dus er is niets opgeslagen. Controleer de waarden en probeer het opnieuw."
 
-#: app/init.py:1581
+#: app/init.py:1582
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Het aanmeldformulier was verlopen. Meld u opnieuw aan."
 
@@ -2791,7 +2803,7 @@ msgstr "Neem deel aan dit paspoort voordat je bezoeken vastlegt."
 msgid "Reopen this passport before editing it."
 msgstr "Heropen dit paspoort voordat u het bewerkt."
 
-#: app/passports/evidence.py:44 app/places/visits.py:41 app/places/visits.py:45
+#: app/passports/evidence.py:44 app/places/visits.py:42 app/places/visits.py:46
 msgid "Enter a valid visit date."
 msgstr "Voer een geldige bezoekdatum in."
 
@@ -3957,41 +3969,45 @@ msgstr "Bezoek bijgewerkt."
 msgid "Visit removed."
 msgstr "Bezoek verwijderd."
 
-#: app/places/visits.py:43
+#: app/places/visits.py:44
 msgid "A visit cannot be in the future."
 msgstr "Een bezoek kan niet in de toekomst liggen."
 
-#: app/places/visits.py:49
+#: app/places/visits.py:50
 #, python-format
 msgid "Keep the visit note under %(count)s characters."
 msgstr "Houd de bezoeknotitie onder %(count)s tekens."
 
-#: app/places/visits.py:74
+#: app/places/visits.py:75
 msgid "Visit not found."
 msgstr "Bezoek niet gevonden."
 
-#: app/places/visits.py:104
+#: app/places/visits.py:105
 msgid "a former member"
 msgstr "een voormalig lid"
 
-#: app/places/visits.py:106 app/places/visits.py:140
-#: app/templates/passports/detail.html:31
+#: app/places/visits.py:107 app/templates/passports/detail.html:31
 #: app/templates/passports/detail.html:79
 #: app/templates/passports/series.html:32 app/templates/users/list.html:47
 msgid "you"
 msgstr "u"
 
-#: app/places/visits.py:118
+#: app/places/visits.py:119
 #, python-format
 msgid "%(names)s and %(last)s"
 msgstr "%(names)s en %(last)s"
 
-#: app/places/visits.py:142
+#: app/places/visits.py:147
+msgctxt "last visited by"
+msgid "you"
+msgstr "u"
+
+#: app/places/visits.py:149
 #, python-format
 msgid "Last visited %(date)s by %(people)s"
 msgstr "Laatst bezocht op %(date)s door %(people)s"
 
-#: app/places/visits.py:182
+#: app/places/visits.py:189
 msgid "Flight not found."
 msgstr "Vlucht niet gevonden."
 
@@ -18876,3 +18892,4 @@ msgstr "Eigenaren en beheerders hebben altijd volledige toegang tot de vloot —
 #: app/users/routes.py:740
 msgid "Permissions updated."
 msgstr "Machtigingen bijgewerkt."
+
