@@ -482,7 +482,7 @@
           <span class="badge ac-badge-installed">{{ _('Configured') }}</span>
         {% else %}
           <span class="badge bg-secondary">{{ _('Not configured') }}</span>
-          <span class="text-muted ms-2 oh-fs-085">{{ _('Set') }} <code>OPENHANGAR_SMTP_HOST</code> {{ _('and') }} <code>OPENHANGAR_SMTP_FROM_ADDRESS</code> {{ _('to enable email.') }}</span>
+          <span class="text-muted ms-2 oh-fs-085">{{ _('Set %(host)s and %(from_address)s to enable email.', host='<code>OPENHANGAR_SMTP_HOST</code>' | safe, from_address='<code>OPENHANGAR_SMTP_FROM_ADDRESS</code>' | safe) }}</span>
         {% endif %}
       </div>
     </div>
