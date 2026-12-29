@@ -3452,7 +3452,7 @@ msgstr "Travesía larga (> 100 NM)"
 
 #: app/pilots/personal_minimums.py:94
 msgid "Performance"
-msgstr "Performance"
+msgstr "Prestaciones"
 
 #: app/pilots/personal_minimums.py:96
 msgid "Cruise altitude without oxygen, max"
@@ -11672,7 +11672,7 @@ msgstr "Para importar varias trazas a la vez, usa la"
 #: app/templates/flights/flight_form.html:237
 #: app/templates/flights/flight_form.html:240
 msgid "GPS import page"
-msgstr "página de importación GPS."
+msgstr "página de importación GPS"
 
 #: app/templates/flights/flight_form.html:274
 #: app/templates/gps/_review_no_match.html:19
@@ -13026,7 +13026,7 @@ msgstr "Control de revisiones y revisiones periódicas del programa de mantenimi
 #: app/templates/maintenance/amp_declaration_form.html:194
 #: app/templates/maintenance/amp_declaration_form.html:234
 msgid "Rev number"
-msgstr "N.º de rev."
+msgstr "Número de revisión"
 
 #: app/templates/maintenance/_amp_export_body.html:222
 #: app/templates/maintenance/amp_declaration_form.html:195
@@ -16214,7 +16214,7 @@ msgstr "¿Puede hacerlo el avión?"
 
 #: app/templates/pilots/_preflight_prompts.html:3
 msgid "Does the expected performance suit the runway and conditions today?"
-msgstr "¿Es adecuada la performance prevista para la pista y las condiciones de hoy?"
+msgstr "¿Son adecuadas las prestaciones previstas para la pista y las condiciones de hoy?"
 
 #: app/templates/pilots/_preflight_prompts.html:4
 msgid "Will loading and balance stay within limits throughout the flight?"
