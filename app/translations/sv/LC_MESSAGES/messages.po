@@ -1732,7 +1732,7 @@ msgstr "Ldg"
 
 #: app/flights/grid.py:109
 msgid "On"
-msgstr "On"
+msgstr "Till block"
 
 #: app/flights/grid.py:110 app/flights/grid.py:113
 #: app/reservations/routes.py:867 app/reservations/routes.py:981
@@ -3476,11 +3476,11 @@ msgstr "Beslutsregler"
 
 #: app/pilots/personal_minimums.py:109
 msgid "Three-strikes rule — pre-flight NO-GO"
-msgstr "Tre strikes-regeln – före flygning: NO-GO"
+msgstr "Regeln om tre varningssignaler – flyg inte"
 
 #: app/pilots/personal_minimums.py:110
 msgid "Three-strikes rule — in-flight TERMINATE"
-msgstr "Tre strikes-regeln – under flygning: AVBRYT"
+msgstr "Regeln om tre varningssignaler – avbryt flygningen"
 
 #: app/pilots/personal_minimums.py:114
 msgid "Recency commitments"
@@ -11268,7 +11268,7 @@ msgstr "Räknare för motortid"
 
 #: app/templates/flights/airframe_import_map.html:147
 msgid "This is a one-time historical import"
-msgstr "Detta är en historisk engångsimport"
+msgstr "Detta är en engångsimport av historiska uppgifter"
 
 #: app/templates/flights/airframe_import_map.html:151
 msgid "For example, digitizing an old paper logbook. Values that don't pass normal validation will still be imported, and editing these flights later won't be blocked by them. Leave unchecked for regular/incremental imports of recent flights, which stay subject to the normal validation rules."
@@ -14845,7 +14845,7 @@ msgstr "Markörens radie: 6 px utan besök, 8 px för ett besök, ökande till h
 
 #: app/templates/passports/detail.html:42
 msgid "Counts show your recorded full-stop visits in this passport. Repeat-visit data may be incomplete."
-msgstr "Antalen visar dina registrerade besök med fullstopplandning i passet. Uppgifter om upprepade besök kan vara ofullständiga."
+msgstr "Antalen visar dina registrerade besök i passet där flygplanet landade med fullständigt stopp. Uppgifter om upprepade besök kan vara ofullständiga."
 
 #: app/templates/passports/detail.html:52
 #: app/templates/passports/detail.html:91 app/templates/passports/index.html:53
@@ -15812,7 +15812,7 @@ msgstr "En administratör av denna OpenHangar avgör vem som kan föra en person
 
 #: app/templates/passports/target.html:11
 msgid "A logged arrival is presumed a full stop. Exclude touch-and-go, low approach or other arrivals that should not earn credit. Departures and landing totals alone do not earn stamps."
-msgstr "En loggad ankomst antas vara en fullstopplandning. Uteslut touch-and-go, låg inflygning eller andra ankomster som inte ska räknas. Enbart avgångar och landningssummor ger inga stämplar."
+msgstr "En loggad ankomst antas vara en landning med fullständigt stopp. Uteslut touch-and-go, låg inflygning eller andra ankomster som inte ska räknas. Enbart avgångar och landningssummor ger inga stämplar."
 
 #: app/templates/passports/target.html:12
 msgid "Friends who have been here"
@@ -15927,7 +15927,7 @@ msgstr "Möjliga stopp i dina GPS-spår"
 
 #: app/templates/passports/target.html:66
 msgid "The GPS tracks of these flights show the aircraft on the ground here between two parts of the flight. A suggestion earns nothing until you confirm it was a full-stop landing."
-msgstr "GPS-spåren för de här flygningarna visar att flygplanet stod på marken här mellan två delar av flygningen. Ett förslag ger ingenting förrän du bekräftar att det var en fullstopplandning."
+msgstr "GPS-spåren för de här flygningarna visar att flygplanet stod på marken här mellan två delar av flygningen. Ett förslag ger ingenting förrän du bekräftar att det var en landning med fullständigt stopp."
 
 #: app/templates/passports/target.html:66
 msgid "“Not a stop” hides a suggestion for good, in all your passports."
