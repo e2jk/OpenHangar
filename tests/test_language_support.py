@@ -197,6 +197,36 @@ class TestCheckTranslationsScript:
         return module.main()
 
 
+class TestMarkup:
+    @pytest.mark.parametrize(
+        ("source", "translation", "ok"),
+        [
+            ("Open <strong>Config</strong>", "Öppna <strong>Konfig</strong>", True),
+            ("Fuel < 20 L", "Bränsle < 20 L", True),
+            ("Save", "Spara", True),
+            ("untranslated <b>x</b>", "", True),
+            ("Save", 'Spara <a href="https://example.com">här</a>', False),
+            ("Save", "Spara <img src=x onerror=alert(1)", False),
+            ("Open <strong>Config</strong>", "Öppna Konfig", False),
+            ('<a href="/a">x</a>', '<a href="/b">x</a>', False),
+            ("<b>x</b>", '<b onclick="y()">x</b>', False),
+        ],
+    )
+    def test_html_must_match_the_source(self, script, source, translation, ok):
+        problems = script("check_translations").markup_problems
+        assert problems(polib.POEntry(msgid=source, msgstr=translation)) == (
+            [] if ok else ["HTML tags differ from the source"]
+        )
+        plural = polib.POEntry(
+            msgid=source,
+            msgid_plural=source,
+            msgstr_plural={0: source, 1: translation},
+        )
+        assert problems(plural) == (
+            [] if ok else ["HTML tags differ from the source (plural form 1)"]
+        )
+
+
 _TERMS = [
     {"en": ["snag"], "meaning": "defect", "sv": ["anmärkning"]},
     {"en": ["grounding snag"], "meaning": "forbids", "sv": ["flygstoppande"]},
