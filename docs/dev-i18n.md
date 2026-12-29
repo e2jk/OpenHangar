@@ -112,6 +112,11 @@ A language goes through two states:
    language really has a single word (Swedish *flygfält*, airfield and
    airfields), add the pair to `_ALLOWED_SHARED_SHORT_TRANSLATIONS`.
 
+6. **Go through Weblate's checks** once the language is on `main` and Weblate has
+   read it: run the "Weblate translation quality scan" workflow and look at its
+   alerts (see [Reviewing Weblate's quality-check flags](#reviewing-weblates-quality-check-flags)).
+   Reword what can be reworded; dismiss on Weblate what is right as it is.
+
 Quotes on the loading page (`app/quotes.py`) are optional: a language without
 its own shows the English ones.
 

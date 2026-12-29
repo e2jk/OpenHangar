@@ -3456,7 +3456,7 @@ msgstr "Flugleistung"
 
 #: app/pilots/personal_minimums.py:96
 msgid "Cruise altitude without oxygen, max"
-msgstr "Reiseflughöhe ohne Sauerstoff, max."
+msgstr "Maximale Reiseflughöhe ohne Sauerstoff"
 
 #: app/pilots/personal_minimums.py:97
 msgid "Minimum runway length at unfamiliar fields"
@@ -8875,7 +8875,7 @@ msgstr "Flugplätze"
 
 #: app/templates/config/airfields_list.html:12
 msgid "Fields this hangar uses that are not in the airfield list: a private strip, a microlight field. Data checks then measure flights to them like those to a listed field."
-msgstr "Plätze, die dieser Hangar nutzt und die nicht in der Flugplatzliste stehen: eine private Piste, ein UL-Gelände. Die Datenprüfungen messen Flüge dorthin dann wie bei einem Platz aus der Liste."
+msgstr "Plätze, die dieser Hangar nutzt und die nicht in der Flugplatzliste stehen: eine private Piste, ein Ultraleichtgelände. Die Datenprüfungen messen Flüge dorthin dann wie bei einem Platz aus der Liste."
 
 #: app/templates/config/airfields_list.html:47
 msgid "Delete this airfield? Flights logged to it are kept; data checks no longer measure them."
@@ -11268,7 +11268,7 @@ msgstr "Dies ist ein einmaliger historischer Import"
 
 #: app/templates/flights/airframe_import_map.html:151
 msgid "For example, digitizing an old paper logbook. Values that don't pass normal validation will still be imported, and editing these flights later won't be blocked by them. Leave unchecked for regular/incremental imports of recent flights, which stay subject to the normal validation rules."
-msgstr "Zum Beispiel beim Digitalisieren eines alten Papier-Bordbuchs. Werte, die die normale Prüfung nicht bestehen, werden trotzdem importiert und blockieren spätere Änderungen an diesen Flügen nicht. Lassen Sie das Häkchen weg, wenn Sie regelmäßig neue Flüge importieren; für diese gelten weiterhin die normalen Prüfregeln."
+msgstr "Zum Beispiel beim Digitalisieren eines alten Papier-Bordbuchs. Werte, die bei der normalen Prüfung durchfallen, werden trotzdem importiert und blockieren spätere Änderungen an diesen Flügen nicht. Lassen Sie das Häkchen weg, wenn Sie regelmäßig neue Flüge importieren; für diese gelten weiterhin die normalen Prüfregeln."
 
 #: app/templates/flights/airframe_import_map.html:157
 msgid "Import flights"
@@ -12693,8 +12693,8 @@ msgstr "Aus Ihrem Flugbuch"
 #, python-format
 msgid "One recorded flight the photos can complete"
 msgid_plural "%(n)s recorded flights the photos can complete"
-msgstr[0] "Ein erfasster Flug, den die Fotos ergänzen können"
-msgstr[1] "%(n)s erfasste Flüge, die die Fotos ergänzen können"
+msgstr[0] "Ein erfasster Flug, der sich mit den Fotos ergänzen lässt"
+msgstr[1] "%(n)s erfasste Flüge, die sich mit den Fotos ergänzen lassen"
 
 #: app/templates/logbook_photos/detail.html:220
 msgid "Highlighted values are missing from the recorded flight: tick the ones to add (hard-to-read ones start unticked). Where the photo says something else than what is recorded, the recorded value is kept."
@@ -13026,7 +13026,7 @@ msgstr "Revisionsstand und regelmäßige Überprüfungen des Instandhaltungsprog
 #: app/templates/maintenance/amp_declaration_form.html:194
 #: app/templates/maintenance/amp_declaration_form.html:234
 msgid "Rev number"
-msgstr "Rev.-Nr."
+msgstr "Revisionsnummer"
 
 #: app/templates/maintenance/_amp_export_body.html:222
 #: app/templates/maintenance/amp_declaration_form.html:195
@@ -13750,7 +13750,7 @@ msgstr "Cop."
 #: app/templates/offline/pilot_logbook.html:40
 #: app/templates/partials/_logbook_table.html:42
 msgid "Inst."
-msgstr "FI"
+msgstr "Lehr."
 
 #: app/templates/partials/_crew_claims.html:6
 msgid "Pilots asking to be added to your flights"
@@ -14061,7 +14061,7 @@ msgstr "Nur Bodenbewegung ({start}–{end} UTC): Beim Speichern wird sie dem GPS
 
 #: app/templates/partials/_list_filters.html:31
 msgid "Clear filters"
-msgstr "Filter löschen"
+msgstr "Alle Filter löschen"
 
 #: app/templates/partials/_list_filters.html:40
 #, python-format
@@ -14141,7 +14141,7 @@ msgstr "Tag"
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/pilots/entry_detail.html:112
 msgid "S/E"
-msgstr "SE"
+msgstr "S/E"
 
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/partials/_logbook_table.html:32
@@ -14151,7 +14151,7 @@ msgstr "Ein Pilot"
 #: app/templates/partials/_logbook_table.html:32
 #: app/templates/pilots/entry_detail.html:113
 msgid "M/E"
-msgstr "ME"
+msgstr "M/E"
 
 #: app/templates/partials/_logbook_table.html:37
 #: app/templates/partials/_logbook_table.html:38
@@ -14583,7 +14583,7 @@ msgstr "Nein"
 
 #: app/templates/passports/builder.html:43
 msgid "Military and ULM status are unknown unless classified manually; unknown does not mean no."
-msgstr "Ob ein Platz militärisch oder ein UL-Gelände ist, ist unbekannt, sofern es nicht von Hand eingestuft wurde; unbekannt heißt nicht nein."
+msgstr "Ob ein Platz militärisch oder ein Ultraleichtgelände ist, ist unbekannt, sofern es nicht von Hand eingestuft wurde; unbekannt heißt nicht nein."
 
 #: app/templates/passports/builder.html:44
 msgid "Search airfields"
@@ -15421,7 +15421,7 @@ msgstr "Druckvorschau aktualisieren"
 
 #: app/templates/passports/public_settings.html:7
 msgid "Anyone with the public link can see the airfield list and the visits and photos each participant chooses to publish. This does not let them join the group. Dates show only the month and year. Private notes, flights, aircraft registrations and contact details are excluded."
-msgstr "Jeder, der den öffentlichen Link kennt, kann die Flugplatzliste sowie die Besuche und Fotos sehen, die die einzelnen Teilnehmer veröffentlichen. Der Gruppe kann man damit nicht beitreten. Von Daten werden nur Monat und Jahr angezeigt. Private Notizen, Flüge, Kennzeichen und Kontaktdaten sind ausgeschlossen."
+msgstr "Jeder, der den öffentlichen Link kennt, kann die Flugplatzliste sowie die Besuche und Fotos sehen, die von den einzelnen Teilnehmern veröffentlicht werden. Der Gruppe kann man damit nicht beitreten. Von Daten werden nur Monat und Jahr angezeigt. Private Notizen, Flüge, Kennzeichen und Kontaktdaten sind ausgeschlossen."
 
 #: app/templates/passports/public_settings.html:10
 #: app/templates/passports/public_settings.html:12
@@ -17391,7 +17391,7 @@ msgstr "Fehlt der Flugplatz im Katalog?"
 
 #: app/templates/places/airfield_links.html:52
 msgid "Add a manual airfield, such as a microlight field. Its details will be shared with this collection."
-msgstr "Legen Sie einen Flugplatz von Hand an, zum Beispiel ein UL-Gelände. Seine Angaben werden mit dieser Sammlung geteilt."
+msgstr "Legen Sie einen Flugplatz von Hand an, zum Beispiel ein Ultraleichtgelände. Seine Angaben werden mit dieser Sammlung geteilt."
 
 #: app/templates/places/airfield_links.html:52
 msgid "Airfield code (optional)"
