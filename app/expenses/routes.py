@@ -1,6 +1,5 @@
 from collections import defaultdict
 from datetime import date as _date
-from datetime import timedelta
 from typing import Any
 
 from flask import (  # pyright: ignore[reportMissingImports]
@@ -24,6 +23,9 @@ from models import (
     db,
 )  # pyright: ignore[reportMissingImports]
 from pwa import pending  # pyright: ignore[reportMissingImports]
+from services.recurring_expense_service import (  # pyright: ignore[reportMissingImports]
+    add_months,
+)
 from utils import (  # pyright: ignore[reportMissingImports]
     accessible_aircraft,
     current_membership,
@@ -124,7 +126,7 @@ def _compute_stats(
         totals[expense.currency] += float(expense.amount)
 
     if period_months > 0:
-        cutoff = _date.today() - timedelta(days=period_months * 30)
+        cutoff = add_months(_date.today(), -period_months)
         flights = Flight.query.filter(
             Flight.aircraft_id == aircraft_id,
             Flight.date >= cutoff,
@@ -274,7 +276,7 @@ def list_expenses(aircraft_id: int) -> ResponseReturnValue:
         query = query.filter_by(expense_type=type_filter)
 
     if period_months > 0:
-        cutoff = _date.today() - timedelta(days=period_months * 30)
+        cutoff = add_months(_date.today(), -period_months)
         query = query.filter(Expense.date >= cutoff)
 
     expenses = query.order_by(Expense.date.desc(), Expense.id.desc()).all()

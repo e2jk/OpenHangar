@@ -43,6 +43,9 @@ from models import (  # pyright: ignore[reportMissingImports]
     db,
 )
 from services.hangar_time import booking_time, hangar_local, hangar_today, hangar_zone
+from services.recurring_expense_service import (  # pyright: ignore[reportMissingImports]
+    add_months,
+)
 from sqlalchemy import CursorResult, update  # pyright: ignore[reportMissingImports]
 from utils import (  # pyright: ignore[reportMissingImports]
     calendar_month,
@@ -1926,7 +1929,7 @@ def _my_account_period(period_months_raw: str | None) -> tuple[_date, _date]:
     except ValueError:
         period_months = 12
     end = _date.today()
-    start = end - timedelta(days=period_months * 30)
+    start = add_months(end, -period_months)
     return start, end
 
 
