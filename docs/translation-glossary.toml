@@ -181,6 +181,13 @@ nl = ["instructeur"]
 sv = ["instruktör"]
 
 [[term]]
+en = ["dual"]
+meaning = "Flying with an instructor who gives instruction; the time logged for it."
+fr = ["double commande", "instruction"]
+nl = ["dubbel", "dubbele bediening", "instructie"]
+sv = ["dubbelkommando"]
+
+[[term]]
 en = ["co-pilot"]
 meaning = "Second pilot of a multi-pilot crew."
 fr = ["copilote", "co-pilote"]
