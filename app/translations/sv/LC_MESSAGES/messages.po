@@ -1719,7 +1719,7 @@ msgstr "Jag"
 
 #: app/flights/grid.py:106
 msgid "Off"
-msgstr "Off"
+msgstr "Från block"
 
 #: app/flights/grid.py:107
 msgid "T/O"
@@ -2564,7 +2564,7 @@ msgstr "”%(name)s” har markerats som utförd."
 #: app/maintenance/routes.py:759
 #, python-format
 msgid "%(item)s, serviced %(date)s"
-msgstr "%(item)s, service %(date)s"
+msgstr "%(item)s, service utförd %(date)s"
 
 #: app/maintenance/routes.py:823
 msgid "Invalid programme basis selected."
@@ -10596,7 +10596,7 @@ msgstr "Ställ in aviseringar per användare under <strong>Konfiguration → E-p
 
 #: app/templates/email/notif/welcome.html:15
 msgid "Set your hangar profile (club/school name, email branding) under <strong>Configuration → Usage profile</strong>."
-msgstr "Ange din hangarprofil (klubbens/skolans namn, namn i e-post) under <strong>Konfiguration → Användningsprofil</strong>."
+msgstr "Ange din hangarprofil (klubbens eller skolans namn och profilering av e-post) under <strong>Konfiguration → Användningsprofil</strong>."
 
 #: app/templates/email/notif/welcome.html:19
 msgid "If you have questions or find a bug, please open an issue on"
@@ -12158,7 +12158,7 @@ msgstr "Jag var befälhavare. Lägg till poster i min flygdagbok med PIC-tid."
 
 #: app/templates/gps/import_review.html:84
 msgid "I was the student or flew dual. Add entries to my pilot logbook with dual time."
-msgstr "Jag var elev eller flög DK. Lägg till poster i min flygdagbok med DK-tid."
+msgstr "Jag var elev eller flög i dubbelkommando. Lägg till poster i min flygdagbok för tiden i dubbelkommando."
 
 #: app/templates/gps/import_review.html:92
 msgid "Not flying"
@@ -13754,7 +13754,7 @@ msgstr "Styrm."
 #: app/templates/offline/pilot_logbook.html:40
 #: app/templates/partials/_logbook_table.html:42
 msgid "Inst."
-msgstr "Lärare"
+msgstr "Instr."
 
 #: app/templates/partials/_crew_claims.html:6
 msgid "Pilots asking to be added to your flights"
@@ -14145,7 +14145,7 @@ msgstr "Dag"
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/pilots/entry_detail.html:112
 msgid "S/E"
-msgstr "SE"
+msgstr "S/E"
 
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/partials/_logbook_table.html:32
@@ -14155,7 +14155,7 @@ msgstr "Enpilot"
 #: app/templates/partials/_logbook_table.html:32
 #: app/templates/pilots/entry_detail.html:113
 msgid "M/E"
-msgstr "ME"
+msgstr "M/E"
 
 #: app/templates/partials/_logbook_table.html:37
 #: app/templates/partials/_logbook_table.html:38
@@ -14408,7 +14408,7 @@ msgstr "Registrerade besök av %(name)s"
 
 #: app/templates/passports/_count_scope_text.html:6
 msgid "Visit counts show your own visits. Use “Count visits by” to see the whole group or one participant. Repeat-visit data may be incomplete."
-msgstr "Antalet besök visar dina egna besök. Använd ”Räkna besök för” för att se hela gruppen eller en deltagare. Uppgifter om upprepade besök kan vara ofullständiga."
+msgstr "Besöksstatistiken visar dina egna besök. Använd ”Räkna besök för” för att visa hela gruppen eller en deltagare. Uppgifter om upprepade besök kan vara ofullständiga."
 
 #: app/templates/passports/_count_scope_text.html:6
 msgid "Visit counts show the whole group: every participant sharing visits, each visit once per person. Repeat-visit data may be incomplete."
@@ -16579,7 +16579,7 @@ msgstr "Styrmansfunktion"
 
 #: app/templates/pilots/import_map.html:150
 msgid "Dual received"
-msgstr "Mottagen DK"
+msgstr "Flygtid i dubbelkommando"
 
 #: app/templates/pilots/import_map.html:162
 msgid "Accepts decimal hours (e.g. 1.5) or HH:MM (e.g. 1:30)."
