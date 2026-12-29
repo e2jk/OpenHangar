@@ -1,0 +1,183 @@
+name: Auto-merge Weblate translations
+
+# Weblate (its GitHub App, hosted-weblate[bot]) sends the translators' edits
+# as a pull request from a weblate-* branch of this repo. This workflow turns
+# on auto-merge for it when it changes nothing but translations, so they reach
+# the next daily release without anyone having to act. Two layers:
+#
+# - Here: who opened it, and that only existing catalogs changed, with the
+#   same English strings (scripts/check_weblate_pr.py, run from main: a pull
+#   request can't change the rules it is checked with; its files are only
+#   read). Anything else is left for a maintainer, with a comment saying why.
+# - In its CI, required to merge as for any pull request: placeholders and
+#   HTML tags match the source and nothing is missing
+#   (scripts/check_translations.py), and all the tests.
+#
+# Runs when CI *starts* on the pull request, i.e. again after each push:
+# auto-merge stays on across pushes, so a later one that breaks a rule has to
+# turn it off, long before the required checks can pass. workflow_run rather
+# than pull_request for the reasons given in auto-pr-merge.yml.
+on:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] intentional: only main is checked out; the pull request's files are fetched as data and never run
+    workflows: [CI]
+    types: [requested]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Weblate pull request to check again'
+        required: true
+        type: number
+
+permissions: read-all  # zizmor: ignore[excessive-permissions] intentional: workflow default is read-only, the job opts into exactly the write scopes it needs
+
+concurrency:
+  group: weblate-auto-merge-${{ github.event.workflow_run.head_branch || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check a Weblate pull request and enable auto-merge
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       startsWith(github.event.workflow_run.head_branch, 'weblate-'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write  # gh pr comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: main
+
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          number="$PR_NUMBER"
+          if [ -z "$number" ]; then
+            number=$(gh pr list --base main --state open --head "$HEAD_BRANCH" \
+              --json number,isCrossRepository \
+              --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')
+          fi
+          if [ -z "$number" ]; then
+            echo "No open pull request from $HEAD_BRANCH."
+            exit 0
+          fi
+          # The REST API: gh's own JSON spells an app's login differently
+          # from one version to the next.
+          pr=$(gh api "repos/$GH_REPO/pulls/$number")
+          if ! printf '%s' "$pr" | jq -e --arg repo "$GH_REPO" '
+              .state == "open" and .base.ref == "main"
+              and .user.login == "hosted-weblate[bot]" and .user.type == "Bot"
+              and .head.repo.full_name == $repo
+              and (.head.ref | startswith("weblate-"))' >/dev/null; then
+            echo "PR #$number wasn't opened by Weblate from this repo: not handled here."
+            exit 0
+          fi
+          {
+            echo "number=$number"
+            echo "sha=$(printf '%s' "$pr" | jq -r .head.sha)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the changed files, before and after
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          work="$RUNNER_TEMP/weblate"
+          mkdir -p "$work/before" "$work/after"
+          gh api "repos/$GH_REPO/compare/main...$HEAD_SHA" > "$work/compare.json"
+          base_sha=$(jq -r .merge_base_commit.sha "$work/compare.json")
+          jq -r '.files[].filename' "$work/compare.json" > "$work/changed.txt"
+          fetch() {  # <folder> <path> <commit>
+            mkdir -p "$work/$1/$(dirname "$2")"
+            gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GH_REPO/contents/$2?ref=$3" > "$work/$1/$2"
+          }
+          # Only catalogs: the check refuses any other path by its name alone.
+          jq -r '.files[]
+            | select(.filename | test("^app/translations/[A-Za-z_]+/LC_MESSAGES/messages\\.po$"))
+            | [.status, .filename] | @tsv' "$work/compare.json" > "$work/catalogs.tsv"
+          while IFS=$'\t' read -r status path; do
+            case "$status" in added|renamed|copied) ;; *) fetch before "$path" "$base_sha" ;; esac
+            if [ "$status" != removed ]; then fetch after "$path" "$HEAD_SHA"; fi
+          done < "$work/catalogs.tsv"
+
+      - name: Check that only translations changed
+        id: check
+        if: steps.pr.outputs.number != ''
+        run: |
+          work="$RUNNER_TEMP/weblate"
+          python3 -m venv "$work/venv"
+          # polib alone, at the version and hashes CI uses.
+          sed -n '/^polib==/,/[^\\]$/p' requirements/ci.txt > "$work/requirements.txt"
+          "$work/venv/bin/pip" install --quiet --require-hashes -r "$work/requirements.txt"
+          status=0
+          "$work/venv/bin/python" scripts/check_weblate_pr.py \
+            "$work/before" "$work/after" "$work/changed.txt" > "$work/problems.txt" || status=$?
+          cat "$work/problems.txt"
+          case "$status" in
+            0) echo "ok=true" >> "$GITHUB_OUTPUT" ;;
+            1) echo "ok=false" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
+      - name: Enable auto-merge
+        if: steps.check.outputs.ok == 'true'
+        env:
+          # A PAT, not GITHUB_TOKEN: a merge made with GITHUB_TOKEN starts no
+          # workflow run on main (see auto-pr-merge.yml).
+          GH_TOKEN: ${{ secrets.PAT_AUTO_PR_MERGE }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          # Only for the commit that was checked. Retried: GitHub refuses
+          # while it still computes the mergeability (see auto-pr-merge.yml).
+          for attempt in 1 2 3 4 5; do
+            if gh pr merge "$PR_NUMBER" --auto --rebase --match-head-commit "$HEAD_SHA"; then
+              exit 0
+            fi
+            echo "Attempt ${attempt}/5 failed — retrying in 10s..."
+            sleep 10
+          done
+          echo "::error::Failed to enable auto-merge on PR #$PR_NUMBER"
+          exit 1
+
+      # Also when a step above failed: unchecked commits must not merge.
+      - name: Turn auto-merge off
+        if: always() && steps.pr.outputs.number != '' && steps.check.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PAT_AUTO_PR_MERGE }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          if [ "$(gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+            gh pr merge "$PR_NUMBER" --disable-auto
+          fi
+
+      - name: Say why it waits for a maintainer
+        if: steps.check.outputs.ok == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          {
+            echo "This doesn't merge by itself, because it changes more than translations:"
+            echo
+            cat "$RUNNER_TEMP/weblate/problems.txt"
+            echo
+            echo "A maintainer can still review and approve it."
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"
