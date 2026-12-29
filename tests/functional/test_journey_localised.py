@@ -1,7 +1,7 @@
 """J17 — Localised journey smoke (docs/functional_test_plan.md).
 
 Intent: a trimmed J1 (setup -> aircraft -> flight -> dashboard) renders
-correctly in French and Dutch throughout, and a French page uses the
+correctly in every offered language throughout, and a French page uses the
 U+202F narrow no-break space convention documented for this project
 (before `: ; ! ?`/`»`, and after `«`).
 
@@ -50,6 +50,12 @@ _STRINGS = {
         "components": "Onderdelen",
         "logbook": "Vliegtuiglogboek",
     },
+    "sv": {
+        "wizard": "Första konfigurationen",
+        "welcome_flash": "Välkommen till OpenHangar!",
+        "components": "Komponenter",
+        "logbook": "Flygplansloggbok",
+    },
 }
 
 
@@ -61,7 +67,7 @@ def _ensure_mo_compiled(lang: str) -> None:
         polib.pofile(po_path).save_as_mofile(mo_path)
 
 
-@pytest.mark.parametrize("locale", ("fr", "nl"))
+@pytest.mark.parametrize("locale", sorted(_STRINGS))
 def test_localised_journey(app, client, locale):
     _ensure_mo_compiled(locale)
     strings = _STRINGS[locale]

@@ -398,8 +398,9 @@ _QUOTES_NL: list[tuple[str, str]] = [
 ]
 
 
-# Registry: map each supported non-English locale to its quote list.
-# To add a new language, create _QUOTES_XX and add it here — no other change needed.
+# Registry: map a locale to its quote list. Optional: a language without its own
+# quotes (Swedish, so far) gets the English ones. To add some, create _QUOTES_XX
+# and add it here — no other change needed.
 _LOCALE_QUOTES: dict[str, list[tuple[str, str]]] = {
     "fr": _QUOTES_FR,
     "nl": _QUOTES_NL,

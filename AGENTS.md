@@ -89,6 +89,7 @@ app/
   translations/
     fr/LC_MESSAGES/messages.po
     nl/LC_MESSAGES/messages.po
+    sv/LC_MESSAGES/messages.po
   static/
     js/                   Page-specific JS modules (one file per feature area)
     css/                  Stylesheets
@@ -112,7 +113,8 @@ docs/
   implementation_plan.md  Phase-by-phase feature checklist — tick boxes when done
   backlog.md              Retired: the backlog is GitHub issues; maps old sections to issues
   development.md          Full dev setup guide
-  dev-i18n.md             i18n workflow and pybabel commands
+  dev-i18n.md             i18n workflow, adding a language
+  translation-glossary.toml  Agreed word for each key term, per language
   user-guide.md           End-user guide (operating models, roles, feature walkthroughs)
   self-hosting.md         Deployment guide, environment variables, Docker Compose examples
   configuration.md        Full OPENHANGAR_* env var reference
@@ -123,6 +125,8 @@ pytest.ini                Test config (pythonpath = app, addopts = -n auto)
 scripts/
   update_i18n.sh          Full extract → update → compile cycle
   check_translations.py   Validates .po completeness (called by hook + CI)
+  check_glossary.py       Lists translations that stray from the glossary
+  add_language.py         Starts the translation of a new language
   check_migrations.py     Validates Alembic migration chain
   run-tests-with-coverage.sh
   install_vendor_assets.py
@@ -184,9 +188,12 @@ confirm the chain is valid.
 ### Translations
 Every user-visible string must be wrapped in `_()` (Python) or `{{ _('…') }}` (Jinja).
 After any change, run `bash scripts/update_i18n.sh` and translate the new entries in
-all non-English locales (`fr`, `nl`) — never add `.po` entries by hand (see "Adding
+all offered languages (`SUPPORTED_LOCALES`: `fr`, `nl`, `sv`) — never add `.po` entries by hand (see "Adding
 new strings" below). The pre-push hook and CI both validate completeness — zero
-untranslated or fuzzy strings are allowed.
+untranslated or fuzzy strings are allowed. Use the words of
+`docs/translation-glossary.toml`, and give a new concept an entry there;
+`scripts/check_glossary.py` lists translations that stray. Adding a language:
+`docs/dev-i18n.md`.
 
 ### New environment variables
 Every new `OPENHANGAR_*` variable read via `os.environ` must be added to
@@ -397,7 +404,7 @@ the `{% if is_pilot/is_maint %}` guard in the template.
 `msgid`/`msgstr` blocks to the `.po` files by hand:
 1. Wrap the new strings in `_()` / `ngettext()`.
 2. Run `bash scripts/update_i18n.sh` (from the project root). It adds each new
-   string to `fr` and `nl` with an empty `msgstr`, and drops strings the code no
+   string to `fr`, `nl` and `sv` with an empty `msgstr`, and drops strings the code no
    longer uses.
 3. Fill in those empty `msgstr`s — edit the entries the script created, or use
    `scripts/add_translations.py <file.toml>`, which only fills empty ones.
@@ -423,6 +430,10 @@ That's expected — verify nothing was actually lost by comparing `msgid`/`msgst
 Use U+202F NARROW NO-BREAK SPACE (not a regular space, not U+00A0) before `: ; ! ? »`
 and after `«`, and between a number and its unit (`20 Mo`). Use the actual character,
 not `&nbsp;`.
+
+### Swedish typography (applies to all `sv` msgstr entries)
+Quotes are ”…” (the same mark on both sides), a dash between phrases is a spaced en
+dash (` – `), and headings and buttons take a capital on the first word only.
 
 ---
 
@@ -455,7 +466,7 @@ unrelated changes. Don't add `--ignore-vuln` to get past one.
 
 ### What "done" means
 A change is done when all of the above pass AND:
-- All UI-visible strings are translated in `fr` and `nl`.
+- All UI-visible strings are translated in `fr`, `nl` and `sv`.
 - `docs/implementation_plan.md` is updated if a plan phase was completed.
 - The commit closes the GitHub issue it completes (`Closes #N` in its body).
 - A commit message (conventional commits format) is ready for the human to run.
@@ -618,7 +629,7 @@ manifest entry is broken.
 4. Add template in app/templates/<blueprint>/my_feature.html (no <script nonce>)
 5. If JS is needed: create app/static/js/my_feature.js (IIFE + guard + afterSettle)
    and add <script nonce="…" src="…my_feature.js"> to the always-load list in base.html
-6. Wrap all new UI strings in _(), add translations to fr and nl .po files
+6. Wrap all new UI strings in _(), add translations to the fr, nl and sv .po files
 7. Write tests covering 100% of new lines
 ```
 

@@ -1,27 +1,67 @@
 #!/usr/bin/env python3
 """
-Verify all .po catalogs are complete: no untranslated or fuzzy entries.
+Verify all .po catalogs are complete: no untranslated or fuzzy entries, and
+no translation that lost or altered a placeholder.
+
+A language still being translated (a catalog whose code isn't in
+SUPPORTED_LOCALES, see i18n_locales.py) only has its progress reported: its
+missing strings don't fail the check. A broken placeholder always does.
 
 Simulates what update_i18n.sh does (extract + update with identical flags)
 on a temporary copy of each .po file, so the working tree is never modified.
 Called by both the pre-push hook and CI to guarantee identical behaviour.
 
 Exit 0 — all catalogs are clean.
-Exit 1 — untranslated or fuzzy entries found; details printed to stdout.
+Exit 1 — problems found; details printed to stdout.
 """
 
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 import polib  # type: ignore[import-untyped]
+from i18n_locales import catalog_languages, supported_locales
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PYBABEL = str(REPO / ".venv/bin/pybabel")
 TRANSLATIONS = REPO / "app/translations"
 BABEL_CFG = str(REPO / "babel.cfg")
+
+
+# %(name)s (filled in by gettext), {name} (filled in by JavaScript) and
+# __NAME__ (replaced by a script).
+_PLACEHOLDER = re.compile(r"%\(\w+\)[-+ #0]*[\d.]*[a-z]|\{\w+\}|__[A-Z]+__")
+
+
+def placeholder_problems(entry: polib.POEntry) -> list[str]:
+    """What is wrong with the placeholders of a translated entry."""
+
+    def names(text: str) -> set[str]:
+        return set(_PLACEHOLDER.findall(text))
+
+    if not entry.msgid_plural:
+        forms = {"": (entry.msgstr, names(entry.msgid), names(entry.msgid))}
+    else:
+        # A plural form may say the count in words ("one flight"), so only
+        # the placeholders both source forms share are required.
+        required = names(entry.msgid) & names(entry.msgid_plural)
+        allowed = names(entry.msgid) | names(entry.msgid_plural)
+        forms = {
+            f" (plural form {i})": (text, required, allowed)
+            for i, text in entry.msgstr_plural.items()
+        }
+    problems = []
+    for where, (text, required, allowed) in forms.items():
+        if not text:
+            continue
+        if missing := required - names(text):
+            problems.append(f"missing {', '.join(sorted(missing))}{where}")
+        if unknown := names(text) - allowed:
+            problems.append(f"unknown {', '.join(sorted(unknown))}{where}")
+    return problems
 
 
 def _color(text: str, code: str) -> str:
@@ -53,13 +93,9 @@ def main() -> int:
         )
 
         fail = False
-        for lang_dir in sorted(TRANSLATIONS.iterdir()):
-            if not lang_dir.is_dir():
-                continue
-            lang = lang_dir.name
-            po_src = lang_dir / "LC_MESSAGES/messages.po"
-            if not po_src.exists():
-                continue
+        offered = supported_locales()
+        for lang in catalog_languages(TRANSLATIONS):
+            po_src = TRANSLATIONS / lang / "LC_MESSAGES/messages.po"
 
             with tempfile.TemporaryDirectory() as tmp:
                 po_tmp = pathlib.Path(tmp, lang, "LC_MESSAGES", "messages.po")
@@ -87,6 +123,32 @@ def main() -> int:
                 untranslated = po_obj.untranslated_entries()
                 fuzzy = po_obj.fuzzy_entries()
 
+            broken = [
+                (e, problem)
+                for e in po_obj
+                if not e.obsolete
+                for problem in placeholder_problems(e)
+            ]
+            if broken:
+                print(
+                    _color(
+                        f"[translations] ERROR: {len(broken)} {lang} placeholder"
+                        " problem(s) — copy placeholders exactly from the source.",
+                        "31",
+                    )
+                )
+                for e, problem in broken[:10]:
+                    print(f"  {e.msgid!r}: {problem}")
+                fail = True
+
+            if lang not in offered:
+                print(
+                    f"[translations] {lang}: in progress, {po_obj.percent_translated()}%"
+                    f" translated ({len(untranslated)} missing, {len(fuzzy)} to review)"
+                    " — not offered to users yet, so not blocking."
+                )
+                continue
+
             if untranslated:
                 print(
                     _color(
@@ -113,7 +175,7 @@ def main() -> int:
 
         if fail:
             return 1
-        print(_color("[translations] OK — no untranslated or fuzzy entries.", "32"))
+        print(_color("[translations] OK — every offered language is complete.", "32"))
         return 0
 
     finally:

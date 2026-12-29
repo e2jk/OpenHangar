@@ -18,7 +18,7 @@ Usage:
     python scripts/add_translations.py path/to/translations.toml [--dry-run]
 
 The TOML file language sections must match the directory names under
-app/translations/ (e.g. "fr", "nl").
+app/translations/ (e.g. "fr", "nl", "sv").
 
 Exit 0 on success, 1 on any error.
 """
