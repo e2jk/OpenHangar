@@ -4,19 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: PROJECT VERSION\n"
-"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-07-05 20:57+0000\n"
-"PO-Revision-Date: 2026-05-09 17:09+0000\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language: fr\n"
-"Language-Team: fr <LL@li.org>\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+msgstr "Project-Id-Version: PROJECT VERSION\nReport-Msgid-Bugs-To: EMAIL@ADDRESS\nPOT-Creation-Date: 2026-07-05 20:57+0000\nPO-Revision-Date: 2026-12-29 18:30+0000\nLast-Translator: z97febao <229379+e2jk@users.noreply.github.com>\nLanguage: fr\nLanguage-Team: French <https://hosted.weblate.org/projects/openhangar/openhangar/fr/>\nPlural-Forms: nplurals=2; plural=n > 1;\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: 8bit\nGenerated-By: Babel 2.18.0\nX-Generator: Weblate 2027.1.0.dev0\n"
 
 #: app/init.py:127
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
@@ -9712,7 +9700,7 @@ msgstr "Sauvegardes chiffrées de la base de données et des documents télécha
 
 #: app/templates/config/settings.html:308
 msgid "Backup &amp; restore documentation"
-msgstr "Documentation sauvegarde &amp; restauration"
+msgstr "Documentation sur la sauvegarde et la restauration"
 
 #: app/templates/config/settings.html:312
 msgid "Age backup recipients configured"
@@ -18888,4 +18876,3 @@ msgstr "Les propriétaires et administrateurs ont toujours accès à toute la fl
 #: app/users/routes.py:740
 msgid "Permissions updated."
 msgstr "Permissions mises à jour."
-
