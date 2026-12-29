@@ -18,62 +18,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:126
+#: app/init.py:127
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Concordes första flygning – André Turcat vid spakarna, Toulouse (1969)"
 
-#: app/init.py:132
+#: app/init.py:133
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh landar på Le Bourget – första soloflygningen över Atlanten (1927)"
 
-#: app/init.py:139
+#: app/init.py:140
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot korsar Engelska kanalen – första överfarten med flygplan (1909)"
 
-#: app/init.py:146
+#: app/init.py:147
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier och d'Arlandes – första bemannade friballongfärden, Paris (1783)"
 
-#: app/init.py:152
+#: app/init.py:153
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Första flygningen: 17 december 1903 – 12 sekunder, 37 meter. (Bröderna Wright)"
 
-#: app/init.py:249
+#: app/init.py:250
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 I dag är det ett år sedan din första soloflygning!"
 msgstr[1] "🎉 I dag är det %(n)s år sedan din första soloflygning!"
 
-#: app/init.py:256
+#: app/init.py:257
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 I dag är det årsdagen av din första soloflygning!"
 
-#: app/init.py:262
+#: app/init.py:263
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 I dag är det ett år sedan du tog ditt PPL!"
 msgstr[1] "🎉 I dag är det %(n)s år sedan du tog ditt PPL!"
 
-#: app/init.py:268
+#: app/init.py:269
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 I dag är det årsdagen av ditt PPL!"
 
-#: app/init.py:1497
+#: app/init.py:1498
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Uppladdningen är för stor (högst %(mb)s MB totalt). Ladda upp filerna i mindre omgångar."
 
-#: app/init.py:1523
+#: app/init.py:1524
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "En inmatad text är för lång, så ingenting sparades. Korta den och försök igen."
 
-#: app/flights/form_parsing.py:477 app/init.py:1528
+#: app/flights/form_parsing.py:477 app/init.py:1529
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Ett inmatat tal är alldeles för stort, så ingenting sparades. Kontrollera värdena och försök igen."
 
-#: app/init.py:1580
+#: app/init.py:1581
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Inloggningsformuläret hade gått ut. Logga in igen."
 
@@ -9837,9 +9837,8 @@ msgid "See the %(doc_link)s for all available variables."
 msgstr "Se %(doc_link)s för alla tillgängliga variabler."
 
 #: app/templates/config/settings.html:460
-#: app/templates/config/settings.html:485
 msgid "Set"
-msgstr "Ange"
+msgstr "Angivet"
 
 #: app/templates/config/settings.html:463
 msgid "(default)"
@@ -9855,12 +9854,9 @@ msgid "Not configured"
 msgstr "Inte konfigurerad"
 
 #: app/templates/config/settings.html:485
-msgid "and"
-msgstr "och"
-
-#: app/templates/config/settings.html:485
-msgid "to enable email."
-msgstr "för att aktivera e-post."
+#, python-format
+msgid "Set %(host)s and %(from_address)s to enable email."
+msgstr "Ange %(host)s och %(from_address)s för att aktivera e-post."
 
 #: app/templates/config/settings.html:491
 #: app/templates/config/settings.html:503
