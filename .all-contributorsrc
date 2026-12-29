@@ -11,6 +11,7 @@
   "commitConvention": "angular",
   "contributorsPerLine": 7,
   "linkToUsage": false,
+  "badgeTemplate": "[![All Contributors](https://img.shields.io/badge/all_contributors-<%= contributors.length %>-blue)](#contributors-)",
   "contributors": [
     {
       "login": "e2jk",
