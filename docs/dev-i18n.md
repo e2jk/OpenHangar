@@ -42,6 +42,8 @@ automatically (gitignored).
    | Branch | `main` |
    | File format parameters | No line wrapping (same as `scripts/update_i18n.sh`; wrapped files conflict) |
    | Push on commit | on |
+   | Create merge requests (*Version control* tab) | on; otherwise Weblate pushes to `main` itself, which GitHub refuses, and locks the component |
+   | Merge pull requests automatically (same tab) | off: `weblate-auto-merge.yml` does it, after its checks |
 
    For the GitHub app: in the Weblate *workspace* holding the project,
    **Operations → Code-hosting connections → Connect GitHub account**, and give
