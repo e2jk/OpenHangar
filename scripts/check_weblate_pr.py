@@ -32,6 +32,16 @@ def _sources(catalog: polib.POFile) -> collections.Counter[tuple[str | None, ...
     )
 
 
+def _header(catalog: polib.POFile, name: str) -> str | None:
+    """A header, with the plural rule spelled one way: Weblate writes
+    "plural=n > 1;" where Babel writes "plural=(n > 1);"."""
+    value = catalog.metadata.get(name)
+    if value is None or name != "Plural-Forms":
+        return value
+    value = "".join(value.split()).rstrip(";")
+    return re.sub(r"plural=\(([^()]*)\)$", r"plural=\1", value)
+
+
 def catalog_problems(before: str, after: str) -> list[str]:
     """What changed in a catalog (given as text) besides its translations."""
     try:
@@ -42,7 +52,7 @@ def catalog_problems(before: str, after: str) -> list[str]:
     if _sources(old) != _sources(new):
         problems.append("the English strings changed")
     for header in _FIXED_HEADERS:
-        if old.metadata.get(header) != new.metadata.get(header):
+        if _header(old, header) != _header(new, header):
             problems.append(f"the {header} header changed")
     return problems
 
