@@ -126,6 +126,7 @@ scripts/
   update_i18n.sh          Full extract → update → compile cycle
   check_translations.py   Validates .po completeness (called by hook + CI)
   check_glossary.py       Lists translations that stray from the glossary
+  check_weblate_pr.py     Decides if a Weblate pull request may merge by itself
   add_language.py         Starts the translation of a new language
   check_migrations.py     Validates Alembic migration chain
   run-tests-with-coverage.sh

@@ -37,12 +37,38 @@ automatically (gitignored).
    | Monolingual base language | *(leave empty — bilingual PO)* |
    | Template file | *(leave empty)* |
    | Source language | English |
-   | Version control | Git |
+   | Version control | GitHub (via Weblate GitHub app) |
    | Repository | your GitHub URL |
    | Branch | `main` |
+   | File format parameters | No line wrapping (same as `scripts/update_i18n.sh`; wrapped files conflict) |
+   | Push on commit | on |
 
-3. Enable **"Push on commit"** and configure a Weblate bot account with write
-   access to the repo (or use GitHub's Weblate app integration for automatic PRs).
+   For the GitHub app: in the Weblate *workspace* holding the project,
+   **Operations → Code-hosting connections → Connect GitHub account**, and give
+   it access to this repository only. An existing component is switched over
+   with **Migrate to GitHub App** on the same page.
+
+## How Weblate's edits reach `main`
+
+Weblate collects edits for up to 24 hours, then opens a pull request (or adds
+to the open one) from a `weblate-…` branch. It merges by itself, and goes out
+with the next daily release, when it changes nothing but translations:
+
+| Checked | Where |
+|---|---|
+| Opened by Weblate's app, from a branch of this repository | `.github/workflows/weblate-auto-merge.yml` |
+| Only catalogs that already exist changed, with the same English strings | `scripts/check_weblate_pr.py`, run from `main` |
+| Placeholders and HTML tags match the source, nothing missing | `scripts/check_translations.py`, in the required CI |
+
+Otherwise a comment on the pull request says why, and it waits for a
+maintainer. Nobody reads the wording before it merges: these checks catch
+broken or unsafe translations, not poor ones.
+
+**Before running `scripts/update_i18n.sh`** on a branch, let Weblate's open pull
+request merge first and start from the latest `main`: both sides changing the
+same catalog can conflict, and Weblate then locks the component. To solve that,
+bring the missing translations into `main`, check that none is left out, and
+use **Operations → Repository maintenance → Discard local changes** on Weblate.
 
 ---
 
@@ -53,7 +79,7 @@ A language goes through two states:
 - **In progress**: its catalog exists in `app/translations/`, but its code isn't
   in `SUPPORTED_LOCALES` (`app/init.py`). Users can't select it, and missing
   strings block neither CI nor a push; `scripts/check_translations.py` only
-  reports how far it is. A broken placeholder does fail, in any state.
+  reports how far it is. A broken placeholder or HTML tag does fail, in any state.
 - **Offered**: its code is in `SUPPORTED_LOCALES`. Users can select it, and
   from then on every string must be translated, in every change.
 
