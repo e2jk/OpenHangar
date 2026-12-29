@@ -55,6 +55,11 @@ class TestWeblatePullRequest:
         )
         assert run({_SV: (_BEFORE, after)}) == (0, "")
 
+    def test_the_plural_rule_as_weblate_spells_it(self, run):
+        after = _BEFORE.replace("plural=(n != 1);", "plural=n != 1;")
+        assert after != _BEFORE
+        assert run({_SV: (_BEFORE, after)}) == (0, "")
+
     @pytest.mark.parametrize(
         ("old", "new", "problem"),
         [
@@ -66,6 +71,8 @@ class TestWeblatePullRequest:
             ),
             ("%(n)s flights", "%(n)s trips", "the English strings changed"),
             ("(n != 1)", "0", "the Plural-Forms header changed"),
+            ("(n != 1)", "n > 1", "the Plural-Forms header changed"),
+            ("nplurals=2", "nplurals=3", "the Plural-Forms header changed"),
             ("utf-8", "latin-1", "the Content-Type header changed"),
             ('msgstr "Typ"', "Typ", "can't be read as a translation catalog"),
         ],
