@@ -91,6 +91,7 @@ app/
     nl/LC_MESSAGES/messages.po
     sv/LC_MESSAGES/messages.po
     de/LC_MESSAGES/messages.po
+    es/LC_MESSAGES/messages.po
   static/
     js/                   Page-specific JS modules (one file per feature area)
     css/                  Stylesheets
@@ -190,7 +191,7 @@ confirm the chain is valid.
 ### Translations
 Every user-visible string must be wrapped in `_()` (Python) or `{{ _('…') }}` (Jinja).
 After any change, run `bash scripts/update_i18n.sh` and translate the new entries in
-all offered languages (`SUPPORTED_LOCALES`: `fr`, `nl`, `sv`, `de`) — never add `.po` entries by hand (see "Adding
+all offered languages (`SUPPORTED_LOCALES`: `fr`, `nl`, `sv`, `de`, `es`) — never add `.po` entries by hand (see "Adding
 new strings" below). The pre-push hook and CI both validate completeness — zero
 untranslated or fuzzy strings are allowed. Use the words of
 `docs/translation-glossary.toml`, and give a new concept an entry there;
@@ -441,6 +442,11 @@ dash (` – `), and headings and buttons take a capital on the first word only.
 Address the user as *Sie*. Quotes are „…“, a dash between phrases is a spaced en
 dash (` – `), an apostrophe is ’, and a space goes before `%` and before `…` when
 it follows a whole word (`Wird geladen …`).
+
+### Spanish typography (applies to all `es` msgstr entries)
+Spanish as written in Spain, addressing the user as *tú*. Quotes are «…» without
+inner spaces, a dash between phrases is a colon or a spaced en dash (` – `),
+questions and exclamations open with `¿` and `¡`, and a space goes before `%`.
 
 ---
 

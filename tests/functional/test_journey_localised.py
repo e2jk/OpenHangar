@@ -62,6 +62,12 @@ _STRINGS = {
         "components": "Komponenten",
         "logbook": "Bordbuch",
     },
+    "es": {
+        "wizard": "Primera configuración",
+        "welcome_flash": "¡Te damos la bienvenida a OpenHangar!",
+        "components": "Componentes",
+        "logbook": "Libro de la aeronave",
+    },
 }
 
 

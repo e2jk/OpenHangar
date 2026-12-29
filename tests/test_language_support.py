@@ -104,7 +104,7 @@ class TestAddLanguageScript:
         length = User.__table__.c.language.type.length
         assert script("add_language").MAX_CODE_LENGTH == length
 
-    @pytest.mark.parametrize("code", ["fr", "nl", "sv", "de"])
+    @pytest.mark.parametrize("code", ["fr", "nl", "sv", "de", "es"])
     def test_menu_entry_matches_the_ones_in_use(self, script, code):
         line = script("add_language").locale_meta_line(code)
         meta = LOCALE_META[code]
