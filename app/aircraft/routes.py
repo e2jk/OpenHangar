@@ -820,14 +820,17 @@ def manage_owners(aircraft_id: int) -> ResponseReturnValue:
 
 def _co_owner_billing_period(period_months_raw: str | None) -> tuple[Any, Any]:
     from datetime import date as _date
-    from datetime import timedelta as _timedelta
+
+    from services.recurring_expense_service import (  # pyright: ignore[reportMissingImports]
+        add_months,
+    )
 
     try:
         period_months = months_back(period_months_raw or "12") or 12  # 0: default
     except ValueError:
         period_months = 12
     end = _date.today()
-    start = end - _timedelta(days=period_months * 30)
+    start = add_months(end, -period_months)
     return start, end
 
 

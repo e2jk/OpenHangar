@@ -438,7 +438,7 @@ class TestReverseButtonVisibility:
     def test_reverse_button_absent_for_non_payment_entries(self, app, client):
         tid = _make_tenant(app)
         uid = _make_user(app, tid, "alice@example.com", "Alice")
-        acid = _make_aircraft(app, tid)
+        acid = _make_aircraft(app, tid, billing_start=date.today())
         _add_owner(app, acid, uid, buy_in=500)
         _login(app, client, "alice@example.com")
 
