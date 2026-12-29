@@ -32,7 +32,7 @@ Self-hosted, open-source platform for pilots, owner-operators, and clubs to mana
 - **Document management** — inline viewer; sensitive-document access controls; Syncthing-friendly storage
 - **Notifications & PWA** — per-user email alerts and weekly digests; installable app with offline reading of your logbooks; mobile-first UI with a bottom tab bar, thumb-reachable actions, and touch-friendly forms
 - **Security** — role-based access with per-aircraft permissions; TOTP 2FA; encrypted AES-256-GCM backups with built-in scheduling & retention
-- **Multi-language** — English, French, Dutch, Swedish; translations managed via [Weblate](https://hosted.weblate.org/engage/openhangar/) *(setup in progress)*
+- **Multi-language** — English, French, Dutch, Swedish, German; translations managed via [Weblate](https://hosted.weblate.org/engage/openhangar/) *(setup in progress)*
 
 ## Getting started
 

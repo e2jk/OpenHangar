@@ -510,6 +510,12 @@ _ALLOWED_SHARED_SHORT_TRANSLATIONS: frozenset[tuple[str, frozenset[str]]] = froz
         ("sv", frozenset({"Airfield", "Airfields"})),
         ("sv", frozenset({"Document", "Documents"})),
         ("sv", frozenset({"Renter", "Renters"})),
+        # The same in German: nouns, and the verb and its participle.
+        ("de", frozenset({"Propeller", "Propellers"})),
+        ("de", frozenset({"Renter", "Renters"})),
+        ("de", frozenset({"Counter", "Counters"})),
+        ("de", frozenset({"Clear filter", "Clear filters"})),
+        ("de", frozenset({"Revoke", "Revoked"})),
     }
 )
 

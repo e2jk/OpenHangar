@@ -34,7 +34,7 @@ meaning = "The handwritten original, of an aircraft or a pilot."
 fr = ["carnet papier", "carnets papier", "carnet de vol papier"]
 nl = ["papieren logboek"]
 sv = ["pappersloggb"]
-de = ["Papier-Bordbuch", "Papier-Flugbuch", "Papierbuch", "auf Papier"]
+de = ["Papier-Bordbuch", "Papier-Flugbuch", "Papier-Logb", "Papierbuch", "auf Papier"]
 
 [[term]]
 en = ["snag"]
@@ -138,7 +138,7 @@ meaning = "The aircraft touching down."
 fr = ["atterrissage"]
 nl = ["landing", "landen"]
 sv = ["landning"]
-de = ["Landung"]
+de = ["Landung", "Lande"]
 
 [[term]]
 en = ["departure airfield"]

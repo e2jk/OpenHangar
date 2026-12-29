@@ -90,6 +90,7 @@ app/
     fr/LC_MESSAGES/messages.po
     nl/LC_MESSAGES/messages.po
     sv/LC_MESSAGES/messages.po
+    de/LC_MESSAGES/messages.po
   static/
     js/                   Page-specific JS modules (one file per feature area)
     css/                  Stylesheets
@@ -189,7 +190,7 @@ confirm the chain is valid.
 ### Translations
 Every user-visible string must be wrapped in `_()` (Python) or `{{ _('…') }}` (Jinja).
 After any change, run `bash scripts/update_i18n.sh` and translate the new entries in
-all offered languages (`SUPPORTED_LOCALES`: `fr`, `nl`, `sv`) — never add `.po` entries by hand (see "Adding
+all offered languages (`SUPPORTED_LOCALES`: `fr`, `nl`, `sv`, `de`) — never add `.po` entries by hand (see "Adding
 new strings" below). The pre-push hook and CI both validate completeness — zero
 untranslated or fuzzy strings are allowed. Use the words of
 `docs/translation-glossary.toml`, and give a new concept an entry there;
@@ -405,7 +406,7 @@ the `{% if is_pilot/is_maint %}` guard in the template.
 `msgid`/`msgstr` blocks to the `.po` files by hand:
 1. Wrap the new strings in `_()` / `ngettext()`.
 2. Run `bash scripts/update_i18n.sh` (from the project root). It adds each new
-   string to `fr`, `nl` and `sv` with an empty `msgstr`, and drops strings the code no
+   string to every catalog with an empty `msgstr`, and drops strings the code no
    longer uses.
 3. Fill in those empty `msgstr`s — edit the entries the script created, or use
    `scripts/add_translations.py <file.toml>`, which only fills empty ones.
@@ -435,6 +436,11 @@ not `&nbsp;`.
 ### Swedish typography (applies to all `sv` msgstr entries)
 Quotes are ”…” (the same mark on both sides), a dash between phrases is a spaced en
 dash (` – `), and headings and buttons take a capital on the first word only.
+
+### German typography (applies to all `de` msgstr entries)
+Address the user as *Sie*. Quotes are „…“, a dash between phrases is a spaced en
+dash (` – `), an apostrophe is ’, and a space goes before `%` and before `…` when
+it follows a whole word (`Wird geladen …`).
 
 ---
 
@@ -467,7 +473,7 @@ unrelated changes. Don't add `--ignore-vuln` to get past one.
 
 ### What "done" means
 A change is done when all of the above pass AND:
-- All UI-visible strings are translated in `fr`, `nl` and `sv`.
+- All UI-visible strings are translated in every offered language (`SUPPORTED_LOCALES`).
 - `docs/implementation_plan.md` is updated if a plan phase was completed.
 - The commit closes the GitHub issue it completes (`Closes #N` in its body).
 - A commit message (conventional commits format) is ready for the human to run.
@@ -630,7 +636,7 @@ manifest entry is broken.
 4. Add template in app/templates/<blueprint>/my_feature.html (no <script nonce>)
 5. If JS is needed: create app/static/js/my_feature.js (IIFE + guard + afterSettle)
    and add <script nonce="…" src="…my_feature.js"> to the always-load list in base.html
-6. Wrap all new UI strings in _(), add translations to the fr, nl and sv .po files
+6. Wrap all new UI strings in _(), add translations to every .po file
 7. Write tests covering 100% of new lines
 ```
 
