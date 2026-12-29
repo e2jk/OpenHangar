@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Verify all .po catalogs are complete: no untranslated or fuzzy entries, and
-no translation that lost or altered a placeholder.
+no translation that lost or altered a placeholder or an HTML tag.
 
 A language still being translated (a catalog whose code isn't in
 SUPPORTED_LOCALES, see i18n_locales.py) only has its progress reported: its
-missing strings don't fail the check. A broken placeholder always does.
+missing strings don't fail the check. A broken placeholder or tag always does.
 
 Simulates what update_i18n.sh does (extract + update with identical flags)
 on a temporary copy of each .po file, so the working tree is never modified.
@@ -62,6 +62,32 @@ def placeholder_problems(entry: polib.POEntry) -> list[str]:
         if unknown := names(text) - allowed:
             problems.append(f"unknown {', '.join(sorted(unknown))}{where}")
     return problems
+
+
+# An HTML tag with its attributes: some strings are shown as HTML, so a
+# translation may only contain the tags of its source, unchanged.
+_TAG = re.compile(r"<[^<>]*>")
+
+
+def markup_problems(entry: polib.POEntry) -> list[str]:
+    """How the HTML of a translated entry differs from its source's."""
+
+    def markup(text: str) -> tuple[list[str], int, int]:
+        # The brackets are counted too: a browser also reads an unclosed tag.
+        return sorted(_TAG.findall(text)), text.count("<"), text.count(">")
+
+    if not entry.msgid_plural:
+        forms = {"": (entry.msgstr, [entry.msgid])}
+    else:
+        forms = {
+            f" (plural form {i})": (text, [entry.msgid, entry.msgid_plural])
+            for i, text in entry.msgstr_plural.items()
+        }
+    return [
+        f"HTML tags differ from the source{where}"
+        for where, (text, sources) in forms.items()
+        if text and markup(text) not in [markup(source) for source in sources]
+    ]
 
 
 def _color(text: str, code: str) -> str:
@@ -127,13 +153,13 @@ def main() -> int:
                 (e, problem)
                 for e in po_obj
                 if not e.obsolete
-                for problem in placeholder_problems(e)
+                for problem in placeholder_problems(e) + markup_problems(e)
             ]
             if broken:
                 print(
                     _color(
                         f"[translations] ERROR: {len(broken)} {lang} placeholder"
-                        " problem(s) — copy placeholders exactly from the source.",
+                        " or HTML problem(s) — copy them exactly from the source.",
                         "31",
                     )
                 )
