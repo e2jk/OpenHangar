@@ -18,6 +18,7 @@ meaning = "The aircraft's own logbook: every flight it made, whoever flew it. Ne
 fr = ["carnet de vol cellule", "carnets de vol cellule"]
 nl = ["vliegtuiglogboek"]
 sv = ["flygplansloggbok"]
+de = ["Bordbuch", "Bordbücher"]
 
 [[term]]
 en = ["pilot logbook", "pilot log"]
@@ -25,6 +26,7 @@ meaning = "A pilot's personal record of the flights they made. Never the aircraf
 fr = ["carnet de vol pilote", "carnets de vol pilote", "carnet pilote", "carnet de vol", "carnets de vol"]
 nl = ["pilootlogboek", "pilotenlogboek"]
 sv = ["flygdagbok", "flygdagböcker"]
+de = ["Flugbuch", "Flugbücher"]
 
 [[term]]
 en = ["paper logbook"]
@@ -32,6 +34,7 @@ meaning = "The handwritten original, of an aircraft or a pilot."
 fr = ["carnet papier", "carnets papier", "carnet de vol papier"]
 nl = ["papieren logboek"]
 sv = ["pappersloggb"]
+de = ["Papier-Bordbuch", "Papier-Flugbuch", "Papierbuch", "auf Papier"]
 
 [[term]]
 en = ["snag"]
@@ -39,6 +42,7 @@ meaning = "A defect or remark reported on an aircraft, open until resolved."
 fr = ["anomalie"]
 nl = ["defect"]
 sv = ["anmärkning"]
+de = ["Beanstandung"]
 
 [[term]]
 en = ["grounding snag"]
@@ -46,6 +50,7 @@ meaning = "A snag that forbids flying the aircraft until resolved."
 fr = ["anomalie clouante", "anomalies clouantes"]
 nl = ["vliegverbod-defect"]
 sv = ["flygstoppande anmärkning"]
+de = ["Beanstandung mit Startverbot", "Beanstandungen mit Startverbot"]
 
 [[term]]
 en = ["grounded"]
@@ -53,6 +58,7 @@ meaning = "An aircraft that must not fly at the moment."
 fr = ["au sol", "immobilis"]
 nl = ["aan de grond", "vliegverbod"]
 sv = ["flygförbud"]
+de = ["Startverbot", "gesperrt"]
 
 [[term]]
 en = ["remarks"]
@@ -60,6 +66,7 @@ meaning = "Free text on a flight, as in a logbook's Remarks column. Not a snag."
 fr = ["observation", "remarque"]
 nl = ["opmerking"]
 sv = ["kommentar"]
+de = ["Bemerkung"]
 
 [[term]]
 en = ["flight time"]
@@ -67,6 +74,7 @@ meaning = "Takeoff to landing, or what the flight counter shows."
 fr = ["temps de vol"]
 nl = ["vluchttijd"]
 sv = ["flygtid"]
+de = ["Flugzeit"]
 
 [[term]]
 en = ["engine time"]
@@ -74,6 +82,7 @@ meaning = "Time with the engine running."
 fr = ["temps moteur"]
 nl = ["motortijd"]
 sv = ["motortid"]
+de = ["Motorlaufzeit"]
 
 [[term]]
 en = ["flight hours"]
@@ -81,6 +90,7 @@ meaning = "Accumulated flight time."
 fr = ["heures de vol", "heure de vol"]
 nl = ["vlieguren", "vlieguur"]
 sv = ["flygtimm"]
+de = ["Flugstunde"]
 
 [[term]]
 en = ["engine hours", "engine hour"]
@@ -88,6 +98,7 @@ meaning = "Accumulated engine time."
 fr = ["heures moteur", "heure moteur"]
 nl = ["motoruren", "motoruur"]
 sv = ["motortimm"]
+de = ["Motorstunde"]
 
 [[term]]
 en = ["flight counter"]
@@ -95,6 +106,7 @@ meaning = "The meter in the aircraft that records flight time."
 fr = ["compteur de vol", "compteurs de vol"]
 nl = ["vluchtteller"]
 sv = ["flygtidsräknar"]
+de = ["Flugzeitzähler"]
 
 [[term]]
 en = ["engine counter"]
@@ -102,6 +114,7 @@ meaning = "The meter in the aircraft that records engine time (Hobbs, tach)."
 fr = ["compteur moteur", "compteurs moteur"]
 nl = ["motorteller"]
 sv = ["motortidsräknar"]
+de = ["Motorstundenzähler"]
 
 [[term]]
 en = ["counter gap"]
@@ -109,6 +122,7 @@ meaning = "Consecutive flights whose counter readings don't follow on."
 fr = ["écart de compteur", "écarts de compteur"]
 nl = ["tellerverschil"]
 sv = ["räknarluck"]
+de = ["Zählerlücke"]
 
 [[term]]
 en = ["takeoff"]
@@ -116,6 +130,7 @@ meaning = "The aircraft leaving the ground; not the start of a period or an engi
 fr = ["décollage"]
 nl = ["opstijgen", "start", "takeoff", "opstijg"]
 sv = ["start"]
+de = ["Start"]
 
 [[term]]
 en = ["landing"]
@@ -123,6 +138,7 @@ meaning = "The aircraft touching down."
 fr = ["atterrissage"]
 nl = ["landing", "landen"]
 sv = ["landning"]
+de = ["Landung"]
 
 [[term]]
 en = ["departure airfield"]
@@ -130,6 +146,7 @@ meaning = "Where a flight starts."
 fr = ["aérodrome de départ"]
 nl = ["vertrekveld", "vliegveld van vertrek", "vertrekvliegveld"]
 sv = ["avgångsflygfält"]
+de = ["Startflugplatz", "Startflugplätze", "Abflugort"]
 
 [[term]]
 en = ["arrival airfield"]
@@ -137,6 +154,7 @@ meaning = "Where a flight ends."
 fr = ["aérodrome d'arrivée", "aérodrome d’arrivée"]
 nl = ["aankomstveld", "vliegveld van aankomst", "aankomstvliegveld"]
 sv = ["ankomstflygfält"]
+de = ["Zielflugplatz", "Zielflugplätze", "Ankunftsort"]
 
 [[term]]
 en = ["airfield"]
@@ -144,6 +162,7 @@ meaning = "Any place aircraft take off and land, from a strip to an airport."
 fr = ["aérodrome"]
 nl = ["vliegveld", "veld"]
 sv = ["flygfält", "flygplats"]
+de = ["Flugplatz", "Flugplätze", "Flugplatzes"]
 
 [[term]]
 en = ["night"]
@@ -151,6 +170,7 @@ meaning = "Flying at night, in the logbook sense."
 fr = ["nuit"]
 nl = ["nacht"]
 sv = ["mörker"]
+de = ["Nacht", "nachts"]
 
 [[term]]
 en = ["cross-country"]
@@ -158,6 +178,7 @@ meaning = "A flight away from the local area, navigating to another airfield."
 fr = ["navigation"]
 nl = ["navigatie"]
 sv = ["sträckflygning"]
+de = ["Überlandflug", "Überlandflüge", "Überland"]
 
 [[term]]
 en = ["first solo"]
@@ -165,6 +186,7 @@ meaning = "A student's first flight alone."
 fr = ["premier vol solo", "premier solo"]
 nl = ["eerste solo"]
 sv = ["första soloflygning"]
+de = ["erster Alleinflug", "ersten Alleinflug", "ersten Alleinflugs", "erste Alleinflug"]
 
 [[term]]
 en = ["crew"]
@@ -172,6 +194,7 @@ meaning = "Everyone on board with a function on the flight."
 fr = ["équipage", "personnel"]
 nl = ["bemanning", "personeel"]
 sv = ["besättning", "personal"]
+de = ["Besatzung", "Personal"]
 
 [[term]]
 en = ["instructor"]
@@ -179,6 +202,7 @@ meaning = "Flight instructor."
 fr = ["instructeur"]
 nl = ["instructeur"]
 sv = ["instruktör"]
+de = ["Fluglehrer"]
 
 [[term]]
 en = ["dual"]
@@ -186,6 +210,7 @@ meaning = "Flying with an instructor who gives instruction; the time logged for 
 fr = ["double commande", "instruction"]
 nl = ["dubbel", "dubbele bediening", "instructie"]
 sv = ["dubbelkommando"]
+de = ["mit Fluglehrer", "Schulung"]
 
 [[term]]
 en = ["co-pilot"]
@@ -193,6 +218,7 @@ meaning = "Second pilot of a multi-pilot crew."
 fr = ["copilote", "co-pilote"]
 nl = ["copiloot", "co-piloot"]
 sv = ["styrman", "styrmans", "biträdande pilot"]
+de = ["Copilot"]
 
 [[term]]
 en = ["licence"]
@@ -200,6 +226,7 @@ meaning = "The pilot's licence (PPL, LAPL, …). Not a software licence."
 fr = ["licence"]
 nl = ["brevet", "licentie", "bewijs", "vergunning"]
 sv = ["certifikat"]
+de = ["Lizenz"]
 
 [[term]]
 en = ["medical certificate"]
@@ -207,6 +234,7 @@ meaning = "The pilot's aviation medical."
 fr = ["certificat médical"]
 nl = ["medisch certificaat", "medische keuring"]
 sv = ["medicinsk"]
+de = ["Tauglichkeitszeugnis", "Medical"]
 
 [[term]]
 en = ["passenger currency", "night currency", "landing currency", "pilot currency", "recency"]
@@ -214,6 +242,7 @@ meaning = "Recent flying experience (FCL.060): enough recent landings. Not money
 fr = ["récence", "récent"]
 nl = ["recency", "recente"]
 sv = ["aktuell", "erfarenhet"]
+de = ["fortlaufende Flugerfahrung", "fortlaufenden Flugerfahrung", "Flugerfahrung"]
 
 [[term]]
 en = ["currency paid", "another currency", "several currencies"]
@@ -221,6 +250,7 @@ meaning = "Money: EUR, SEK, …"
 fr = ["devise"]
 nl = ["valuta"]
 sv = ["valut"]
+de = ["Währung"]
 
 [[term]]
 en = ["personal minimums"]
@@ -228,6 +258,7 @@ meaning = "Limits a pilot sets for themselves, stricter than the legal ones."
 fr = ["minimums personnels"]
 nl = ["persoonlijke minima"]
 sv = ["personliga minima"]
+de = ["persönliche Minima", "persönlichen Minima"]
 
 [[term]]
 en = ["debrief"]
@@ -235,6 +266,7 @@ meaning = "The pilot's own look back on a flight."
 fr = ["débriefing"]
 nl = ["debriefing"]
 sv = ["debriefing"]
+de = ["Nachbesprechung"]
 
 [[term]]
 en = ["pre-flight check"]
@@ -242,6 +274,7 @@ meaning = "The pilot's checks before a flight."
 fr = ["vérification avant vol", "vérifications avant vol", "contrôle avant vol", "contrôle prévol", "prévol"]
 nl = ["vóór de vlucht", "voor de vlucht", "pre-flight", "preflight"]
 sv = ["kontroll före flygning", "kontrollen före flygning", "kontroller före flygning", "kontroller före"]
+de = ["Vorflugkontrolle", "Vorflugprüfung"]
 
 [[term]]
 en = ["walk-around"]
@@ -249,6 +282,7 @@ meaning = "Looking over the outside of the aircraft before flight."
 fr = ["visite prévol", "tour de l’aéronef", "tour de l'aéronef"]
 nl = ["rondgang"]
 sv = ["yttre kontroll"]
+de = ["Außenkontrolle", "Rundgang"]
 
 [[term]]
 en = ["maintenance"]
@@ -256,6 +290,7 @@ meaning = "Keeping the aircraft airworthy."
 fr = ["maintenance", "entretien"]
 nl = ["onderhoud"]
 sv = ["underhåll"]
+de = ["Wartung", "Instandhaltung"]
 
 [[term]]
 en = ["maintenance item"]
@@ -263,6 +298,7 @@ meaning = "One piece of recurring or one-off maintenance that comes due."
 fr = ["tâche de maintenance", "tâches de maintenance", "élément de maintenance", "éléments de maintenance"]
 nl = ["onderhoudsitem"]
 sv = ["underhållspunkt"]
+de = ["Wartungspunkt"]
 
 [[term]]
 en = ["maintenance trigger"]
@@ -270,6 +306,7 @@ meaning = "The date, hours or landings at which a maintenance item comes due."
 fr = ["déclencheur"]
 nl = ["onderhoudsitem"]
 sv = ["underhållsgräns"]
+de = ["Wartungsfälligkeit"]
 
 [[term]]
 en = ["overhaul"]
@@ -277,6 +314,7 @@ meaning = "Complete strip-down and renewal of an engine or propeller (TBO)."
 fr = ["révision"]
 nl = ["revisie", "tbo"]
 sv = ["översyn", "översedd"]
+de = ["Überholung", "überholt"]
 
 [[term]]
 en = ["life limit"]
@@ -284,6 +322,7 @@ meaning = "Hours or age after which a part must be replaced."
 fr = ["limite de vie", "limites de vie", "durée de vie"]
 nl = ["levensduur"]
 sv = ["livslängdsgräns"]
+de = ["Lebensdauergrenze", "Lebensdauer"]
 
 [[term]]
 en = ["component"]
@@ -291,6 +330,7 @@ meaning = "A tracked part of the aircraft: engine, propeller, avionics."
 fr = ["composant"]
 nl = ["onderdeel", "onderdelen", "component"]
 sv = ["komponent"]
+de = ["Komponente"]
 
 [[term]]
 en = ["airworthiness"]
@@ -298,6 +338,7 @@ meaning = "Being fit and legal to fly."
 fr = ["navigabilité"]
 nl = ["luchtwaardigheid"]
 sv = ["luftvärdighet"]
+de = ["Lufttüchtigkeit"]
 
 [[term]]
 en = ["airworthiness directive"]
@@ -305,6 +346,7 @@ meaning = "Mandatory action issued by the authority (AD)."
 fr = ["directive de navigabilité", "consigne de navigabilité"]
 nl = ["luchtwaardigheidsrichtlijn"]
 sv = ["luftvärdighetsdirektiv"]
+de = ["Lufttüchtigkeitsanweisung"]
 
 [[term]]
 en = ["airworthiness review certificate"]
@@ -312,6 +354,7 @@ meaning = "The ARC, renewed yearly. Keep the abbreviation ARC."
 fr = ["certificat d'examen de navigabilité", "certificat d’examen de navigabilité"]
 nl = ["beoordeling van luchtwaardigheid"]
 sv = ["granskningsbevis"]
+de = ["Bescheinigung über die Prüfung der Lufttüchtigkeit"]
 
 [[term]]
 en = ["maintenance programme"]
@@ -319,6 +362,7 @@ meaning = "The approved or declared programme (AMP) of a Part-ML aircraft."
 fr = ["programme de maintenance", "programme d'entretien"]
 nl = ["onderhoudsprogramma"]
 sv = ["underhållsprogram"]
+de = ["Instandhaltungsprogramm"]
 
 [[term]]
 en = ["pilot-owner"]
@@ -326,6 +370,7 @@ meaning = "An owner allowed to do limited maintenance themselves (Part-ML)."
 fr = ["pilote-propriétaire"]
 nl = ["piloot-eigenaar"]
 sv = ["pilot-ägar"]
+de = ["Pilot/Eigentümer", "Piloten/Eigentümer"]
 
 [[term]]
 en = ["envelope"]
@@ -333,6 +378,7 @@ meaning = "The allowed area of weight against centre of gravity."
 fr = ["enveloppe"]
 nl = ["envelop"]
 sv = ["envelopp"]
+de = ["Schwerpunktbereich"]
 
 [[term]]
 en = ["owner"]
@@ -340,6 +386,7 @@ meaning = "Who owns the aircraft, group or edition."
 fr = ["propriétaire"]
 nl = ["eigenaar", "eigenaren", "eigendom"]
 sv = ["ägar", "ägd"]
+de = ["Eigentümer"]
 
 [[term]]
 en = ["co-owner"]
@@ -347,6 +394,7 @@ meaning = "One of several owners of the same aircraft."
 fr = ["copropriétaire", "copropriété"]
 nl = ["mede-eigenaar", "mede-eigenaren", "mede-eigendom"]
 sv = ["delägar", "delägande"]
+de = ["Miteigentümer", "Miteigentum"]
 
 [[term]]
 en = ["renter"]
@@ -354,6 +402,7 @@ meaning = "Someone who rents the aircraft."
 fr = ["locataire"]
 nl = ["huurder"]
 sv = ["hyrare", "hyrar"]
+de = ["Mieter", "Charterer"]
 
 [[term]]
 en = ["renter authorization", "rental authorization"]
@@ -361,6 +410,7 @@ meaning = "The owner's permission for a renter to book an aircraft."
 fr = ["autorisation"]
 nl = ["huurautorisatie", "machtiging", "autorisatie"]
 sv = ["hyresbehörighet", "behörighet"]
+de = ["Mietberechtigung", "Berechtigung"]
 
 [[term]]
 en = ["reservation", "booking"]
@@ -368,6 +418,7 @@ meaning = "An aircraft booked for a period: English uses both words, a translati
 fr = ["réservation", "réserv"]
 nl = ["reservering", "reserve"]
 sv = ["bokning", "boka"]
+de = ["Reservierung", "reservier"]
 
 [[term]]
 en = ["downtime"]
@@ -375,6 +426,7 @@ meaning = "A period the aircraft can't be booked, usually for maintenance."
 fr = ["indisponibilité"]
 nl = ["uitvaltijd", "uitval"]
 sv = ["stillestånd", "underhållsstopp"]
+de = ["Ausfallzeit"]
 
 [[term]]
 en = ["rental charge"]
@@ -382,6 +434,7 @@ meaning = "What a renter is billed for one reservation."
 fr = ["facture de location", "frais de location", "montant de la location"]
 nl = ["huurfactuur", "huurkosten", "huurbedrag"]
 sv = ["hyresavgift"]
+de = ["Mietabrechnung", "Mietkosten"]
 
 [[term]]
 en = ["refuel"]
@@ -389,6 +442,7 @@ meaning = "One time fuel was put in the tanks."
 fr = ["avitaillement", "plein"]
 nl = ["tankbeurt", "getankt", "tanken"]
 sv = ["tankning", "tankas"]
+de = ["Betankung", "getankt", "betankt", "tanken"]
 
 [[term]]
 en = ["expense"]
@@ -396,6 +450,7 @@ meaning = "Money spent on an aircraft."
 fr = ["dépense"]
 nl = ["uitgave", "kosten"]
 sv = ["utgift"]
+de = ["Ausgabe"]
 
 [[term]]
 en = ["dashboard"]
@@ -403,6 +458,7 @@ meaning = "A page that sums things up."
 fr = ["tableau de bord", "tableaux de bord"]
 nl = ["dashboard"]
 sv = ["översikt"]
+de = ["Übersicht"]
 
 [[term]]
 en = ["tenant"]
@@ -410,6 +466,7 @@ meaning = "An organisation hosted on an instance."
 fr = ["organisation"]
 nl = ["organisatie"]
 sv = ["klientorganisation", "organisation"]
+de = ["Organisation"]
 
 [[term]]
 en = ["instance"]
@@ -417,6 +474,7 @@ meaning = "One installation of OpenHangar."
 fr = ["instance"]
 nl = ["instantie"]
 sv = ["instans"]
+de = ["Instanz"]
 
 [[term]]
 en = ["viewer"]
@@ -424,6 +482,7 @@ meaning = "The read-only role."
 fr = ["observateur"]
 nl = ["waarnemer"]
 sv = ["läsare"]
+de = ["Beobachter"]
 
 [[term]]
 en = ["backup"]
@@ -431,6 +490,7 @@ meaning = "A saved copy of the database and files."
 fr = ["sauvegarde"]
 nl = ["back-up"]
 sv = ["säkerhetskop"]
+de = ["Sicherung", "Backup"]
 
 [[term]]
 en = ["gps track"]
@@ -438,6 +498,7 @@ meaning = "The recorded path of a flight."
 fr = ["trace"]
 nl = ["gps-track"]
 sv = ["gps-spår", "spår"]
+de = ["GPS-Track", "Track"]
 
 [[term]]
 en = ["passport"]
@@ -445,6 +506,7 @@ meaning = "An airfield passport: a list of airfields to visit and collect stamps
 fr = ["passeport"]
 nl = ["paspoort"]
 sv = ["pass"]
+de = ["Pass", "Pässe"]
 
 [[term]]
 en = ["stamp"]
@@ -452,6 +514,7 @@ meaning = "The mark a visit earns in a passport."
 fr = ["tampon"]
 nl = ["stempel"]
 sv = ["stämp"]
+de = ["Stempel", "stempel"]
 
 [[term]]
 en = ["voucher"]
@@ -459,6 +522,7 @@ meaning = "One landing paid for in advance in a booklet."
 fr = ["bon"]
 nl = ["bon"]
 sv = ["kupong"]
+de = ["Gutschein"]
 
 [[term]]
 en = ["edition"]
@@ -466,6 +530,7 @@ meaning = "One period (usually a year) of a passport."
 fr = ["édition"]
 nl = ["editie"]
 sv = ["utgåva", "utgåvor"]
+de = ["Auflage"]
 
 [[term]]
 en = ["draft"]
@@ -473,6 +538,7 @@ meaning = "Something not yet published or final."
 fr = ["brouillon"]
 nl = ["concept"]
 sv = ["utkast"]
+de = ["Entwurf", "Entwürfe"]
 
 [[term]]
 en = ["share link"]
@@ -480,6 +546,7 @@ meaning = "A public address that shows an aircraft without signing in."
 fr = ["lien de partage", "liens de partage", "lien partagé"]
 nl = ["deellink"]
 sv = ["delningslänk"]
+de = ["Freigabelink"]
 
 [[term]]
 en = ["two-factor authentication"]
@@ -487,3 +554,4 @@ meaning = "A password plus a code from an app (2FA)."
 fr = ["double authentification", "authentification à deux facteurs", "à deux facteurs"]
 nl = ["tweestapsverificatie", "tweefactor"]
 sv = ["tvåfaktorsautentisering"]
+de = ["Zwei-Faktor-Authentifizierung"]
