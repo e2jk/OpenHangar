@@ -1832,7 +1832,7 @@ msgstr "Lager dan de beginstand van de teller (%(start)s)."
 
 #: app/flights/grid.py:316
 msgid "Choose PIC, dual or not in my logbook."
-msgstr "Kies PIC, dual of niet in mijn logboek."
+msgstr "Kies PIC, dubbel of niet in mijn logboek."
 
 #: app/flights/grid.py:321
 msgid "Enter the registration."
@@ -1857,7 +1857,7 @@ msgstr "Meer nachtlandingen dan landingen in totaal."
 
 #: app/flights/grid.py:366
 msgid "This aircraft is not in the fleet: the flight can only go in your own logbook (PIC or dual)."
-msgstr "Dit toestel hoort niet bij de vloot: de vlucht kan alleen in je eigen logboek (PIC of dual)."
+msgstr "Dit toestel hoort niet bij de vloot: de vlucht kan alleen in je eigen logboek (PIC of dubbel)."
 
 #: app/flights/grid.py:372
 msgid "Counters are only kept for fleet aircraft."

@@ -1832,7 +1832,7 @@ msgstr "Lägre än räknarens startvärde (%(start)s)."
 
 #: app/flights/grid.py:316
 msgid "Choose PIC, dual or not in my logbook."
-msgstr "Välj PIC, DK eller inte i min flygdagbok."
+msgstr "Välj PIC, dubbelkommando eller inte i min flygdagbok."
 
 #: app/flights/grid.py:321
 msgid "Enter the registration."
@@ -1857,7 +1857,7 @@ msgstr "Fler mörkerlandningar än landningar totalt."
 
 #: app/flights/grid.py:366
 msgid "This aircraft is not in the fleet: the flight can only go in your own logbook (PIC or dual)."
-msgstr "Flygplanet finns inte i flottan: flygningen kan bara föras in i din egen flygdagbok (PIC eller DK)."
+msgstr "Flygplanet finns inte i flottan: flygningen kan bara föras in i din egen flygdagbok (PIC eller dubbelkommando)."
 
 #: app/flights/grid.py:372
 msgid "Counters are only kept for fleet aircraft."
@@ -2388,7 +2388,7 @@ msgstr "Enmotorigt"
 #: app/templates/pilots/entry_form.html:297
 #: app/templates/pilots/paper_logbook_totals.html:66
 msgid "Dual"
-msgstr "DK"
+msgstr "Dubbelkommando"
 
 #: app/logbook_photos/review.py:197
 #, python-format
@@ -5184,7 +5184,7 @@ msgstr "Vissa funktioner kanske inte fungerar som de ska – ett webbläsartill�
 
 #: app/templates/base.html:128
 msgid "This demo environment resets at"
-msgstr "Demomiljön återställs kl."
+msgstr "Demomiljön återställs klockan"
 
 #: app/templates/base.html:129
 msgid "from now"
@@ -11711,7 +11711,7 @@ msgstr "Befälhavare"
 #: app/templates/flights/flight_form.html:350
 #: app/templates/gps/import_review.html:83
 msgid "Dual / student"
-msgstr "DK/elev"
+msgstr "Dubbelkommando/elev"
 
 #: app/templates/flights/flight_form.html:358
 msgid "Not logging in my pilot logbook"
@@ -13740,7 +13740,7 @@ msgstr "Sim"
 #: app/templates/offline/pilot_logbook.html:35
 #: app/templates/partials/_logbook_table.html:38
 msgid "Instr."
-msgstr "Instr."
+msgstr "Instrum."
 
 #: app/templates/offline/pilot_logbook.html:36
 msgid "Ldg D/N"

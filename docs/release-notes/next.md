@@ -1,8 +1,9 @@
 # OpenHangar in Swedish
 
 - OpenHangar is now also available in **Swedish**: pick *Svenska* in the
-  language menu. It hasn't been reviewed by a Swedish speaker yet; corrections
-  are welcome on [Weblate](https://hosted.weblate.org/engage/openhangar/).
+  language menu. Thanks to Daniel Nylander, who asked for it and corrected it
+  on [Weblate](https://hosted.weblate.org/engage/openhangar/), where more
+  corrections are welcome.
 - French and Dutch now use the same word for the same thing throughout. Among
   the corrections: organisations were sometimes called renters, and in Dutch
   the pilot logbook was in places called an aircraft logbook.
