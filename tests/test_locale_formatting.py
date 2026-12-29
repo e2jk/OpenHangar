@@ -1,8 +1,8 @@
 """
 Locale negotiation and Babel formatting for every supported language.
 
-The Docker image prunes Babel's CLDR locale-data down to en/fr/nl (plus
-regional variants) — see docker/Dockerfile. These tests pin the behaviour
+The Docker image prunes Babel's CLDR locale-data down to the supported
+locales (plus regional variants) — see docker/Dockerfile. These tests pin the behaviour
 that pruning must preserve: browsers sending regional variants such as
 fr-BE / nl-BE negotiate to a supported locale, and date/number formatting
 works for every locale the app can serve.
@@ -24,10 +24,10 @@ class TestBabelFormatting:
         assert format_date(date(2026, 7, 9), format="long", locale=loc)
         assert format_decimal(1234.5, locale=loc)
 
-    @pytest.mark.parametrize("locale", ["fr_BE", "nl_BE", "en_GB"])
+    @pytest.mark.parametrize("locale", ["fr_BE", "nl_BE", "en_GB", "sv_FI"])
     def test_regional_variants_format(self, locale):
         """Regional variants a browser may send must keep working — the
-        Dockerfile prune keeps en_*/fr_*/nl_* .dat files for this."""
+        Dockerfile prune keeps their .dat files for this."""
         loc = Locale.parse(locale)
         assert format_date(date(2026, 7, 9), format="long", locale=loc)
         assert format_decimal(1234.5, locale=loc)
@@ -39,6 +39,7 @@ class TestAcceptLanguageNegotiation:
         [
             ("fr-BE,fr;q=0.9", b'lang="fr"'),
             ("nl-BE,nl;q=0.9", b'lang="nl"'),
+            ("sv-SE,sv;q=0.9", b'lang="sv"'),
             ("fr", b'lang="fr"'),
             ("nl", b'lang="nl"'),
             ("en", b'lang="en"'),

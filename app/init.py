@@ -73,7 +73,9 @@ def _normalize_database_url(db_url: str) -> str:
     return db_url
 
 
-SUPPORTED_LOCALES = ["en", "fr", "nl"]
+# The languages users can choose. A catalog in translations/ that isn't listed
+# here is a translation in progress (docs/dev-i18n.md, "Adding a new language").
+SUPPORTED_LOCALES = ["en", "fr", "nl", "sv"]
 
 
 # Authenticated responses that may be cached only with revalidation (private,
@@ -102,6 +104,7 @@ LOCALE_META = {
     "en": {"flag": "🇬🇧", "abbr": "EN", "native": "English", "english": "English"},
     "fr": {"flag": "🇫🇷", "abbr": "FR", "native": "Français", "english": "French"},
     "nl": {"flag": "🇳🇱", "abbr": "NL", "native": "Nederlands", "english": "Dutch"},
+    "sv": {"flag": "🇸🇪", "abbr": "SV", "native": "Svenska", "english": "Swedish"},
 }
 
 

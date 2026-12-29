@@ -8,6 +8,7 @@ from datetime import date
 import polib  # pyright: ignore[reportMissingImports]
 import pw_hash as _pw_hash  # pyright: ignore[reportMissingImports]
 import pytest  # pyright: ignore[reportMissingImports]
+from init import SUPPORTED_LOCALES  # pyright: ignore[reportMissingImports]
 from models import (  # pyright: ignore[reportMissingImports]
     Flight,
     PilotProfile,
@@ -271,8 +272,14 @@ def _po_files():
     return sorted(results)
 
 
+def _offered_po_files():
+    """The catalogs users can select: a translation in progress may be
+    incomplete (scripts/check_translations.py reports how far it is)."""
+    return [(lang, path) for lang, path in _po_files() if lang in SUPPORTED_LOCALES]
+
+
 class TestTranslationCompleteness:
-    @pytest.mark.parametrize("lang,po_path", _po_files())
+    @pytest.mark.parametrize("lang,po_path", _offered_po_files())
     def test_no_untranslated_entries(self, lang, po_path):
         po = polib.pofile(po_path)
         bad = po.untranslated_entries()
@@ -281,7 +288,7 @@ class TestTranslationCompleteness:
             + "\n".join(f"  {e.msgid!r}" for e in bad[:10])
         )
 
-    @pytest.mark.parametrize("lang,po_path", _po_files())
+    @pytest.mark.parametrize("lang,po_path", _offered_po_files())
     def test_no_fuzzy_entries(self, lang, po_path):
         po = polib.pofile(po_path)
         bad = po.fuzzy_entries()
@@ -290,7 +297,7 @@ class TestTranslationCompleteness:
             + "\n".join(f"  {e.msgid!r}" for e in bad[:10])
         )
 
-    @pytest.mark.parametrize("lang,po_path", _po_files())
+    @pytest.mark.parametrize("lang,po_path", _offered_po_files())
     def test_no_multiline_msgstr_without_continuation(self, lang, po_path):
         """Guard against msgstr '' lines not followed by a continuation.
 
@@ -499,12 +506,16 @@ _ALLOWED_SHARED_SHORT_TRANSLATIONS: frozenset[tuple[str, frozenset[str]]] = froz
         ("fr", frozenset({"flight log", "logbook"})),
         ("fr", frozenset({"journal", "log"})),
         ("nl", frozenset({"flight log", "logbook"})),
+        # Nouns that are the same in the singular and the plural in Swedish.
+        ("sv", frozenset({"Airfield", "Airfields"})),
+        ("sv", frozenset({"Document", "Documents"})),
+        ("sv", frozenset({"Renter", "Renters"})),
     }
 )
 
 
 class TestShortStringsKeepDistinctTranslations:
-    @pytest.mark.parametrize("lang,po_path", _po_files())
+    @pytest.mark.parametrize("lang,po_path", _offered_po_files())
     def test_no_short_strings_share_a_translation(self, lang, po_path):
         # Two different short labels translated the same (e.g. "Time" and
         # "Duration" both "Durée") are usually one of them translated for the

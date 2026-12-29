@@ -22,5 +22,5 @@ pybabel update --no-wrap --ignore-obsolete --ignore-pot-creation-date --no-fuzzy
 echo "Compiling catalogs..."
 pybabel compile -d app/translations
 
-echo "Done. Check for empty msgstr entries with:"
-echo "  python -c \"import polib; [print(e.msgid) for lang in ['fr','nl'] for e in polib.pofile(f'app/translations/{lang}/LC_MESSAGES/messages.po').untranslated_entries()]\""
+echo "Done. List what is left to translate with:"
+echo "  .venv/bin/python scripts/check_translations.py"

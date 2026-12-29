@@ -48,16 +48,68 @@ automatically (gitignored).
 
 ## Adding a new language
 
-1. Add the locale code to `SUPPORTED_LOCALES` and `LOCALE_META` in `app/init.py`.
-2. Extract fresh strings and initialise the new catalog (run from repo root):
+A language goes through two states:
+
+- **In progress**: its catalog exists in `app/translations/`, but its code isn't
+  in `SUPPORTED_LOCALES` (`app/init.py`). Users can't select it, and missing
+  strings block neither CI nor a push; `scripts/check_translations.py` only
+  reports how far it is. A broken placeholder does fail, in any state.
+- **Offered**: its code is in `SUPPORTED_LOCALES`. Users can select it, and
+  from then on every string must be translated, in every change.
+
+`SUPPORTED_LOCALES` is the only switch. The steps, for any language:
+
+1. **Create the catalog**: `.venv/bin/python scripts/add_language.py <code>`.
+   It refuses what the app can't handle (an unknown code, a language written
+   right to left, which the layout doesn't support yet).
+2. **Agree on the key terms first**: give every term in
+   [`translation-glossary.toml`](translation-glossary.toml) a word in the new
+   language (see [The glossary](#the-glossary)). Do this before translating
+   anything: the words decided here are in most of the strings.
+3. **Commit** the catalog and the glossary. Weblate finds the new catalog on its
+   next sync, and people can translate there from then on.
+4. **Translate**, on Weblate or locally, then check:
    ```bash
-   pybabel extract --no-wrap -F babel.cfg -o /tmp/messages.pot .
-   pybabel init -i /tmp/messages.pot -d app/translations -l <lang>
+   .venv/bin/python scripts/check_translations.py      # progress, placeholders
+   .venv/bin/python scripts/check_glossary.py <code>   # strays from the glossary
    ```
-3. Commit the new `app/translations/<lang>/LC_MESSAGES/messages.po`.
-4. Add a flag emoji entry in `LOCALE_META` (`app/init.py`) and the native/English
-   names so the navbar dropdown renders correctly.
-5. Weblate will pick up the new component automatically on the next sync.
+5. **Offer it**: add the code to `SUPPORTED_LOCALES` and the menu entry printed
+   by `add_language.py` to `LOCALE_META`, then run
+   `tests/test_language_support.py`. It fails for everything still missing:
+   the locale data kept in the Docker image, the glossary, the languages named
+   in the README and the user guide, the strings of the localised browsing test.
+   Add the language to `tests/test_locale_formatting.py` too, and to
+   `docs/release-notes/next.md`.
+
+   Two short English labels that share one translation fail
+   `tests/test_i18n.py`: usually one of them needs another word. When the
+   language really has a single word (Swedish *flygfält*, airfield and
+   airfields), add the pair to `_ALLOWED_SHARED_SHORT_TRANSLATIONS`.
+
+Quotes on the loading page (`app/quotes.py`) are optional: a language without
+its own shows the English ones.
+
+### The glossary
+
+[`translation-glossary.toml`](translation-glossary.toml) holds the agreed word
+for each key concept, in every language, with what the term means here and what
+it is easily mistaken for. An aircraft's logbook and a pilot's logbook, a tenant
+and a renter, a pilot's *currency* and a payment's *currency* are different
+things, and translating one string at a time mixes them up.
+
+- Translating a string: use the glossary's word.
+- A new concept in the app: add a term, with a word in every offered language
+  (a test requires it).
+- Changing a word: change it in the glossary **and** in the translations;
+  `check_glossary.py` lists the ones left behind.
+
+`check_glossary.py` is advice, not a gate: a good translation sometimes leaves a
+term out, so expect a few entries that are fine as they are. To give Weblate's
+translators the same terms, upload them to the project's glossary there:
+
+```bash
+.venv/bin/python scripts/check_glossary.py sv --csv sv.csv
+```
 
 ---
 
@@ -82,7 +134,7 @@ directory (which would silently drop all Jinja2 template strings). It also
 passes `--no-wrap`, `--ignore-obsolete`, and `--ignore-pot-creation-date` so
 the output is stable and idempotent between runs.
 
-The CI pipeline (`ci.yml`) **hard-fails** if any locale has untranslated
+The CI pipeline (`ci.yml`) **hard-fails** if any offered language has untranslated
 strings — the build will not pass until every `msgstr` is filled in. A
 pre-push hook can catch this locally before the push reaches CI; see
 [development.md](development.md#git-hooks).
@@ -142,7 +194,7 @@ directly.
 including English: it's the source language, but Weblate still flags checks
 against it (e.g. two distinct English strings both translated the same way
 elsewhere shows up as a "Reused translation" flag on the English source unit
-too, not just on its fr/nl translations). Writes a Markdown report grouped by
+too, not just on its translations). Writes a Markdown report grouped by
 language and check type — source string, current translation, the check's own
 note, source locations, and a direct Weblate edit link:
 
@@ -193,7 +245,7 @@ python3 scripts/weblate_check_report.py --recheck
 
 This skips Weblate entirely and re-derives the report from the last cached run
 (`weblate_checks_report.json`) by checking each previously-flagged string
-against the *current* local files: the committed `.po` for fr/nl, or a fresh
+against the *current* local files: the committed `.po` of a translation, or a fresh
 `pybabel extract` for English (which has no `.po` file of its own — it's the
 source language). Anything no longer present with the same content is dropped
 as already fixed; the rest is reported exactly as before. Requires having run
