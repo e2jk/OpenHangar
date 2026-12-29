@@ -3440,15 +3440,15 @@ msgstr "Circuitos de tráfico"
 
 #: app/pilots/personal_minimums.py:88
 msgid "Local (< 50 nm)"
-msgstr "Local (< 50 NM)"
+msgstr "Local (< 50 nm)"
 
 #: app/pilots/personal_minimums.py:89
 msgid "Short cross-country (< 100 nm)"
-msgstr "Travesía corta (< 100 NM)"
+msgstr "Travesía corta (< 100 nm)"
 
 #: app/pilots/personal_minimums.py:90
 msgid "Long cross-country (> 100 nm)"
-msgstr "Travesía larga (> 100 NM)"
+msgstr "Travesía larga (> 100 nm)"
 
 #: app/pilots/personal_minimums.py:94
 msgid "Performance"
@@ -8752,7 +8752,7 @@ msgstr "p. ej. Alicia Pérez"
 
 #: app/templates/auth/setup.html:307 app/users/routes.py:71
 msgid "Admin"
-msgstr "Admin."
+msgstr "Administrador"
 
 #: app/templates/auth/setup.html:315
 msgid "Add another co-owner"
@@ -14141,7 +14141,7 @@ msgstr "Día"
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/pilots/entry_detail.html:112
 msgid "S/E"
-msgstr "SE"
+msgstr "S/E"
 
 #: app/templates/partials/_logbook_table.html:31
 #: app/templates/partials/_logbook_table.html:32
@@ -14151,7 +14151,7 @@ msgstr "Monopiloto"
 #: app/templates/partials/_logbook_table.html:32
 #: app/templates/pilots/entry_detail.html:113
 msgid "M/E"
-msgstr "ME"
+msgstr "M/E"
 
 #: app/templates/partials/_logbook_table.html:37
 #: app/templates/partials/_logbook_table.html:38
@@ -16484,11 +16484,11 @@ msgstr "Tiempo de vuelo (horas)"
 
 #: app/templates/pilots/entry_form.html:251
 msgid "Single-pilot S/E"
-msgstr "Monopiloto SE"
+msgstr "Monopiloto S/E"
 
 #: app/templates/pilots/entry_form.html:256
 msgid "Single-pilot M/E"
-msgstr "Monopiloto ME"
+msgstr "Monopiloto M/E"
 
 #: app/templates/pilots/entry_form.html:269
 msgid "Operational Conditions (hours)"
@@ -16951,11 +16951,11 @@ msgstr "Selecciona, en orden, anotaciones que quepan en una página de tu libro.
 
 #: app/templates/pilots/paper_logbook_totals.html:56
 msgid "Single-pilot SE"
-msgstr "Monopiloto SE (total)"
+msgstr "Monopiloto SE"
 
 #: app/templates/pilots/paper_logbook_totals.html:57
 msgid "Single-pilot ME"
-msgstr "Monopiloto ME (total)"
+msgstr "Monopiloto ME"
 
 #: app/templates/pilots/paper_logbook_totals.html:59
 #: app/templates/pilots/stats.html:36

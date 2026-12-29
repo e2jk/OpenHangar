@@ -3440,15 +3440,15 @@ msgstr "Platzrunden"
 
 #: app/pilots/personal_minimums.py:88
 msgid "Local (< 50 nm)"
-msgstr "Lokal (< 50 NM)"
+msgstr "Lokal (< 50 nm)"
 
 #: app/pilots/personal_minimums.py:89
 msgid "Short cross-country (< 100 nm)"
-msgstr "Kurzer Überlandflug (< 100 NM)"
+msgstr "Kurzer Überlandflug (< 100 nm)"
 
 #: app/pilots/personal_minimums.py:90
 msgid "Long cross-country (> 100 nm)"
-msgstr "Langer Überlandflug (> 100 NM)"
+msgstr "Langer Überlandflug (> 100 nm)"
 
 #: app/pilots/personal_minimums.py:94
 msgid "Performance"
