@@ -18,62 +18,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:127
+#: app/init.py:128
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Primer vuelo del Concorde – André Turcat a los mandos, Toulouse (1969)"
 
-#: app/init.py:133
+#: app/init.py:134
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh aterriza en Le Bourget – primera travesía del Atlántico en solitario (1927)"
 
-#: app/init.py:140
+#: app/init.py:141
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot cruza el canal de la Mancha – primera travesía en avión (1909)"
 
-#: app/init.py:147
+#: app/init.py:148
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier y d’Arlandes – primer vuelo libre tripulado en globo, París (1783)"
 
-#: app/init.py:153
+#: app/init.py:154
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Primer vuelo: 17 de diciembre de 1903 – 12 segundos, 37 metros. (Hermanos Wright)"
 
-#: app/init.py:250
+#: app/init.py:251
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 ¡Hoy hace un año de tu primer vuelo solo!"
 msgstr[1] "🎉 ¡Hoy hace %(n)s años de tu primer vuelo solo!"
 
-#: app/init.py:257
+#: app/init.py:258
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 ¡Hoy es el aniversario de tu primer vuelo solo!"
 
-#: app/init.py:263
+#: app/init.py:264
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 ¡Hoy hace un año que obtuviste tu PPL!"
 msgstr[1] "🎉 ¡Hoy hace %(n)s años que obtuviste tu PPL!"
 
-#: app/init.py:269
+#: app/init.py:270
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 ¡Hoy es el aniversario de tu PPL!"
 
-#: app/init.py:1498
+#: app/init.py:1499
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Esta subida es demasiado grande (máximo %(mb)s MB en total). Sube los archivos en grupos más pequeños."
 
-#: app/init.py:1524
+#: app/init.py:1525
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Uno de los textos introducidos es demasiado largo, así que no se ha guardado nada. Acórtalo e inténtalo de nuevo."
 
-#: app/flights/form_parsing.py:477 app/init.py:1529
+#: app/flights/form_parsing.py:477 app/init.py:1530
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Uno de los números introducidos es demasiado grande, así que no se ha guardado nada. Revisa los valores e inténtalo de nuevo."
 
-#: app/init.py:1581
+#: app/init.py:1582
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "El formulario de inicio de sesión había caducado. Vuelve a iniciar sesión."
 
@@ -2803,7 +2803,7 @@ msgstr "Únete a este pasaporte antes de registrar visitas."
 msgid "Reopen this passport before editing it."
 msgstr "Reabre este pasaporte antes de editarlo."
 
-#: app/passports/evidence.py:44 app/places/visits.py:41 app/places/visits.py:45
+#: app/passports/evidence.py:44 app/places/visits.py:42 app/places/visits.py:46
 msgid "Enter a valid visit date."
 msgstr "Introduce una fecha de visita válida."
 
@@ -3969,41 +3969,45 @@ msgstr "Visita actualizada."
 msgid "Visit removed."
 msgstr "Visita quitada."
 
-#: app/places/visits.py:43
+#: app/places/visits.py:44
 msgid "A visit cannot be in the future."
 msgstr "Una visita no puede ser futura."
 
-#: app/places/visits.py:49
+#: app/places/visits.py:50
 #, python-format
 msgid "Keep the visit note under %(count)s characters."
 msgstr "La nota de la visita debe tener menos de %(count)s caracteres."
 
-#: app/places/visits.py:74
+#: app/places/visits.py:75
 msgid "Visit not found."
 msgstr "Visita no encontrada."
 
-#: app/places/visits.py:104
+#: app/places/visits.py:105
 msgid "a former member"
 msgstr "un antiguo miembro"
 
-#: app/places/visits.py:106 app/places/visits.py:140
-#: app/templates/passports/detail.html:31
+#: app/places/visits.py:107 app/templates/passports/detail.html:31
 #: app/templates/passports/detail.html:79
 #: app/templates/passports/series.html:32 app/templates/users/list.html:47
 msgid "you"
-msgstr "ti"
+msgstr "tú"
 
-#: app/places/visits.py:118
+#: app/places/visits.py:119
 #, python-format
 msgid "%(names)s and %(last)s"
 msgstr "%(names)s y %(last)s"
 
-#: app/places/visits.py:142
+#: app/places/visits.py:147
+msgctxt "last visited by"
+msgid "you"
+msgstr "ti"
+
+#: app/places/visits.py:149
 #, python-format
 msgid "Last visited %(date)s by %(people)s"
 msgstr "Última visita el %(date)s, de %(people)s"
 
-#: app/places/visits.py:182
+#: app/places/visits.py:189
 msgid "Flight not found."
 msgstr "Vuelo no encontrado."
 
