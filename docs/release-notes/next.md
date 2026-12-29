@@ -12,7 +12,10 @@
   the corrections: organisations were sometimes called renters, and in Dutch
   the pilot logbook was in places called an aircraft logbook.
 - "Last 12 months" on the expenses, co-owner billing and renter account pages
-  now covers 12 full months; it left out the first five days.
+  now covers 12 full months; it left out the first five days. The shorter and
+  longer periods there are now counted in calendar months too.
+- The hint on the settings page about turning on email is now one sentence in
+  every language, instead of being put together from pieces.
 
 **Maintenance**
 
@@ -24,3 +27,6 @@
   checks.
 - Corrections made on Weblate now arrive as a pull request, which merges by
   itself when it changes nothing but translations.
+- The README shows how many people have contributed.
+- Updated dependencies: pypdf (which reads and writes PDF files), PyYAML,
+  urllib3, filelock, platformdirs and the CodeQL action.
