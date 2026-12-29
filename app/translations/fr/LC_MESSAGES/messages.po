@@ -18,62 +18,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/init.py:123
+#: app/init.py:126
 msgid "First flight of Concorde — André Turcat at the controls, Toulouse (1969)"
 msgstr "Premier vol du Concorde — André Turcat aux commandes, Toulouse (1969)"
 
-#: app/init.py:129
+#: app/init.py:132
 msgid "Charles Lindbergh lands at Le Bourget — first solo transatlantic flight (1927)"
 msgstr "Charles Lindbergh atterrit au Bourget — première traversée transatlantique en solo (1927)"
 
-#: app/init.py:136
+#: app/init.py:139
 msgid "Louis Blériot crosses the English Channel — first crossing by airplane (1909)"
 msgstr "Louis Blériot traverse la Manche — première traversée en avion (1909)"
 
-#: app/init.py:143
+#: app/init.py:146
 msgid "Pilâtre de Rozier & d'Arlandes — first manned free balloon flight, Paris (1783)"
 msgstr "Pilâtre de Rozier et d'Arlandes — premier vol habité en ballon libre, Paris (1783)"
 
-#: app/init.py:149
+#: app/init.py:152
 msgid "First flight: 17 Dec 1903 — 12 seconds, 37 metres. (Wright Brothers)"
 msgstr "Premier vol : 17 décembre 1903 — 12 secondes, 37 mètres. (frères Wright)"
 
-#: app/init.py:246
+#: app/init.py:249
 #, python-format
 msgid "🎉 Today marks one year since your first solo flight!"
 msgid_plural "🎉 Today marks %(n)s years since your first solo flight!"
 msgstr[0] "🎉 Cela fait un an que vous avez effectué votre premier vol solo !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez effectué votre premier vol solo !"
 
-#: app/init.py:253
+#: app/init.py:256
 msgid "🎉 Today is the anniversary of your first solo flight!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de votre premier vol solo !"
 
-#: app/init.py:259
+#: app/init.py:262
 #, python-format
 msgid "🎉 Today marks one year since you earned your PPL!"
 msgid_plural "🎉 Today marks %(n)s years since you earned your PPL!"
 msgstr[0] "🎉 Cela fait un an que vous avez obtenu votre PPL !"
 msgstr[1] "🎉 Cela fait %(n)s ans que vous avez obtenu votre PPL !"
 
-#: app/init.py:265
+#: app/init.py:268
 msgid "🎉 Today is the anniversary of your PPL!"
 msgstr "🎉 Aujourd'hui, c'est l'anniversaire de l'obtention de votre PPL !"
 
-#: app/init.py:1494
+#: app/init.py:1497
 #, python-format
 msgid "This upload is too large (maximum %(mb)s MB in total). Please upload the files in smaller batches."
 msgstr "Cet envoi est trop volumineux (maximum %(mb)s Mo au total). Veuillez envoyer les fichiers en plusieurs fois."
 
-#: app/init.py:1520
+#: app/init.py:1523
 msgid "Some text entered is too long, so nothing was saved. Please shorten it and try again."
 msgstr "Un texte saisi est trop long, rien n’a donc été enregistré. Veuillez le raccourcir et réessayer."
 
-#: app/flights/form_parsing.py:477 app/init.py:1525
+#: app/flights/form_parsing.py:477 app/init.py:1528
 msgid "A number entered is far too large, so nothing was saved. Please check the values and try again."
 msgstr "Un nombre saisi est beaucoup trop grand, rien n’a donc été enregistré. Veuillez vérifier les valeurs et réessayer."
 
-#: app/init.py:1577
+#: app/init.py:1580
 msgid "The sign-in form had expired. Please sign in again."
 msgstr "Le formulaire de connexion avait expiré. Veuillez vous reconnecter."
 
@@ -232,11 +232,11 @@ msgstr "L'immatriculation est obligatoire."
 msgid "%(reg)s is already used by another aircraft in this hangar (registrations that only differ by spaces or slashes still count as the same, since they'd otherwise share a URL)."
 msgstr "%(reg)s est déjà utilisé par un autre avion de ce hangar (les immatriculations qui ne diffèrent que par des espaces ou des barres obliques sont considérées comme identiques, car elles partageraient sinon la même URL)."
 
-#: app/aircraft/routes.py:587 app/aircraft/routes.py:1435
+#: app/aircraft/routes.py:587 app/aircraft/routes.py:1438
 msgid "Manufacturer is required."
 msgstr "Le fabricant est obligatoire."
 
-#: app/aircraft/routes.py:589 app/aircraft/routes.py:1437
+#: app/aircraft/routes.py:589 app/aircraft/routes.py:1440
 msgid "Model is required."
 msgstr "Le modèle est obligatoire."
 
@@ -277,205 +277,205 @@ msgstr "%(reg)s enregistré."
 msgid "Ownership updated."
 msgstr "Propriété mise à jour."
 
-#: app/aircraft/routes.py:1011 app/config/routes.py:1886
+#: app/aircraft/routes.py:1014 app/config/routes.py:1890
 msgid "Payment amount must be positive."
 msgstr "Le montant du paiement doit être positif."
 
-#: app/aircraft/routes.py:1014 app/config/routes.py:1889
+#: app/aircraft/routes.py:1017 app/config/routes.py:1893
 msgid "Invalid payment amount."
 msgstr "Montant de paiement invalide."
 
-#: app/aircraft/routes.py:1021 app/config/routes.py:1896
+#: app/aircraft/routes.py:1024 app/config/routes.py:1900
 msgid "Invalid payment date."
 msgstr "Date de paiement invalide."
 
-#: app/aircraft/routes.py:1032
+#: app/aircraft/routes.py:1035
 #, python-format
 msgid "Payment — %(note)s"
 msgstr "Paiement — %(note)s"
 
-#: app/aircraft/routes.py:1032
+#: app/aircraft/routes.py:1035
 msgid "Payment"
 msgstr "Paiement"
 
-#: app/aircraft/routes.py:1043 app/config/routes.py:1919
+#: app/aircraft/routes.py:1046 app/config/routes.py:1923
 msgid "Payment recorded."
 msgstr "Paiement enregistré."
 
-#: app/aircraft/routes.py:1073
+#: app/aircraft/routes.py:1076
 msgid "Payment reversed"
 msgstr "Paiement annulé"
 
-#: app/aircraft/routes.py:1075
+#: app/aircraft/routes.py:1078
 msgid "Entry reversed."
 msgstr "Écriture annulée."
 
-#: app/aircraft/routes.py:1125
+#: app/aircraft/routes.py:1128
 msgid "Valuation snapshot recorded."
 msgstr "Instantané de valorisation enregistré."
 
-#: app/aircraft/routes.py:1272
+#: app/aircraft/routes.py:1275
 #, python-format
 msgid "%(reg)s has been archived — its history stays available, but it no longer appears in the active fleet."
 msgstr "%(reg)s a été archivé — son historique reste disponible, mais il n'apparaît plus dans la flotte active."
 
-#: app/aircraft/routes.py:1290
+#: app/aircraft/routes.py:1293
 #, python-format
 msgid "%(reg)s is back in the active fleet."
 msgstr "%(reg)s est de retour dans la flotte active."
 
-#: app/aircraft/routes.py:1318
+#: app/aircraft/routes.py:1321
 #, python-format
 msgid "%(reg)s and all its components have been deleted."
 msgstr "%(reg)s et tous ses composants ont été supprimés."
 
-#: app/aircraft/routes.py:1363
+#: app/aircraft/routes.py:1366
 #, python-format
 msgid "Engine and propeller added — fill in the details when ready."
 msgid_plural "%(n)s engines and propellers added — fill in the details when ready."
 msgstr[0] "Moteur et hélice ajoutés — complétez les détails quand vous êtes prêt."
 msgstr[1] "%(n)s moteurs et hélices ajoutés — complétez les détails quand vous êtes prêt."
 
-#: app/aircraft/routes.py:1433
+#: app/aircraft/routes.py:1436
 msgid "Component type is required."
 msgstr "Le type de composant est obligatoire."
 
-#: app/aircraft/routes.py:1446
+#: app/aircraft/routes.py:1449
 msgid "Time at install must be a positive number."
 msgstr "Le temps à l'installation doit être un nombre positif."
 
-#: app/aircraft/routes.py:1455
+#: app/aircraft/routes.py:1458
 msgid "TBO must be a positive number of hours."
 msgstr "Le TBO doit être un nombre d'heures positif."
 
-#: app/aircraft/routes.py:1464
+#: app/aircraft/routes.py:1467
 msgid "Last overhaul hours must be a non-negative number."
 msgstr "Les heures de la dernière révision générale doivent être un nombre positif ou nul."
 
-#: app/aircraft/routes.py:1473 app/refuels/routes.py:71 app/snags/routes.py:69
+#: app/aircraft/routes.py:1476 app/refuels/routes.py:71 app/snags/routes.py:69
 #, python-format
 msgid "%(label)s must be a valid date (YYYY-MM-DD)."
 msgstr "%(label)s doit être une date valide (AAAA-MM-JJ)."
 
-#: app/aircraft/routes.py:1520
+#: app/aircraft/routes.py:1523
 #, python-format
 msgid "%(make)s %(model)s saved."
 msgstr "%(make)s %(model)s enregistré."
 
-#: app/aircraft/routes.py:1544
+#: app/aircraft/routes.py:1547
 #, python-format
 msgid "%(label)s removed."
 msgstr "%(label)s supprimé."
 
-#: app/aircraft/routes.py:1602
+#: app/aircraft/routes.py:1605
 #, python-format
 msgid "%(field)s must be a positive number."
 msgstr "%(field)s doit être un nombre positif."
 
-#: app/aircraft/routes.py:1625
+#: app/aircraft/routes.py:1628
 msgid "At least one loading station is required."
 msgstr "Au moins un point de chargement est requis."
 
-#: app/aircraft/routes.py:1692
+#: app/aircraft/routes.py:1695
 msgid "W&B configuration saved."
 msgstr "Configuration centrage/masse enregistrée."
 
-#: app/aircraft/routes.py:1706 app/aircraft/routes.py:1741
+#: app/aircraft/routes.py:1709 app/aircraft/routes.py:1744
 msgid "Configure W&B envelope first."
 msgstr "Configurez d'abord l'enveloppe de centrage/masse."
 
-#: app/aircraft/routes.py:1761
+#: app/aircraft/routes.py:1764
 msgid "A valid date is required."
 msgstr "Une date valide est requise."
 
-#: app/aircraft/routes.py:1776
+#: app/aircraft/routes.py:1779
 #, python-format
 msgid "Volume for %(station)s exceeds tank capacity."
 msgstr "Le volume pour %(station)s dépasse la capacité du réservoir."
 
-#: app/aircraft/routes.py:1784
+#: app/aircraft/routes.py:1787
 #, python-format
 msgid "Volume for %(station)s must be a non-negative number."
 msgstr "Le volume pour %(station)s doit être un nombre positif ou nul."
 
-#: app/aircraft/routes.py:1798
+#: app/aircraft/routes.py:1801
 #, python-format
 msgid "Weight for %(station)s must be a non-negative number."
 msgstr "La masse pour %(station)s doit être un nombre positif ou nul."
 
-#: app/aircraft/routes.py:1849
+#: app/aircraft/routes.py:1852
 msgid "W&B calculation saved."
 msgstr "Calcul centrage/masse enregistré."
 
-#: app/aircraft/routes.py:1879
+#: app/aircraft/routes.py:1882
 msgid "W&B calculation deleted."
 msgstr "Calcul centrage/masse supprimé."
 
-#: app/aircraft/routes.py:2196 app/pilots/routes.py:2983
+#: app/aircraft/routes.py:2199 app/pilots/routes.py:2983
 msgid "Please select at least one GPS log file."
 msgstr "Veuillez sélectionner au moins un fichier journal GPS."
 
-#: app/aircraft/routes.py:2204 app/pilots/routes.py:3002
+#: app/aircraft/routes.py:2207 app/pilots/routes.py:3002
 msgid "No valid GPS files to import."
 msgstr "Aucun fichier GPS valide à importer."
 
-#: app/aircraft/routes.py:2235
+#: app/aircraft/routes.py:2238
 #, python-format
 msgid "%(fn)s: unsupported file type (use .gpx, .kml or .csv — SkyDemon's .gpx.bin exports work too)."
 msgstr "%(fn)s : type de fichier non pris en charge (utilisez .gpx, .kml ou .csv — les exports .gpx.bin de SkyDemon fonctionnent aussi)."
 
-#: app/aircraft/routes.py:2242
+#: app/aircraft/routes.py:2245
 #, python-format
 msgid "%(fn)s: file too large (20 MB limit)."
 msgstr "%(fn)s : fichier trop volumineux (limite 20 Mo)."
 
-#: app/aircraft/routes.py:2265 app/templates/gps/import_review.html:32
+#: app/aircraft/routes.py:2268 app/templates/gps/import_review.html:32
 #, python-format
 msgid "one file skipped — no movement detected."
 msgid_plural "%(n)s files skipped — no movement detected."
 msgstr[0] "un fichier ignoré — aucun mouvement détecté."
 msgstr[1] "%(n)s fichiers ignorés — aucun mouvement détecté."
 
-#: app/aircraft/routes.py:2285
+#: app/aircraft/routes.py:2288
 #, python-format
 msgid "%(fn)s: %(err)s"
 msgstr "%(fn)s : %(err)s"
 
-#: app/aircraft/routes.py:2336 app/pilots/routes.py:3085
+#: app/aircraft/routes.py:2339 app/pilots/routes.py:3085
 #, python-format
 msgid "Could not read %(fn)s — please upload again."
 msgstr "Impossible de lire %(fn)s — veuillez retéléverser le fichier."
 
-#: app/aircraft/routes.py:2685
+#: app/aircraft/routes.py:2688
 msgid "GPS link undone. The flight is still in the logbook."
 msgstr "Association GPS annulée. Le vol reste dans le carnet de vol."
 
-#: app/aircraft/routes.py:2737
+#: app/aircraft/routes.py:2740
 msgid "Choose a UTC time inside the recording with GPS points on both sides."
 msgstr "Choisissez une heure UTC comprise dans l’enregistrement, avec des points GPS de part et d’autre."
 
-#: app/aircraft/routes.py:2772 app/aircraft/routes.py:3031
-#: app/aircraft/routes.py:3185 app/aircraft/routes.py:3253
+#: app/aircraft/routes.py:2775 app/aircraft/routes.py:3034
+#: app/aircraft/routes.py:3188 app/aircraft/routes.py:3256
 #: app/pilots/routes.py:3290 app/pilots/routes.py:3391
 #: app/pilots/routes.py:3520
 msgid "Session expired — please upload your GPS files again."
 msgstr "Session expirée — veuillez retéléverser vos fichiers GPS."
 
-#: app/aircraft/routes.py:3037 app/pilots/routes.py:3526
+#: app/aircraft/routes.py:3040 app/pilots/routes.py:3526
 msgid "No segments to import."
 msgstr "Aucun segment à importer."
 
-#: app/aircraft/routes.py:3043 app/aircraft/routes.py:3047
-#: app/aircraft/routes.py:3259 app/pilots/routes.py:3532
+#: app/aircraft/routes.py:3046 app/aircraft/routes.py:3050
+#: app/aircraft/routes.py:3262 app/pilots/routes.py:3532
 #: app/pilots/routes.py:3536
 msgid "Invalid segment index."
 msgstr "Index de segment invalide."
 
-#: app/aircraft/routes.py:3052 app/pilots/routes.py:3541
+#: app/aircraft/routes.py:3055 app/pilots/routes.py:3541
 msgid "This segment has already been confirmed."
 msgstr "Ce segment a déjà été confirmé."
 
-#: app/aircraft/routes.py:3071 app/aircraft/routes.py:3144
+#: app/aircraft/routes.py:3074 app/aircraft/routes.py:3147
 #: app/pilots/routes.py:3561 app/pilots/routes.py:3605
 #, python-format
 msgid "one flight imported successfully."
@@ -483,7 +483,7 @@ msgid_plural "%(n)s flights imported successfully."
 msgstr[0] "un vol importé avec succès."
 msgstr[1] "%(n)s vols importés avec succès."
 
-#: app/aircraft/routes.py:3080 app/aircraft/routes.py:3155
+#: app/aircraft/routes.py:3083 app/aircraft/routes.py:3158
 #: app/pilots/routes.py:3570
 #, python-format
 msgid "one segment skipped."
@@ -491,54 +491,54 @@ msgid_plural "%(n)s segments skipped."
 msgstr[0] "un segment ignoré."
 msgstr[1] "%(n)s segments ignorés."
 
-#: app/aircraft/routes.py:3093 app/pilots/routes.py:3580
+#: app/aircraft/routes.py:3096 app/pilots/routes.py:3580
 msgid "Segment skipped."
 msgstr "Segment ignoré."
 
-#: app/aircraft/routes.py:3166 app/pilots/routes.py:3614
+#: app/aircraft/routes.py:3169 app/pilots/routes.py:3614
 msgid "Flight confirmed."
 msgstr "Vol confirmé."
 
-#: app/aircraft/routes.py:3225 app/pilots/routes.py:3421
+#: app/aircraft/routes.py:3228 app/pilots/routes.py:3421
 #, python-format
 msgid "One flight linked to its GPS track."
 msgid_plural "%(n)d flights linked to their GPS tracks."
 msgstr[0] "Un vol lié à sa trace GPS."
 msgstr[1] "%(n)d vols liés à leurs traces GPS."
 
-#: app/aircraft/routes.py:3319
+#: app/aircraft/routes.py:3322
 msgid "No original GPS files are kept for this aircraft yet."
 msgstr "Aucun fichier GPS d'origine n'est encore conservé pour cet appareil."
 
-#: app/aircraft/routes.py:3381
+#: app/aircraft/routes.py:3384
 #, python-format
 msgid "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for one day in the removed GPS files."
 msgid_plural "Import undone: the flights it created are deleted and the GPS tracks it added removed. Their files are kept for %(n)s days in the removed GPS files."
 msgstr[0] "Import annulé : les vols qu’il a créés sont supprimés et les traces GPS qu’il a ajoutées retirées. Leurs fichiers sont conservés un jour dans les fichiers GPS retirés."
 msgstr[1] "Import annulé : les vols qu’il a créés sont supprimés et les traces GPS qu’il a ajoutées retirées. Leurs fichiers sont conservés %(n)s jours dans les fichiers GPS retirés."
 
-#: app/aircraft/routes.py:3691
+#: app/aircraft/routes.py:3694
 msgid "No files selected."
 msgstr "Aucun fichier sélectionné."
 
-#: app/aircraft/routes.py:3711
+#: app/aircraft/routes.py:3714
 #, python-format
 msgid "%(name)s: unsupported format (use JPEG, PNG or WEBP)."
 msgstr "%(name)s : format non pris en charge (utilisez JPEG, PNG ou WEBP)."
 
-#: app/aircraft/routes.py:3720 app/flights/routes.py:297
+#: app/aircraft/routes.py:3723 app/flights/routes.py:297
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s : %(error)s"
 
-#: app/aircraft/routes.py:3737
+#: app/aircraft/routes.py:3740
 #, python-format
 msgid "one photo uploaded."
 msgid_plural "%(n)s photos uploaded."
 msgstr[0] "une photo téléversée."
 msgstr[1] "%(n)s photos téléversées."
 
-#: app/aircraft/routes.py:3816
+#: app/aircraft/routes.py:3819
 msgid "Photo deleted."
 msgstr "Photo supprimée."
 
@@ -867,7 +867,7 @@ msgstr "Sauvegarde créée (%(filename)s). Mise à jour déclenchée — le serv
 
 #: app/config/routes.py:1214
 msgid "Tenant name is required."
-msgstr "Le nom du locataire est obligatoire."
+msgstr "Le nom de l’organisation est obligatoire."
 
 #: app/config/routes.py:1217
 msgid "Admin email is required."
@@ -876,17 +876,17 @@ msgstr "L'e-mail de l'administrateur est obligatoire."
 #: app/config/routes.py:1248
 #, python-format
 msgid "Tenant '%(name)s' created. Share this invite link with the owner: %(url)s"
-msgstr "Espace '%(name)s' créé. Partagez ce lien d'invitation avec le responsable : %(url)s"
+msgstr "Organisation « %(name)s » créée. Partagez ce lien d’invitation avec le propriétaire : %(url)s"
 
 #: app/config/routes.py:1272
 #, python-format
 msgid "Tenant '%(name)s' reactivated."
-msgstr "Locataire « %(name)s » réactivé."
+msgstr "Organisation « %(name)s » réactivée."
 
 #: app/config/routes.py:1274
 #, python-format
 msgid "Tenant '%(name)s' deactivated."
-msgstr "Locataire « %(name)s » désactivé."
+msgstr "Organisation « %(name)s » désactivée."
 
 #: app/config/routes.py:1300
 msgid "No user selected."
@@ -894,7 +894,7 @@ msgstr "Aucun utilisateur sélectionné."
 
 #: app/config/routes.py:1384
 msgid "Cannot save: no tenant associated."
-msgstr "Impossible d'enregistrer : aucun groupe associé."
+msgstr "Impossible d’enregistrer : aucune organisation associée."
 
 #: app/config/routes.py:1426
 msgid "Notification preferences saved."
@@ -946,91 +946,91 @@ msgstr "Autorisation de location enregistrée."
 msgid "Renter authorization revoked."
 msgstr "Autorisation de location révoquée."
 
-#: app/config/routes.py:1913
+#: app/config/routes.py:1917
 msgid "Payment received"
 msgstr "Paiement reçu"
 
-#: app/config/routes.py:2021
+#: app/config/routes.py:2025
 msgid "The code is 2 to 8 letters or digits."
 msgstr "Le code compte 2 à 8 lettres ou chiffres."
 
-#: app/config/routes.py:2025
+#: app/config/routes.py:2029
 #, python-format
 msgid "%(code)s is already in the airfield list: only a field that isn't can be added."
 msgstr "%(code)s figure déjà dans la liste des aérodromes : seul un terrain qui n’y est pas peut être ajouté."
 
-#: app/config/routes.py:2035
+#: app/config/routes.py:2039
 #, python-format
 msgid "This hangar already has an airfield %(code)s."
 msgstr "Ce hangar a déjà un aérodrome %(code)s."
 
-#: app/config/routes.py:2037
+#: app/config/routes.py:2041
 msgid "Enter the airfield's name."
 msgstr "Indiquez le nom de l’aérodrome."
 
-#: app/config/routes.py:2039
+#: app/config/routes.py:2043
 msgid "The name is too long."
 msgstr "Le nom est trop long."
 
-#: app/config/routes.py:2044 app/places/coordinates.py:43
+#: app/config/routes.py:2048 app/places/coordinates.py:43
 msgid "Enter valid latitude and longitude coordinates."
 msgstr "Saisissez une latitude et une longitude valides."
 
-#: app/config/routes.py:2063
+#: app/config/routes.py:2067
 #, python-format
 msgid "Airfield %(code)s saved."
 msgstr "Aérodrome %(code)s enregistré."
 
-#: app/config/routes.py:2119
+#: app/config/routes.py:2123
 #, python-format
 msgid "Airfield %(code)s deleted."
 msgstr "Aérodrome %(code)s supprimé."
 
-#: app/config/routes.py:2180
+#: app/config/routes.py:2184
 msgid "The note about the old database is dismissed."
 msgstr "La note sur l’ancienne base de données est masquée."
 
-#: app/config/routes.py:2183
+#: app/config/routes.py:2187
 msgid "Tick the confirmation first."
 msgstr "Cochez d’abord la confirmation."
 
-#: app/config/routes.py:2187
+#: app/config/routes.py:2191
 msgid "Make a backup of the upgraded database first."
 msgstr "Faites d’abord une sauvegarde de la base mise à jour."
 
-#: app/config/routes.py:2204
+#: app/config/routes.py:2208
 msgid "The old database will be deleted by the server within a minute or two."
 msgstr "Le serveur supprimera l’ancienne base de données d’ici une à deux minutes."
 
-#: app/config/routes.py:2300
+#: app/config/routes.py:2304
 msgid "Data checks started in the background."
 msgstr "Les contrôles des données ont démarré en arrière-plan."
 
-#: app/config/routes.py:2302
+#: app/config/routes.py:2306
 msgid "Data checks are already running."
 msgstr "Les contrôles des données sont déjà en cours."
 
-#: app/config/routes.py:2332 app/pilots/routes.py:1548
+#: app/config/routes.py:2336 app/pilots/routes.py:1548
 msgid "This difference no longer applies."
 msgstr "Cette différence ne s’applique plus."
 
-#: app/config/routes.py:2343 app/pilots/routes.py:1559
+#: app/config/routes.py:2347 app/pilots/routes.py:1559
 #, python-format
 msgid "Flight corrected: %(old)s → %(new)s. Nothing else was changed; the flight's notes record the paper logbook value."
 msgstr "Vol corrigé : %(old)s → %(new)s. Rien d’autre n’a été modifié ; les notes du vol indiquent la valeur du carnet papier."
 
-#: app/config/routes.py:2371 app/pilots/routes.py:1582
+#: app/config/routes.py:2375 app/pilots/routes.py:1582
 msgid "Difference dismissed."
 msgstr "Différence écartée."
 
-#: app/config/routes.py:2403
+#: app/config/routes.py:2407
 #, python-format
 msgid "One difference dismissed."
 msgid_plural "%(n)d differences dismissed."
 msgstr[0] "Une différence ignorée."
 msgstr[1] "%(n)d différences ignorées."
 
-#: app/config/routes.py:2411
+#: app/config/routes.py:2415
 msgid "There are no open differences to dismiss."
 msgstr "Il n’y a aucune différence à ignorer."
 
@@ -1223,23 +1223,23 @@ msgstr "Format de date de fin de récurrence invalide."
 msgid "The recurrence end date must not be before the expense date."
 msgstr "La date de fin de récurrence ne doit pas être antérieure à la date de la dépense."
 
-#: app/expenses/routes.py:338
+#: app/expenses/routes.py:340
 msgid "Expense recorded."
 msgstr "Dépense enregistrée."
 
-#: app/expenses/routes.py:381
+#: app/expenses/routes.py:383
 msgid "Expense updated."
 msgstr "Dépense mise à jour."
 
-#: app/expenses/routes.py:412
+#: app/expenses/routes.py:414
 msgid "Expense deleted."
 msgstr "Dépense supprimée."
 
-#: app/expenses/routes.py:467
+#: app/expenses/routes.py:469
 msgid "This file type is not allowed for receipts."
 msgstr "Ce type de fichier n'est pas autorisé pour les justificatifs."
 
-#: app/expenses/routes.py:515
+#: app/expenses/routes.py:517
 #, python-format
 msgid "Expense receipt %(date)s"
 msgstr "Justificatif de dépense %(date)s"
@@ -1406,8 +1406,8 @@ msgid "Route"
 msgstr "Route"
 
 #: app/flights/crew_invites.py:495 app/reports/routes.py:118
-#: app/reservations/routes.py:863 app/reservations/routes.py:977
-#: app/reservations/routes.py:1306 app/services/notification_service.py:696
+#: app/reservations/routes.py:866 app/reservations/routes.py:980
+#: app/reservations/routes.py:1309 app/services/notification_service.py:696
 #: app/services/notification_service.py:726
 #: app/services/notification_service.py:802
 #: app/services/notification_service.py:869
@@ -1455,8 +1455,8 @@ msgstr "Votre rôle"
 #, python-format
 msgid "One flight stays in a pilot's logbook as a flight on another aircraft; it was only removed from this aircraft's log."
 msgid_plural "%(num)d flights stay in pilots' logbooks as flights on another aircraft; they were only removed from this aircraft's log."
-msgstr[0] "Un vol reste dans le carnet de vol d’un pilote comme vol sur un autre aéronef ; il a seulement été retiré du carnet de route de cet aéronef."
-msgstr[1] "%(num)d vols restent dans les carnets de vol des pilotes comme vols sur un autre aéronef ; ils ont seulement été retirés du carnet de route de cet aéronef."
+msgstr[0] "Un vol reste dans le carnet de vol d’un pilote comme vol sur un autre aéronef ; il a seulement été retiré du carnet de vol cellule de cet aéronef."
+msgstr[1] "%(num)d vols restent dans les carnets de vol des pilotes comme vols sur un autre aéronef ; ils ont seulement été retirés du carnet de vol cellule de cet aéronef."
 
 #: app/flights/form_parsing.py:122
 msgid "Date must be a valid date (YYYY-MM-DD)."
@@ -1464,11 +1464,11 @@ msgstr "La date doit être une date valide (AAAA-MM-JJ)."
 
 #: app/flights/form_parsing.py:127
 msgid "Departure airfield is required."
-msgstr "Le terrain de départ est obligatoire."
+msgstr "L’aérodrome de départ est obligatoire."
 
 #: app/flights/form_parsing.py:129
 msgid "Arrival airfield is required."
-msgstr "Le terrain d'arrivée est obligatoire."
+msgstr "L’aérodrome d’arrivée est obligatoire."
 
 #: app/flights/form_parsing.py:136
 msgid "Pilot (crew 1) name is required."
@@ -1618,7 +1618,7 @@ msgid "Flight counter end"
 msgstr "Compteur de vol final"
 
 #: app/flights/grid.py:83 app/flights/shared_flight.py:151
-#: app/reservations/routes.py:243 app/templates/aircraft/flight_detail.html:76
+#: app/reservations/routes.py:246 app/templates/aircraft/flight_detail.html:76
 #: app/templates/flights/flight_form.html:594
 #: app/templates/reservations/settings.html:84
 msgid "Flight time"
@@ -1635,7 +1635,7 @@ msgstr "Compteur moteur initial"
 msgid "Engine counter end"
 msgstr "Compteur moteur final"
 
-#: app/flights/grid.py:86 app/reservations/routes.py:243
+#: app/flights/grid.py:86 app/reservations/routes.py:246
 #: app/templates/aircraft/flight_detail.html:82
 #: app/templates/flights/flight_form.html:562
 #: app/templates/reservations/settings.html:83
@@ -1735,8 +1735,8 @@ msgid "On"
 msgstr "Calé"
 
 #: app/flights/grid.py:110 app/flights/grid.py:113
-#: app/reservations/routes.py:864 app/reservations/routes.py:978
-#: app/reservations/routes.py:1307 app/templates/dashboard.html:759
+#: app/reservations/routes.py:867 app/reservations/routes.py:981
+#: app/reservations/routes.py:1310 app/templates/dashboard.html:759
 #: app/templates/reservations/calendar.html:137
 #: app/templates/reservations/calendar.html:194
 #: app/templates/reservations/detail.html:32
@@ -1747,8 +1747,8 @@ msgid "Start"
 msgstr "Début"
 
 #: app/flights/grid.py:111 app/flights/grid.py:114
-#: app/reservations/routes.py:865 app/reservations/routes.py:979
-#: app/reservations/routes.py:1308 app/templates/dashboard.html:760
+#: app/reservations/routes.py:868 app/reservations/routes.py:982
+#: app/reservations/routes.py:1311 app/templates/dashboard.html:760
 #: app/templates/reservations/calendar.html:138
 #: app/templates/reservations/calendar.html:195
 #: app/templates/reservations/detail.html:35
@@ -1832,7 +1832,7 @@ msgstr "Inférieur au début du compteur (%(start)s)."
 
 #: app/flights/grid.py:316
 msgid "Choose PIC, dual or not in my logbook."
-msgstr "Choisissez CDB, double commande ou pas dans mon carnet."
+msgstr "Choisissez CdB, double commande ou pas dans mon carnet."
 
 #: app/flights/grid.py:321
 msgid "Enter the registration."
@@ -1857,7 +1857,7 @@ msgstr "Plus d’atterrissages de nuit que d’atterrissages au total."
 
 #: app/flights/grid.py:366
 msgid "This aircraft is not in the fleet: the flight can only go in your own logbook (PIC or dual)."
-msgstr "Cet avion n’est pas dans la flotte : le vol ne peut aller que dans votre propre carnet (CDB ou double commande)."
+msgstr "Cet avion n’est pas dans la flotte : le vol ne peut aller que dans votre propre carnet (CdB ou double commande)."
 
 #: app/flights/grid.py:372
 msgid "Counters are only kept for fleet aircraft."
@@ -2063,7 +2063,7 @@ msgstr "Vol %(dep)s→%(arr)s du %(date)s enregistré dans le carnet de vol."
 #: app/flights/routes.py:2783
 #, python-format
 msgid "Flight %(label)s removed from the aircraft log. It stays in the pilot logbook of the crew linked to it."
-msgstr "Vol %(label)s retiré du carnet de route de l’aéronef. Il reste dans le carnet de vol de l’équipage qui y est lié."
+msgstr "Vol %(label)s retiré du carnet de vol cellule. Il reste dans le carnet de vol de l’équipage qui y est lié."
 
 #: app/flights/routes.py:2800
 #, python-format
@@ -3639,8 +3639,8 @@ msgstr "Entrée de carnet de vol supprimée."
 #, python-format
 msgid "One row matched a flight already in the aircraft log and was merged into it."
 msgid_plural "%(n)d rows matched a flight already in the aircraft log and were merged into it."
-msgstr[0] "Une ligne correspondait à un vol déjà présent dans le carnet de l'appareil et y a été fusionnée."
-msgstr[1] "%(n)d lignes correspondaient à des vols déjà présents dans le carnet de l'appareil et y ont été fusionnées."
+msgstr[0] "Une ligne correspondait à un vol déjà présent dans le carnet de vol cellule et y a été fusionnée."
+msgstr[1] "%(n)d lignes correspondaient à des vols déjà présents dans le carnet de vol cellule et y ont été fusionnées."
 
 #: app/pilots/routes.py:2208
 #, python-format
@@ -3685,8 +3685,8 @@ msgstr "Import terminé : aucune entrée importée."
 #, python-format
 msgid "%(n)d aircraft log entry was also created for your managed aircraft."
 msgid_plural "%(n)d aircraft log entries were also created for your managed aircraft."
-msgstr[0] "%(n)d entrée du carnet avion a été créée pour votre avion géré."
-msgstr[1] "%(n)d entrées du carnet avion ont été créées pour votre avion géré."
+msgstr[0] "%(n)d entrée du carnet de vol cellule a été créée pour votre avion géré."
+msgstr[1] "%(n)d entrées du carnet de vol cellule ont été créées pour votre avion géré."
 
 #: app/pilots/routes.py:2349
 #, python-format
@@ -4190,324 +4190,324 @@ msgstr "Carburant ajouté"
 msgid "Oil added (L)"
 msgstr "Huile ajoutée (L)"
 
-#: app/reservations/routes.py:198
+#: app/reservations/routes.py:201
 #, python-format
 msgid "Dates must be within one year of today."
 msgid_plural "Dates must be within %(n)s years of today."
 msgstr[0] "Les dates doivent se situer à moins d’un an d’aujourd’hui."
 msgstr[1] "Les dates doivent se situer à moins de %(n)s ans d’aujourd’hui."
 
-#: app/reservations/routes.py:241 app/templates/reservations/settings.html:70
+#: app/reservations/routes.py:244 app/templates/reservations/settings.html:70
 msgid "Wet"
 msgstr "Carburant inclus"
 
-#: app/reservations/routes.py:241 app/templates/reservations/settings.html:75
+#: app/reservations/routes.py:244 app/templates/reservations/settings.html:75
 msgid "Dry"
 msgstr "Carburant en sus"
 
-#: app/reservations/routes.py:292
+#: app/reservations/routes.py:295
 #, python-format
 msgid "Your manual rate (%(manual)s EUR/h) differs from the computed cost-dashboard rate (%(computed)s EUR/h) by more than %(pct)s%% — consider reviewing it."
 msgstr "Votre tarif manuel (%(manual)s EUR/h) diffère du tarif calculé par le tableau de bord des coûts (%(computed)s EUR/h) de plus de %(pct)s %% — pensez à le revoir."
 
-#: app/reservations/routes.py:614 app/reservations/routes.py:1204
+#: app/reservations/routes.py:617 app/reservations/routes.py:1207
 msgid "Start date/time is required."
 msgstr "La date/heure de début est requise."
 
-#: app/reservations/routes.py:616 app/reservations/routes.py:622
-#: app/reservations/routes.py:1206 app/reservations/routes.py:1212
+#: app/reservations/routes.py:619 app/reservations/routes.py:625
+#: app/reservations/routes.py:1209 app/reservations/routes.py:1215
 msgid "Enter a valid local date and time outside the clock-change period."
 msgstr "Saisissez une date et une heure locales valides en dehors du changement d’heure."
 
-#: app/reservations/routes.py:620 app/reservations/routes.py:1210
+#: app/reservations/routes.py:623 app/reservations/routes.py:1213
 msgid "End date/time is required."
 msgstr "La date/heure de fin est requise."
 
-#: app/reservations/routes.py:625 app/reservations/routes.py:1218
+#: app/reservations/routes.py:628 app/reservations/routes.py:1221
 msgid "End must be after start."
 msgstr "La fin doit être après le début."
 
-#: app/reservations/routes.py:666
+#: app/reservations/routes.py:669
 msgid "Downtime saved."
 msgstr "Indisponibilité enregistrée."
 
-#: app/reservations/routes.py:666
+#: app/reservations/routes.py:669
 msgid "Downtime updated."
 msgstr "Indisponibilité mise à jour."
 
-#: app/reservations/routes.py:713
+#: app/reservations/routes.py:716
 msgid "Downtime removed."
 msgstr "Indisponibilité supprimée."
 
-#: app/reservations/routes.py:821
+#: app/reservations/routes.py:824
 msgid "Reservation is already cancelled."
 msgstr "La réservation est déjà annulée."
 
-#: app/reservations/routes.py:826
+#: app/reservations/routes.py:829
 msgid "Cannot cancel: this reservation has already been checked out."
 msgstr "Impossible d'annuler : cette réservation a déjà fait l'objet d'un départ."
 
-#: app/reservations/routes.py:849
+#: app/reservations/routes.py:852
 #, python-format
 msgid "Reservation cancelled — %(reg)s"
 msgstr "Réservation annulée — %(reg)s"
 
-#: app/reservations/routes.py:851
+#: app/reservations/routes.py:854
 #, python-format
 msgid "Reservation cancelled: %(reg)s"
 msgstr "Réservation annulée : %(reg)s"
 
-#: app/reservations/routes.py:854
+#: app/reservations/routes.py:857
 #, python-format
 msgid "Your reservation for %(reg)s from %(start)s to %(end)s UTC has been cancelled."
 msgstr "Votre réservation pour %(reg)s du %(start)s au %(end)s UTC a été annulée."
 
-#: app/reservations/routes.py:876
+#: app/reservations/routes.py:879
 msgid "Reservation cancelled."
 msgstr "Réservation annulée."
 
-#: app/reservations/routes.py:897
+#: app/reservations/routes.py:900
 msgid "Only pending reservations can be confirmed."
 msgstr "Seules les réservations en attente peuvent être confirmées."
 
-#: app/reservations/routes.py:903
+#: app/reservations/routes.py:906
 msgid "Cannot confirm: overlaps an existing confirmed reservation or maintenance downtime."
 msgstr "Impossible de confirmer : chevauche une réservation confirmée ou une indisponibilité de maintenance existante."
 
-#: app/reservations/routes.py:918
+#: app/reservations/routes.py:921
 msgid "Cannot confirm: this renter does not have a valid rental authorization for this aircraft."
 msgstr "Impossible de confirmer : ce locataire ne dispose pas d'une autorisation de location valide pour cet appareil."
 
-#: app/reservations/routes.py:932
+#: app/reservations/routes.py:935
 msgid "Cannot confirm: this aircraft is currently grounded."
 msgstr "Impossible de confirmer : cet appareil est actuellement immobilisé au sol."
 
-#: app/reservations/routes.py:942
+#: app/reservations/routes.py:945
 msgid "Aircraft is currently grounded — reservation confirmed, but verify airworthiness status before dispatch."
 msgstr "L'appareil est actuellement immobilisé au sol — réservation confirmée, mais vérifiez la navigabilité avant le départ."
 
-#: app/reservations/routes.py:963
+#: app/reservations/routes.py:966
 #, python-format
 msgid "Reservation confirmed — %(reg)s"
 msgstr "Réservation confirmée — %(reg)s"
 
-#: app/reservations/routes.py:965
+#: app/reservations/routes.py:968
 #, python-format
 msgid "Reservation confirmed: %(reg)s"
 msgstr "Réservation confirmée : %(reg)s"
 
-#: app/reservations/routes.py:968
+#: app/reservations/routes.py:971
 #, python-format
 msgid "Your reservation for %(reg)s from %(start)s to %(end)s UTC has been confirmed."
 msgstr "Votre réservation pour %(reg)s du %(start)s au %(end)s UTC a été confirmée."
 
-#: app/reservations/routes.py:990
+#: app/reservations/routes.py:993
 msgid "Reservation confirmed."
 msgstr "Réservation confirmée."
 
-#: app/reservations/routes.py:1008
+#: app/reservations/routes.py:1011
 msgid "Only pending reservations can be declined."
 msgstr "Seules les réservations en attente peuvent être refusées."
 
-#: app/reservations/routes.py:1013
+#: app/reservations/routes.py:1016
 msgid "Reservation declined."
 msgstr "Réservation refusée."
 
-#: app/reservations/routes.py:1058 app/reservations/routes.py:1075
+#: app/reservations/routes.py:1061 app/reservations/routes.py:1078
 msgid "Minimum booking duration must be positive."
 msgstr "La durée minimale de réservation doit être positive."
 
-#: app/reservations/routes.py:1061 app/reservations/routes.py:1077
+#: app/reservations/routes.py:1064 app/reservations/routes.py:1080
 msgid "Maximum booking duration must be positive."
 msgstr "La durée maximale de réservation doit être positive."
 
-#: app/reservations/routes.py:1063 app/reservations/routes.py:1829
+#: app/reservations/routes.py:1066 app/reservations/routes.py:1832
 msgid "Invalid hourly rate."
 msgstr "Tarif horaire invalide."
 
-#: app/reservations/routes.py:1065 app/reservations/routes.py:1081
+#: app/reservations/routes.py:1068 app/reservations/routes.py:1084
 msgid "Minimum billed hours per day must be positive."
 msgstr "Les heures minimales facturées par jour doivent être positives."
 
-#: app/reservations/routes.py:1079
+#: app/reservations/routes.py:1082
 msgid "Minimum duration cannot exceed maximum duration."
 msgstr "La durée minimale ne peut pas dépasser la durée maximale."
 
-#: app/reservations/routes.py:1083
+#: app/reservations/routes.py:1086
 msgid "Invalid rate basis selected."
 msgstr "Base de calcul du tarif invalide."
 
-#: app/reservations/routes.py:1085
+#: app/reservations/routes.py:1088
 msgid "Invalid rate type selected."
 msgstr "Type de tarif invalide."
 
-#: app/reservations/routes.py:1109
+#: app/reservations/routes.py:1112
 msgid "Booking settings saved."
 msgstr "Paramètres de réservation enregistrés."
 
-#: app/reservations/routes.py:1137
+#: app/reservations/routes.py:1140
 msgid "You do not have a valid rental authorization for this aircraft. Contact the owner to be authorized before booking."
 msgstr "Vous ne disposez pas d'une autorisation de location valide pour cet appareil. Contactez le propriétaire pour être autorisé avant de réserver."
 
-#: app/reservations/routes.py:1158
+#: app/reservations/routes.py:1161
 msgid "You do not have a valid rental authorization for this aircraft yet — your booking request was submitted, but check with the owner before flying."
 msgstr "Vous ne disposez pas encore d'une autorisation de location valide pour cet appareil — votre demande de réservation a été soumise, mais vérifiez auprès du propriétaire avant de voler."
 
-#: app/reservations/routes.py:1174
+#: app/reservations/routes.py:1177
 msgid "This aircraft is currently grounded and this hangar requires bookings to be blocked while grounded. Contact the owner."
 msgstr "Cet appareil est actuellement immobilisé au sol et ce hangar exige que les réservations soient bloquées tant qu'il l'est. Contactez le propriétaire."
 
-#: app/reservations/routes.py:1196
+#: app/reservations/routes.py:1199
 msgid "This aircraft currently has an open grounding snag — your booking was submitted, but check its status before flying."
 msgstr "Cet appareil a actuellement une anomalie clouante ouverte — votre réservation a été soumise, mais vérifiez son statut avant de voler."
 
-#: app/reservations/routes.py:1227
+#: app/reservations/routes.py:1230
 #, python-format
 msgid "Minimum booking duration is %(h)s h."
 msgstr "La durée minimale de réservation est de %(h)s h."
 
-#: app/reservations/routes.py:1236
+#: app/reservations/routes.py:1239
 #, python-format
 msgid "Maximum booking duration is %(h)s h."
 msgstr "La durée maximale de réservation est de %(h)s h."
 
-#: app/reservations/routes.py:1252
+#: app/reservations/routes.py:1255
 msgid "These times overlap an existing confirmed reservation or maintenance downtime."
-msgstr "Ces horaires chevauchent une réservation confirmée ou une immobilisation pour maintenance."
+msgstr "Ces horaires chevauchent une réservation confirmée ou une indisponibilité pour maintenance."
 
-#: app/reservations/routes.py:1312 app/templates/config/renter_account.html:51
+#: app/reservations/routes.py:1315 app/templates/config/renter_account.html:51
 #: app/templates/refuels/refuel_form.html:51
 msgid "Note"
 msgstr "Note"
 
-#: app/reservations/routes.py:1312
+#: app/reservations/routes.py:1315
 msgid "No valid rental authorization on file"
 msgstr "Aucune autorisation de location valide enregistrée"
 
-#: app/reservations/routes.py:1318
+#: app/reservations/routes.py:1321
 #, python-format
 msgid "New booking request — %(reg)s"
 msgstr "Nouvelle demande de réservation — %(reg)s"
 
-#: app/reservations/routes.py:1320
+#: app/reservations/routes.py:1323
 #, python-format
 msgid "New booking request: %(reg)s"
 msgstr "Nouvelle demande de réservation : %(reg)s"
 
-#: app/reservations/routes.py:1323
+#: app/reservations/routes.py:1326
 #, python-format
 msgid "A new booking request was submitted for %(reg)s from %(start)s to %(end)s UTC."
 msgstr "Une nouvelle demande de réservation a été soumise pour %(reg)s du %(start)s au %(end)s UTC."
 
-#: app/reservations/routes.py:1345
+#: app/reservations/routes.py:1348
 msgid "Reservation saved."
 msgstr "Réservation enregistrée."
 
-#: app/reservations/routes.py:1377
+#: app/reservations/routes.py:1380
 #, python-format
 msgid "flight time: dispatch shows %(d)s h, logged flights show %(f)s h"
 msgstr "temps de vol : le départ indique %(d)s h, les vols enregistrés indiquent %(f)s h"
 
-#: app/reservations/routes.py:1395
+#: app/reservations/routes.py:1398
 #, python-format
 msgid "engine time: dispatch shows %(d)s h, logged flights show %(f)s h"
 msgstr "temps moteur : le départ indique %(d)s h, les vols enregistrés indiquent %(f)s h"
 
-#: app/reservations/routes.py:1405
+#: app/reservations/routes.py:1408
 #, python-format
 msgid "Dispatch/logbook discrepancy — %(details)s."
 msgstr "Écart entre le départ et le carnet de vol — %(details)s."
 
-#: app/reservations/routes.py:1463
+#: app/reservations/routes.py:1466
 msgid "Only confirmed reservations can be checked out."
 msgstr "Seules les réservations confirmées peuvent faire l'objet d'un départ."
 
-#: app/reservations/routes.py:1472
+#: app/reservations/routes.py:1475
 msgid "A reservation can be checked out from its day on."
 msgstr "Le départ d’une réservation ne peut être enregistré qu’à partir de son jour."
 
-#: app/reservations/routes.py:1481
+#: app/reservations/routes.py:1484
 msgid "This reservation has already been checked out."
 msgstr "Cette réservation a déjà fait l'objet d'un départ."
 
-#: app/reservations/routes.py:1500
+#: app/reservations/routes.py:1503
 msgid "Walk-around confirmation is required."
 msgstr "La confirmation de la visite prévol est obligatoire."
 
-#: app/reservations/routes.py:1502
+#: app/reservations/routes.py:1505
 msgid "You must acknowledge the open snag list."
 msgstr "Vous devez prendre connaissance de la liste des anomalies ouvertes."
 
-#: app/reservations/routes.py:1508
+#: app/reservations/routes.py:1511
 msgid "This aircraft is grounded — dispatch is blocked. An owner may override with an explicit confirmation."
 msgstr "Cet appareil est immobilisé au sol — le départ est bloqué. Un propriétaire peut passer outre avec une confirmation explicite."
 
-#: app/reservations/routes.py:1519 app/reservations/routes.py:1694
+#: app/reservations/routes.py:1522 app/reservations/routes.py:1697
 msgid "Invalid engine counter value."
 msgstr "Valeur du compteur moteur invalide."
 
-#: app/reservations/routes.py:1526 app/reservations/routes.py:1700
+#: app/reservations/routes.py:1529 app/reservations/routes.py:1703
 msgid "Invalid flight counter value."
 msgstr "Valeur du compteur de vol invalide."
 
-#: app/reservations/routes.py:1552
+#: app/reservations/routes.py:1555
 msgid "Checked out."
 msgstr "Départ enregistré."
 
-#: app/reservations/routes.py:1670
+#: app/reservations/routes.py:1673
 msgid "Check out before checking in."
 msgstr "Enregistrez le départ avant le retour."
 
-#: app/reservations/routes.py:1675
+#: app/reservations/routes.py:1678
 msgid "This reservation has already been checked in."
 msgstr "Cette réservation a déjà fait l'objet d'un retour."
 
-#: app/reservations/routes.py:1709
+#: app/reservations/routes.py:1712
 msgid "Engine counter on return cannot be less than the check-out value."
 msgstr "Le compteur moteur au retour ne peut pas être inférieur à la valeur au départ."
 
-#: app/reservations/routes.py:1718
+#: app/reservations/routes.py:1721
 msgid "Flight counter on return cannot be less than the check-out value."
 msgstr "Le compteur de vol au retour ne peut pas être inférieur à la valeur au départ."
 
-#: app/reservations/routes.py:1743 app/reservations/routes.py:1840
+#: app/reservations/routes.py:1746 app/reservations/routes.py:1843
 msgid "The rental charge is out of range. Check the values entered."
 msgstr "Le montant de la location est hors limites. Vérifiez les valeurs saisies."
 
-#: app/reservations/routes.py:1754
+#: app/reservations/routes.py:1757
 msgid "Checked in."
 msgstr "Retour enregistré."
 
-#: app/reservations/routes.py:1795 app/reservations/routes.py:1884
+#: app/reservations/routes.py:1798 app/reservations/routes.py:1887
 msgid "This charge has already been finalized."
 msgstr "Cette facture a déjà été finalisée."
 
-#: app/reservations/routes.py:1827
+#: app/reservations/routes.py:1830
 msgid "Invalid billable hours."
 msgstr "Heures facturables invalides."
 
-#: app/reservations/routes.py:1831
+#: app/reservations/routes.py:1834
 msgid "Invalid fuel credit."
 msgstr "Crédit carburant invalide."
 
-#: app/reservations/routes.py:1833
+#: app/reservations/routes.py:1836
 msgid "Invalid adjustment."
 msgstr "Ajustement invalide."
 
-#: app/reservations/routes.py:1835
+#: app/reservations/routes.py:1838
 msgid "An adjustment requires a note explaining it."
 msgstr "Un ajustement nécessite une note explicative."
 
-#: app/reservations/routes.py:1900
+#: app/reservations/routes.py:1903
 #, python-format
 msgid "Rental charge — reservation #%(id)s"
 msgstr "Facture de location — réservation nº %(id)s"
 
-#: app/reservations/routes.py:1907
+#: app/reservations/routes.py:1910
 msgid "Rental charge finalized."
 msgstr "Facture de location finalisée."
 
-#: app/reservations/routes.py:1910
+#: app/reservations/routes.py:1913
 msgid "Draft saved."
 msgstr "Brouillon enregistré."
 
@@ -4570,7 +4570,7 @@ msgstr "Atterrissage avant le décollage"
 
 #: app/services/data_checks.py:124
 msgid "Pilot landings differ from airframe log"
-msgstr "Nombre d’atterrissages différent dans le carnet du pilote"
+msgstr "Atterrissages du pilote différents du carnet de vol cellule"
 
 #: app/services/data_checks.py:125
 msgid "Landings differ from the GPS track"
@@ -5141,7 +5141,7 @@ msgstr "Les anomalies fermées sont archivées et ne peuvent pas être supprimé
 
 #: app/snags/routes.py:448
 msgid "A grounding snag can only be deleted by an owner or maintenance."
-msgstr "Seul un propriétaire ou la maintenance peut supprimer une anomalie qui immobilise l’appareil."
+msgstr "Seul un propriétaire ou la maintenance peut supprimer une anomalie clouante."
 
 #: app/snags/routes.py:463
 #, python-format
@@ -5865,7 +5865,7 @@ msgstr "Avion dans cette instance"
 
 #: app/templates/dashboard.html:827
 msgid "Log in the aircraft logbook + your pilot logbook"
-msgstr "Enregistre dans le carnet avion + votre carnet de vol pilote"
+msgstr "Enregistre dans le carnet de vol cellule + votre carnet de vol pilote"
 
 #: app/templates/dashboard.html:832
 msgid "Upload a GPS track"
@@ -6279,7 +6279,7 @@ msgstr "Après le vol"
 
 #: app/templates/aircraft/aircraft_form.html:160
 msgid "Listed first on the flight form, and used by the logbook import when a fuel quantity doesn't say (otherwise after the flight)."
-msgstr "Affiché en premier dans le formulaire de vol, et utilisé par l’import du carnet de route quand une quantité de carburant ne le précise pas (sinon après le vol)."
+msgstr "Affiché en premier dans le formulaire de vol, et utilisé par l’import du carnet de vol cellule quand une quantité de carburant ne le précise pas (sinon après le vol)."
 
 #: app/templates/aircraft/aircraft_form.html:166
 msgid "Overhaul reserve accrual"
@@ -6620,7 +6620,7 @@ msgstr "Ajouter des composants ?"
 #, python-format
 msgid "This looks like a single-engine piston aircraft — add an engine and a propeller component now?"
 msgid_plural "This looks like a %(n)s-engine piston aircraft — add %(n)s engine and propeller components now?"
-msgstr[0] "Cet appareil semble être un monoplace à piston — ajouter un moteur et une hélice maintenant ?"
+msgstr[0] "Cet appareil semble être un monomoteur à piston — ajouter un moteur et une hélice maintenant ?"
 msgstr[1] "Cet appareil semble être un %(n)s-moteurs à piston — ajouter %(n)s moteurs et hélices maintenant ?"
 
 #: app/templates/aircraft/detail.html:75
@@ -8411,7 +8411,7 @@ msgstr "Ce que son installation nécessiterait"
 
 #: app/templates/airworthiness/wishlist_form.html:34
 msgid "e.g. downtime, panel space, an STC"
-msgstr "p. ex. immobilisation, espace au tableau de bord, un STC"
+msgstr "p. ex. indisponibilité, espace au tableau de bord, un STC"
 
 #: app/templates/auth/login.html:15 app/templates/auth/login.html:34
 #: app/templates/auth/login.html:64 app/templates/auth/profile.html:87
@@ -9169,11 +9169,11 @@ msgstr "Un pilote a soumis une demande de réservation nécessitant une approbat
 
 #: app/templates/config/notifications.html:65
 msgid "A calendar or hours-based maintenance item is approaching its due date."
-msgstr "Un item de maintenance (calendaire ou horaire) approche de son échéance."
+msgstr "Une tâche de maintenance (calendaire ou horaire) approche de son échéance."
 
 #: app/templates/config/notifications.html:66
 msgid "A calendar or hours-based maintenance item is past its due date."
-msgstr "Un item de maintenance (calendaire ou horaire) dépasse son échéance."
+msgstr "Une tâche de maintenance (calendaire ou horaire) dépasse son échéance."
 
 #: app/templates/config/notifications.html:67
 msgid "Aircraft insurance is expiring within the warning period."
@@ -9284,11 +9284,11 @@ msgstr "Enregistrer les préférences"
 
 #: app/templates/config/notifications.html:155
 msgid "Tenant defaults"
-msgstr "Paramètres par défaut du groupe"
+msgstr "Paramètres par défaut de l’organisation"
 
 #: app/templates/config/notifications.html:156
 msgid "These are the defaults that apply to all users who have not set their own preference. System defaults are shown where no tenant default is configured."
-msgstr "Ce sont les valeurs par défaut appliquées aux utilisateurs sans préférence personnelle. Les valeurs système sont affichées si aucune valeur de groupe n'est configurée."
+msgstr "Ce sont les valeurs par défaut appliquées aux utilisateurs sans préférence personnelle. Les valeurs système sont affichées si aucune valeur de l’organisation n’est configurée."
 
 #: app/templates/config/notifications.html:163
 msgid "Default"
@@ -9349,7 +9349,7 @@ msgstr "Ce que signifient ces chiffres"
 
 #: app/templates/config/record_integrity_print.html:30
 msgid "Computed from the times and counter readings in the logbook on the day this page was generated."
-msgstr "Calculé à partir des horaires et des relevés des compteurs inscrits dans le carnet de route à la date de génération de cette page."
+msgstr "Calculé à partir des horaires et des relevés des compteurs inscrits dans le carnet de vol cellule à la date de génération de cette page."
 
 #: app/templates/config/record_integrity_print.html:31
 msgid "A counter gap is a flight whose counter doesn't start where the previous flight's ended. A positive difference is counter time with no flight logged; a negative one means the counter went back (time counted twice, or flights logged out of order)."
@@ -9952,15 +9952,15 @@ msgstr "Lancer le remplissage"
 
 #: app/templates/config/settings.html:593
 msgid "Back-fill aircraft log from pilot logbook"
-msgstr "Remplissage du carnet avion depuis le carnet de vol pilote"
+msgstr "Remplissage du carnet de vol cellule depuis le carnet de vol pilote"
 
 #: app/templates/config/settings.html:594
 msgid "Create aircraft log entries for managed aircraft from pilot logbook entries that have no linked aircraft log entry yet."
-msgstr "Créer des entrées dans le carnet avion pour les avions gérés à partir des entrées du carnet de vol pilote sans entrée liée dans le carnet avion."
+msgstr "Créer des entrées dans le carnet de vol cellule pour les avions gérés à partir des entrées du carnet de vol pilote sans entrée liée dans le carnet de vol cellule."
 
 #: app/templates/config/settings.html:598
 msgid "Run back-fill now? This will create aircraft log entries for all matching pilot logbook entries."
-msgstr "Lancer le remplissage maintenant ? Cela créera des entrées dans le carnet avion pour toutes les entrées correspondantes du carnet de vol pilote."
+msgstr "Lancer le remplissage maintenant ? Cela créera des entrées dans le carnet de vol cellule pour toutes les entrées correspondantes du carnet de vol pilote."
 
 #: app/templates/config/settings.html:609
 msgid "System"
@@ -11377,11 +11377,11 @@ msgstr "Appliquer"
 #: app/templates/flights/airframe_import_upload.html:3
 #: app/templates/flights/airframe_import_upload.html:12
 msgid "Import aircraft logbook"
-msgstr "Importer le carnet de route de l'avion"
+msgstr "Importer le carnet de vol cellule"
 
 #: app/templates/flights/airframe_import_upload.html:14
 msgid "Bring years of paper or spreadsheet aircraft records into the airframe log, including flights flown by previous owners or other pilots."
-msgstr "Intégrez des années de registres papier ou tableur dans le carnet de route, y compris les vols effectués par d'anciens propriétaires ou d'autres pilotes."
+msgstr "Intégrez des années de registres papier ou tableur dans le carnet de vol cellule, y compris les vols effectués par d'anciens propriétaires ou d'autres pilotes."
 
 #: app/templates/flights/airframe_import_upload.html:17
 #: app/templates/gps/import_upload.html:29
@@ -11408,7 +11408,7 @@ msgstr "Continuer vers le mappage des colonnes"
 
 #: app/templates/flights/airframe_import_upload.html:47
 msgid "On the next step you will review how each column in your file maps to the airframe log fields. The mapping is saved so that future imports from the same format are recognised automatically."
-msgstr "À l'étape suivante, vous vérifierez la correspondance entre chaque colonne de votre fichier et les champs du carnet de route. La correspondance est enregistrée afin que les futurs imports du même format soient reconnus automatiquement."
+msgstr "À l'étape suivante, vous vérifierez la correspondance entre chaque colonne de votre fichier et les champs du carnet de vol cellule. La correspondance est enregistrée afin que les futurs imports du même format soient reconnus automatiquement."
 
 #: app/templates/flights/airframe_import_upload.html:51
 msgid "Pilot names are stored as free-text crew entries — they do not need matching user accounts. Counter continuity is checked with per-row warnings, never hard errors."
@@ -11522,7 +11522,7 @@ msgstr "Journal de vol de toute votre flotte."
 #: app/templates/flights/fleet.html:80
 #: app/templates/partials/_logbook_table.html:112
 msgid "Remove this flight from the aircraft log? It stays in the pilot logbook of the crew linked to it."
-msgstr "Retirer ce vol du carnet de route de l’aéronef ? Il reste dans le carnet de vol de l’équipage qui y est lié."
+msgstr "Retirer ce vol du carnet de vol cellule ? Il reste dans le carnet de vol de l’équipage qui y est lié."
 
 #: app/templates/flights/fleet.html:80
 #: app/templates/partials/_logbook_table.html:112
@@ -11595,7 +11595,7 @@ msgstr "Doublon possible détecté"
 #: app/templates/flights/flight_form.html:118
 #, python-format
 msgid "An aircraft log entry for %(dep)s→%(arr)s on %(date)s already exists."
-msgstr "Une entrée du carnet de route avion pour %(dep)s→%(arr)s du %(date)s existe déjà."
+msgstr "Une entrée du carnet de vol cellule pour %(dep)s→%(arr)s du %(date)s existe déjà."
 
 #: app/templates/flights/flight_form.html:123
 #, python-format
@@ -11690,7 +11690,7 @@ msgstr "Avion non géré dans cette instance OpenHangar"
 
 #: app/templates/flights/flight_form.html:287
 msgid "Log in your pilot logbook only. No aircraft logbook entry will be created."
-msgstr "Enregistrement dans votre carnet de vol uniquement. Aucune entrée dans le carnet de bord de l'avion ne sera créée."
+msgstr "Enregistrement dans votre carnet de vol uniquement. Aucune entrée dans le carnet de vol cellule ne sera créée."
 
 #: app/templates/flights/flight_form.html:307
 msgid "Aircraft make / model"
@@ -11744,7 +11744,7 @@ msgstr "UTC, facultatif"
 
 #: app/templates/flights/flight_form.html:480
 msgid "Departure/arrival are engine start/end (block-off/block-on) — used for the pilot logbook. Takeoff/landing are the actual flight segment — used for the airframe logbook."
-msgstr "Départ/arrivée correspondent au démarrage/arrêt moteur (bloc départ/bloc arrivée) — utilisés pour le carnet de vol du pilote. Décollage/atterrissage correspondent au segment de vol réel — utilisés pour le carnet de bord de l'appareil."
+msgstr "Départ/arrivée correspondent au démarrage/arrêt moteur (bloc départ/bloc arrivée) — utilisés pour le carnet de vol du pilote. Décollage/atterrissage correspondent au segment de vol réel — utilisés pour le carnet de vol cellule."
 
 #: app/templates/flights/flight_form.html:522
 #: app/templates/flights/list.html:14
@@ -11873,7 +11873,7 @@ msgstr "Photos avant-vol — prises avant le départ (par exemple au largage des
 
 #: app/templates/flights/flight_form.html:673
 msgid "Flight counter photo (pre-flight)"
-msgstr "Photo du compteur horaire (avant-vol)"
+msgstr "Photo du compteur de vol (avant-vol)"
 
 #: app/templates/flights/flight_form.html:686
 msgid "Engine counter photo (pre-flight)"
@@ -12166,7 +12166,7 @@ msgstr "Non pilote"
 
 #: app/templates/gps/import_review.html:93
 msgid "I was not PIC or student on these flights. Do not add entries to my pilot logbook."
-msgstr "Je n'étais ni CDB ni élève sur ces vols. Ne pas ajouter d'entrées à mon carnet de vol."
+msgstr "Je n'étais ni CdB ni élève sur ces vols. Ne pas ajouter d'entrées à mon carnet de vol."
 
 #: app/templates/gps/import_review.html:112
 msgid "Ground only"
@@ -13775,7 +13775,7 @@ msgstr "Enregistré par"
 
 #: app/templates/partials/_data_check_row.html:10
 msgid "Show in the aircraft logbook, among the flights around it"
-msgstr "Voir dans le carnet de route de l’avion, parmi les vols autour"
+msgstr "Voir dans le carnet de vol cellule, parmi les vols autour"
 
 #: app/templates/partials/_data_check_row.html:23
 #, python-format
@@ -13871,7 +13871,7 @@ msgstr "L’une des deux heures est probablement mal encodée (vol après minuit
 
 #: app/templates/partials/_data_check_row.html:74
 msgid "Open the flight to compare the airframe total with the day and night landings."
-msgstr "Ouvrez le vol pour comparer le total du carnet de route aux atterrissages de jour et de nuit."
+msgstr "Ouvrez le vol pour comparer le total du carnet de vol cellule aux atterrissages de jour et de nuit."
 
 #: app/templates/partials/_data_check_row.html:76
 msgid "The GPS track counts touch-and-goes too, but only at fields where it also stood on the ground. Open the flight to check its landings, or dismiss this if the logbook is right."
@@ -14198,7 +14198,7 @@ msgstr "A une photo"
 
 #: app/templates/partials/_logbook_table.html:80
 msgid "Imported from pilot logbook — flight time needs manual review"
-msgstr "Importé depuis le carnet de vol pilote — la durée de vol doit être renseignement manuellement"
+msgstr "Importé depuis le carnet de vol pilote — le temps de vol doit être vérifié manuellement"
 
 #: app/templates/partials/_logbook_table.html:116
 msgid "Remove this flight from your logbook? It stays in the other pilot's logbook."
@@ -14206,7 +14206,7 @@ msgstr "Retirer ce vol de votre carnet de vol ? Il reste dans le carnet de vol
 
 #: app/templates/partials/_logbook_table.html:116
 msgid "Delete this logbook entry and its aircraft log entry? This cannot be undone."
-msgstr "Supprimer cette entrée du carnet de vol et son entrée du carnet avion ? Cette action est irréversible."
+msgstr "Supprimer cette entrée du carnet de vol et son entrée du carnet de vol cellule ? Cette action est irréversible."
 
 #: app/templates/partials/_logbook_table.html:116
 msgid "Delete this logbook entry?"
@@ -14224,7 +14224,7 @@ msgstr "Vérifications des données de vos vols"
 
 #: app/templates/partials/_pilot_data_checks.html:10
 msgid "Differences between what you logged and the flight's GPS track (or the aircraft log's landings). Use the GPS value to correct only the field named, with a note on the flight of what the paper logbook says; dismiss the ones that are right as logged."
-msgstr "Écarts entre ce que vous avez enregistré et la trace GPS du vol (ou les atterrissages du carnet de l’aéronef). Utilisez la valeur GPS pour corriger uniquement le champ indiqué, avec une note sur le vol de ce que dit le carnet papier ; écartez ceux qui sont corrects tels qu’enregistrés."
+msgstr "Écarts entre ce que vous avez enregistré et la trace GPS du vol (ou les atterrissages du carnet de vol cellule). Utilisez la valeur GPS pour corriger uniquement le champ indiqué, avec une note sur le vol de ce que dit le carnet papier ; écartez ceux qui sont corrects tels qu’enregistrés."
 
 #: app/templates/partials/_recency.html:5
 msgid "SEP (land)"
@@ -14244,7 +14244,7 @@ msgstr "MEP (mer)"
 
 #: app/templates/partials/_record_integrity.html:6
 msgid "How complete each aircraft's logbook is, to show at a handoff or a sale. Every counter gap is listed, including the ones dismissed above: those are shown as acknowledged, since dismissing a gap says it was looked at, not that the hours are accounted for."
-msgstr "L’état de complétude du carnet de route de chaque aéronef, à présenter lors d’une passation ou d’une vente. Chaque écart de compteur est listé, y compris ceux ignorés ci-dessus : ils apparaissent comme reconnus, car ignorer un écart indique qu’il a été examiné, pas que les heures sont justifiées."
+msgstr "L’état de complétude du carnet de vol cellule de chaque aéronef, à présenter lors d’une passation ou d’une vente. Chaque écart de compteur est listé, y compris ceux ignorés ci-dessus : ils apparaissent comme reconnus, car ignorer un écart indique qu’il a été examiné, pas que les heures sont justifiées."
 
 #: app/templates/partials/_record_integrity_card.html:14
 #, python-format
