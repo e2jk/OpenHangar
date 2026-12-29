@@ -16,8 +16,3 @@
   that list what a language still lacks before users can select it. A
   translation in progress no longer blocks other changes.
 - Translations that lose or alter a placeholder now fail the checks.
-- A vulnerability found in a dependency that is already in use no longer
-  blocks every other change until a fix is out: the dependency checks now
-  fail only on a vulnerability a change brings in, and list the known ones
-  as warnings (they stay open in the Security tab). Today's Pillow advisory,
-  which has no fixed release yet, had stopped all dependency updates.
