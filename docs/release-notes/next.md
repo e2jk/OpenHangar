@@ -28,5 +28,6 @@
 - Corrections made on Weblate now arrive as a pull request, which merges by
   itself when it changes nothing but translations.
 - The README shows how many people have contributed.
+- Fixed a test failure that came and went: the request limit stayed on in tests.
 - Updated dependencies: pypdf (which reads and writes PDF files), PyYAML,
   urllib3, filelock, platformdirs and the CodeQL action.
