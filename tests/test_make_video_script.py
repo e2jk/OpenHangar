@@ -84,9 +84,14 @@ class TestManifest:
     def test_the_browser_has_every_language(self):
         assert set(MANIFEST["locales"]) == set(SUPPORTED_LOCALES)
 
-    def test_every_voice_speaks_every_language(self):
+    def test_every_language_has_a_published_voice(self):
+        assert set(MANIFEST["published"]) == set(SUPPORTED_LOCALES)
+        for lang in SUPPORTED_LOCALES:
+            assert mv.choose_voice(MANIFEST, "published", lang)
+
+    def test_every_voice_has_a_command(self):
         for voice in MANIFEST["voices"].values():
-            assert set(voice["languages"]) == set(SUPPORTED_LOCALES)
+            assert set(voice["languages"]) <= set(SUPPORTED_LOCALES)
             assert "{out}" in voice["command"]
             assert {"{text}", "{words}"} & set(voice["command"])
 
@@ -194,6 +199,19 @@ class TestSound:
         command = mv.voice_command(voice, "sv", text, Path("out.wav"))
         assert command == ["say", "--as=alma-sv", "Hej, {out}!", str(text), "out.wav"]
 
+    def test_the_command_reads_the_environment_but_the_words_do_not(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.setenv("VOICE_HOME", "/voices")
+        text = tmp_path / "in.txt"
+        text.write_text("$VOICE_HOME", encoding="utf-8")
+        voice = {
+            "command": ["say", "$VOICE_HOME/{voice}", "{words}"],
+            "languages": {"sv": "alma"},
+        }
+        command = mv.voice_command(voice, "sv", text, Path("out.wav"))
+        assert command == ["say", "/voices/alma", "$VOICE_HOME"]
+
     def test_the_voice_does_not_get_the_subtitle_breaks(self):
         assert mv.words_to_speak("One, / two, // three.", {}) == "One, two, three."
 
@@ -256,6 +274,17 @@ class TestCommandLine:
         printed = capsys.readouterr().out
         assert all(name in printed for name in SCENES)
         assert "in total" in printed
+
+    def test_says_which_setting_a_voice_misses(self, capsys, monkeypatch):
+        monkeypatch.setattr(mv.shutil, "which", lambda name: name)
+        monkeypatch.delenv("ZONOS3_HOME", raising=False)
+        assert mv.main(["--lang", "en", "--voice", "published"]) == 1
+        assert "Not installed: $ZONOS3_HOME" in capsys.readouterr().err
+
+    def test_refuses_a_voice_that_does_not_speak_the_language(self, capsys):
+        with pytest.raises(SystemExit):
+            mv.main(["--lang", "sv", "--voice", "zonos"])
+        assert "zonos has no entry for sv" in capsys.readouterr().err
 
     def test_says_what_is_not_installed(self, capsys, monkeypatch):
         monkeypatch.setattr(mv.shutil, "which", lambda name: None)

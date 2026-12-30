@@ -46,14 +46,21 @@ say_as: {EASA: E.A.S.A.}
 
 # Commands that turn a sentence, given as a text file {text} or as an argument
 # {words}, into the sound file {out}. {lang} is the language and {voice} the entry
-# for it. Add a service here to try it: --voice <name>.
+# for it, for the languages it is used in. $NAME is read from the environment.
+# Add a service here to try it: --voice <name>.
 voices:
-  supertonic: # the voice of the published videos; see README.md
+  zonos: # the lively one; see README.md
+    command: [zonos3-cli, "$ZONOS3_HOME/gguf/backbone-ptq.gguf", --tts, "{words}", "{out}", --speaker-embedding, "$ZONOS3_HOME/gguf/voices/{voice}.embedding.npy", --control, expressive.expressive=5, --seed, "7"]
+    languages: {en: English/Jett_en-energetic_M_1, de: German/Wolfgang_de_M_1, es: Spanish/Rodrigo_es_M_1}
+  supertonic: # one voice for every language; see README.md
     command: [supertonic, tts, "{words}", -o, "{out}", --model, supertonic-3, --voice, "{voice}", --lang, "{lang}"]
     languages: {en: M2, fr: M2, nl: M2, sv: M2, de: M2, es: M2}
   espeak: # robotic, but offline and quick: for checking the timing
     command: [espeak-ng, -v, "{voice}", -s, "155", -w, "{out}", -f, "{text}"]
     languages: {en: en-gb, fr: fr, nl: nl, sv: sv, de: de, es: es}
+
+# The voice of the published video in each language: --voice published.
+published: {en: zonos, fr: supertonic, nl: supertonic, sv: supertonic, de: zonos, es: zonos}
 
 scenes:
   - id: intro

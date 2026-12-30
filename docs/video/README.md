@@ -21,7 +21,7 @@ an internet connection for the map.
 .venv/bin/python scripts/make_video.py --lang en --plan           # how long each scene lasts
 .venv/bin/python scripts/make_video.py --check                    # do all pages and buttons still work? (20 s)
 .venv/bin/python scripts/make_video.py --lang en                  # silent draft
-.venv/bin/python scripts/make_video.py --lang en --voice supertonic   # with the voice
+.venv/bin/python scripts/make_video.py --lang en --voice published   # with the voice
 ```
 
 Filming takes as long as the video lasts, plus about a minute.
@@ -37,9 +37,23 @@ real data.
 
 ## Voices
 
-`supertonic` ([Supertonic 3](https://huggingface.co/Supertone/supertonic-3)), with
-its voice M2 in every language, is the voice of the published videos. It runs
-locally, without an account. Install it in an environment of its own, as it isn't
+`--voice published` takes the voice chosen for that language (`published` in
+`manifest.yml`): `zonos` in English, German and Spanish, `supertonic` in French,
+Dutch and Swedish. Both run locally, without an account.
+
+`zonos` ([ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini)) is the livelier
+one, but has no voice of its own in Dutch or Swedish. Build its command-line program
+by following
+[its instructions](https://github.com/Zyphra/ZONOS3-Mini/blob/main/servers/ggml/README.md),
+put `zonos3-cli` on the `PATH`, and give in `ZONOS3_HOME` the folder that holds
+`gguf/`, with `backbone-ptq.gguf`, `zac-keep2.gguf`, `steer.gguf` and `voices/`
+(about 1.2 GB). The model is under the Apache 2.0 licence, but its makers have said
+that its ready-made voices may become
+[non-commercial](https://huggingface.co/Zyphra/ZONOS3-Mini/discussions/5), and have
+not said whose voices they are: check that page before publishing.
+
+`supertonic` ([Supertonic 3](https://huggingface.co/Supertone/supertonic-3)) is used
+with its voice M2, and can speak every language. Install it in an environment of its own, as it isn't
 one of the project's dependencies, and put it on the `PATH` for the command:
 
 ```bash
@@ -56,7 +70,8 @@ the description on YouTube.
 there to check the timing, not to publish.
 
 Any program that turns text into a sound file can be added under `voices`
-in `manifest.yml`: its command, and the name of its voice in each language. For a
+in `manifest.yml`: its command, and the name of its voice in each language it is
+used in. For a
 paid service, use a small script that reads its key from the environment, and
 never write the key in the manifest. Then listen to the same text in each:
 
@@ -83,7 +98,7 @@ compared are in
 ## A new language
 
 Copy `narration/en.toml` to `narration/<lang>.toml` and translate it, then add the
-language to `locales` and to each voice in `manifest.yml`. The tests fail until this
+language to `locales`, `published` and the voice it uses in `manifest.yml`. The tests fail until this
 is done for every language the application offers.
 
 ## Publishing
