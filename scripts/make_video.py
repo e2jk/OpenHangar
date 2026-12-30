@@ -763,7 +763,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         voice = choose_voice(manifest, args.voice, args.lang)
     except ValueError as exc:
-        parser.error(str(exc))
+        print(f"Can't use this voice: {exc}", file=sys.stderr)
+        return 1
     needed = [] if (args.plan or args.check) and not voice else ["ffmpeg"]
     missing = [name for name in needed if not shutil.which(name)]
     if voice:

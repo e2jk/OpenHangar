@@ -282,8 +282,7 @@ class TestCommandLine:
         assert "Not installed: $ZONOS3_HOME" in capsys.readouterr().err
 
     def test_refuses_a_voice_that_does_not_speak_the_language(self, capsys):
-        with pytest.raises(SystemExit):
-            mv.main(["--lang", "sv", "--voice", "zonos"])
+        assert mv.main(["--lang", "sv", "--voice", "zonos"]) == 1
         assert "zonos has no entry for sv" in capsys.readouterr().err
 
     def test_says_what_is_not_installed(self, capsys, monkeypatch):
