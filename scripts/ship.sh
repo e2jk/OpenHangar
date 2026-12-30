@@ -40,6 +40,8 @@
 # any test that fails is rerun once on its own, since a loaded machine can
 # time out a page; still failing, nothing is pushed. Skipped when the batch
 # only changes documentation (docs/, *.md), or with --no-browser-tests.
+# If the worktree's branch or commit changes meanwhile (e.g. another session
+# switched it), nothing is pushed.
 #
 # Usage: scripts/ship.sh [--later] [--lane NAME] [--no-verify | --upstream]
 #                        [--no-browser-tests]
@@ -111,7 +113,6 @@ elif [ "${LATER}" = 1 ]; then
   BRANCH=ship-later
   OTHER_BRANCH=ship
 fi
-PUSH_ARGS=(origin "HEAD:${BRANCH}" --force-with-lease "${NO_VERIFY[@]}")
 
 # Commits on origin/main that we don't have and no release contains yet —
 # made on GitHub since the last release (Renovate dependency merges, a
@@ -266,6 +267,23 @@ if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
   exit 0
 fi
 
+# What gets tested and pushed, fixed here: the browser tests take minutes, and
+# another session sharing this worktree can switch its branch meanwhile (on
+# 2026-12-30 that pushed plain main to ship instead of the tested commit).
+TESTED_SHA="$(git rev-parse HEAD)"
+TESTED_REF="$(git symbolic-ref --quiet --short HEAD || echo "detached HEAD")"
+stop_if_checkout_changed() {
+  local sha ref
+  sha="$(git rev-parse HEAD)"
+  ref="$(git symbolic-ref --quiet --short HEAD || echo "detached HEAD")"
+  if [ "${sha}" != "${TESTED_SHA}" ] || [ "${ref}" != "${TESTED_REF}" ]; then
+    echo "The checkout changed while this script was running:"
+    echo "  was ${TESTED_REF} at ${TESTED_SHA:0:8}, now ${ref} at ${sha:0:8}."
+    echo "The browser tests may have run on other code. Not pushing — switch back and run this again."
+    exit 1
+  fi
+}
+
 # The browser tests, on exactly what is about to be pushed (see the top).
 # SHIP_BROWSER_PYTEST overrides the pytest used (the script's own tests).
 if [ "${BROWSER_TESTS}" = 1 ]; then
@@ -280,6 +298,7 @@ if [ "${BROWSER_TESTS}" = 1 ]; then
     E2E_WORKERS="${SHIP_BROWSER_WORKERS:-2}"
     echo "Running the browser tests (tests/e2e, ${E2E_WORKERS} workers)..."
     if ! "${E2E_PYTEST}" "${E2E_ARGS[@]}" -n "${E2E_WORKERS}"; then
+      stop_if_checkout_changed
       echo "Rerunning the failed browser tests once, one at a time..."
       if ! "${E2E_PYTEST}" "${E2E_ARGS[@]}" --last-failed --last-failed-no-failures none; then
         echo "Browser tests failed — not pushing. Fix them and run this again"
@@ -290,12 +309,14 @@ if [ "${BROWSER_TESTS}" = 1 ]; then
   fi
 fi
 
-git push "${PUSH_ARGS[@]}"
+stop_if_checkout_changed
+# The tested commit by its SHA, not whatever HEAD is by now.
+git push origin "${TESTED_SHA}:refs/heads/${BRANCH}" --force-with-lease "${NO_VERIFY[@]}"
 
 if [ -n "${OTHER_SHA}" ]; then
   # BRANCH is ship here (see above). Close the superseded ship-later PR,
   # but only if every one of its commits is in what we just pushed.
-  if git cherry HEAD "origin/${OTHER_BRANCH}" | grep -q '^+'; then
+  if git cherry "${TESTED_SHA}" "origin/${OTHER_BRANCH}" | grep -q '^+'; then
     echo "::warning:: origin/${OTHER_BRANCH} has commits that aren't in this push — leaving its PR open."
   else
     git push origin --delete "${OTHER_BRANCH}"

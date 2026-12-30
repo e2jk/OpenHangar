@@ -51,12 +51,16 @@ def repo(tmp_path: Path) -> dict[str, Path]:
     (stub / "gh").write_text("#!/bin/sh\nexit 1\n")
     (stub / "gh").chmod(0o755)
     # A stand-in for the browser tests: logs each run's arguments, then
-    # passes, fails only the first (4-worker) run, or always fails.
+    # passes, fails only the first (4-worker) run, or always fails. The
+    # "switch" modes change the checkout meanwhile, like another session would.
     (stub / "e2e").write_text(
         "#!/bin/sh\n"
         'echo "$*" >> "$E2E_LOG"\n'
         'case "$E2E_MODE" in\n'
         "  fail) exit 1 ;;\n"
+        "  switch) git checkout -q -b other origin/main ;;\n"
+        "  switch-fail) git checkout -q -b other origin/main; exit 1 ;;\n"
+        "  commit) git commit -q --allow-empty -m 'feat: untested' ;;\n"
         '  flaky) case "$*" in *"-n "*) exit 1 ;; esac ;;\n'
         "esac\n"
         "exit 0\n"
@@ -201,3 +205,22 @@ def test_browser_workers_can_be_raised(repo: dict[str, Path]) -> None:
     _run("bash", "scripts/ship.sh", "--later", cwd=repo["main"], env=env)
     (run,) = _e2e_runs(repo)
     assert run.endswith("-n 4")
+
+
+@pytest.mark.parametrize("mode", ["switch", "switch-fail", "commit"])
+def test_checkout_changed_during_the_tests_blocks_the_push(
+    repo: dict[str, Path], mode: str
+) -> None:
+    _commit(repo["main"], "feature.py")
+    result = subprocess.run(  # nosec B603 - fixed argument list
+        ["bash", "scripts/ship.sh"],
+        cwd=repo["main"],
+        env=_env(repo, mode),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "The checkout changed" in result.stdout and "Not pushing" in result.stdout
+    assert len(_e2e_runs(repo)) == 1
+    assert "ship" not in _remote_branches(repo)
