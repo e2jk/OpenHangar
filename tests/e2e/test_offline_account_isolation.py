@@ -965,6 +965,48 @@ def test_a_save_refreshes_main_pages_and_outdates_the_others(
         context.close()
 
 
+def test_switching_language_or_theme_shows_at_the_first_click(
+    isolated_offline_server, traced_browser
+):
+    """The switchers are plain links, not saves: the page they return to must
+    still come from the server, not from the copy saved before the switch."""
+    _app, origin, _users, _, _, _ = isolated_offline_server
+    context = traced_browser.new_context(service_workers="allow")
+    page = context.new_page()
+
+    def reloaded_by(click):
+        page.evaluate("() => { window.ohBeforeSwitch = true; }")
+        click()
+        page.wait_for_function("() => !window.ohBeforeSwitch && !!document.body")
+        return page.evaluate("() => document.documentElement.lang")
+
+    def choose(language):
+        page.locator(".lang-flag-btn").first.click()
+        page.locator(f'a[href^="/set-language/{language}"]').first.click()
+
+    try:
+        login(page, origin, "Alpha")  # ends on /pilot/logbook
+        wait_for_settled_worker(page)
+        _wait_for_cached_text(page, "/pilot/logbook", "ALPHA-PRIVATE")
+        for language in ("fr", "de", "en"):
+            assert reloaded_by(lambda code=language: choose(code)) == language
+            _wait_for_cached_text(page, "/pilot/logbook", f'lang="{language}"')
+        # Another saved page follows too, not only the one the switch was on.
+        _boosted_visit(page, "/pilot/stats")
+        _wait_for_cached_text(page, "/pilot/stats", 'lang="en"')
+        reloaded_by(lambda: choose("fr"))
+        page.goto(origin + "/pilot/stats", wait_until="load")
+        assert page.evaluate("() => document.documentElement.lang") == "fr"
+
+        toggle = page.locator(".theme-toggle-btn").first
+        theme = toggle.get_attribute("href").split("?")[0].rsplit("/", 1)[1]
+        reloaded_by(toggle.click)
+        following = page.locator(".theme-toggle-btn").first.get_attribute("href")
+        assert f"/set-theme/{theme}?" not in following
+    finally:
+        context.close()
+
+
 def test_instant_screens_off_asks_the_server_first(
     isolated_offline_server, traced_browser
 ):

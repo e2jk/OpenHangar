@@ -218,7 +218,8 @@ function _isSameOrigin(u) {
  *
  * When a copy is outdated: any successful save (a same-origin non-GET seen
  * here — htmx forms, plain forms, uploads, other tabs) records a "last
- * change" time; every copy saved before it is outdated and comes from the
+ * change" time (so does switching language or theme, see
+ * DISPLAY_SWITCHES); every copy saved before it is outdated and comes from the
  * server once on its next visit, then is instant again. Outdated copies are
  * kept, so they are still there to read offline. Right after a save, the
  * main pages (MAIN_PAGES, and each aircraft's page) are refreshed in the
@@ -254,6 +255,9 @@ function _isMainPage(pathname) {
 var MAIN_REFRESH_AGE_MS = 15 * 60 * 1000;
 /* POSTs that only read (nothing to mark outdated). */
 var READ_ONLY_POSTS = [/^\/flights\/photo-hints$/];
+/* Links that change how every page looks (language, theme): plain GETs, but
+ * they outdate the saved copies like a save. */
+var DISPLAY_SWITCHES = [/^\/set-language\/[^/]+$/, /^\/set-theme\/[^/]+$/];
 var SAVED_AT = 'X-OH-Saved-At';
 var FLASH_MARKER = 'data-oh-flash';
 var IDENTITY_KEY = '/__oh_offline_identity__';
@@ -562,6 +566,19 @@ function _save(request, event) {
     return response;
   });
 }
+/* A language or theme switch answers with a redirect to the page it was made
+ * on. The copies are outdated before the browser follows it, or it would be
+ * shown the one saved before the switch. Stamped with the time of the answer:
+ * a refresh already running may still have the previous language. */
+function _switchDisplay(request, event) {
+  return _network(request).then(function (response) {
+    if (!_identity.owner || (response.type !== 'opaqueredirect' && !response.ok)) return response;
+    return _markChanged(Date.now()).catch(_noop).then(function () {
+      event.waitUntil(_refreshSaved(_isMainPage, null, 0).catch(_noop));
+      return response;
+    });
+  });
+}
 function _senderMatches(data) {
   return data.owner === _identity.owner && data.session === _identity.session;
 }
@@ -621,9 +638,14 @@ self.addEventListener('fetch', function (event) {
       });
     }
     if (request.method === 'GET' && _isSWRRoute(url)) return _privateNavigation(request, event);
-    var reply = request.method !== 'GET' && request.method !== 'HEAD' &&
-      !READ_ONLY_POSTS.some(function (re) { return re.test(url.pathname); })
-      ? _save(request, event) : _network(request);
+    var reply;
+    if (request.method === 'GET' && DISPLAY_SWITCHES.some(function (re) { return re.test(url.pathname); })) {
+      reply = _switchDisplay(request, event);
+    } else {
+      reply = request.method !== 'GET' && request.method !== 'HEAD' &&
+        !READ_ONLY_POSTS.some(function (re) { return re.test(url.pathname); })
+        ? _save(request, event) : _network(request);
+    }
     return reply.catch(function (error) {
       if (request.mode === 'navigate') return _fallback();
       throw error;
