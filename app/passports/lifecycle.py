@@ -96,10 +96,10 @@ def photo_cascade_filter(obj: Any) -> ColumnElement[bool] | None:
         )
         return predicate
     if isinstance(obj, Tenant):
-        predicate = PassportStampPhoto.passport_id.in_(
+        in_tenant: ColumnElement[bool] = PassportStampPhoto.passport_id.in_(
             select(Passport.id).where(Passport.tenant_id == obj.id)
         )
-        return predicate
+        return in_tenant
     return None
 
 
