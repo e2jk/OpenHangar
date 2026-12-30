@@ -1,0 +1,79 @@
+# Narration of the presentation video (scenes: ../manifest.yml).
+# One entry of "say" is one sentence, spoken and subtitled on its own.
+# A translation of en.toml, with the words of docs/translation-glossary.toml.
+
+title = "OpenHangar : vos avions, vos vols et leur maintenance au même endroit"
+description = "OpenHangar est une application libre et gratuite pour les pilotes, les propriétaires d’avions et les clubs. Elle réunit les carnets de vol, la maintenance, la navigabilité, les réservations et les coûts de vos avions au même endroit, sur votre propre serveur."
+
+[labels]
+demo = "Démo en ligne "
+source = "Code source et installation "
+note = "La voix de cette vidéo est générée par ordinateur. Les avions, les personnes et les vols montrés sont fictifs."
+
+[scenes.intro]
+headline = "OpenHangar"
+tagline = "Vos avions, vos vols et leur maintenance au même endroit"
+say = [
+  "Voler, c’est le plaisir. La paperasse, beaucoup moins.",
+  "Carnets de vol, tableurs, échéances de maintenance, factures : OpenHangar réunit tout.",
+]
+
+[scenes.dashboard]
+say = [
+  "Le tableau de bord montre votre hangar en un coup d’œil : les avions qui demandent votre attention, et pourquoi.",
+]
+
+[scenes.log_flight]
+say = [
+  "De retour d’un vol ? Ajoutez le fichier de votre GPS : OpenHangar remplit la date, les aérodromes et les heures.",
+  "Vérifiez, complétez, enregistrez : // le carnet de l’avion / et votre carnet pilote sont à jour.",
+]
+
+[scenes.tracks]
+say = [
+  "Vos vols reprennent vie sur la carte.",
+  "Rejouez-les l’un après l’autre, / et enregistrez l’animation à partager.",
+]
+
+[scenes.logbook]
+say = [
+  "Votre carnet de vol pilote / additionne vos heures et vous prévient // quand votre expérience récente / avec passagers va expirer.",
+]
+
+[scenes.passport]
+say = [
+  "Collectionnez les aérodromes / où vous vous posez dans un passeport, // rempli à partir / de votre carnet de vol.",
+]
+
+[scenes.where_next]
+say = [
+  "Où aller ensuite ? // Voyez quels aérodromes et quels lieux / sont à votre portée, // et combien de temps dure le vol.",
+]
+
+[scenes.maintenance]
+say = [
+  "La maintenance est suivie par date et par heures de vol : vous voyez ce qui arrive avant qu’il ne soit trop tard.",
+]
+
+[scenes.airworthiness]
+say = [
+  "Les consignes de navigabilité sont suivies aussi, avec une vérification quotidienne des publications de l’EASA.",
+]
+
+[scenes.reservations]
+say = [
+  "Vous partagez votre avion / avec d’autres pilotes ? // Tout le monde réserve / sur le même calendrier.",
+]
+
+[scenes.costs]
+say = [
+  "Carburant, maintenance, coûts fixes : // vous voyez ce que coûte vraiment / une heure de vol.",
+]
+
+[scenes.outro]
+headline = "Libre et gratuit"
+tagline = "openhangar-demo.devolenvol.eu"
+say = [
+  "OpenHangar est libre et gratuit. Il fonctionne sur votre propre serveur : vos données restent les vôtres.",
+  "Voyez par vous-même ! Essayez la démo en ligne dès aujourd’hui !",
+]

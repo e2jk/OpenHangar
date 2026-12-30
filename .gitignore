@@ -252,3 +252,6 @@ __marimo__/
 
 # Obsidian
 docs/.obsidian/
+
+# Presentation videos (scripts/make_video.py)
+docs/video/out/

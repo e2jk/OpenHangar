@@ -209,17 +209,10 @@ def _resolve_place_id(page: Page, base_url: str, title: str) -> str:
 # ── Screenshot ────────────────────────────────────────────────────────────────
 
 
-def _take(
-    context: BrowserContext,
-    base_url: str,
-    entry: dict,
-    id_cache: dict[str, str],
-) -> None:
-    page = context.new_page()
-
-    # Resolve URL
+def _page_url(page: Page, base_url: str, entry: dict, id_cache: dict[str, str]) -> str:
+    """The address of a manifest entry, looking up the ids its template needs."""
     if "url" in entry:
-        url = base_url + entry["url"]
+        return base_url + entry["url"]
     elif "url_template" in entry:
         fmt_args: dict[str, str] = {}
 
@@ -275,11 +268,19 @@ def _take(
                 f"key in entry "
                 f"{entry['id']!r}"
             )
-        url = base_url + entry["url_template"].format(**fmt_args)
-    else:
-        raise ValueError(f"Entry {entry['id']!r} has no 'url' or 'url_template'")
+        return base_url + entry["url_template"].format(**fmt_args)
+    raise ValueError(f"Entry {entry['id']!r} has no 'url' or 'url_template'")
 
-    page.goto(url)
+
+def _take(
+    context: BrowserContext,
+    base_url: str,
+    entry: dict,
+    id_cache: dict[str, str],
+) -> None:
+    page = context.new_page()
+
+    page.goto(_page_url(page, base_url, entry, id_cache))
     page.wait_for_load_state("networkidle")
 
     # Optional: wait for an additional selector to be visible before shooting

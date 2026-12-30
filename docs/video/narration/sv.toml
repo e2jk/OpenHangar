@@ -1,0 +1,79 @@
+# Narration of the presentation video (scenes: ../manifest.yml).
+# One entry of "say" is one sentence, spoken and subtitled on its own.
+# A translation of en.toml, with the words of docs/translation-glossary.toml.
+
+title = "OpenHangar: dina flygplan, flygningar och underhåll på ett ställe"
+description = "OpenHangar är ett kostnadsfritt program med öppen källkod för piloter, flygplansägare och klubbar. Det samlar loggböcker, underhåll, luftvärdighet, bokningar och kostnader för dina flygplan på ett ställe, på din egen server."
+
+[labels]
+demo = "Demo på webben"
+source = "Källkod och installation"
+note = "Rösten i videon är datorgenererad. Flygplanen, personerna och flygningarna som visas är påhittade."
+
+[scenes.intro]
+headline = "OpenHangar"
+tagline = "Dina flygplan, flygningar och underhåll på ett ställe"
+say = [
+  "Att flyga är det roliga. Pappersarbetet är det inte.",
+  "Loggböcker, kalkylark, underhållspåminnelser, fakturor: OpenHangar samlar allt.",
+]
+
+[scenes.dashboard]
+say = [
+  "Översikten visar din hangar i korthet: vilka flygplan som behöver ses över, och varför.",
+]
+
+[scenes.log_flight]
+say = [
+  "Tillbaka från en flygning? Lägg till filen från din GPS, så fyller OpenHangar i datum, flygplatser och tider.",
+  "Kontrollera, komplettera, spara: // både flygplansloggboken och din flygdagbok / som pilot är uppdaterade.",
+]
+
+[scenes.tracks]
+say = [
+  "Dina flygningar får nytt liv på kartan.",
+  "Spela upp dem en efter en, och spara animationen för att dela den.",
+]
+
+[scenes.logbook]
+say = [
+  "Din flygdagbok summerar dina timmar / och säger till // när din aktuella erfarenhet / för passagerare snart går ut.",
+]
+
+[scenes.passport]
+say = [
+  "Samla flygfälten där du landar i ett pass, som fylls i från din egen flygdagbok.",
+]
+
+[scenes.where_next]
+say = [
+  "Vart härnäst? // Se vilka flygfält och platser / som ligger inom räckhåll, // och hur lång tid flygningen tar.",
+]
+
+[scenes.maintenance]
+say = [
+  "Underhållet följs upp efter datum och flygtimmar, så att du ser vad som väntar innan det är försenat.",
+]
+
+[scenes.airworthiness]
+say = [
+  "Även luftvärdighetsdirektiv följs upp, // med en daglig kontroll / av vad EASA publicerar.",
+]
+
+[scenes.reservations]
+say = [
+  "Delar du flygplan / med andra piloter? // Alla bokar i samma kalender.",
+]
+
+[scenes.costs]
+say = [
+  "Bränsle, underhåll, fasta kostnader: // du ser vad en flygtimme verkligen kostar.",
+]
+
+[scenes.outro]
+headline = "Kostnadsfritt och öppen källkod"
+tagline = "openhangar-demo.devolenvol.eu"
+say = [
+  "OpenHangar är kostnadsfritt och har öppen källkod. Det körs på din egen server, så dina data förblir dina.",
+  "Se själv! Prova demon på webben i dag!",
+]
