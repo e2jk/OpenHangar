@@ -61,9 +61,13 @@ permissions: read-all  # zizmor: ignore[excessive-permissions] intentional: work
 # nine minutes after the fix's v3.62.0 — taking :latest with older code.
 # Queued behind the ship build, it then finds its commit already released
 # and doesn't publish (see the version job).
+#
+# Branch names are only trusted for PRs from this repo itself: a fork can
+# call its branch `ship` or `renovate/*` too, hence the head.repo checks
+# here and wherever else head_ref is used.
 concurrency:
-  group: ${{ ((github.event_name == 'pull_request' && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'bot-pipeline' || format('{0}-{1}', github.event_name, github.ref) }}
-  cancel-in-progress: ${{ !((github.event_name == 'pull_request' && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+  group: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'bot-pipeline' || format('{0}-{1}', github.event_name, github.ref) }}
+  cancel-in-progress: ${{ !((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
 
 jobs:
   lint-and-test:
@@ -362,7 +366,7 @@ jobs:
         # (duplicated here rather than depended-on, for the same
         # no-needs-dependency reason as this job's own if: above).
         if: |
-          startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+          startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'ship' || startsWith(github.head_ref, 'renovate/'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pages-content
@@ -558,6 +562,7 @@ jobs:
         id: compute
         env:
           HEAD_REF: ${{ github.head_ref }}
+          IS_OWN_BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           DAILY: ${{ inputs.daily }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -601,6 +606,10 @@ jobs:
               fi
               ;;
             pull_request)
+              # A fork's PR never publishes, whatever its branch is called.
+              if [ "${IS_OWN_BRANCH}" != "true" ]; then
+                HEAD_REF=""
+              fi
               case "${HEAD_REF}" in
                 ship-later|ship-later--*)
                   # scripts/ship.sh --later (or a parallel worktree's own
