@@ -1,0 +1,79 @@
+# Narration of the presentation video (scenes: ../manifest.yml).
+# One entry of "say" is one sentence, spoken and subtitled on its own.
+# A translation of en.toml, with the words of docs/translation-glossary.toml.
+
+title = "OpenHangar: uw vliegtuigen, vluchten en onderhoud op één plek"
+description = "OpenHangar is een gratis opensourcetoepassing voor piloten, vliegtuigeigenaren en clubs. Ze brengt de logboeken, het onderhoud, de luchtwaardigheid, de reserveringen en de kosten van uw vliegtuigen samen op één plek, op uw eigen server."
+
+[labels]
+demo = "Live demo"
+source = "Broncode en installatie"
+note = "De stem in deze video is door een computer gegenereerd. De getoonde vliegtuigen, personen en vluchten zijn verzonnen."
+
+[scenes.intro]
+headline = "OpenHangar"
+tagline = "Uw vliegtuigen, vluchten en onderhoud op één plek"
+say = [
+  "Vliegen is het leuke deel. Het papierwerk niet.",
+  "Logboeken, rekenbladen, onderhoudstermijnen, facturen: OpenHangar brengt alles samen.",
+]
+
+[scenes.dashboard]
+say = [
+  "Het dashboard toont uw hangar in één oogopslag: welke vliegtuigen aandacht vragen, en waarom.",
+]
+
+[scenes.log_flight]
+say = [
+  "Terug van een vlucht? Voeg het bestand van uw gps toe, en OpenHangar vult de datum, de vliegvelden en de tijden in.",
+  "Nakijken, aanvullen, opslaan: // het vliegtuiglogboek / en uw pilootlogboek zijn bijgewerkt.",
+]
+
+[scenes.tracks]
+say = [
+  "Uw vluchten komen weer tot leven op de kaart.",
+  "Speel ze één voor één af, en bewaar de animatie om die te delen.",
+]
+
+[scenes.logbook]
+say = [
+  "Uw pilootlogboek telt uw uren op / en waarschuwt // wanneer uw recente ervaring / met passagiers bijna verloopt.",
+]
+
+[scenes.passport]
+say = [
+  "Verzamel de vliegvelden waar u landt / in een paspoort, // ingevuld vanuit uw eigen logboek.",
+]
+
+[scenes.where_next]
+say = [
+  "Waarheen nu? // Zie welke vliegvelden en plaatsen / binnen bereik liggen, // en hoelang de vlucht duurt.",
+]
+
+[scenes.maintenance]
+say = [
+  "Het onderhoud wordt gevolgd op datum en op vlieguren, zodat u ziet wat eraan komt voordat het te laat is.",
+]
+
+[scenes.airworthiness]
+say = [
+  "Ook luchtwaardigheidsrichtlijnen worden gevolgd, met een dagelijkse controle van wat EASA publiceert.",
+]
+
+[scenes.reservations]
+say = [
+  "Deelt u uw vliegtuig / met andere piloten? // Iedereen reserveert op dezelfde kalender.",
+]
+
+[scenes.costs]
+say = [
+  "Brandstof, onderhoud, vaste kosten: // u ziet wat een vlieguur echt kost.",
+]
+
+[scenes.outro]
+headline = "Gratis en open source"
+tagline = "openhangar-demo.devolenvol.eu"
+say = [
+  "OpenHangar is gratis en open source. Het draait op uw eigen server, dus uw gegevens blijven van u.",
+  "Ontdek het zelf! Probeer vandaag nog de live demo!",
+]

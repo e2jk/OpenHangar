@@ -106,7 +106,8 @@ A language goes through two states:
    `tests/test_language_support.py`. It fails for everything still missing:
    the locale data kept in the Docker image, the glossary, the languages named
    in the README and the user guide, the strings of the localised browsing test.
-   Add the language to `tests/test_locale_formatting.py` too, and to
+   Add the language to `tests/test_locale_formatting.py` too, to the
+   presentation video's narration ([`video/README.md`](video/README.md)), and to
    `docs/release-notes/next.md`.
 
    Two short English labels that share one translation fail

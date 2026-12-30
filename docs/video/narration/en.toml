@@ -1,0 +1,78 @@
+# Narration of the presentation video (scenes: ../manifest.yml).
+# One entry of "say" is one sentence, spoken and subtitled on its own.
+
+title = "OpenHangar: your aircraft, flights and maintenance in one place"
+description = "OpenHangar is a free, open-source application for pilots, aircraft owners and clubs. It keeps the logbooks, maintenance, airworthiness, reservations and costs of your aircraft in one place, on your own server."
+
+[labels]
+demo = "Live demo"
+source = "Source code and installation"
+note = "The voice in this video is computer-generated. The aircraft, people and flights shown are made up."
+
+[scenes.intro]
+headline = "OpenHangar"
+tagline = "Your aircraft, flights and maintenance in one place"
+say = [
+  "Flying is the fun part. The paperwork is not.",
+  "Logbooks, spreadsheets, maintenance reminders, invoices: OpenHangar brings them together.",
+]
+
+[scenes.dashboard]
+say = [
+  "The dashboard shows your hangar at a glance: which aircraft need attention, and why.",
+]
+
+[scenes.log_flight]
+say = [
+  "Back from a flight? Add the file from your GPS, and OpenHangar fills in the date, the airfields and the times.",
+  "Check, complete, save: // the aircraft's logbook / and your pilot logbook // are both up to date.",
+]
+
+[scenes.tracks]
+say = [
+  "Your flights come back to life on the map.",
+  "Replay them one after the other, and save the animation to share it.",
+]
+
+[scenes.logbook]
+say = [
+  "Your pilot logbook adds up your hours, // and tells you when your passenger currency / is about to expire.",
+]
+
+[scenes.passport]
+say = [
+  "Collect the airfields you land at / in a passport, // filled in from your own logbook.",
+]
+
+[scenes.where_next]
+say = [
+  "Wondering where to go next? // See which airfields and places / are within reach, // and how long the flight takes.",
+]
+
+[scenes.maintenance]
+say = [
+  "Maintenance is followed by date and by flight hours, so you see what is coming before it is overdue.",
+]
+
+[scenes.airworthiness]
+say = [
+  "Airworthiness directives are followed too, with a daily check of what EASA publishes.",
+]
+
+[scenes.reservations]
+say = [
+  "Do you share your aircraft / with other pilots? // Everyone books on the same calendar.",
+]
+
+[scenes.costs]
+say = [
+  "Fuel, maintenance, fixed costs: // you see what an hour of flight / really costs.",
+]
+
+[scenes.outro]
+headline = "Free and open source"
+tagline = "openhangar-demo.devolenvol.eu"
+say = [
+  "OpenHangar is free and open source. It runs on your own server, so your data stays yours.",
+  "See for yourself! Try the live demo today!",
+]

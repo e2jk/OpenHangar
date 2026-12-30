@@ -1,0 +1,122 @@
+# Presentation video: what is filmed, in order.
+#
+# Run:  python scripts/make_video.py --lang en        (guide: docs/video/README.md)
+#
+# The words are in narration/<language>.toml, one table per scene id. A scene
+# lasts as long as its narration in that language, so nothing here is timed in
+# seconds: "at" is a share of the scene (0 = start, 1 = end). "at_least" keeps a
+# scene on screen longer than its words.
+#
+# A scene is either a title card (card: true) or a page of the application,
+# opened on a throwaway server holding only the seeded demo data.
+#
+# Actions:
+#   scroll_to: <css selector>      bring it near the top, smoothly
+#   click: <css selector>
+#   select: <css selector>, option: <text the option contains>
+#   upload_track: <css selector>   the seeded flight below, as a GPX file
+#   wait_for: <css selector>
+# "before_filming" holds actions done just before the camera starts, and
+# "style" some CSS for that scene alone.
+
+size: [1920, 1080]
+# Enlarges the pages, so that their text can be read in a small player.
+zoom: 1.5
+sign_in: admin # a profile of docs/screenshots/manifest.yml
+
+# Never shown: the "Dev" badge, and the aircraft photos, whose licences ask for
+# more than a video can easily give (app/dev_seed_docs/PHOTO_CREDITS.md).
+hide: [".env-badge", ".dash-ac-thumb"]
+
+# The browser's own language: dates in form fields, the button to pick a file.
+locales: {en: en_GB, fr: fr_FR, nl: nl_NL, sv: sv_SE, de: de_DE, es: es_ES}
+
+# From one scene to the next: any "transition" of ffmpeg's xfade filter.
+transition: {style: smoothleft, seconds: 0.4}
+
+# Silence before, between the sentences of, and after each scene (seconds).
+pause: {before: 0.5, between: 0.35, after: 0.6}
+
+# One of app/data/seed_tracks.json, presented as yesterday's flight.
+flight: {track: 8, takeoff: "09:12"}
+
+# Abbreviations the voice would read as a word: how to say them letter by letter.
+# The subtitles keep the written form.
+say_as: {EASA: E.A.S.A.}
+
+# Commands that turn a sentence, given as a text file {text} or as an argument
+# {words}, into the sound file {out}. {lang} is the language and {voice} the entry
+# for it. Add a service here to try it: --voice <name>.
+voices:
+  supertonic: # the voice of the published videos; see README.md
+    command: [supertonic, tts, "{words}", -o, "{out}", --model, supertonic-3, --voice, "{voice}", --lang, "{lang}"]
+    languages: {en: M2, fr: M2, nl: M2, sv: M2, de: M2, es: M2}
+  espeak: # robotic, but offline and quick: for checking the timing
+    command: [espeak-ng, -v, "{voice}", -s, "155", -w, "{out}", -f, "{text}"]
+    languages: {en: en-gb, fr: fr, nl: nl, sv: sv, de: de, es: es}
+
+scenes:
+  - id: intro
+    card: true
+    # Bootstrap icons that drift around the logo, then fly into it when the
+    # voice says that OpenHangar brings them together.
+    icons: [journal-text, table, wrench, receipt, calendar-check, bell, file-earmark-text, geo-alt]
+    gather_at: 0.76
+
+  - id: dashboard
+    url: /
+    actions:
+      - {at: 0.45, scroll_to: ".dash-panel:has(.dash-ac-thumb)"}
+
+  - id: log_flight
+    url: /flights/new
+    actions:
+      - {at: 0.12, upload_track: "#gps-file"}
+      - {at: 0.3, select: "#aircraft_id", option: OO-ABC}
+      - {at: 0.38, scroll_to: "#departure_icao"}
+
+  - id: tracks
+    url: /aircraft/OO-PNH/tracks
+    at_least: 8 # the animation is worth watching
+    rehearse: true # so that the whole map is loaded when it is filmed
+    wait_for: ".leaflet-tile-loaded"
+    before_filming:
+      - {click: "[data-label-animate]"}
+    # The aeronautical layer, very faint on this map, made visible at this size.
+    style: ".leaflet-tile-pane .leaflet-layer:not(.oh-basemap) { opacity: .75 !important; }"
+
+  - id: logbook
+    url: /pilot/logbook
+    actions:
+      - {at: 0.4, scroll_to: "table:visible"}
+
+  - id: passport
+    url_template: /passports/{passport_id}/
+    resolve_passport_title: Belgian airfields
+    wait_for: ".leaflet-tile-loaded"
+    actions:
+      - {at: 0.35, scroll_to: "#passport-progress-map"}
+
+  - id: where_next
+    url_template: /explore/where-next?source=both&stamp_book={passport_id}&speed=115&visited=1&mode=duration&limit=35
+    resolve_passport_title: Belgian airfields
+    wait_for: ".leaflet-tile-loaded"
+    actions:
+      - {at: 0.2, scroll_to: "#passport-discovery-map"}
+
+  - id: maintenance
+    url: /maintenance
+    actions:
+      - {at: 0.4, scroll_to: "h2:has(.bi-calendar3)"}
+
+  - id: airworthiness
+    url: /aircraft/OO-GRN/airworthiness/
+
+  - id: reservations
+    url: /aircraft/OO-PNH/reservations/
+
+  - id: costs
+    url: /aircraft/OO-PNH/costs?period=0
+
+  - id: outro
+    card: true
