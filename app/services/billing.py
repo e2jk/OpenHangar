@@ -71,15 +71,15 @@ class BillingService:
             with db.session.begin_nested():
                 db.session.add(account)
         except IntegrityError:
-            existing = BillingAccount.query.filter_by(
+            winner: BillingAccount | None = BillingAccount.query.filter_by(
                 tenant_id=tenant_id,
                 user_id=user_id,
                 kind=kind,
                 aircraft_id=aircraft_id,
             ).first()
-            if existing is None:  # pragma: no cover — defensive, race lost twice
+            if winner is None:  # pragma: no cover — defensive, race lost twice
                 raise
-            return existing
+            return winner
         return account
 
     @staticmethod
