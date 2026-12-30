@@ -64,6 +64,9 @@ FPS = 25
 SAMPLE_RATE = 48000
 # As loud as other videos: YouTube turns loud sound down, but not quiet sound up.
 LOUDNESS = "loudnorm=I=-15:TP=-1.5:LRA=11"
+# "--voice published": the voice the manifest chose for that language.
+PUBLISHED = "published"
+
 # How fast a voice speaks, to plan a video before there is one.
 CHARACTERS_PER_SECOND = 15.0
 SUBTITLE_LINE = 42
@@ -249,7 +252,32 @@ def voice_command(
     }
     # In one pass: the words themselves are never searched for a placeholder.
     names = re.compile("|".join(map(re.escape, values)))
-    return [names.sub(lambda m: values[m[0]], part) for part in voice["command"]]
+    return [
+        names.sub(lambda m: values[m[0]], os.path.expandvars(part))
+        for part in voice["command"]
+    ]
+
+
+def choose_voice(
+    manifest: dict[str, Any], name: str | None, lang: str
+) -> dict[str, Any] | None:
+    """The voice asked for; "published" is the one chosen for that language."""
+    if name is None:
+        return None
+    if name == PUBLISHED:
+        name = manifest["published"][lang]
+    voice: dict[str, Any] = manifest["voices"][name]
+    if lang not in voice["languages"]:
+        raise ValueError(f"the voice {name} has no entry for {lang} in the manifest")
+    return voice
+
+
+def missing_for(voice: dict[str, Any]) -> list[str]:
+    """What the voice's command needs and this computer doesn't have."""
+    program, *arguments = voice["command"]
+    missing = [] if shutil.which(program) else [program]
+    names = re.findall(r"\$(\w+)", " ".join(arguments))
+    return missing + [f"${n}" for n in dict.fromkeys(names) if n not in os.environ]
 
 
 def _ffmpeg(*args: str | Path) -> None:
@@ -718,8 +746,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lang", default="en", choices=languages)
     parser.add_argument(
         "--voice",
-        choices=sorted(manifest["voices"]),
-        help="a voice of the manifest (default: silent, with estimated timing)",
+        choices=[PUBLISHED, *sorted(manifest["voices"])],
+        help="a voice of the manifest, or the one published in that language "
+        "(default: silent, with estimated timing)",
     )
     parser.add_argument(
         "--plan", action="store_true", help="only show how long each scene lasts"
@@ -731,11 +760,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    voice = manifest["voices"][args.voice] if args.voice else None
+    try:
+        voice = choose_voice(manifest, args.voice, args.lang)
+    except ValueError as exc:
+        parser.error(str(exc))
     needed = [] if (args.plan or args.check) and not voice else ["ffmpeg"]
-    if voice:
-        needed.append(voice["command"][0])
     missing = [name for name in needed if not shutil.which(name)]
+    if voice:
+        missing += missing_for(voice)
     if missing:
         print(f"Not installed: {', '.join(missing)}", file=sys.stderr)
         return 1
