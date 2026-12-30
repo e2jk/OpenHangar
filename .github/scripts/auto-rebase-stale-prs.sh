@@ -134,7 +134,7 @@ else
     job_count=$(gh run view "$stuck_id" --json jobs --jq '.jobs | length')
 
     if [ "$job_count" -eq 0 ]; then
-      number=$(echo "$prs_json" | jq -r --arg b "$stuck_branch" '.[] | select(.headRefName == $b) | .number')
+      number=$(echo "$prs_json" | jq -r --arg b "$stuck_branch" '.[] | select(.headRefName == $b and .isCrossRepository == false) | .number')
       if [ -n "$number" ]; then
         echo "PR #$number (branch $stuck_branch): CI run $stuck_id has sat pending with 0 jobs for over ${STUCK_MINUTES}m -- recovering."
         if [ "$DRY_RUN" = "1" ]; then
