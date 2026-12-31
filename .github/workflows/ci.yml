@@ -2041,7 +2041,7 @@ jobs:
       # deploy-pages refuses two of the same name ("Multiple artifacts named
       # github-pages", the v3.64.1 re-run, 2026-11-24).
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
